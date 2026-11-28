@@ -73,7 +73,7 @@ export function ElegantProofsView({ onOpenSourceLine }: ElegantProofsViewProps) 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search insights or techniques (e.g. injective, normSq, HasDerivAt, suFlip2, BorelSpace)..."
-              aria-label="Search curated elegant proofs"
+              aria-label="Search curated slickest proofs"
               className="w-full rounded-md border border-slate-800 bg-[#070b14] py-2 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
           </div>
@@ -102,7 +102,6 @@ export function ElegantProofsView({ onOpenSourceLine }: ElegantProofsViewProps) 
           })}
         </div>
       </section>
-
       {/* Gems Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {filteredGems.map((gem) => (
