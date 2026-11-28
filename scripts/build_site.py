@@ -110,7 +110,7 @@ html_content = """<!DOCTYPE html>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
         <a href="#derivation" class="text-emerald-300 font-semibold hover:text-emerald-200 transition whitespace-nowrap">Derivation Thread</a>
         <a href="contention_defense.html" class="text-rose-300 font-semibold hover:text-rose-200 transition whitespace-nowrap">Contention Defense</a>
-        <a href="elegant_proofs.html" class="text-amber-300 font-semibold hover:text-amber-200 transition whitespace-nowrap">Elegant Proofs</a>
+        <a href="elegant_proofs.html" class="text-amber-300 font-semibold hover:text-amber-200 transition whitespace-nowrap">slickest proofs</a>
         <a href="#architecture" class="hover:text-emerald-400 transition whitespace-nowrap">Architecture</a>
         <a href="#theorems" class="hover:text-emerald-400 transition whitespace-nowrap">Theorems</a>
         <a href="#audit" class="hover:text-emerald-400 transition whitespace-nowrap">Axiom Audit</a>
@@ -419,7 +419,7 @@ html_content = """<!DOCTYPE html>
       <a href="explorer/index.html" class="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl border border-emerald-500/30 bg-slate-900 hover:border-emerald-400/60 transition">
         <div>
           <div class="text-lg font-bold text-emerald-400 group-hover:text-emerald-300">Yang–Mills 4D Observatory &amp; Corpus Explorer</div>
-          <p class="text-sm text-slate-400 mt-1">Interactive workbench: Contention Defense (C1–C8), Elegant Proofs showcase (E1–E8), 4D Dobrushin/Witness/Time-Slice/Tesseract labs, 27-Component Audit, and 106-module Lean source explorer.</p>
+          <p class="text-sm text-slate-400 mt-1">Interactive workbench: Contention Defense (C1–C8), slickest proofs showcase (E1–E8), 4D Dobrushin/Witness/Time-Slice/Tesseract labs, 27-Component Audit, and 106-module Lean source explorer.</p>
         </div>
         <span class="shrink-0 px-4 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm font-semibold">Open explorer →</span>
       </a>
@@ -435,7 +435,7 @@ html_content = """<!DOCTYPE html>
         <a href="elegant_proofs.html" class="group rounded-2xl border border-amber-500/35 bg-amber-950/20 p-5 hover:border-amber-400/60 transition flex items-start justify-between gap-4">
           <div class="min-w-0">
             <div class="text-xs font-mono uppercase tracking-wider text-amber-300">Curated Proof Craft · E1–E8</div>
-            <div class="text-base font-bold text-white group-hover:text-amber-200 mt-1">8 Elegant Proofs in the Formalization</div>
+            <div class="text-base font-bold text-white group-hover:text-amber-200 mt-1">8 slickest proofs in the Formalization</div>
             <p class="text-xs text-slate-300 mt-1 leading-relaxed">Injective functoriality, 10-line rank-1 Hilbert collapse, curved SU(N) probability integral transform, and exact Lean 4 source excerpts.</p>
           </div>
           <span class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-500/30 text-xs font-semibold">Open →</span>
@@ -491,20 +491,20 @@ html_content = """<!DOCTYPE html>
     </div>
   </section>
 
-  <!-- Elegant Proofs Summary Section -->
+  <!-- slickest proofs Summary Section -->
   <section class="py-16 bg-slate-950 border-b border-slate-800" id="elegance">
     <div class="max-w-6xl mx-auto px-4">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
           <div class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Proof Architecture Highlights · E1–E8</div>
-          <h2 class="text-3xl font-bold tracking-tight text-white">Elegant Proofs Highlighted in the Formalization</h2>
+          <h2 class="text-3xl font-bold tracking-tight text-white">slickest proofs Highlighted in the Formalization</h2>
           <p class="text-slate-400 mt-2 max-w-3xl">
             Eight structural ideas—injective functoriality, n-point OS reflection norm-squares, 10-line rank-1 Hilbert collapse, calculus slope squeezes, curved SU(N) probability integral transforms, uniform <code class="text-amber-300">suFlip2</code> witnesses, central slice cancellation, and Borel instance transport—replace brute-force combinatorics with clean Lean 4 proofs.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
           <a href="elegant_proofs.html" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-sm font-semibold transition">
-            Full Elegant Proofs Page (Source Excerpts) →
+            Full slickest proofs Page (Source Excerpts) →
           </a>
         </div>
       </div>
@@ -876,7 +876,7 @@ def _site_header(active_page):
         ("route_trilattice.html", "Route A · Trilattice", "route_trilattice"),
         ("route_wilson.html", "Route B · Wilson", "route_wilson"),
         ("contention_defense.html", "Contention Defense", "contention_defense"),
-        ("elegant_proofs.html", "Elegant Proofs", "elegant_proofs"),
+        ("elegant_proofs.html", "slickest proofs", "elegant_proofs"),
         ("explorer/index.html", "Corpus Explorer", "explorer"),
         ("clay_27_components.html", "Clay Audit", "clay_27"),
         ("formal_declaration_audit.html", "Declarations", "declarations"),
@@ -1107,7 +1107,7 @@ def _build_contention_defense_page():
       <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
         <span class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono text-xs uppercase tracking-wider">Adversarial Audit · 8 Anticipated Contentions</span>
         <div class="flex flex-wrap gap-2">
-          <a href="elegant_proofs.html" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/25">View Elegant Proofs →</a>
+          <a href="elegant_proofs.html" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/25">View slickest proofs →</a>
           <a href="explorer/index.html" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold hover:bg-emerald-500/25">Interactive Workbench →</a>
         </div>
       </div>
@@ -1289,7 +1289,7 @@ def _build_elegant_proofs_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elegant Proofs Showcase — Yang–Mills Mass Gap</title>
+  <title>slickest proofs Showcase — Yang–Mills Mass Gap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1310,7 +1310,7 @@ def _build_elegant_proofs_page():
           <a href="explorer/index.html" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold hover:bg-emerald-500/25">Open in Source Explorer →</a>
         </div>
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Elegant Proofs Contained in the Formalization</h1>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">slickest proofs Contained in the Formalization</h1>
       <p class="text-slate-300 leading-relaxed max-w-4xl">
         Eight structural proof ideas across symmetry, Hilbert-space completion, curved Haar integration, and dependent type theory that compress intractable estimates into concise, kernel-checked Lean 4 arguments.
       </p>
@@ -1411,7 +1411,7 @@ def _build_route_chooser_html():
   <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
     <span class="font-mono uppercase tracking-wider text-slate-500">Supporting material</span>
     <a href="contention_defense.html" class="hover:text-rose-300 transition">Contention Defense</a>
-    <a href="elegant_proofs.html" class="hover:text-amber-300 transition">Elegant Proofs</a>
+    <a href="elegant_proofs.html" class="hover:text-amber-300 transition">slickest proofs</a>
     <a href="#theorems" class="hover:text-emerald-300 transition">Unconditional Theorems</a>
     <a href="#audit" class="hover:text-emerald-300 transition">Axiom Audit</a>
     <a href="explorer/index.html" class="hover:text-emerald-300 transition">Source Explorer</a>
@@ -1833,7 +1833,7 @@ def _decomp_page(title, md_path, out_name):
     <a href="index.html" class="text-emerald-400 hover:underline font-medium">← Yang–Mills Mass Gap</a>
     <nav class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">
       <a href="contention_defense.html" class="hover:text-rose-300 transition">Contention Defense</a>
-      <a href="elegant_proofs.html" class="hover:text-amber-300 transition">Elegant Proofs</a>
+      <a href="elegant_proofs.html" class="hover:text-amber-300 transition">slickest proofs</a>
       <a href="explorer/index.html" class="hover:text-emerald-400 transition">Corpus Explorer</a>
       <span class="uppercase tracking-wider text-slate-500">{_html.escape(title)}</span>
     </nav>

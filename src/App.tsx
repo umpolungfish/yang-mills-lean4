@@ -21,7 +21,7 @@ type MainTab =
 
 const NAV_ITEMS: Array<{ id: MainTab; label: string }> = [
   { id: 'defense', label: 'Contention Defense' },
-  { id: 'elegant', label: 'Elegant Proofs' },
+  { id: 'elegant', label: 'slickest proofs' },
   { id: 'proof', label: 'Proof Overview' },
   { id: 'labs', label: '4D Labs' },
   { id: 'route_a_labs', label: 'Route A Labs' },
