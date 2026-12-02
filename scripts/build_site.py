@@ -137,13 +137,11 @@ html_content = """<!DOCTYPE html>
       </div>
       
       <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+        4D $SU(N)$ Yang–Mills Existence <br>
+        and the Strict Mass Gap <br>
         <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-          Proof
-        </span> — Lean 4 Proves <br>
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
-          4D $SU(N)$ Yang–Mills Existence
-        </span> <br>
-        and the Strict Mass Gap — Unconditionally, 0 Sorries
+          2x Converging Unconditional Proofs of Existence
+        </span>
       </h1>
 
       <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-6 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
@@ -154,8 +152,8 @@ html_content = """<!DOCTYPE html>
         The gap is derived from the kernel, not assigned: $n_0 = \lceil\kappa/\Delta\rceil + 1$, $\kappa = 2\log(52/27)$, $q_{4D} = (27/52)^2 < 1$, no volume or coupling dependence anywhere.
       </p>
 
-      <p class="hero-copy text-xl sm:text-2xl text-white max-w-3xl mx-auto mb-10 leading-relaxed font-normal min-w-0 [overflow-wrap:anywhere]">
-        For every $N \ge 2$: 4D $SU(N)$ Yang&ndash;Mills exists in the continuum, with a strictly positive mass gap. Lean 4. Zero sorries. Standard axioms. Unconditional.
+      <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
+        For every $N \ge 2$: 4D $SU(N)$ Yang&ndash;Mills exists in the continuum, with a strictly positive mass gap. Formalized in Lean4, <em>sans</em> sorries.
       </p>
 
       <div class="mb-10"></div>
