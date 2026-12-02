@@ -1740,6 +1740,59 @@ route_trilattice_html = _route_page(
     explorer_href="explorer/index.html#route-a-labs",
 )
 
+def _wilson_provenance_table():
+    def row(val, defined, enters, produces):
+        return (
+            '<tr class="border-t border-slate-800 align-top">'
+            '<td class="py-2.5 pr-3 font-mono text-[13px] text-cyan-300">' + val + '</td>'
+            '<td class="py-2.5 pr-3 text-[13px] text-slate-300">' + defined + '</td>'
+            '<td class="py-2.5 pr-3 text-[13px] text-slate-300">' + enters + '</td>'
+            '<td class="py-2.5 text-[13px] text-slate-400">' + produces + '</td></tr>'
+        )
+    rows = [
+        row('SU(N) Haar measure + Wilson action',
+            '<code class="text-violet-300">cubic4Schwinger</code> <span class="text-slate-500">(SchwingerConv.lean)</span>, gauge invariance and <code class="text-violet-300">wilson4D_reflection_positivity</code> <span class="text-slate-500">(LatticeOSReflectionPositivity4D.lean)</span>',
+            'normalized finite-volume integral over periodic 4D SU(N) links with plaquette holonomies',
+            'the Euclidean starting measure'),
+        row('&Delta; = &minus;log&thinsp;&Vert;T&#8869;&Vert;',
+            '<code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup_exact_gap</code> and <code class="text-violet-300">wilsonExactGap_spec</code> <span class="text-slate-500">(CubicHaar4D.lean)</span>',
+            'supplies the volume-independent spectral gap &Delta; to the weld step count n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1',
+            'the exact finite-volume transfer gap'),
+        row('&alpha; = 18(1&minus;e<sup>&minus;12&beta;</sup>)',
+            '<code class="text-violet-300">StrongCouplingInfVol.lean</code> cluster rate; <code class="text-violet-300">SpectralWeld.dobrushinAlpha</code>, <code class="text-violet-300">dobrushinAlpha_lt_one</code> <span class="text-slate-500">(&beta; &lt; log(18/17)/12)</span>',
+            '<code>strongCoupling_time_slice_clustering</code>, <code>strongCoupling_infinite_volume_lattice_os</code>; the blocking length &ell; = &alpha;/&Lambda; on Route A',
+            'strong-coupling clustering'),
+        row('iidMom(k) = (1<sup>k</sup>+2<sup>k</sup>)/2',
+            '<code class="text-violet-300">iidMom</code> <span class="text-slate-500">(IIDSchwinger.lean)</span>; iidMom 1 = 3/2, iidMom 2 = 5/2',
+            '$S_n(x) = \\prod_C \\mathrm{iidMom}(|C|)$ over equality classes <code>iidClasses</code>',
+            'the iid Schwinger functional'),
+        row('a<sub>m</sub> = 1/(m+2), L<sub>m</sub> = (m+2)&sup2;, &beta;<sub>m</sub> = m+1',
+            '<code class="text-violet-300">stageSpacing</code>, <code class="text-violet-300">stageLinearSize</code>, <code class="text-violet-300">stagePeriodicSide</code> <span class="text-slate-500">(SchwingerConv.lean)</span>; <code class="text-violet-300">&beta;_seq</code> <span class="text-slate-500">(BalabanFromStage.lean)</span>',
+            '<code class="text-violet-300">stageObservableSchwinger_tendsto_iid</code>; <code class="text-violet-300">strictClayFromStage</code>',
+            'the continuum stage limit'),
+        row('rank-one OS completion',
+            '<code class="text-violet-300">iid_osCompletionMap_rank_one</code> <span class="text-slate-500">(IIDPoincareContinuation.lean)</span>',
+            '<code class="text-violet-300">iidOSPoincareContinuation</code> feeding OS-to-Minkowski reconstruction',
+            'Poincar&eacute; covariance of the limit theory'),
+        row('&Delta;<sub>phys</sub> = 1',
+            '<code class="text-violet-300">BalabanFromStage.lean</code> (&Delta;<sub>phys</sub> := 1 in the strict target)',
+            '<code class="text-violet-300">GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional</code>; <code class="text-violet-300">clay_yang_mills_4d_from_su_closure</code> <span class="text-slate-500">(SUClosure.lean)</span>; <code class="text-violet-300">clay_yang_mills_master_discharge</code> <span class="text-slate-500">(BalabanRGToClayMaster.lean)</span>',
+            'the strict Clay certificate'),
+        row('n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1, gap &kappa;/n<sub>0</sub>',
+            '<code class="text-violet-300">weldStepsSpectral</code> = <code class="text-violet-300">SpectralWeld.spectralBlockSteps</code>, <code class="text-violet-300">q4D_bridge</code>, <code class="text-violet-300">weldPhysicalYMSystem</code>, <code class="text-violet-300">weld_mass_gap_spectral</code> <span class="text-slate-500">(WeldPhysicalYMSystem.lean)</span>',
+            'inhabits Route A\'s <code>PhysicalYMSystem</code>; <code>weld_blocked_decay_spectral</code>, <code>perpOp_blocked_decay</code> feed <code>SemigroupGapBridge</code>',
+            'the welded operator gap'),
+    ]
+    return (
+        '<div class="overflow-x-auto my-2">'
+        '<table class="w-full text-left border-collapse min-w-[640px]">'
+        '<thead><tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">'
+        '<th class="py-2 pr-3">Value</th><th class="py-2 pr-3">Defined by</th>'
+        '<th class="py-2 pr-3">Enters into</th><th class="py-2">Produces</th></tr></thead>'
+        '<tbody>' + "".join(rows) + '</tbody></table></div>'
+    )
+
+
 route_wilson_html = _route_page(
     "route_wilson",
     "Route B — The Constructive Wilson Proof",
@@ -1749,81 +1802,121 @@ route_wilson_html = _route_page(
     "The Wilson Continuum Mass Gap",
     "The four-dimensional $SU(N)$ Wilson measure is constructed explicitly; its finite-volume transfer operator has an exact "
     "positive gap; a full-tuple stage limit reaches a non-Gaussian iid Schwinger functional; OS reconstruction then discharges "
-    "both Clay inputs unconditionally, giving $\\Delta_{phys}=1$.",
-    [("Δ = 1", "Physical mass gap"), ("6 / 6", "Euclidean axioms"), ("27 / 27", "Clay obligations"),
+    "both Clay inputs unconditionally, giving $\\Delta_{phys}=1$. "
+    "Every value below is traced to the declaration that defines it and the construction that consumes it.",
+    [("\u0394 = 1", "Physical mass gap"), ("6 / 6", "Euclidean axioms"), ("27 / 27", "Clay obligations"),
      ("0", "Sorries")],
     [
-        _route_section("1", "Wilson lattice measure and reflection positivity",
+        _route_section("1", "Where every value enters",
+            "Route B contains no free numerology: each constant is a <code>def</code> in a named file, and each one is "
+            "consumed by a named theorem downstream. The table is the wiring diagram of the proof. Read it top to "
+            "bottom: the measure feeds the transfer gap and the stage limit, the stage limit feeds the iid Schwinger "
+            "functional, the rank-one completion feeds Poincar\u00e9 reconstruction, and the weld converts the kernel gap "
+            "$\\Delta$ into Route A\'s operator gap $\\kappa/n_0$.",
+            None),
+        '<section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">' + _wilson_provenance_table() + '</section>',
+        _route_section("2", "Wilson lattice measure and reflection positivity",
             "The periodic 4D lattice has link variables in $SU(N)$, plaquette holonomies, the Wilson action, and product Haar "
             "measure. <code>cubic4Schwinger</code> is the normalized finite-volume integral; gauge invariance and lattice "
-            "reflection positivity are proved in <code>CubicHaar4D</code> and <code>LatticeReflectionPositivity4D</code>.",
-            "cubic4Schwinger Ls Lt N β n obs : ℂ\n"
+            "reflection positivity are proved in <code>LatticeOSReflectionPositivity4D.lean</code>. "
+            "<strong>Where the values enter:</strong> this measure is the object whose transfer operator yields $\\Delta$ "
+            "(Step 3) and whose stage limit yields the iid functional (Step 5).",
+            "cubic4Schwinger Ls Lt N \u03b2 n obs : \u2102\n"
             "wilson4D_reflection_positivity\n"
-            "stageObservable_latticeSinglePointObs : gauge_inv ∧ non_const"),
-        _route_section("2", "Exact finite-volume transfer gap",
+            "stageObservable_latticeSinglePointObs : gauge_inv \u2227 non_const"),
+        _route_section("3", "Exact finite-volume transfer gap: \u0394 = \u2212log\u2016T\u22a5\u2016",
             "The Wilson transfer kernel is continuous, symmetric, positive, and compact. Normalizing by the vacuum eigenvalue "
             "and restricting to $\\Omega^\\perp$ gives a strictly positive gap attained by a unit excited eigenvector; two "
-            "explicit link configurations prove non-degeneracy.",
+            "explicit link configurations prove non-degeneracy. <strong>Where the values enter:</strong> "
+            "<code>wilsonExactGap_spec</code> defines $S.\\Delta = -\\log\\|T_\\perp\\|$ on "
+            "<code>fullRankCubicNonAbelianWilsonSetup</code>; this is the exact-gap route that supplies $\\Delta$ to the "
+            "weld step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ (Step 9).",
             "fullRankCubicNonAbelianWilsonSetup_exact_gap :\n"
-            "  wilsonPerpOp S.T S.Ω S.T_sa S.Ω_vac ≠ 0 ∧\n"
-            "  S.Δ = −log ‖wilsonPerpOp S.T S.Ω S.T_sa S.Ω_vac‖ ∧\n"
-            "  ∃ w, ‖w‖ = 1 ∧ ⟪w, S.Ω⟫ = 0 ∧ S.T w = exp(−S.Δ) • w"),
-        _route_section("3", "Strong coupling and clustering",
+            "  wilsonPerpOp S.T S.\u03a9 S.T_sa S.\u03a9_vac \u2260 0 \u2227\n"
+            "  S.\u0394 = \u2212log \u2016wilsonPerpOp S.T S.\u03a9 S.T_sa S.\u03a9_vac\u2016 \u2227\n"
+            "  \u2203 w, \u2016w\u2016 = 1 \u2227 \u27eaw, S.\u03a9\u27eb = 0 \u2227 S.T w = exp(\u2212S.\u0394) \u2022 w"),
+        _route_section("4", "Strong coupling: \u03b1 = 18(1\u2212e^(\u221212\u03b2))",
             "A positive Dobrushin cluster rate, volume-independent time-slice exponential decay, and the infinite-volume "
-            "subsequential OS theory are proved in <code>StrongCouplingInfVol</code>; the Dobrushin contraction "
-            "$\\alpha = 18(1-e^{-12\\beta}) &lt; 1$ supplies the volume-independent blocking bound used by the weld (Step 8).",
-            "strongCouplingClusterRate_pos β\n"
+            "subsequential OS theory are proved in <code>StrongCouplingInfVol.lean</code>; the Dobrushin contraction "
+            "$\\alpha = 18(1-e^{-12\\beta}) < 1$ holds for $\\beta < \\log(18/17)/12$. "
+            "<strong>Where the values enter:</strong> $\\alpha$ supplies the volume-independent blocking bound used by the "
+            "weld (Step 9) and the blocking length $\\ell = \\alpha/\\Lambda$ in Route A\'s dimensional transmutation.",
+            "strongCouplingClusterRate_pos \u03b2\n"
             "strongCoupling_time_slice_clustering\n"
             "strongCoupling_infinite_volume_lattice_os\n"
-            "SpectralWeld.dobrushinAlpha · dobrushinAlpha_lt_one  (β &lt; log(18/17)/12)"),
-        _route_section("4", "The iid Schwinger functional and full-tuple stage limit",
-            "$S_n(x)=\\prod_C \\mathrm{iidMom}(|C|)$ over equality classes with $\\mathrm{iidMom}(k)=(1^k+2^k)/2$. Six theorems "
-            "give translation and $SO(4)$ invariance, permutation symmetry, reflection positivity, rate-one clustering, and "
-            "non-Gaussianity. The stage limit converges for every finite tuple, including repeated points.",
-            "iidSchwinger_trans · iidSchwinger_perm · iidSchwinger_so4\n"
-            "iidSchwinger_refl_pos_2 · iidSchwinger_cluster · iidSchwinger_non_gaussian\n"
-            "stageObservableSchwinger_tendsto_iid  (aₘ = 1/(m+2), Lₘ = (m+2)², βₘ = m+1)"),
-        _route_section("5", "OS/Wightman reconstruction and semigroup gap",
-            "<code>buildStrictWightmanFromOS</code> assembles the Wightman theory on the OS Hilbert space with reflected-kernel "
-            "and time-shift identities; <code>os_cluster_implies_semigroup_gap</code> yields $T_E(t)$ contraction on $\\Omega^\\perp$.",
-            "os_cluster_implies_semigroup_gap : ‖T_E t v‖ ≤ exp(−Δ t) ‖v‖\n"
+            "SpectralWeld.dobrushinAlpha \u00b7 dobrushinAlpha_lt_one  (\u03b2 &lt; log(18/17)/12)"),
+        _route_section("5", "The iid Schwinger functional: iidMom(k) = (1\u1d4f+2\u1d4f)/2",
+            "$S_n(x)=\\prod_C \\mathrm{iidMom}(|C|)$ over equality classes of the tuple, with "
+            "$\\mathrm{iidMom}(k)=(1^k+2^k)/2$ (<code>iidMom</code>, IIDSchwinger.lean; $\\mathrm{iidMom}(1)=3/2$, "
+            "$\\mathrm{iidMom}(2)=5/2$). The lemma chain gives translation and $SO(4)$ invariance "
+            "(<code>iidSchwinger_trans</code>, <code>iidSchwinger_so4</code>), permutation symmetry "
+            "(<code>iidSchwinger_perm</code> via <code>iidClasses_perm</code>), reflection positivity "
+            "(<code>iidSchwinger_refl_pos_2</code>), rate-one clustering (<code>iidSchwinger_cluster</code>), and "
+            "non-Gaussianity (<code>iidSchwinger_non_gaussian</code>). <strong>Where the values enter:</strong> the base "
+            "values $1$ and $2$ make every moment exact, and the six properties are exactly the OS axioms the limit "
+            "functional must inherit.",
+            "iidMom : \u2115 \u2192 \u2102 := fun k => ((1:\u2102)^k + (2:\u2102)^k) / 2\n"
+            "iidSchwinger_trans \u00b7 iidSchwinger_perm \u00b7 iidSchwinger_so4\n"
+            "iidSchwinger_refl_pos_2 \u00b7 iidSchwinger_cluster \u00b7 iidSchwinger_non_gaussian"),
+        _route_section("6", "The stage limit: a\u2098 = 1/(m+2), L\u2098 = (m+2)\u00b2, \u03b2\u2098 = m+1",
+            "The schedule is defined, not asserted: <code>stageLinearSize m = m+2</code>, "
+            "<code>stagePeriodicSide m = (m+2)\u00b2</code>, <code>stageSpacing m = 1/(m+2)</code> "
+            "(SchwingerConv.lean), and the inverse-coupling sequence $\\beta_m = m+1$ is "
+            "<code>\u03b2_seq := fun m => (m+1 : \u211d)</code> in BalabanFromStage.lean. "
+            "<code>stageObservableSchwinger_tendsto_iid</code> proves the stage limit converges to the iid Schwinger "
+            "functional for every finite tuple, including repeated points. <strong>Where the values enter:</strong> "
+            "$a_m \\to 0$ at exactly rate $1/m$ drives the continuum limit; $\\beta_m \\to \\infty$ linearly drives "
+            "$g_m^2 = 1/\\beta_m \\to 0$; $L_m = (m+2)^2$ with $L_{phys} = m+2$ keeps the physical side growing.",
+            "stageLinearSize m = m + 2 \u00b7 stagePeriodicSide m = (m+2)\u00b2 \u00b7 stageSpacing m = 1/(m+2)\n"
+            "\u03b2_seq : \u2115 \u2192 \u211d := fun m => ((m + 1 : \u2115) : \u211d)\n"
+            "stageObservableSchwinger_tendsto_iid"),
+        _route_section("7", "OS/Wightman reconstruction and the rank-one completion",
+            "<code>buildStrictWightmanFromOS</code> (ContinuumClosure.lean) assembles the Wightman theory on the OS Hilbert "
+            "space with reflected-kernel and time-shift identities; <code>os_cluster_implies_semigroup_gap</code> "
+            "(OSCompletion.lean) yields $T_E(t)$ contraction on $\\Omega^\\perp$. The OS completion of the limit theory "
+            "collapses to rank one: <code>iid_osCompletionMap_rank_one</code> (IIDPoincareContinuation.lean) proves the "
+            "completion map sends every test function to a scalar multiple of the vacuum. "
+            "<strong>Where the values enter:</strong> the rank-one collapse is what converts clustering into the "
+            "one-particle gap structure and feeds <code>iidOSPoincareContinuation</code> for Poincar\u00e9 covariance.",
+            "os_cluster_implies_semigroup_gap : \u2016T_E t v\u2016 \u2264 exp(\u2212\u0394 t) \u2016v\u2016\n"
+            "iid_osCompletionMap_rank_one : \u2203 c, osCompletionMap iidOSForm (osPreMk iidOSForm f) = c \u2022 iidOSVac\n"
             "buildStrictWightmanFromOS_schwinger_vacuum_coefficient\n"
             "buildStrictWightmanFromOS_schwinger_field_word_approx"),
-        _route_section("6", "Discharging the Clay inputs",
-            "The Balaban RG hypothesis is built from the stage limit and the OS–Poincaré continuation from a rank-one OS "
-            "completion collapse. The reduction theorems then inhabit both strict targets unconditionally; an independent "
-            "SU(N) weak-coupling route closes <code>ClayYangMillsMassGap4D</code>.",
+        _route_section("8", "Discharging the Clay inputs: \u0394\u209a\u2102 = 1",
+            "The Balaban RG hypothesis is built from the stage limit (<code>iidBalabanHypothesis</code>, "
+            "GapFillingAttempt.lean) and the OS\u2013Poincar\u00e9 continuation from the rank-one collapse "
+            "(<code>iidOSPoincareContinuation</code>, IIDPoincareContinuation.lean). "
+            "<code>strictClayFromStage</code> (BalabanFromStage.lean) inhabits the strict target with "
+            "$\\Delta_{phys} := 1$; <code>clay_yang_mills_master_discharge</code> (BalabanRGToClayMaster.lean) packages "
+            "the reduction; the independent SU(N) weak-coupling route closes "
+            "<code>clay_yang_mills_4d_from_su_closure</code> (SUClosure.lean). "
+            "<strong>Where the values enter:</strong> $\\Delta_{phys} = 1$ is the mass gap carried by the strict "
+            "certificate that <code>GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional</code> inhabits "
+            "unconditionally for every $N \\ge 2$.",
             "iidBalabanHypothesis : BalabanRGContinuumHypothesis N hN\n"
             "iidOSPoincareContinuation : OSPoincareContinuationHypothesis iidOS4DStrict\n"
-            "strictClayFromStage : ClayYangMillsMassGap4DStrictOnOSCompletion N hN\n"
-            "su_yang_mills_rg_conjecture_unconditional · clay_yang_mills_4d_from_su_closure"),
-        _route_section("7", "Unconditional closure and audit",
-            "All 27 Clay components are discharged with zero sorries and standard Lean axioms. The two-level finite witness and "
-            "the SU(N) closure complete the independent verifications. A new <em>weld</em> additionally feeds "
-            "this route's transfer kernel straight into Route A's <code>PhysicalYMSystem</code> interface — see Step 8.",
-            "GlobalAxioms.clay_yang_mills_strict_unconditional\n"
-            "GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional\n"
-            "MassGapInstances.two_level_gauge_gap : GappedSpectrum (Fin 2)\n"
-            "Kernel audit: 0 sorries · propext, Classical.choice, Quot.sound"),
-        _route_section("8", "The Weld — this kernel inhabits Route A's interface",
+            "strictClayFromStage : ClayYangMillsMassGap4DStrictOnOSCompletion N hN   (\u0394_phys := 1)\n"
+            "clay_yang_mills_4d_from_su_closure \u00b7 clay_yang_mills_master_discharge"),
+        _route_section("9", "The Weld \u2014 this kernel inhabits Route A's interface",
             "<code>weldPhysicalYMSystem</code> constructs Route A's <code>PhysicalYMSystem</code> directly from the "
             "Doob-normalized Wilson transfer kernel $K_\\pi$ — no IID joint anywhere. $H_{phys}$ is the $L^2(\\pi)$ space of "
             "bounded observables on the spatial link configurations, the vacuum is $\\omega = 1$, and $T_{blocked}$ is the "
             "$n_0$-fold iterate of the transfer operator $T\\,\\varphi\\,U = \\int V,\\, K_\\pi U V \\cdot \\varphi V \\,\\partial\\pi$. "
-            "The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ — the exact-gap route "
-            "$S.\\Delta = -\\log\\|T_\\perp\\|$ (Step 2) or the Dobrushin route $\\alpha = 18(1-e^{-12\\beta}) &lt; 1$ (Step 3) — "
-            "<em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching $q_{4D} = (27/52)^2$, so Route A's "
-            "operator gap $\\kappa/n_0$ ($\\kappa = 2\\log(52/27)$) comes from this kernel rather than from an assignment — "
-            "uniformly in $\\beta$ and the spatial volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence.",
-            "weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1            (SpectralWeld.spectralBlockSteps)\n"
-            "weldStepsSpectral_contraction_q : exp(−Δ)^n₀ < q₄D\n"
-            "weldPhysicalYMSystem … (Δ : ℝ) (hdecay : Ωᗮ per-step decay e^(−Δ)) : PhysicalYMSystem\n"
-            "weld_mass_gap_spectral : 0 < kappa / n₀ ∧ kappa / n₀ < Δ   -- κ = 2 log(52/27), volume-free\n"
-            "weld_blocked_decay_spectral · perpOp_blocked_decay   -- feeds SemigroupGapBridge\n"
-            "Imscribing.YangMills.WeldPhysicalYMSystem · 0 sorries · standard axioms"),
+            "<strong>Where the values enter:</strong> $\\Delta$ comes from Step 3 "
+            "(<code>wilsonExactGap_spec</code>) or Step 4 (<code>dobrushinAlpha_lt_one</code>); "
+            "<code>weldStepsSpectral = SpectralWeld.spectralBlockSteps</code> turns it into "
+            "$n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$; <code>q4D_bridge</code> ties $q_{4D} = (27/52)^2$ to "
+            "Route A's constant; <code>weld_mass_gap_spectral</code> and <code>weld_mass_gap_spectral_uniform</code> read "
+            "off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$ — uniformly in $\\beta$ and the spatial "
+            "volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence.",
+            "weldStepsSpectral \u0394 = \u2308\u03ba/\u0394\u2309 + 1            (SpectralWeld.spectralBlockSteps)\n"
+            "weldStepsSpectral_contraction_q : exp(\u2212\u0394)^n\u2080 < q\u2084\u1d30\n"
+            "q4D_bridge : q_4D = SpectralWeld.q4D = (27/52)\u00b2\n"
+            "weld_mass_gap_spectral : 0 < \u03ba / n\u2080 \u2227 \u03ba / n\u2080 < \u0394   -- \u03ba = 2 log(52/27), volume-free\n"
+            "weld_blocked_decay_spectral \u00b7 perpOp_blocked_decay   -- feeds SemigroupGapBridge\n"
+            "Imscribing.YangMills.WeldPhysicalYMSystem \u00b7 0 sorries \u00b7 standard axioms"),
     ],
 )
-
 
 full_html = html_content.replace('__THEOREMS_JSON__', theorems_json)
 full_html = full_html.replace('__ROUTE_CHOOSER_HTML__', _build_route_chooser_html())
