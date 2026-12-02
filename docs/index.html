@@ -21,13 +21,13 @@
       ]
     });"></script>
 
-  <!-- Mermaid.js -->
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>mermaid.initialize({
-    startOnLoad: true,
-    theme: 'dark',
-    flowchart: { curve: 'step', nodeSpacing: 55, rankSpacing: 60, padding: 10 }
-  });</script>
+  <!-- Mermaid.js (v11 ESM + ELK orthogonal layout) -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs';
+    await mermaid.registerLayoutLoaders(elkLayouts);
+    mermaid.initialize({{ startOnLoad: true, theme: 'dark' }});
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -869,41 +869,43 @@ exact le_of_tendsto_of_tendsto h_lhs_tend h_rhs_tend h_ineq</code></pre>
 
       <div class="p-4 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800 glow overflow-x-auto flex justify-center">
         <pre class="mermaid text-center w-full flex justify-center">
-flowchart TD
-  subgraph LATTICE["Lattice Foundation (CubicHaar4D · LatticeOSRP4D · CanonicalFVBorchers4D)"]
-    L1["cubicTorus4 + sunHaar<br/>cubic4Schwinger"] --> L2["wilson4D_reflection_positivity"]
-    L1 --> L3["latticeBorchersForm<br/>canonical_schwinger_clm_subseq"]
+---
+config:
+  layout: elk
+---
+flowchart TB
+ subgraph ROUTE_A["Route A · Algebraic Re-entrant Trilattice"]
+    direction TB
+        A2["G6: trace 40 · det 5184<br>FaceIdx 24 · EdgeIdx 32"]
+        A1["gSIC → phiD = 1/7<br>Tlocal_spectrum_action = 1/4"]
+        A3["d4 split: scalar 2 · traceless 27/26<br>assigned eigenvalues λ₀ = 1/256 · λ₁ = 729/692224"]
+        A4["q₄D = (27/52)² = 729/2704<br>mass_coeff = 2 log(52/27)"]
+        A5["physical_spectral_gap = κ/ℓ · ℓ = α/Λ<br>ym_mass_gap_exists → canonicalCertificate"]
   end
-
-  subgraph THREAD_A["Thread A · Unconditional Strict OS"]
-    A1["R1–R4 + SchwingerConv<br/>⇒ LatticeSinglePointObs"] --> A2["stageObservableSchwinger_tendsto_iid<br/>(a_m=1/(m+2), L_m=(m+2)²)"]
-    A2 --> A3["iidSchwinger ⇒ iidOS4DStrict<br/>: OsterwalderSchrader4DStrict 1"]
-    A3 --> A4["iidBalabanHypothesis<br/>: BalabanRGContinuumHypothesis"]
-    A3 --> A5["iid_osCompletionMap_rank_one<br/>⇒ OSPoincareContinuationHypothesis"]
-    A4 --> A6["buildStrictWightmanFromOS<br/>⇒ ClayYangMillsMassGap4DStrictOnOSCompletion"]
-    A5 --> A6
+ subgraph ROUTE_B["Route B · Constructive Wilson"]
+    direction TB
+        B2["stage schedule aₘ = 1/(m+2), Lₘ = (m+2)², βₘ = m+1<br>stageObservableSchwinger_tendsto_iid"]
+        B1["exact transfer gap Δ = −log‖T⊥‖<br>or Dobrushin α = 18(1−e^(−12β)) &lt; 1"]
+        B3["iidSchwinger → iidOS4DStrict<br>iid_osCompletionMap_rank_one"]
+        B4["iidBalabanHypothesis + iidOSPoincareContinuation<br>→ strictClayFromStage · Δ_phys = 1"]
   end
-
-  subgraph THREAD_B["Thread B · Unconditional SU(N)"]
-    B1["fullRankCubicNonAbelianWilsonSetup_exact_gap<br/>⇒ fullRankCubic_gap_upper_bound"] --> B2["su_yang_mills_rg_conjecture_unconditional<br/>: SUYangMillsRGConjecture N hN"]
-    B2 --> B3["clay_yang_mills_from_rg_estimates<br/>⇒ ClayYangMillsMassGap4D N hN"]
+ subgraph WELD["The Weld · WeldPhysicalYMSystem"]
+    direction TB
+        W2["weld_mass_gap_spectral<br>0 &lt; κ/n₀ &lt; Δ · q4D_bridge: q₄D = (27/52)²"]
+        W1["Doob-normalized Wilson transfer kernel<br>weldStepsSpectral: n₀ = ⌈κ/Δ⌉ + 1"]
   end
-
-  subgraph THREAD_C["Thread C · Unconditional Schwartz"]
-    C1["BalabanWeakCouplingCore (inhabited)<br/>⇒ ConcreteBalabanTarget"] --> C3["BalabanRGMaster unconditional closure<br/>⇒ ClaySpec.WightmanQFT4D"]
-    C2["OSAnalyticCore (inhabited)<br/>⇒ os_continuation_master_discharge"] --> C3
-  end
-
-  subgraph WELD["The Weld · Wilson kernel ⇒ Route A interface (WeldPhysicalYMSystem)"]
-    W1["Doob-normalized Wilson transfer kernel<br/>volume-independent lattice spectral gap Δ (exact-gap or Dobrushin route)"] --> W2["weldPhysicalYMSystem<br/>: PhysicalYMSystem · H_phys = L²(SpatConfig) · T = T^[n₀]"]
-    W2 --> W3["weld_mass_gap_spectral<br/>0 < κ/n₀ < Δ · κ = 2 log(52/27) · n₀ = ⌈κ/Δ⌉ + 1"]
-  end
-
-  L2 --> A1
-  L2 --> B1
-  L3 --> C1
-  C1 --> C2
-  B1 --> W1
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+    A4 --> A5
+    B1 --> B2 & W1
+    B2 --> B3
+    B3 --> B4
+    W1 --> W2
+    LATTICE["Lattice Foundation · cubic4Schwinger + sunHaar<br>wilson4D_reflection_positivity<br>(CubicHaar4D · LatticeOSReflectionPositivity4D)"] --> A1 & B1
+    W2 -- inhabits Route A's PhysicalYMSystem --> A5
+    A5 --> TARGET["Clay Certificate · mass_gap &gt; 0 ∧ contraction_ratio &lt; 1<br>ClayYangMillsMassGap4DStrictOnOSCompletion<br>ClayYangMillsMassGap4D · ClaySpec.WightmanQFT4D"]
+    B4 --> TARGET
         </pre>
       </div>
     </div>
