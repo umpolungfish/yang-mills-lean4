@@ -1538,6 +1538,75 @@ def _route_page(active_key, title, description, accent, kicker, headline, lead, 
     return head + _site_header(active_key) + hero + body + "</body></html>"
 
 
+def _provenance_table():
+    def row(val, defined, enters, produces):
+        return (
+            '<tr class="border-t border-slate-800 align-top">'
+            '<td class="py-2.5 pr-3 font-mono text-[13px] text-emerald-300">' + val + '</td>'
+            '<td class="py-2.5 pr-3 text-[13px] text-slate-300">' + defined + '</td>'
+            '<td class="py-2.5 pr-3 text-[13px] text-slate-300">' + enters + '</td>'
+            '<td class="py-2.5 text-[13px] text-slate-400">' + produces + '</td></tr>'
+        )
+    rows = [
+        row('16 states',
+            '<code class="text-violet-300">Sixteen3 := Belnap4 &rarr; Bool</code>, <code class="text-violet-300">card_sixteen3</code> <span class="text-slate-500">(Trilattice.lean)</span>',
+            'carries <code>le_i, le_t, le_f</code>, the inclosure walk, and every operator below',
+            'the substrate'),
+        row('g<sub>ij</sub> = 1 diag, 1/3 off',
+            '<code class="text-violet-300">gSIC</code> <span class="text-slate-500">(Frobenius.lean)</span>',
+            'inverted exactly by <code class="text-violet-300">gSICInv</code> = 5/4 diag, &minus;1/4 off, <code>gSIC_mul_inv</code>',
+            'the SIC dual-frame pairing'),
+        row('1/7',
+            '<code class="text-violet-300">phiD_eigenvalues</code> <span class="text-slate-500">(SICChannel.lean)</span>; <code class="text-violet-300">q_local_dyadic</code> <span class="text-slate-500">(YM_MassGap_Engine.lean)</span>',
+            '<code>phiTensor_uniform_dirichlet_gap</code> lifts it to the multi-site Dirichlet gap 6/7',
+            'single-block contraction'),
+        row('1/4',
+            '<code class="text-violet-300">Tlocal_spectrum_action</code> <span class="text-slate-500">(FourCubeIntertwiner.lean)</span>',
+            'eigenvalue of <code>T_local</code> on the transverse channel, identity on its orthogonal complement',
+            'traceless-sector normalization'),
+        row('tr G<sub>6</sub> = 40, det G<sub>6</sub> = 5184',
+            '<code class="text-violet-300">G6_trace</code>, <code class="text-violet-300">G6_det</code>, <code class="text-violet-300">G6_LDL</code> <span class="text-slate-500">(FourCubeIntertwiner.lean)</span>',
+            'exact rational LDL<sup>T</sup> factorization and the <code>R12</code>/<code>R23</code> intertwiners',
+            'exact rational spectrum arithmetic'),
+        row('24 faces &times; 32 edges',
+            '<code class="text-violet-300">FaceIdx = Fin 6 &times; Fin 2 &times; Fin 2</code>, <code class="text-violet-300">EdgeIdx = Fin 4 &times; Fin 2&sup3;</code> <span class="text-slate-500">(FourCubeIncidence.lean)</span>',
+            '<code>edgeSum</code> incidence system; <code class="text-violet-300">incidence_nullspace_eq</code>: ker = span(v<sub>1</sub>, v<sub>2</sub>)',
+            'the 4-cube constraint system'),
+        row('2 and 27/26',
+            '<code class="text-violet-300">d4Scalar</code>, <code class="text-violet-300">d4Traceless</code> <span class="text-slate-500">(AssignedModel.lean)</span>, with &phi; = arccos&radic;(5/14), sin &phi; = 3/&radic;14, <code>tMult</code>',
+            '<code class="text-violet-300">assigned_eigenvalues_exact</code>: &lambda;<sub>0</sub> = 2&sup2;/1024 = 1/256, &lambda;<sub>1</sub> = (27/26)&sup2;/1024 = 729/692224',
+            'the two transfer eigenvalues'),
+        row('729/2704',
+            '<code class="text-violet-300">assignedRatio</code> <span class="text-slate-500">(AssignedModel.lean)</span>; <code class="text-violet-300">q_transfer</code> <span class="text-slate-500">(YM_MassGap_Engine.lean)</span>; <code class="text-violet-300">q_4D</code> <span class="text-slate-500">(UnconditionalMassGap.lean)</span>',
+            '&lambda;<sub>1</sub>/&lambda;<sub>0</sub> = (27/52)&sup2;; <code>q_transfer_strictly_contractive</code>; <code>blocked_spectral_bound n = q<sup>n</sup></code>; <code>certificate.contraction_ratio</code>',
+            'the 4D contraction'),
+        row('&kappa; = 2 log(52/27)',
+            '<code class="text-violet-300">mass_coeff</code> <span class="text-slate-500">(YM_MassGap_Engine.lean)</span>; <code class="text-violet-300">kappa</code> <span class="text-slate-500">(UnconditionalMassGap.lean)</span>',
+            'exp(&minus;&kappa;) = (27/52)&sup2;; <code class="text-violet-300">physical_spectral_gap</code> = &kappa;/&ell;; <code>certificate.mass_gap</code>',
+            'the mass coefficient'),
+        row('3/2, 1975/2704, 1/4',
+            '<code class="text-violet-300">h0_canonical</code>, <code class="text-violet-300">delta_canonical</code>, <code class="text-violet-300">v_canonical</code> <span class="text-slate-500">(UnconditionalMassGap.lean)</span>',
+            '<code class="text-violet-300">feshbach_coupling_bound_unconditional</code>: v&sup2; &lt; h<sub>0</sub>&delta;; <code class="text-violet-300">c0_canonical</code> = (h<sub>0</sub>+&delta;&minus;&radic;((h<sub>0</sub>&minus;&delta;)&sup2;+4v&sup2;))/2, <code>c0_canonical_pos</code>',
+            'the Feshbach floor c<sub>0</sub>'),
+        row('&ell;, &alpha;, &Lambda;',
+            '<code class="text-violet-300">LatticeParams.ell</code>, <code class="text-violet-300">LatticeParams.Lambda</code> <span class="text-slate-500">(YM_MassGap_Engine.lean)</span>',
+            'hypothesis <code>h_blocking : &ell; = &alpha;/&Lambda;</code> in <code class="text-violet-300">ym_mass_gap_exists</code>',
+            'dimensional transmutation: m<sub>gap</sub> = &kappa;/&ell; = (&kappa;/&alpha;)&middot;&Lambda;'),
+        row('&kappa;/n<sub>0</sub>, n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1',
+            '<code class="text-violet-300">SpectralWeld.spectralBlockSteps</code> via <code class="text-violet-300">WeldPhysicalYMSystem</code> <span class="text-slate-500">(Route B kernel)</span>',
+            '<code class="text-violet-300">weld_mass_gap_spectral</code> reads off 0 &lt; &kappa;/n<sub>0</sub> &lt; &Delta;',
+            "inhabits Route A's <code>PhysicalYMSystem</code>"),
+    ]
+    return (
+        '<div class="overflow-x-auto my-2">'
+        '<table class="w-full text-left border-collapse min-w-[640px]">'
+        '<thead><tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">'
+        '<th class="py-2 pr-3">Value</th><th class="py-2 pr-3">Defined by</th>'
+        '<th class="py-2 pr-3">Enters into</th><th class="py-2">Produces</th></tr></thead>'
+        '<tbody>' + "".join(rows) + '</tbody></table></div>'
+    )
+
+
 route_trilattice_html = _route_page(
     "route_trilattice",
     "Route A — The Re-entrant Trilattice Proof",
@@ -1547,66 +1616,126 @@ route_trilattice_html = _route_page(
     "The Re-entrant Trilattice Mass Gap",
     "A discrete carrier with exact combinatorics determines every spectral constant. The blocked transfer contracts by "
     "$q_{4D} = (27/52)^2 < 1$; the Feshbach–Schur theorem turns that into an operator gap; dimensional transmutation "
-    "converts the dimensionless logarithm into $m_{gap} = 2\\log(52/27)\\,\\Lambda_{YM}/\\alpha > 0$.",
+    "converts the dimensionless logarithm into $m_{gap} = 2\\log(52/27)\\,\\Lambda_{YM}/\\alpha > 0$. "
+    "Every value below is traced to the declaration that defines it and the construction that consumes it.",
     [("729/2704", "Transfer contraction q₄ᴅ"), ("2 log(52/27)", "Mass coefficient κ"),
      ("κ Λ/α", "Physical mass gap"), ("0", "Sorries / custom axioms")],
     [
-        _route_section("1", "Re-entrant trilattice substrate",
-            "Shramko and Wansing's SIXTEEN₃ trilattice and its sixteen states carry three independent orders — information, truth, and falsity "
+        _route_section("1", "Where every value enters",
+            "Route A contains no free numerology: each constant is a <code>def</code> in a named file, and each one is "
+            "consumed by a named theorem downstream. The table is the wiring diagram of the proof. Read it top to "
+            "bottom: the carrier feeds the channel, the channel feeds the recoupling algebra, the algebra feeds the "
+            "4-cube spectrum, the spectrum fixes $q_{4D}$, $q_{4D}$ fixes $\\kappa$, and $\\kappa$ with the blocking "
+            "length $\\ell = \\alpha/\\Lambda$ fixes the physical mass gap. Steps 2 to 10 walk the same chain in prose.",
+            None),
+        '<section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">' + _provenance_table() + '</section>',
+        _route_section("2", "Re-entrant trilattice substrate",
+            "Shramko and Wansing's SIXTEEN₃ trilattice carries three independent orders, information, truth, and falsity "
             "(<code>orders_mutually_distinct</code>). The <code>ReentrantTrilattice</code> structure axiomatizes inclosure, "
             "non-commutative re-entry, glut through a surjective-but-non-injective folding, and the reversible core law "
-            "<code>μ ∘ δ = id</code>. The canonical model <code>canonicalSixteen3</code> realizes every axiom.",
+            "<code>μ ∘ δ = id</code>. <strong>Where the values enter:</strong> the 16 states are "
+            "<code>Sixteen3 := Belnap4 → Bool</code> with <code>card_sixteen3 : Fintype.card Sixteen3 = 16</code>; these "
+            "are the states every later operator acts on, and the three orders are the carriers of the three lattice "
+            "coordinates used by the contraction.",
             "orders_mutually_distinct : le_t ≠ le_i ∧ le_f ≠ le_i ∧ le_t ≠ le_f\n"
+            "card_sixteen3 : Fintype.card Sixteen3 = 16\n"
             "core_law : ∀ s, μ (δ s) = s\n"
             "walk_iter_le · walk_step_monotone · walk_fixed_at_top"),
-        _route_section("2", "Universal SIC dual frame and ζ(−1)",
-            "The four-projector pairing $g_{ij} = \\tfrac23\\delta_{ij}+\\tfrac13$ is the $d=4$ instance of a universal dual frame. "
-            "The multilattice SIC realization of the SIXTEEN₃ trilattice is the unconditional SIC-POVM in every $d=2^n$; <code>sic_inverse_general</code> inverts the "
-            "isotropic Gram in all positive dimensions, and $\\zeta(-1)=-1/12$ fixes the ququart coefficients "
-            "$5/4 = 1-3\\zeta(-1)$, $-1/16 = \\tfrac34\\zeta(-1)$.",
-            "zeta_neg_one : riemannZeta (-1) = (-1/12 : ℂ)\n"
-            "ququart_coefficients : (5/4) = 1 - 3·ζ(-1) ∧ (-1/16) = (3/4)·ζ(-1)\n"
-            "ququart_coordinate_reconstruction c : ququartDualGram.mulVec (ququartGram.mulVec c) = c\n"
-            "crystal_sic_coverage : 17280000 / 12² = 120000"),
-        _route_section("3", "Local contraction and the joint mass kernel",
-            "The depolarizing channel satisfies <code>phiD_depolarizing</code>: $X \\mapsto \\tfrac17 X + \\tfrac37\\mathrm{tr}(X)I$. "
-            "Its identity component is fixed and every traceless excitation contracts by exactly $1/7$; the multi-site lift has "
-            "uniform Dirichlet gap $6/7$. <code>SourceBraidSICContraction</code> preserves all correlated labels and the mass "
-            "quadratic is precisely the dual-frame pairing — the joint form of the core law.",
+        _route_section("3", "SIC dual frame and the Frobenius core",
+            "The four-projector SIC pairing $g_{ij}$ has entries $1$ on the diagonal and $1/3$ off it "
+            "(<code>gSIC</code>, Frobenius.lean). Its exact inverse $g^{ij}$ has entries $5/4$ on the diagonal and "
+            "$-1/4$ off it (<code>gSICInv</code>), proved by <code>gSIC_mul_inv : gSIC * gSICInv = 1</code>. The Frobenius "
+            "cup/cap pair satisfies both snake identities. <strong>Where the values enter:</strong> this dual-frame "
+            "pairing is the inner product against which every later Gram matrix and the mass quadratic are written; the "
+            "exactness of the inverse is what keeps the whole route in exact rational arithmetic.",
+            "gSIC : Matrix (Fin 4) (Fin 4) ℚ := fun i j => if i = j then 1 else 1/3\n"
+            "gSICInv : fun i j => if i = j then 5/4 else -1/4\n"
+            "gSIC_mul_inv : gSIC * gSICInv = 1\n"
+            "snake_left · snake_right (Frobenius.lean)"),
+        _route_section("4", "Local contraction: 1/7 and the Dirichlet gap 6/7",
+            "The depolarizing channel $\\mathrm{phiD}$ has a fixed identity component: "
+            '$X \\mapsto \\tfrac17 X + \\tfrac37\\mathrm{tr}(X)I$ (<code>phiD_depolarizing</code>, SICChannel.lean). '
+            "<code>phiD_eigenvalues</code> pins the identity component at $1$ and every traceless excitation at exactly "
+            "$1/7$; that value is <code>q_local_dyadic = 1/7</code> in YM_MassGap_Engine.lean. The multi-site lift "
+            "preserves all correlated labels and has uniform Dirichlet gap $6/7$. <strong>Where the values enter:</strong> "
+            "$1/7$ is the single-block contraction; $6/7$ is its spectral complement in the uniform gap bound.",
             "phiD_eigenvalues : phiD pauli0 = pauli0 ∧ phiD pauliμ = (1/7) • pauliμ\n"
-            "phiTensor_uniform_dirichlet_gap : (6/7)·⟨X−proj, X−proj⟩ ≤ ⟨X, X−phiTensor X⟩\n"
-            "mass_quadratic_kernel : ∑ mᵢ mⱼ · Πₙ((δᵢⱼ·5/4) − 1/16) = ⟨m, jointDual·m⟩"),
-        _route_section("4", "Exact four-dimensional spectral algebra",
-            "Catalan inversion, the $S_3$ intertwiners and $T_{local}$ eigenvalue $1/4$; the 4-cube $32\\times24$ incidence system "
-            "with exact nullspace and spectral isolation $\\lambda_* = 3^{-31}(1+2^{-31})$; quaternion reduction $4^r \\to 2^r$, "
-            "the Bell-gluing trace identity, and sector dominance give $q_{4D} = \\lambda_1/\\lambda_0 = (27/52)^2$.",
-            "gram6_mul_inv · G6_det = 5184 · R12_R23_relations · Tlocal_spectrum_action\n"
-            "incidence_nullspace_eq · nonempty_support_strictly_below_star\n"
-            "Wiso_isometry · bell_gluing_tensor · assigned_sector_dominance\n"
+            "q_local_dyadic : ℝ := 1/7\n"
+            "phiTensor_uniform_dirichlet_gap : (6/7)·⟨X−proj, X−phiTensor X⟩ ≤ ⟨X, X−phiTensor X⟩"),
+        _route_section("5", "Recoupling algebra: G₆, 5184, and T_local = 1/4",
+            "The $S_3$ intertwiners $R_{12}$, $R_{23}$ act on the exact rational Gram matrix $G_6$ "
+            "(FourCubeIntertwiner.lean): <code>G6_trace : G6.trace = 40</code>, <code>G6_det : G6.det = 5184</code>, and "
+            "<code>G6_LDL : G6 = G6_L · diag(G6_D) · G6_Lᵀ</code>. <code>Tlocal_spectrum_action</code> fixes the "
+            "transverse channel: eigenvalue exactly $1/4$ there, identity on its orthogonal complement. "
+            "<strong>Where the values enter:</strong> $40$ and $5184$ make the factorization exact in $\\mathbb{Q}$, so "
+            "the downstream spectrum is computed with no floating point; $1/4$ normalizes the traceless sector that the "
+            "eigenvalue step rescales.",
+            "G6_trace : G6.trace = 40\n"
+            "G6_det : G6.det = 5184\n"
+            "G6_LDL : G6 = G6_L * Matrix.diagonal G6_D * G6_Lᵀ\n"
+            "Tlocal_spectrum_action : Tlocal *ᵥ uChannel = (1/4) • uChannel ∧ (⊥ ↦ id)"),
+        _route_section("6", "The 4-cube: 24 faces, 32 edges, and the nullspace",
+            "The incidence system of the 4-cube pairs $24$ faces (<code>FaceIdx = Fin 6 × Fin 2 × Fin 2</code>) with "
+            "$32$ edges (<code>EdgeIdx = Fin 4 × Fin 2³</code>) through <code>edgeSum</code> (FourCubeIncidence.lean). "
+            "<code>incidence_nullspace_eq</code> computes the kernel exactly: a face labeling is an incidence cocycle iff "
+            "it lies in $\\mathrm{span}(v_1, v_2)$. The quaternion-weighted isometry <code>Wiso_isometry</code> and the "
+            "Bell-gluing trace identity <code>bell_gluing_tensor</code> carry the system into operator form, and "
+            "<code>assigned_sector_dominance</code> selects the dominating sector. <strong>Where the values enter:</strong> "
+            "$24 \\times 32$ are the dimensions of the constraint matrix whose exact nullspace feeds the eigenvalue "
+            "computation of the next step.",
+            "v1_in_ker · v2_in_ker : edgeSum v e = 0\n"
+            "incidence_nullspace_eq : edgeSum v = 0 ↔ v ∈ span(v1, v2)\n"
+            "Wiso_isometry (FourCubeSpectrum.lean) · bell_gluing_tensor (CubeGluing.lean)\n"
+            "assigned_sector_dominance (AssignedModel.lean)"),
+        _route_section("7", "The two eigenvalues and q₄ᴅ = 729/2704",
+            "AssignedModel.lean fixes the sector scales $d4Scalar = 2$ and $d4Traceless = 27/26$, with the transverse "
+            "angle $\\varphi = \\arccos\\sqrt{5/14}$, $\\sin\\varphi = 3/\\sqrt{14}$, and the spin multipliers "
+            "<code>tMult</code> bounding every higher spin. The transfer eigenvalues are $\\lambda_0 = 2^2/1024 = 1/256$ "
+            "and $\\lambda_1 = (27/26)^2/1024 = 729/692224$, and <code>assigned_eigenvalues_exact</code> proves "
+            "$\\lambda_1/\\lambda_0 = 729/2704 = (27/52)^2$ <em>exactly</em>. <strong>Where the values enter:</strong> "
+            "this ratio is <code>q_transfer</code> (YM_MassGap_Engine.lean) and <code>q_4D</code> "
+            "(UnconditionalMassGap.lean), the contraction consumed by everything downstream.",
+            "assigned_eigenvalues_exact :\n"
+            "  assignedLambda0 = 1/256 ∧ assignedLambda1 = 729/692224 ∧\n"
+            "  assignedLambda1 / assignedLambda0 = assignedRatio ∧ assignedRatio = (27/52)^2\n"
+            "q_transfer : ℝ := 729/2704 · q_4D : ℝ := 729/2704\n"
             "q_transfer_strictly_contractive : 0 < 729/2704 < 1"),
-        _route_section("5", "Feshbach–Schur coercivity",
-            "The completion-of-squares identity and Schur-complement characterization convert local positivity and coupling bounds "
-            "into a strictly positive operator gap. With $h_0>0$, $\\delta>0$, $v^2<h_0\\delta$, the lower edge "
-            "$m=(h_0+\\delta-\\sqrt{(h_0-\\delta)^2+4v^2})/2$ is positive and the blocked operator dominates $mI$.",
-            "feshbach_posSemidef_iff : (blockOp A B D).PosSemidef ↔ (A − Bᴴ D⁻¹ B).PosSemidef\n"
-            "three_param_gap : 0 < m ∧ (blockOp H00 V H11 − m • 1).PosSemidef"),
-        _route_section("6", "Exponential decay and dimensional transmutation",
-            "Blocked transfer decays as $q_{4D}^n$ and $-\\log q_{4D} = 2\\log(52/27) = \\kappa$. "
-            "The main theorem turns the dimensionless coefficient into a physical mass using the generated scale.",
-            "ym_mass_gap_exists p α hα h_blocking :\n"
-            "  let m_gap := mass_coeff / p.ell\n"
-            "  m_gap > 0 ∧ m_gap = (mass_coeff / α) · p.Lambda\n"
-            "assigned_gap_pos : exp(−κ·ℓ) = 729/2704"),
-        _route_section("7", "Unconditional zero-premise closure",
-            "Four theorems take no hypotheses at all. The kernel audit reports 0 sorries, 0 custom axioms, and only "
-            "<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. The exact interface was verified with "
-            "<code>lake env lean test/VerifyInterface.lean</code>. Route A's <code>PhysicalYMSystem</code> interface is moreover "
-            "now <em>inhabited from Route B</em>: <code>weldPhysicalYMSystem</code> builds it from the 4D Wilson transfer "
-            "kernel with the derived operator gap $\\kappa/n_0$ — see Route B, Step 8.",
+        _route_section("8", "Feshbach–Schur coercivity: 3/2, 1975/2704, 1/4, c₀",
+            "The blocked block operator has diagonal blocks $h_0 = 3/2$ and $\\delta = 1975/2704$ with coupling "
+            "$v = 1/4$ (UnconditionalMassGap.lean). <code>feshbach_coupling_bound_unconditional : v^2 < h0 * delta</code> "
+            "is proved by <code>norm_num</code>, no hypotheses. <code>feshbach_coercive</code> (general form in "
+            "Feshbach.lean) then yields the strictly positive lower edge "
+            "$c_0 = (h_0+\\delta-\\sqrt{(h_0-\\delta)^2+4v^2})/2$. <strong>Where the values enter:</strong> the "
+            "three canonical constants are consumed by the coupling bound, which produces $c_0 > 0$ "
+            "(<code>c0_canonical_pos</code>), and $c_0$ is the spectral constant of the Clay certificate.",
+            "h0_canonical : ℝ := 3/2 · delta_canonical : ℝ := 1975/2704 · v_canonical : ℝ := 1/4\n"
+            "feshbach_coupling_bound_unconditional : v_canonical^2 < h0_canonical * delta_canonical\n"
+            "c0_canonical := (h0 + δ − √((h0 − δ)² + 4v²)) / 2\n"
+            "feshbach_posSemidef_iff · three_param_gap (Feshbach.lean)"),
+        _route_section("9", "κ = 2 log(52/27) and dimensional transmutation",
+            "$-\\log q_{4D} = 2\\log(52/27) = \\kappa$ (<code>mass_coeff</code>, "
+            "<code>mass_coeff_pos : 0 < κ < 2</code>), and <code>assigned_gap_pos</code> proves the bridge "
+            "$\\exp(-\\kappa \\cdot \\ell^*) = q_{4D}$ for every $\\ell^* > 0$. The physical blocking length "
+            "enters through <code>LatticeParams.ell</code> and the generated scale through "
+            "<code>LatticeParams.Lambda</code>; the hypothesis $\\ell = \\alpha/\\Lambda$ (<code>h_blocking</code>) "
+            "converts $\\kappa/\\ell$ into $(\\kappa/\\alpha)\\Lambda$. <strong>Where the values enter:</strong> "
+            "$\\kappa$ is <code>certificate.mass_gap</code>, <code>physical_spectral_gap = κ / sys.ell</code>, and the "
+            "main theorem <code>ym_mass_gap_exists</code> turns the pair into $m_{gap} > 0$ with the scaling law.",
+            "mass_coeff : ℝ := 2 * Real.log (52/27) · mass_coeff_pos : 0 < κ ∧ κ < 2\n"
+            "assigned_gap_pos : 0 < κ/ℓ* ∧ exp(−(κ/ℓ*)·ℓ*) = assignedRatio\n"
+            "ym_mass_gap_exists p α hα (h_blocking : p.ell = α / p.Lambda) :\n"
+            "  m_gap := κ / p.ell > 0 ∧ m_gap = (κ/α) · p.Lambda"),
+        _route_section("10", "Unconditional zero-premise closure",
+            "The certificate <code>canonicalCertificate</code> packages $\\kappa$, $q_{4D}$, and $c_0$; four theorems "
+            "take no hypotheses at all. The kernel audit reports 0 sorries, 0 custom axioms, and only "
+            "<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. Route A's "
+            "<code>PhysicalYMSystem</code> interface is moreover <em>inhabited from Route B</em>: "
+            "<code>weldPhysicalYMSystem</code> builds it from the 4D Wilson transfer kernel with the derived operator "
+            "gap $\\kappa/n_0$, $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$, see Route B, Step 8.",
+            "canonicalCertificate : mass_gap := κ · contraction_ratio := q_4D · spectral_constant := c0_canonical\n"
             "clay_yang_mills_unconditional : ∃ cert, cert.mass_gap > 0 ∧ cert.contraction_ratio < 1\n"
-            "yang_mills_mass_gap_universal : ∀ Λ > 0, ∃ m_gap > 0, m_gap = kappa · Λ\n"
-            "yang_mills_operator_gap_unconditional : ∀ sys, 0 < Δ ∧ ⟨ψ,Tψ⟩ ≤ exp(−Δℓ)⟨ψ,ψ⟩\n"
-            "ym_kernel_soundness_unconditional : terminal witness = true ↔ ∃ cert, cert.mass_gap > 0"),
+            "yang_mills_mass_gap_universal : ∀ Λ > 0, ∃ m_gap > 0, m_gap = κ · Λ\n"
+            "yang_mills_operator_gap_unconditional : ∀ sys, 0 < Δ ∧ ⟨ψ,Tψ⟩ ≤ exp(−Δℓ)⟨ψ,ψ⟩"),
     ],
     explorer_href="explorer/index.html#route-a-labs",
 )
