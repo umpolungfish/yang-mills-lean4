@@ -1,4 +1,4 @@
-# Statement decomposition — Finite Gauge-System Witness
+# Statement decomposition: Finite Gauge-System Witness
 
 Auditable decomposition of `MassGapInstances.two_level_gauge_gap` into its
 atomic claims. Every component is a proved theorem in
@@ -21,7 +21,7 @@ its Wilson stage limit and principal declarations are audited in
    non-vacuous CCR       H = 1 − Q.S           derivable from gap
 ```
 
-## §0 — The headline statement
+## §0: The headline statement
 
 ```lean
 theorem two_level_gauge_gap :
@@ -33,24 +33,24 @@ theorem two_level_gauge_gap :
 - **Meaning**: the gap is carried by a concrete lattice gauge system with
   nonzero commutator; the type mentions `LatticeQGS` through `G.Q`.
 
-## §1 — Decomposition of `GappedGaugeSystem κ n`
+## §1: Decomposition of `GappedGaugeSystem κ n`
 
 `GappedGaugeSystem κ n` carries nine fields:
-1. `Q : LatticeQGS κ (Matrix (Fin n) (Fin n) ℂ)` — the underlying gauge system.
-2. `H : Matrix (Fin n) (Fin n) ℂ` — the Hamiltonian, **defined from Q** by
-3. `H_def : H = 1 - Q.S` — the key field: H is not free, it is `1 - S`.
-4. `ground : Fin n → ℂ` — ground state vector (`![1, 0]`).
+1. `Q : LatticeQGS κ (Matrix (Fin n) (Fin n) ℂ)`: the underlying gauge system.
+2. `H : Matrix (Fin n) (Fin n) ℂ`: the Hamiltonian, **defined from Q** by
+3. `H_def : H = 1 - Q.S`, the key field: H is not free, it is `1 - S`.
+4. `ground : Fin n → ℂ`: ground state vector (`![1, 0]`).
 5. `ground_ne : ground ≠ 0`.
-6. `ground_eig : H.mulVec ground = 0` — genuine eigenvector.
-7. `Δ : ℝ` with `Δ_pos : 0 < Δ` — `Δ = 2`.
-8. `gap` — every eigenvector orthogonal to `ground` has eigenvalue with
+6. `ground_eig : H.mulVec ground = 0`: a genuine eigenvector.
+7. `Δ : ℝ` with `Δ_pos : 0 < Δ`: `Δ = 2`.
+8. `gap`: every eigenvector orthogonal to `ground` has eigenvalue with
    `l.im = 0 ∧ Δ ≤ l.re` (the matrix analogue of `spec(H) ∩ (0,Δ) = ∅`).
 
 `GappedSpectrum (Fin 2)` is the abstract spectral shape used by
 `semigroup_bound` and `clustering_from_gap`.
 Audit: each field is checked by the kernel; no field is an axiom.
 
-## §2 — Component (A): the gauge system is non-vacuous
+## §2: Component (A): the gauge system is non-vacuous
 
 ```lean
 structure LatticeQGS (κ) (𝔄) where
@@ -65,10 +65,10 @@ structure LatticeQGS (κ) (𝔄) where
 
 Concrete instance `twoLevel : LatticeQGS Unit (Matrix (Fin 2) (Fin 2) ℂ)`:
 - `ħ = 2`, `A = X` (Pauli X), `E = Y` (Pauli Y), `S = Z` (Pauli Z);
-- `ccr_lattice`: `[X,Y] = 2i·Z = i·ħ·S` — proved by `comm_X_Y`;
-- `Θ = conjTranspose`, `Θ_invol` — proved;
-- `ω = ½·trace`, `ω_one` — proved;
-- `refl_pos`: `trace(F†F) = Σ|Fᵢⱼ|² ≥ 0` real — proved.
+- `ccr_lattice`: `[X,Y] = 2i·Z = i·ħ·S`: proved by `comm_X_Y`;
+- `Θ = conjTranspose`, `Θ_invol`: proved;
+- `ω = ½·trace`, `ω_one`: proved;
+- `refl_pos`: `trace(F†F) = Σ|Fᵢⱼ|² ≥ 0` real, proved.
 
 Non-triviality witness:
 ```lean
@@ -78,9 +78,9 @@ theorem unconditional_gauge_system :
     ∃ Q : LatticeQGS Unit (Matrix (Fin 2) (Fin 2) ℂ),
       Q.A () * Q.E () - Q.E () * Q.A () ≠ 0
 ```
-The commutator is `2i·Z ≠ 0` — the system is genuinely non-abelian/interacting.
+The commutator is `2i·Z ≠ 0`: the system is genuinely non-abelian/interacting.
 
-## §3 — Component (A′): why the lattice CCR, not the exact CCR
+## §3: Component (A′): why the lattice CCR, not the exact CCR
 
 ```lean
 theorem no_exact_ccr_finrank
@@ -93,7 +93,7 @@ This is why the promoted finite-dimensional system uses the shift form
 `[A,E] = i·ħ·S` with `tr S = 0` (here `S = Pauli Z`). The trace obstruction
 is itself a proved theorem, not an assumption.
 
-## §4 — Component (C): checkable consequences of the gap
+## §4: Component (C): checkable consequences of the gap
 
 ### (C1) Semigroup bound
 ```lean
@@ -115,7 +115,7 @@ Derived from the corpus's `correlator_le` with the gap hypothesis.
 The gap is not a mere label: it has two independently proved, quantitative
 implications.
 
-## §5 — Coherence of the promoted axioms with the corpus
+## §5: Coherence of the promoted axioms with the corpus
 
 The promoted fields are not arbitrary; each is witnessed by a proved lemma of
 the finite SU(N) lattice theory (`UnifiedLattice.lean`):
@@ -128,14 +128,14 @@ theorem promotion_is_coherent (N Ls M) [NeZero Ls] [NeZero M] (hN : 2 ≤ N) :
     Nonempty (PromotionCoherence N Ls M hN)
 ```
 
-## §6a — Discrimination
+## §6a: Discrimination
 
 | Theorem | Shows |
 |---|---|
 | `zero_hamiltonian_has_no_gap` | `gap` fails for H = 0 (excited eigenvector `![0,1]` has eigenvalue 0), so the predicate is not vacuous |
 | `commuting_forces_S_zero` | a commuting system forces S = 0, so the CCR cannot be classical |
 
-## §6 — Audit summary
+## §6: Audit summary
 
 | Claim | File | Axioms | Sorries |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Native audit: the full theorem closure compiled to a 213 MB ELF and audited by
 coverage; verdicts T 13,206, B 195,443, N 1,107,328, F 0). See
 `measurements/mass_gap_elf_audit/vox_audit_fresh.txt`.
 
-## §7 — Three-order support in the SIXTEEN_3 carrier
+## §7: Three-order support in the SIXTEEN_3 carrier
 
 `TrilatticeModel` carries independent truth, falsity, and information
 relations. Each relation has its own reflexivity, transitivity, and

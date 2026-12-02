@@ -26,7 +26,7 @@ Balaban RG and OS-continuation hypotheses as explicit arguments.
 
 ## The Weld (Wilson kernel → PhysicalYMSystem)
 
-> First version, with finite-volume Doeblin blocking — superseded by the
+> First version, with finite-volume Doeblin blocking, superseded by the
 > spectral swap described at the end of this section. Kept for the record.
 
 `Imscribing/YangMills/WeldPhysicalYMSystem.lean` closes the gap between the two
@@ -48,7 +48,7 @@ What changed structurally:
 - `weld_mass_gap` then reads off the operator gap `0 < κ / n₀` with
   `κ = 2 log(52/27)`; `physical_spectral_gap` is `κ / ell` with `ell = n₀`.
 
-The honest unknown is isolated in `n₀`: whether the Doeblin rate of the Wilson
+The rate question is isolated in `n₀`: whether the Doeblin rate of the Wilson
 kernel survives the weak-coupling limit `β → ∞` and the thermodynamic limit
 `L → ∞`. Everything else in the weld is unconditional: `lake build
 Imscribing.YangMills.WeldPhysicalYMSystem` compiles clean with 0 sorries, and
@@ -57,7 +57,7 @@ and `weldSteps_contraction` reports only `propext`, `Classical.choice`,
 `Quot.sound`.
 
 One proof-engineering note for the record: the final Cauchy–Schwarz step must
-end at `q₄D * inner ψ ψ = q₄D * ∫ ψ·ψ dπ`, not `q₄D * ∫ ψ² dπ` — for ℝ,
+end at `q₄D * inner ψ ψ = q₄D * ∫ ψ·ψ dπ`, not `q₄D * ∫ ψ² dπ`. For ℝ,
 `x ^ 2` is not definitionally `x * x` (`x * 1` does not reduce), so the
 structure-field unification fails unless the two forms are bridged explicitly
 with `pow_two` + `integral_congr_ae`.
@@ -68,9 +68,8 @@ The finite-volume Doeblin rate was removed from the weld entirely. Blocking is
 now driven by the transfer operator's **volume-independent** lattice spectral
 gap `Δ`:
 
-- `weldPhysicalYMSystem` takes `(Δ : ℝ) (hΔ : 0 < Δ)` plus a `hdecay` hypothesis
-  — the per-step `L²(π)` contraction `∫ (T v)² ≤ (exp(-Δ))² ∫ v²` on mean-zero
-  bounded observables — and nothing in the step count or the operator gap
+- `weldPhysicalYMSystem` takes `(Δ : ℝ) (hΔ : 0 < Δ)` plus a `hdecay` hypothesis (the per-step `L²(π)` contraction `∫ (T v)² ≤ (exp(-Δ))² ∫ v²` on mean-zero
+  bounded observables), and nothing in the step count or the operator gap
   depends on `|L³|`, `β`, `lam₀` or `c_hi`.
 - `n₀ = weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1`
   (`Imscribing.YangMills.SpectralWeld.spectralBlockSteps`, ported to the

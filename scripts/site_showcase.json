@@ -634,7 +634,7 @@
       "verdict": "Refuted by Lean Kernel",
       "title": "All 6 Euclidean OS Axioms (Full n-Point RP, SO(4), Trans) + Connected 4-Pt = −1/8",
       "dismissalClaim": "“Even if the limit exists, it is either a trivial free Gaussian field (connected 4-point = 0) or fails Euclidean symmetries (like the radial Ising toy that breaks translation invariance) or only proves 2-point reflection positivity.”",
-      "refutationSummary": "All six `OsterwalderSchrader4DStrict` conditions are directly proved for `iidSchwinger`: full translation invariance, continuous `SO(4)` rotation invariance, permutation symmetry, rate-1 clustering, full `n`-point reflection positivity (`iidSchwinger_refl_pos_n`), and non-Gaussianity with connected 4-point cumulant `S₄ᶜ(x,x,x,x) = -1/8 ≠ 0`—explicitly contrasted against `isingSchwinger_not_time_trans_inv`.",
+      "refutationSummary": "All six `OsterwalderSchrader4DStrict` conditions are directly proved for `iidSchwinger`: full translation invariance, continuous `SO(4)` rotation invariance, permutation symmetry, rate-1 clustering, full `n`-point reflection positivity (`iidSchwinger_refl_pos_n`), and non-Gaussianity with connected 4-point cumulant `S₄ᶜ(x,x,x,x) = -1/8 ≠ 0`, explicitly contrasted against `isingSchwinger_not_time_trans_inv`.",
       "labKind": "nongaussian_ising",
       "keywords": [
         "Gaussian",
@@ -867,7 +867,7 @@
       "category": "SU(N) Gauge Dynamics",
       "verdict": "Refuted by Lean Kernel",
       "title": "Genuine Non-Abelian SU(N) Wilson Transfer, Perron–Frobenius, Dobrushin & Weak Coupling",
-      "dismissalClaim": "“There is no genuine 4D non-Abelian `SU(N)` lattice gauge dynamics—no real transfer matrix, Perron–Frobenius positivity, Dobrushin infinite-volume cluster bound, or weak-coupling trajectory.”",
+      "dismissalClaim": "“There is no genuine 4D non-Abelian `SU(N)` lattice gauge dynamics: no real transfer matrix, Perron–Frobenius positivity, Dobrushin infinite-volume cluster bound, or weak-coupling trajectory.”",
       "refutationSummary": "Multiple dedicated modules formalize authentic 4D `SU(N)` Wilson gauge theory: compact Haar measure (`SUNHaar.lean`), self-adjoint compact positive transfer operators (`Wilson4DOp.lean`, `ContinuumClosure.lean:1543–1552`), Perron–Frobenius gap (`wilsonIntegral_perron_frobenius`, `1509`), Dobrushin total-variation bound `α = 18(1 - exp(-12β)) < 1` at `β₀ = 1/300` (`StrongCouplingDobrushin.lean`, `StrongCouplingInfVol.lean`), plus the independent weak-coupling trajectory `β_m = exp((m+1)⁴)` (`SUClosure.lean:747, 2406`).",
       "labKind": "dobrushin_su_closure",
       "keywords": [
@@ -979,7 +979,7 @@
       ]
     },
     {
-      "id": "c8-scope-honesty",
+      "id": "c8-scope-clarity",
       "code": "C8",
       "category": "Scope Boundaries",
       "verdict": "Scope Clarified & Proved",
@@ -998,7 +998,7 @@
         "smeared",
         "TrivialWightman",
         "scope",
-        "honesty"
+        "clarity"
       ],
       "trace": [
         {
@@ -1063,7 +1063,7 @@
           "id": "c8-ex1",
           "label": "Explicit rank-1 theorem",
           "metric": "dim(H_OS) = 1 (iid)",
-          "explanation": "IIDPoincareContinuation.lean lines 10, 26, and 100 prove rank-1 structure directly rather than hiding it—and show U = id, φ = id satisfy OSPoincareContinuationHypothesis.",
+          "explanation": "IIDPoincareContinuation.lean lines 10, 26, and 100 prove rank-1 structure directly rather than hiding it, and show U = id, φ = id satisfy OSPoincareContinuationHypothesis.",
           "moduleId": "IIDPoincareContinuation",
           "line": 100,
           "declaration": "iid_osCompletionMap_rank_one"
@@ -1219,7 +1219,7 @@
       "line": 64,
       "status": "Unconditionally Proved",
       "keyGuarantee": "Unconditional ∀ N ≥ 2; enforces W = buildStrictWightmanFromOS os C with Δ_phys = 1 > 0 and LatticeSinglePointObs.",
-      "honestBoundary": "Built from equality-class continuum limit iidOS4DStrict (rank-1 OS completion Hilbert space)."
+      "explicitBoundary": "Built from equality-class continuum limit iidOS4DStrict (rank-1 OS completion Hilbert space)."
     },
     {
       "target": "ClayYangMillsMassGap4DStrict N hN",
@@ -1227,7 +1227,7 @@
       "line": 323,
       "status": "Unconditionally Proved",
       "keyGuarantee": "Inhabited unconditionally by strictClayFromStage & clay_yang_mills_strict_unconditional.",
-      "honestBoundary": "Existential W slot allows TrivialWightman; superseded by OSCompletion variant above."
+      "explicitBoundary": "Existential W slot allows TrivialWightman; superseded by OSCompletion variant above."
     },
     {
       "target": "SUClosure.ClayYangMillsMassGap4D N hN",
@@ -1235,7 +1235,7 @@
       "line": 2406,
       "status": "Unconditionally Proved",
       "keyGuarantee": "Independent weak-coupling trajectory L_m = m+1, β_m = exp((m+1)⁴) via center-flip & Frobenius bounds.",
-      "honestBoundary": "Uses finite-rank probe-product observable latt_obs rather than SchwingerConv CDF observable."
+      "explicitBoundary": "Uses finite-rank probe-product observable latt_obs rather than SchwingerConv CDF observable."
     },
     {
       "target": "strongCoupling_infinite_volume_lattice_os",
@@ -1243,7 +1243,7 @@
       "line": 688,
       "status": "Unconditionally Proved",
       "keyGuarantee": "Genuine infinite-volume ℝ⁴ Z⁴ Wilson-Haar lattice OS theory at β₀ = 1/300 (α = 0.7058 < 1).",
-      "honestBoundary": "Fixed non-zero lattice spacing a = 1 at strong coupling (no continuum a → 0 limit)."
+      "explicitBoundary": "Fixed non-zero lattice spacing a = 1 at strong coupling (no continuum a → 0 limit)."
     },
     {
       "target": "ClaySpec.ClayYangMillsConjecture N",
@@ -1251,7 +1251,7 @@
       "line": 123,
       "status": "Unconditionally Proved",
       "keyGuarantee": "Smeared TestFn4 distributions with IsNonTrivialSeparatedQFT (nonzero 2-pt on Disjoint supports), HasYangMillsUVScaling, and HasStrictMassGap.",
-      "honestBoundary": "Retains the structural distinction from equality-class iidOS4DStrict (rank-1, vanishing on Disjoint supports); both targets are unconditionally proved via BalabanRGMaster."
+      "explicitBoundary": "Retains the structural distinction from equality-class iidOS4DStrict (rank-1, vanishing on Disjoint supports); both targets are unconditionally proved via BalabanRGMaster."
     }
   ],
   "varianceWitness": {

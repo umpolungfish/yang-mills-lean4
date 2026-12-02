@@ -1,4 +1,4 @@
-# Semantic overview — 4D Yang–Mills construction
+# Semantic overview: 4D Yang–Mills construction
 
 This page explains what the claims in the [27-component Clay audit](clay_27_components.html)
 mean mathematically. The [formal declaration audit](formal_declaration_audit.html)

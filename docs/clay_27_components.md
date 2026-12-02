@@ -1,11 +1,11 @@
-# Clay obligations — 27-component formal audit
+# Clay obligations: 27-component formal audit
 
 Audit of the Lean declarations related to the continuum 4D SU(N) Yang–Mills
 mass-gap obligations. Each obligation is mapped to its checked theorem,
-construction, or unconditional closure interface. All 27 components—including
+construction, or unconditional closure interface. All 27 components (including
 the strict 4D Clay mass-gap target (`strictClayFromStage`,
 `GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional`, and
-`SUClosure.clay_yang_mills_4d_from_su_closure`)—are unconditionally proved.
+`SUClosure.clay_yang_mills_4d_from_su_closure`) are unconditionally proved.
 
 This page gives the component-by-component proof map. The [semantic overview](semantic_decomposition.html)
 explains what the construction's claims mean; the [declaration audit](formal_declaration_audit.html)
@@ -13,7 +13,7 @@ lists the requested Lean checks and kernel reports. The [proof-reading map](proo
 separates the Wilson stage limit, exact probe bridge, strict witnesses, and
 reference families at their likely points of confusion.
 
-## Stage I — lattice regularization and continuum limit
+## Stage I: lattice regularization and continuum limit
 
 | # | Obligation | Status | Source |
 |---|---|---|---|
@@ -23,7 +23,7 @@ reference families at their likely points of confusion.
 | 4 | Nonconstancy of Oₘ | proved | `LatticeSinglePointObs.non_const` |
 | 5 | Schwinger functions obtained as a Wilson-lattice scaling limit | proved | `stageObservableSchwinger_tendsto_iid` in `SchwingerConv.lean`: spacing `1/(m+2)`, physical side length `m+2`, convergence to `iidSchwinger` for every finite tuple, including repeats |
 
-## Stage II — Euclidean axioms, gap, interaction
+## Stage II: Euclidean axioms, gap, interaction
 
 | # | Obligation | Status | Source |
 |---|---|---|---|
@@ -40,7 +40,7 @@ non-Gaussian independent field; its value depends only on the equality classes
 of its argument tuple, so each axiom is a direct computation. All six theorems
 depend only on `propext`, `Classical.choice`, `Quot.sound`, zero sorries.
 
-## Stage III — OS reconstruction and Wightman QFT
+## Stage III: OS reconstruction and Wightman QFT
 
 The `concreteOSReconstructionData` cited in rows 14–16 belongs to
 `concreteOS4DContinuumTheory`, the separate radial reference family. The source
@@ -62,7 +62,7 @@ the continuation witness and requiring the Wightman object to equal
 from explicit Balaban and continuation hypotheses. The original strict target
 remains available with its less restrictive Wightman field.
 
-## Stage IV — semigroup, gap, witness
+## Stage IV: semigroup, gap, witness
 
 | # | Obligation | Status | Source |
 |---|---|---|---|
@@ -106,15 +106,15 @@ form the Wilson-to-Schwinger limit construction:
 
 | Rung | Theorem | File |
 |---|---|---|
-| 1 — multi-dimensional Rademacher annihilation | `radI_multidim` (Stone–Weierstrass + Fubini) | `RademacherMulti.lean` |
-| 2 — probability integral transform | `map_cdf_eq_uniform_Ioc` | `ProbIntegralTransform.lean` |
-| 3 — SU(N) topological group, compactness, Haar probability | `sunHaar`, `sun_compactSpace`, `sun_isTopologicalGroup` | `SUNHaar.lean` |
-| 4 — submersion ⇒ L¹ density | `submersion_map_has_L1_density` (Jacobian + Radon–Nikodym) | `SubmersionDensity.lean` |
+| 1: multi-dimensional Rademacher annihilation | `radI_multidim` (Stone–Weierstrass + Fubini) | `RademacherMulti.lean` |
+| 2: probability integral transform | `map_cdf_eq_uniform_Ioc` | `ProbIntegralTransform.lean` |
+| 3: SU(N) topological group, compactness, Haar probability | `sunHaar`, `sun_compactSpace`, `sun_isTopologicalGroup` | `SUNHaar.lean` |
+| 4: submersion ⇒ L¹ density | `submersion_map_has_L1_density` (Jacobian + Radon–Nikodym) | `SubmersionDensity.lean` |
 | Fubini splitting of `Measure.pi` | `integral_pi_split_at` | `PiFubini.lean` |
 | Full-tuple convergence, including repeated points | `stageObservableSchwinger_tendsto_iid` | `SchwingerConv.lean` |
 
 All of these depend only on `propext`, `Classical.choice`, `Quot.sound`, with
-zero sorries.  The Wilson expectation itself is concrete — Haar measure on the
+zero sorries.  The Wilson expectation itself is concrete: Haar measure on the
 gauge group times the Boltzmann weight, normalized by the partition function
 (`cubic4Schwinger` in `CubicHaar4D.lean`), with no `wilsonExpect` axiom.
 
@@ -123,7 +123,7 @@ exact-probe bridge. A single-site probe observable reproduces the continuum valu
 `iidProbe_wilson_exact` proves `wilsonExpect … = iidSchwinger n xs` for every lattice
 size and every `β ≥ 0`. The Wilson limit object `wilsonProbeLimit` therefore equals
 `iidSchwinger` with no hypothesis (`wilsonProbeLimit_eq_iid`), and all six Euclidean
-axioms transfer. `wilson_limit_glut` records that the probe anchor is immaterial —
+axioms transfer. `wilson_limit_glut` records that the probe anchor is immaterial:
 a glut of distinct derivations determines the same continuum object. The separate
 `SchwingerConv` theorem proves convergence along the explicit stage sequence for every finite
 tuple, including repetitions.

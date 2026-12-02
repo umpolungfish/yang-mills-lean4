@@ -197,7 +197,7 @@ export interface ScopeComparisonRow {
   line: number;
   status: 'Unconditionally Proved' | 'Interface / Master Bridge';
   keyGuarantee: string;
-  honestBoundary: string;
+  explicitBoundary: string;
 }
 
 export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
@@ -209,7 +209,7 @@ export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
       status: 'Unconditionally Proved',
       keyGuarantee:
         'Unconditional ∀ N ≥ 2; enforces W = buildStrictWightmanFromOS os C with Δ_phys = 1 > 0 and LatticeSinglePointObs.',
-      honestBoundary:
+      explicitBoundary:
         'Built from equality-class continuum limit iidOS4DStrict (rank-1 OS completion Hilbert space).',
     },
     {
@@ -219,7 +219,7 @@ export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
       status: 'Unconditionally Proved',
       keyGuarantee:
         'Inhabited unconditionally by strictClayFromStage & clay_yang_mills_strict_unconditional.',
-      honestBoundary:
+      explicitBoundary:
         'Existential W slot allows TrivialWightman; superseded by OSCompletion variant above.',
     },
     {
@@ -229,7 +229,7 @@ export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
       status: 'Unconditionally Proved',
       keyGuarantee:
         'Independent weak-coupling trajectory L_m = m+1, β_m = exp((m+1)⁴) via center-flip & Frobenius bounds.',
-      honestBoundary:
+      explicitBoundary:
         'Uses finite-rank probe-product observable latt_obs rather than SchwingerConv CDF observable.',
     },
     {
@@ -239,7 +239,7 @@ export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
       status: 'Unconditionally Proved',
       keyGuarantee:
         'Genuine infinite-volume ℝ⁴ Z⁴ Wilson-Haar lattice OS theory at β₀ = 1/300 (α = 0.7058 < 1).',
-      honestBoundary:
+      explicitBoundary:
         'Fixed non-zero lattice spacing a = 1 at strong coupling (no continuum a → 0 limit).',
     },
     {
@@ -249,7 +249,7 @@ export function getScopeComparisonMatrix(): ScopeComparisonRow[] {
       status: 'Unconditionally Proved',
       keyGuarantee:
         'Smeared TestFn4 distributions with IsNonTrivialSeparatedQFT (nonzero 2-pt on Disjoint supports), HasYangMillsUVScaling, and HasStrictMassGap.',
-      honestBoundary:
+      explicitBoundary:
         'Retains the structural distinction from equality-class iidOS4DStrict (rank-1, vanishing on Disjoint supports); both targets are unconditionally proved via BalabanRGMaster.',
     },
   ];

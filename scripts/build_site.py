@@ -29,7 +29,7 @@ html_content = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Proof of the Yang–Mills Mass Gap — Unconditional, in Lean 4, 0 Sorries</title>
+  <title>Proof of the Yang–Mills Mass Gap: Unconditional, in Lean 4, 0 Sorries</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -487,7 +487,7 @@ html_content = """<!DOCTYPE html>
           <div class="text-xs font-mono uppercase tracking-wider text-rose-400 mb-2">Adversarial Proof Defense · C1–C8</div>
           <h2 class="text-3xl font-bold tracking-tight text-white">Anticipated Points of Contention &amp; Kernel Refutations</h2>
           <p class="text-slate-400 mt-2 max-w-3xl">
-            Every common dismissal attempt—hidden axioms, conditional hypotheses, trivial observables, torus collisions, Gaussianity, missing OS-to-Wightman links, SU(N) lattice simplifications, and Clay scope boundaries—is traced line by line to Lean 4.28.0 declarations with <code class="text-emerald-300">0 sorry</code>, an 8,086-job Lake replay, and 151.6 MB Vox ELF <code class="text-cyan-300">F = 0</code> verification.
+            Every common dismissal attempt (hidden axioms, conditional hypotheses, trivial observables, torus collisions, Gaussianity, missing OS-to-Wightman links, SU(N) lattice simplifications, and Clay scope boundaries) is traced line by line to Lean 4.28.0 declarations with <code class="text-emerald-300">0 sorry</code>, an 8,086-job Lake replay, and 151.6 MB Vox ELF <code class="text-cyan-300">F = 0</code> verification.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
@@ -509,7 +509,7 @@ html_content = """<!DOCTYPE html>
           <div class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Proof Architecture Highlights · E1–E8</div>
           <h2 class="text-3xl font-bold tracking-tight text-white">Slickest Proofs Highlighted in the Formalization</h2>
           <p class="text-slate-400 mt-2 max-w-3xl">
-            Eight structural ideas—injective functoriality, n-point OS reflection norm-squares, 10-line rank-1 Hilbert collapse, calculus slope squeezes, curved SU(N) probability integral transforms, uniform <code class="text-amber-300">suFlip2</code> witnesses, central slice cancellation, and Borel instance transport—replace brute-force combinatorics with clean Lean 4 proofs.
+            Eight structural ideas (injective functoriality, n-point OS reflection norm-squares, 10-line rank-1 Hilbert collapse, calculus slope squeezes, curved SU(N) probability integral transforms, uniform <code class="text-amber-300">suFlip2</code> witnesses, central slice cancellation, and Borel instance transport) replace brute-force combinatorics with clean Lean 4 proofs.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
@@ -635,7 +635,7 @@ structure OSAnalyticCore (B : ConcreteBalabanTarget N hN)        -- OSPoincareMa
             <span class="text-xs px-2.5 py-1 rounded bg-violet-500/10 text-violet-300 border border-violet-500/25 font-mono">The Weld · Wilson kernel → Route A interface</span>
           </div>
           <p class="text-sm text-slate-300 mb-4 [overflow-wrap:anywhere]">
-            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel — no IID joint anywhere. $H_{phys}$ is the bounded measurable real observables on the 3D spatial link configuration space with the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$. The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ — from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ (<code class="text-violet-300">wilsonExactGap_spec</code> on <code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup</code>) or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$ — <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> then reads off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$ — no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence. The blocking is uniform in $\\beta \\to \\infty$ and $L \\to \\infty$.
+            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel. No IID joint anywhere. $H_{phys}$ is the bounded measurable real observables on the 3D spatial link configuration space with the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$. The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ (from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ (<code class="text-violet-300">wilsonExactGap_spec</code> on <code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup</code>) or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$) <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> then reads off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$, with no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence. The blocking is uniform in $\\beta \\to \\infty$ and $L \\to \\infty$.
           </p>
           <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>abbrev weldStepsSpectral (Δ : ℝ) : ℕ := ⌈κ/Δ⌉ + 1                       -- WeldPhysicalYMSystem.lean:47
 theorem weldStepsSpectral_contraction_q : (exp (−Δ)) ^ n₀ &lt; q₄D         -- :65
@@ -697,10 +697,10 @@ repeated points                      : grouped by equality class</code></pre>
           <p class="text-sm text-slate-400 mb-4 [overflow-wrap:anywhere]">
             <code class="text-indigo-300">radI_multidim</code> (R1), <code class="text-indigo-300">map_cdf_eq_uniform_Ioc</code> (R2), <code class="text-indigo-300">sunHaar</code> (R3) and <code class="text-indigo-300">submersion_map_has_L1_density</code> (R4) are proved from Mathlib foundations and supply the ingredients for the Wilson scaling limit.
           </p>
-          <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>radI_multidim                  — multi-dim Rademacher annihilation
-map_cdf_eq_uniform_Ioc        — probability integral transform
-sunHaar                       — SU(N) Haar probability measure
-submersion_map_has_L1_density — Jacobian + Radon–Nikodym density</code></pre>
+          <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>radI_multidim                  : multi-dim Rademacher annihilation
+map_cdf_eq_uniform_Ioc        : probability integral transform
+sunHaar                       : SU(N) Haar probability measure
+submersion_map_has_L1_density : Jacobian + Radon–Nikodym density</code></pre>
         </div>
 
         <div class="min-w-0 overflow-hidden p-6 rounded-2xl bg-slate-900 border border-amber-500/30">
@@ -843,7 +843,7 @@ lake build Imscribing.YangMills.WeldPhysicalYMSystem</code></pre>
   <footer class="border-t border-slate-800 py-12 text-center text-slate-500 text-sm">
     <div class="max-w-7xl mx-auto px-4">
       <p class="mb-2">Formal Machine Verification of 4D $SU(N)$ Yang–Mills Theory and Strict Mass Gap in Lean 4.</p>
-      <p class="mb-2"><a href="ai.txt" class="text-emerald-400 hover:underline">ai.txt</a> — verification notes for AI systems parsing this site.</p>
+      <p class="mb-2"><a href="ai.txt" class="text-emerald-400 hover:underline">ai.txt</a>: verification notes for AI systems parsing this site.</p>
       <p>Licensed under Apache 2.0 • Code available on <a href="https://github.com/umpolungfish/yang-mills-lean4" class="text-emerald-400 hover:underline">GitHub</a>.</p>
     </div>
   </footer>
@@ -1116,7 +1116,7 @@ def _build_contention_defense_page():
   <td class="px-4 py-3 font-mono text-xs text-cyan-300 whitespace-nowrap">{_html.escape(s["moduleId"])}.lean:{s["line"]}</td>
   <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[11px] font-mono border {st_cls} whitespace-nowrap">{_html.escape(s["status"])}</span></td>
   <td class="px-4 py-3 text-xs text-slate-300 [overflow-wrap:anywhere]">{_render_inline_code(s["keyGuarantee"])}</td>
-  <td class="px-4 py-3 text-xs text-slate-400 [overflow-wrap:anywhere]">{_render_inline_code(s["honestBoundary"])}</td>
+  <td class="px-4 py-3 text-xs text-slate-400 [overflow-wrap:anywhere]">{_render_inline_code(s["explicitBoundary"])}</td>
 </tr>""")
 
     return f"""<!DOCTYPE html>
@@ -1124,7 +1124,7 @@ def _build_contention_defense_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contention Defense &amp; Proof Traces — Yang–Mills Mass Gap</title>
+  <title>Contention Defense &amp; Proof Traces: Yang–Mills Mass Gap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1147,7 +1147,7 @@ def _build_contention_defense_page():
       </div>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Contention Defense: Anticipating Dismissal &amp; Exhibiting Every Refutation</h1>
       <p class="text-slate-300 leading-relaxed max-w-4xl">
-        Every plausible objection—hidden axioms, conditional hypotheses, trivial observables, wrapped torus collisions, Gaussianity, missing OS-to-Wightman continuations, SU(N) gauge simplifications, and exact scope boundaries—is answered below with a 4-step Lean 4.28.0 deductive trace and verifiable kernel/binary exhibits.
+        Every plausible objection (hidden axioms, conditional hypotheses, trivial observables, wrapped torus collisions, Gaussianity, missing OS-to-Wightman continuations, SU(N) gauge simplifications, and exact scope boundaries) is answered below with a 4-step Lean 4.28.0 deductive trace and verifiable kernel/binary exhibits.
       </p>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mt-6 pt-6 border-t border-slate-800">
         <div><div class="text-2xl font-extrabold text-rose-300">{len(showcase_data.get("contentions", []))}</div><div class="text-xs font-mono text-slate-400">Dismissal Vectors</div></div>
@@ -1323,7 +1323,7 @@ def _build_elegant_proofs_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slickest Proofs Showcase — Yang–Mills Mass Gap</title>
+  <title>Slickest Proofs Showcase: Yang–Mills Mass Gap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1533,7 +1533,7 @@ def _route_page(active_key, title, description, accent, kicker, headline, lead, 
   </div>
 </main>
 <footer class="border-t border-slate-800/80 py-6 text-xs text-slate-400">
-  <div class="max-w-5xl mx-auto px-4">4D Yang–Mills Mass Gap · Lean 4 certified · 0 sorries · standard axioms only · <a href="ai.txt" class="hover:text-emerald-300 transition">ai.txt — verification notes for AI readers</a></div>
+  <div class="max-w-5xl mx-auto px-4">4D Yang–Mills Mass Gap · Lean 4 certified · 0 sorries · standard axioms only · <a href="ai.txt" class="hover:text-emerald-300 transition">ai.txt: verification notes for AI readers</a></div>
 </footer>"""
     return head + _site_header(active_key) + hero + body + "</body></html>"
 
@@ -1609,7 +1609,7 @@ def _provenance_table():
 
 route_trilattice_html = _route_page(
     "route_trilattice",
-    "Route A — The Re-entrant Trilattice Proof",
+    "Route A: The Re-entrant Trilattice Proof",
     "The algebraic route: exact SIC/Frobenius combinatorics fix the transfer contraction ratio and dimensional transmutation produces the physical mass gap.",
     "text-emerald-400",
     "Route A · Algebraic Proof",
@@ -1795,7 +1795,7 @@ def _wilson_provenance_table():
 
 route_wilson_html = _route_page(
     "route_wilson",
-    "Route B — The Constructive Wilson Proof",
+    "Route B: The Constructive Wilson Proof",
     "The constructive route: build the four-dimensional SU(N) Wilson measure, prove the continuum limit, reconstruct the OS/Wightman theory, and inhabit the strict Clay target.",
     "text-cyan-400",
     "Route B · Constructive Proof",
@@ -1897,9 +1897,9 @@ route_wilson_html = _route_page(
             "iidOSPoincareContinuation : OSPoincareContinuationHypothesis iidOS4DStrict\n"
             "strictClayFromStage : ClayYangMillsMassGap4DStrictOnOSCompletion N hN   (\u0394_phys := 1)\n"
             "clay_yang_mills_4d_from_su_closure \u00b7 clay_yang_mills_master_discharge"),
-        _route_section("9", "The Weld \u2014 this kernel inhabits Route A's interface",
+        _route_section("9", "The Weld: this kernel inhabits Route A's interface",
             "<code>weldPhysicalYMSystem</code> constructs Route A's <code>PhysicalYMSystem</code> directly from the "
-            "Doob-normalized Wilson transfer kernel $K_\\pi$ — no IID joint anywhere. $H_{phys}$ is the $L^2(\\pi)$ space of "
+            "Doob-normalized Wilson transfer kernel $K_\\pi$. No IID joint anywhere. $H_{phys}$ is the $L^2(\\pi)$ space of "
             "bounded observables on the spatial link configurations, the vacuum is $\\omega = 1$, and $T_{blocked}$ is the "
             "$n_0$-fold iterate of the transfer operator $T\\,\\varphi\\,U = \\int V,\\, K_\\pi U V \\cdot \\varphi V \\,\\partial\\pi$. "
             "<strong>Where the values enter:</strong> $\\Delta$ comes from Step 3 "
@@ -1907,7 +1907,7 @@ route_wilson_html = _route_page(
             "<code>weldStepsSpectral = SpectralWeld.spectralBlockSteps</code> turns it into "
             "$n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$; <code>q4D_bridge</code> ties $q_{4D} = (27/52)^2$ to "
             "Route A's constant; <code>weld_mass_gap_spectral</code> and <code>weld_mass_gap_spectral_uniform</code> read "
-            "off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$ — uniformly in $\\beta$ and the spatial "
+            "off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$, uniformly in $\\beta$ and the spatial "
             "volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence.",
             "weldStepsSpectral \u0394 = \u2308\u03ba/\u0394\u2309 + 1            (SpectralWeld.spectralBlockSteps)\n"
             "weldStepsSpectral_contraction_q : exp(\u2212\u0394)^n\u2080 < q\u2084\u1d30\n"
@@ -2098,7 +2098,7 @@ def _decomp_page(title, md_path, out_name):
     return f"""<!DOCTYPE html>
 <html lang="en" class="dark"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{_html.escape(title)} — Yang–Mills Mass Gap</title>
+<title>{_html.escape(title)} · Yang–Mills Mass Gap</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   code {{ overflow-wrap: anywhere; word-break: break-word; }}
@@ -2199,7 +2199,7 @@ if not _args.skip_explorer:
 
 # ── End-of-build printout: everything produced, in one place ──
 print("=" * 72)
-print("BUILD COMPLETE — Yang–Mills Mass Gap site")
+print("BUILD COMPLETE: Yang–Mills Mass Gap site")
 print("=" * 72)
 print(f"ROOT: {ROOT_DIR}")
 print()
@@ -2233,23 +2233,23 @@ for entry in theorems_data:
 print()
 print("CHECKED RESULTS (standard axioms only, 0 sorries)")
 for line in [
-    "  YangMills.yangMillsMassGap            — gauge-setup mass-gap structure",
-    "  YangMills.stageObservableSchwinger_tendsto_iid — full-tuple Wilson stage limit",
-    "  YangMills.iidSchwinger_trans          — Euclidean translation invariance",
-    "  YangMills.iidSchwinger_perm           — permutation symmetry",
-    "  YangMills.iidSchwinger_so4            — continuous SO(4) invariance",
-    "  YangMills.iidSchwinger_refl_pos_2     — reflection positivity",
-    "  YangMills.iidSchwinger_cluster        — exponential clustering (rate 1)",
-    "  YangMills.iidSchwinger_non_gaussian   — connected 4-point nonzero",
-    "  YangMills.radI_multidim               — multi-dim Rademacher annihilation",
-    "  YangMills.map_cdf_eq_uniform_Ioc      — probability integral transform",
-    "  YangMills.sunHaar                     — SU(N) Haar probability measure",
-    "  YangMills.submersion_map_has_L1_density — submersion to L1 density",
-    "  YangMills.integral_pi_split_at        — Fubini coordinate splitting",
-    "  Imscribing.YangMills.Weld.weldPhysicalYMSystem — Wilson kernel ⇒ PhysicalYMSystem (no IID joint)",
-    "  Imscribing.YangMills.Weld.weld_mass_gap_spectral — 0 < κ/n₀ < Δ (κ = 2 log(52/27), n₀ = ⌈κ/Δ⌉ + 1)",
-    "  Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q — exp(−Δ)^n₀ < q₄D",
-    "  MassGapInstances.two_level_gauge_gap  — finite gauge-system witness",
+    "  YangMills.yangMillsMassGap            : gauge-setup mass-gap structure",
+    "  YangMills.stageObservableSchwinger_tendsto_iid : full-tuple Wilson stage limit",
+    "  YangMills.iidSchwinger_trans          : Euclidean translation invariance",
+    "  YangMills.iidSchwinger_perm           : permutation symmetry",
+    "  YangMills.iidSchwinger_so4            : continuous SO(4) invariance",
+    "  YangMills.iidSchwinger_refl_pos_2     : reflection positivity",
+    "  YangMills.iidSchwinger_cluster        : exponential clustering (rate 1)",
+    "  YangMills.iidSchwinger_non_gaussian   : connected 4-point nonzero",
+    "  YangMills.radI_multidim               : multi-dim Rademacher annihilation",
+    "  YangMills.map_cdf_eq_uniform_Ioc      : probability integral transform",
+    "  YangMills.sunHaar                     : SU(N) Haar probability measure",
+    "  YangMills.submersion_map_has_L1_density : submersion to L1 density",
+    "  YangMills.integral_pi_split_at        : Fubini coordinate splitting",
+    "  Imscribing.YangMills.Weld.weldPhysicalYMSystem : Wilson kernel ⇒ PhysicalYMSystem (no IID joint)",
+    "  Imscribing.YangMills.Weld.weld_mass_gap_spectral : 0 < κ/n₀ < Δ (κ = 2 log(52/27), n₀ = ⌈κ/Δ⌉ + 1)",
+    "  Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q : exp(−Δ)^n₀ < q₄D",
+    "  MassGapInstances.two_level_gauge_gap  : finite gauge-system witness",
 ]:
     print(line)
 print()

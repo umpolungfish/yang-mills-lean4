@@ -1,4 +1,4 @@
-# Re-entered Type assignment — the Schwinger subject
+# Re-entered Type assignment: the Schwinger subject
 
 Subject: one Schwinger function with non-Gaussian correlations, continuous
 SO(4) invariance, Euclidean translation invariance, reflection positivity, and
@@ -23,8 +23,8 @@ stoi=𐑙(hung), prot=𐑟(zoo).
 
 `Primitives/Imscription.lean` defines two checked predicates:
 
-- `ImscriptiveClosure i : Prop` — `i.dim = if' → i.top = are → i.prot ≥ ah → i.pol = or'`
-- `WindingNeedsChirality i : Prop` — `i.prot ≥ ah → i.chir ≥ sure`
+- `ImscriptiveClosure i : Prop`: `i.dim = if' → i.top = are → i.prot ≥ ah → i.pol = or'`
+- `WindingNeedsChirality i : Prop`: `i.prot ≥ ah → i.chir ≥ sure`
 
 The subject carries dim=if', top=are, prot=zoo (zoo ≥ ah). Therefore:
 
@@ -48,7 +48,7 @@ All other coordinates unchanged.
 - dim 𐑦 / top 𐑸: the boundary losslessly encodes the bulk (ΔS ≈ 0 across the
   continuum limit).
 - rel 𐑽: adjoint bulk–boundary coupling; forward and pullback arms are both live.
-- pol 𐑹: `μ∘δ = id` — the critical split into bulk and boundary arms rejoins by
+- pol 𐑹: `μ∘δ = id`: the critical split into bulk and boundary arms rejoins by
   union, with transformed reconnection closing. The four-valued phase-bearing
   readout is kept: A at cuts 0–8, Ttf at 9, T at 10–11, N at 12–14.
 - fid 𐑐: reflection positivity affirms exact discrimination; the falsity arm
@@ -61,7 +61,7 @@ All other coordinates unchanged.
   direction survives.
 - stoi 𐑙: equal symmetric conjugate color pairing; braid has 4 strands,
   3 components, writhe 1.
-- prot 𐑟: non-Abelian braid protection — the B state holds trivial and
+- prot 𐑟: non-Abelian braid protection: the B state holds trivial and
   non-trivial topological classes simultaneously, unresolved.
 
 ## Lean verification

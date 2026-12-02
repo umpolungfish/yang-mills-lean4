@@ -542,7 +542,7 @@ export function ContentionEvidenceLab({ labKind, onOpenSourceLine }: ContentionE
                 </span>
               </td>
               <td className="px-3 py-2.5 align-top text-[11px] text-slate-300">{row.keyGuarantee}</td>
-              <td className="px-3 py-2.5 align-top text-[11px] text-slate-400">{row.honestBoundary}</td>
+              <td className="px-3 py-2.5 align-top text-[11px] text-slate-400">{row.explicitBoundary}</td>
             </tr>
           ))}
         </tbody>
