@@ -49,7 +49,11 @@ html_content = """<!DOCTYPE html>
 
   <!-- Mermaid.js -->
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+  <script>mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: { curve: 'step', nodeSpacing: 55, rankSpacing: 60, padding: 10 }
+  });</script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -95,6 +99,12 @@ html_content = """<!DOCTYPE html>
       display: block;
       max-width: 100%;
       height: auto;
+    }
+    .mermaid svg path.flowchart-link,
+    .mermaid svg .edgePaths .edgePath path,
+    .mermaid svg .edgePaths path {
+      stroke-linejoin: round;
+      stroke-linecap: round;
     }
   </style>
 </head>
