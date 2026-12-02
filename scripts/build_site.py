@@ -52,7 +52,7 @@ html_content = """<!DOCTYPE html>
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs';
     await mermaid.registerLayoutLoaders(elkLayouts);
-    mermaid.initialize({{ startOnLoad: true, theme: 'dark' }});
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
   </script>
 
   <!-- Tailwind CSS -->
