@@ -24,6 +24,41 @@ The continuum statement in `ContinuumClosure.lean` is the separate theorem
 `clay_yang_mills_strict_from_balaban_and_os (N) (hN) (B) (C)`, which takes the
 Balaban RG and OS-continuation hypotheses as explicit arguments.
 
+## The Weld (Wilson kernel → PhysicalYMSystem)
+
+`Imscribing/YangMills/WeldPhysicalYMSystem.lean` closes the gap between the two
+routes: it constructs Route A's `PhysicalYMSystem` interface directly from
+Route B's 4D SU(N) Wilson transfer kernel, with no IID joint anywhere.
+
+What changed structurally:
+
+- `H_phys` is the raw `L²(π)` pairing on bounded measurable observables over the
+  3D spatial link configuration space `SpatConfig N L`; `omega = 1`; `T_blocked`
+  is the `n₀`-fold iterate of the Doob-normalized transfer operator
+  `T φ U = ∫ V, K_π U V * φ V ∂π`.
+- The step count is *derived*, not assigned: the kernel's uniform minorization
+  (from `wilsonTransferKernel_bounds`) gives the Doeblin rate
+  `ε = min 1 (exp(-21 β |L³|) / (lam₀ * c_hi²))`, and
+  `weldSteps ε = ⌈log q₄D / log exp(-ε)⌉ + 1` is exactly the number of transfer
+  steps after which `exp(-ε)^n₀ ≤ q₄D = (27/52)²`
+  (`weldSteps_contraction`).
+- `weld_mass_gap` then reads off the operator gap `0 < κ / n₀` with
+  `κ = 2 log(52/27)`; `physical_spectral_gap` is `κ / ell` with `ell = n₀`.
+
+The honest unknown is isolated in `n₀`: whether the Doeblin rate of the Wilson
+kernel survives the weak-coupling limit `β → ∞` and the thermodynamic limit
+`L → ∞`. Everything else in the weld is unconditional: `lake build
+Imscribing.YangMills.WeldPhysicalYMSystem` compiles clean with 0 sorries, and
+`#print axioms` on `weldPhysicalYMSystem`, `weld_mass_gap`, `weldSteps_pos`,
+and `weldSteps_contraction` reports only `propext`, `Classical.choice`,
+`Quot.sound`.
+
+One proof-engineering note for the record: the final Cauchy–Schwarz step must
+end at `q₄D * inner ψ ψ = q₄D * ∫ ψ·ψ dπ`, not `q₄D * ∫ ψ² dπ` — for ℝ,
+`x ^ 2` is not definitionally `x * x` (`x * 1` does not reduce), so the
+structure-field unification fails unless the two forms are bridged explicitly
+with `pow_two` + `integral_congr_ae`.
+
 ## Native audit evolution
 
 The ELF was rebuilt when the headline changed: the first ELF imported the old

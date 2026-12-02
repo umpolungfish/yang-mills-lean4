@@ -116,7 +116,7 @@ assigned_gap_pos : exp(−κ·ℓ) = 729/2704</code></pre>
     <span class="px-2.5 py-1 rounded font-mono text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700">STEP 7</span>
     <h2 class="text-lg sm:text-xl font-bold text-white [overflow-wrap:anywhere]">Unconditional zero-premise closure</h2>
   </div>
-  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">Four theorems take no hypotheses at all. The kernel audit reports 0 sorries, 0 custom axioms, and only <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. The exact interface was verified with <code>lake env lean test/VerifyInterface.lean</code>.</div>
+  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">Four theorems take no hypotheses at all. The kernel audit reports 0 sorries, 0 custom axioms, and only <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. The exact interface was verified with <code>lake env lean test/VerifyInterface.lean</code>. Route A's <code>PhysicalYMSystem</code> interface is moreover now <em>inhabited from Route B</em>: <code>weldPhysicalYMSystem</code> builds it from the 4D Wilson transfer kernel with the derived operator gap $\kappa/n_0$ — see Route B, Step 8.</div>
   <pre class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 overflow-x-auto"><code>clay_yang_mills_unconditional : ∃ cert, cert.mass_gap &gt; 0 ∧ cert.contraction_ratio &lt; 1
 yang_mills_mass_gap_universal : ∀ Λ &gt; 0, ∃ m_gap &gt; 0, m_gap = kappa · Λ
 yang_mills_operator_gap_unconditional : ∀ sys, 0 &lt; Δ ∧ ⟨ψ,Tψ⟩ ≤ exp(−Δℓ)⟨ψ,ψ⟩

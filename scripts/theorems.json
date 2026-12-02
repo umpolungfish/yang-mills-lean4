@@ -2644,5 +2644,29 @@
     "name": "TrilatticeYM.gns_unconditional_physical_gap",
     "axioms": ["Classical.choice", "Quot.sound", "propext"],
     "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem",
+    "name": "Imscribing.YangMills.Weld.weldSteps_pos",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem",
+    "name": "Imscribing.YangMills.Weld.weldSteps_contraction",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem",
+    "name": "Imscribing.YangMills.Weld.weldPhysicalYMSystem",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem",
+    "name": "Imscribing.YangMills.Weld.weld_mass_gap",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "status": "PASS"
   }
 ]
