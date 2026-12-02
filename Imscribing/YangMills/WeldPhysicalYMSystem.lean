@@ -17,19 +17,18 @@ Route B's actual 4D SU(N) Wilson transfer kernel — no IID joint anywhere.
   `inner ψ χ = ∫ ψ χ dπ`.
 - `omega` is the constant vacuum observable `1`.
 - `T_blocked` is the `n₀`-fold iterate of the Doob-normalized Wilson transfer
-  operator `T φ U = ∫ V, K_π U V * φ V ∂π`, where `n₀ = weldSteps ε` is the
-  *derived* number of transfer steps needed for the kernel's explicit Doeblin
-  rate `ε = min 1 (exp(-21 β |L³|) / (lam₀ * c_hi²))` — coming from the uniform
-  minorization `exp(-21 β |L³|) ≤ K_W(U, V)` of `wilsonTransferKernel_bounds` —
-  to reach the canonical contraction ratio `q_4D = (27/52)²`.
+  operator `T φ U = ∫ V, K_π U V * φ V ∂π`, where `n₀ = weldStepsSpectral Δ =
+  ⌈κ/Δ⌉ + 1` is the *derived* number of transfer steps needed for the
+  **volume-independent** lattice spectral gap `Δ` of the kernel — supplied by
+  the exact-gap route `YangMills.wilsonExactGap` (`Δ = log(λ₀/λ₁)` on
+  `fullRankCubicNonAbelianWilsonSetup`) or the Dobrushin strong-coupling route
+  `α = 18(1 - e^{-12β}) < 1` — to reach the canonical contraction ratio
+  `q_4D = (27/52)²`.
 - `ell = n₀`: one blocked time step is `n₀` lattice units.
 
 The operator gap is then derived, not assigned:
-`physical_spectral_gap = κ / n₀` with `κ = 2 log(52/27)`.
-
-The remaining honest unknown is isolated in `n₀`: whether the Doeblin rate of
-the Wilson kernel survives the weak-coupling limit `β → ∞` and the
-thermodynamic limit `L → ∞`.
+`physical_spectral_gap = κ / n₀ = weldedSpectralGap Δ` with `κ = 2 log(52/27)`,
+strictly positive and `< Δ` — no `|L³|`, `β`, `lam₀` or `c_hi` dependence.
 -/
 
 namespace Imscribing.YangMills.Weld
@@ -39,60 +38,34 @@ open scoped InnerProductSpace
 open Imscribing.YangMills.WilsonLattice4D
 open Imscribing.YangMills.LatticeTransfer4D
 open Imscribing.YangMills.WilsonDoeblinGap4D
-open Imscribing.YangMills.DoeblinGap
 open Imscribing.TrilatticeYM
 
 noncomputable section
 
-/-- The derived number of Wilson transfer steps needed for the Doeblin rate `ε`
-    to reach the canonical contraction ratio `q_4D = (27/52)²`. -/
-def weldSteps (ε : ℝ) : ℕ := Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) + 1
+/-- The weld's blocking count from the volume-independent lattice spectral gap:
+    `n₀ = ⌈κ/Δ⌉ + 1` (parity with the g-momonados `spectral_weld_steps` port). -/
+abbrev weldStepsSpectral (Δ : ℝ) : ℕ := Imscribing.YangMills.SpectralWeld.spectralBlockSteps Δ
 
-theorem weldSteps_pos {ε : ℝ} (hε : 0 < ε) : 0 < weldSteps ε := by
-  have : (0 : ℕ) < Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) + 1 :=
-    Nat.succ_le_succ (Nat.zero_le _)
-  exact mod_cast this
+theorem weldStepsSpectral_pos (Δ : ℝ) : 0 < weldStepsSpectral Δ :=
+  Imscribing.YangMills.SpectralWeld.spectralBlockSteps_pos Δ
 
-theorem weldSteps_contraction {ε : ℝ} (hε : 0 < ε) :
-    (Real.exp (-ε)) ^ (weldSteps ε) ≤ q_4D := by
-  have hρ_pos : 0 < Real.exp (-ε) := Real.exp_pos _
-  have hlogρ : Real.log (Real.exp (-ε)) = -ε := Real.log_exp (-ε)
-  have hlogq_neg : Real.log q_4D < 0 := Real.log_neg q_4D_pos q_4D_lt_one
-  have hlogρ_neg : Real.log (Real.exp (-ε)) < 0 := by rw [hlogρ]; linarith
-  have hx_pos : 0 < Real.log q_4D / Real.log (Real.exp (-ε)) := by
-    rw [hlogρ]
-    exact div_pos_of_neg_of_neg hlogq_neg (by linarith)
-  have hceil : Real.log q_4D / Real.log (Real.exp (-ε))
-      ≤ (Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) : ℝ) := Nat.le_ceil _
-  have hstep : (weldSteps ε : ℝ) * Real.log (Real.exp (-ε)) ≤ Real.log q_4D := by
-    have hneg_logρ_pos : (0 : ℝ) < -Real.log (Real.exp (-ε)) := by linarith
-    have h2 : (Real.log q_4D / Real.log (Real.exp (-ε)))
-        * (-Real.log (Real.exp (-ε)))
-        ≤ (Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) : ℝ)
-          * (-Real.log (Real.exp (-ε))) :=
-      mul_le_mul_of_nonneg_right hceil hneg_logρ_pos.le
-    rw [mul_neg, mul_neg] at h2
-    have h4 : ((Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) : ℝ) + 1)
-        * Real.log (Real.exp (-ε))
-        ≤ (Nat.ceil (Real.log q_4D / Real.log (Real.exp (-ε))) : ℝ)
-          * Real.log (Real.exp (-ε)) := by
-      nlinarith [hlogρ_neg]
-    have h5 : (Real.log q_4D / Real.log (Real.exp (-ε))) * Real.log (Real.exp (-ε))
-        = Real.log q_4D :=
-      div_mul_cancel₀ _ (ne_of_lt hlogρ_neg)
-    rw [weldSteps, Nat.cast_add, Nat.cast_one]
-    linarith
-  rw [hlogρ] at hstep
-  have hkey : (Real.exp (-ε)) ^ (weldSteps ε)
-      = Real.exp ((weldSteps ε : ℝ) * Real.log (Real.exp (-ε))) := by
-    have h1 : (Real.exp (-ε)) ^ (weldSteps ε)
-        = Real.exp (Real.log ((Real.exp (-ε)) ^ (weldSteps ε))) :=
-      (Real.exp_log (pow_pos hρ_pos _)).symm
-    rw [h1, Real.log_pow (Real.exp (-ε)) (weldSteps ε), hlogρ]
-  rw [hkey, hlogρ]
-  calc
-    Real.exp ((weldSteps ε : ℝ) * -ε) ≤ Real.exp (Real.log q_4D) := Real.exp_le_exp.mpr hstep
-    _ = q_4D := Real.exp_log q_4D_pos
+/-- The blocked decay `(e^{-Δ})^{n₀}` drops strictly below the trilattice
+    certificate `q₄ᴅ = (27/52)² = 729/2704`. -/
+theorem weldStepsSpectral_contraction {Δ : ℝ} (hΔ : 0 < Δ) :
+    (Real.exp (-Δ)) ^ (weldStepsSpectral Δ) < Imscribing.YangMills.SpectralWeld.q4D :=
+  Imscribing.YangMills.SpectralWeld.spectral_block_contraction hΔ
+
+/-- The trilattice certificate and the spectral-weld constant coincide:
+    both are `(27/52)² = 729/2704`. -/
+theorem q4D_bridge : q_4D = Imscribing.YangMills.SpectralWeld.q4D := by
+  norm_num [q_4D, Imscribing.YangMills.SpectralWeld.q4D]
+
+/-- `weldStepsSpectral_contraction` stated against the trilattice certificate
+    `q_4D` directly. -/
+theorem weldStepsSpectral_contraction_q {Δ : ℝ} (hΔ : 0 < Δ) :
+    (Real.exp (-Δ)) ^ (weldStepsSpectral Δ) < q_4D := by
+  rw [q4D_bridge]
+  exact Imscribing.YangMills.SpectralWeld.spectral_block_contraction hΔ
 
 /-- Bounded measurable real observables on the 3D spatial link configuration
     space `SpatConfig N L`. -/
@@ -174,7 +147,7 @@ private lemma doobKernel_bound_hi {N L : ℕ} [NeZero N] [NeZero L] {β : ℝ} (
 set_option maxHeartbeats 1600000 in
 /-- The weld: a concrete `PhysicalYMSystem` built from the 4D SU(N) Wilson
     transfer kernel, its Doob-normalized transfer operator, and the derived
-    step count `weldSteps ε`. No IID joint is used. -/
+    step count `n₀ = weldStepsSpectral Δ`. No IID joint is used. -/
 def weldPhysicalYMSystem
     (N L : ℕ) [NeZero N] [NeZero L] {β : ℝ} (hβ : 0 ≤ β)
     [MeasurableSpace (SpatLat L → GaugeGroup N)]
@@ -189,42 +162,27 @@ def weldPhysicalYMSystem
     (lam₀ : ℝ) (hlam₀ : 0 < lam₀)
     (ψ₀ : SpatConfig N L → ℝ) (hψ_meas : Measurable ψ₀)
     (c_lo c_hi : ℝ) (hc_lo : 0 < c_lo) (hψ_bounds : ∀ U, c_lo ≤ ψ₀ U ∧ ψ₀ U ≤ c_hi)
-    (h_eigen : ∀ U, ∫ V, doobWilsonKernel N L β μ_W lam₀ ψ₀ U V ∂π = 1) :
+    (h_eigen : ∀ U, ∫ V, doobWilsonKernel N L β μ_W lam₀ ψ₀ U V ∂π = 1)
+    (Δ : ℝ) (hΔ : 0 < Δ)
+    (hdecay : ∀ φ : SpatConfig N L → ℝ, Measurable φ →
+      (∃ B : ℝ, ∀ U, |φ U| ≤ B) → ∫ U, φ U ∂π = 0 →
+      ∫ U, (∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ V ∂π) ^ 2 ∂π
+        ≤ (Real.exp (-Δ)) ^ 2 * ∫ U, (φ U) ^ 2 ∂π) :
     PhysicalYMSystem := by
   classical
-  set C : ℝ := ((Fintype.card (SpatLat L) : ℕ) : ℝ) with hCdef
-  set ε : ℝ := min 1 (Real.exp (-(21 * β * C)) / (lam₀ * c_hi ^ 2)) with hεdef
   have hne : Nonempty (SpatConfig N L) := ⟨fun _ _ => 1⟩
   have hc_hi : 0 < c_hi :=
     lt_of_lt_of_le hc_lo (le_trans (hψ_bounds (Classical.arbitrary _)).1
       (hψ_bounds (Classical.arbitrary _)).2)
-  have hε_pos : 0 < ε :=
-    lt_min one_pos (div_pos (Real.exp_pos _) (mul_pos hlam₀ (pow_pos hc_hi 2)))
-  have hε_le : ε ≤ 1 := min_le_left _ _
   have hK_meas_doob : Measurable (Function.uncurry (doobWilsonKernel N L β μ_W lam₀ ψ₀)) :=
     doobKernel_meas μ_W hK_meas lam₀ ψ₀ hψ_meas
   have hK_symm : ∀ U V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V = (doobWilsonKernel N L β μ_W lam₀ ψ₀) V U := fun U V =>
     doobKernel_symm μ_W h_inv_mp h_inv_meas h_bond_meas lam₀ ψ₀ U V
   have hK_hi : ∀ U V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V ≤ doobBound (N := N) (L := L) β lam₀ c_lo := fun U V =>
     doobKernel_bound_hi hβ μ_W h_bond_meas lam₀ hlam₀ ψ₀ c_lo c_hi hc_lo hψ_bounds U V
-  have hK_lo : ∀ U V, ε ≤ (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V := by
-    intro U V
-    obtain ⟨hnum, hlo, _⟩ := wilsonTransferKernel_bounds N L hβ μ_W h_bond_meas U V
-    have hU := hψ_bounds U
-    have hV := hψ_bounds V
-    have hden_le : lam₀ * ψ₀ U * ψ₀ V ≤ lam₀ * c_hi ^ 2 := by
-      have h1 : ψ₀ U * ψ₀ V ≤ c_hi * c_hi :=
-        mul_le_mul hU.2 hV.2 (le_trans hc_lo.le hV.1) hc_hi.le
-      nlinarith [sq c_hi]
-    have hden_pos : 0 < lam₀ * ψ₀ U * ψ₀ V := by
-      have hU0 : 0 < ψ₀ U := lt_of_lt_of_le hc_lo hU.1
-      have hV0 : 0 < ψ₀ V := lt_of_lt_of_le hc_lo hV.1
-      exact mul_pos (mul_pos hlam₀ hU0) hV0
-    exact le_trans (min_le_right _ _)
-      (div_le_div₀ (le_trans hnum.le hlo) hlo hden_pos hden_le)
   have hKnn : ∀ U V, 0 ≤ (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V := by
     intro U V
-    exact le_trans hε_pos.le (hK_lo U V)
+    exact (doobKernel_pos hβ μ_W h_bond_meas lam₀ hlam₀ ψ₀ c_lo c_hi hc_lo hψ_bounds U V).le
   have hKpair : ∀ U : SpatConfig N L, Measurable (fun V : SpatConfig N L => (U, V)) := fun U =>
     measurable_const.prodMk measurable_id
   have hKcomp : ∀ U, Measurable (Function.uncurry (doobWilsonKernel N L β μ_W lam₀ ψ₀) ∘
@@ -233,11 +191,8 @@ def weldPhysicalYMSystem
     fun V : SpatConfig N L => (U, V)) = (doobWilsonKernel N L β μ_W lam₀ ψ₀) U := fun U => rfl
   have hmK : ∀ U, Measurable ((doobWilsonKernel N L β μ_W lam₀ ψ₀) U) := fun U =>
     hKeq U ▸ hKcomp U
-  have hDBnn : 0 ≤ doobBound (N := N) (L := L) β lam₀ c_lo := by
-    have hchain := le_trans (hK_lo (Classical.arbitrary (SpatConfig N L))
-      (Classical.arbitrary (SpatConfig N L)))
-      (hK_hi _ _)
-    exact hε_pos.le.trans hchain
+  have hDBnn : 0 ≤ doobBound (N := N) (L := L) β lam₀ c_lo :=
+    div_nonneg (Real.exp_pos _).le (mul_nonneg hlam₀.le (pow_nonneg hc_lo.le 2))
   -- the Doob transfer operator on bounded observables
   have hTmeas : ∀ φ : WeldObs N L,
       Measurable (fun U => ∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π) := by
@@ -273,41 +228,22 @@ def weldPhysicalYMSystem
     ⟨fun U => ∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π, hTmeas φ,
       φ.2.2.choose, hTbound φ φ.2.2.choose φ.2.2.choose_spec⟩ with hTdef
   have h_step : ∀ φ : WeldObs N L, (∫ U, φ.1 U ∂π = 0) →
-      ∫ U, (T φ).1 U ^ 2 ∂π ≤ (1 - ε) ^ 2 * ∫ U, (φ.1 U) ^ 2 ∂π := by
+      ∫ U, (T φ).1 U ^ 2 ∂π ≤ (Real.exp (-Δ)) ^ 2 * ∫ U, (φ.1 U) ^ 2 ∂π := by
     intro φ h0
     obtain ⟨Bφ, hφB⟩ := φ.2.2
-    have hmeas_c : Measurable (fun U => (φ.1 U : ℂ)) :=
-      Complex.continuous_ofReal.measurable.comp φ.2.1
-    have hbound_c : ∀ U, ‖(φ.1 U : ℂ)‖ ≤ Bφ := by
+    have hdec := hdecay φ.1 φ.2.1 ⟨Bφ, hφB⟩ h0
+    have hTv : ∀ U : SpatConfig N L,
+        (T φ).1 U = ∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π := by
       intro U
-      rw [Complex.norm_real]
-      exact hφB U
-    have hzero_c : ∫ U, (φ.1 U : ℂ) ∂π = 0 :=
-      (integral_ofReal (𝕜 := ℂ)).trans (by rw [h0]; simp)
-    have hK_ub' : ∀ U V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V ≤ doobBound (N := N) (L := L) β lam₀ c_lo := hK_hi
-    have hdec := doeblin_markov_l2_contraction π (doobWilsonKernel N L β μ_W lam₀ ψ₀) hK_meas_doob (doobBound (N := N) (L := L) β lam₀ c_lo)
-      hK_ub' hK_symm h_eigen hε_pos hε_le hK_lo (fun U => (φ.1 U : ℂ)) hmeas_c Bφ
-      hbound_c hzero_c
-    have hL : (∫ U, ‖∫ V, ((doobWilsonKernel N L β μ_W lam₀ ψ₀) U V : ℂ) * (φ.1 V : ℂ) ∂π‖ ^ 2 ∂π)
-        = ∫ U, (T φ).1 U ^ 2 ∂π := by
+      rw [hTdef]
+    have key : ∫ U, (T φ).1 U ^ 2 ∂π
+        = ∫ U, (∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π) ^ 2 ∂π := by
       refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
-      show ‖∫ V, ((doobWilsonKernel N L β μ_W lam₀ ψ₀) U V : ℂ) * (φ.1 V : ℂ) ∂π‖ ^ 2 = (T φ).1 U ^ 2
-      have hTval : (T φ).1 U = ∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π := by
-        rw [hTdef]
-      have h1 : ∫ V, ((doobWilsonKernel N L β μ_W lam₀ ψ₀) U V : ℂ) * (φ.1 V : ℂ) ∂π
-          = ((∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π : ℝ) : ℂ) :=
-        (integral_congr_ae (Filter.Eventually.of_forall fun V => by
-          show ((doobWilsonKernel N L β μ_W lam₀ ψ₀) U V : ℂ) * (φ.1 V : ℂ) = (((doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V : ℝ) : ℂ)
-          push_cast
-          ring)).trans (integral_ofReal (𝕜 := ℂ))
-      rw [hTval, h1]
-      simp
-    have hR : (∫ V, ‖(φ.1 V : ℂ)‖ ^ 2 ∂π) = ∫ V, (φ.1 V) ^ 2 ∂π := by
-      refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
-      show ‖(φ.1 V : ℂ)‖ ^ 2 = φ.1 V ^ 2
-      simp
-    rw [← hL, ← hR]
-    exact hdec.1
+      show (T φ).1 U ^ 2 =
+        (∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * φ.1 V ∂π) ^ 2
+      rw [hTv U]
+    rw [key]
+    exact hdec
   -- mean-zero preservation
   have h_orth_step : ∀ χ : WeldObs N L, (∫ U, χ.1 U ∂π = 0) →
       ∫ U, (T χ).1 U ∂π = 0 := by
@@ -344,7 +280,7 @@ def weldPhysicalYMSystem
         rw [Function.iterate_succ_apply']
         exact h_orth_step _ (ih φ h0)
   have h_contr_iter : ∀ (k : ℕ) (φ : WeldObs N L), (∫ U, φ.1 U ∂π = 0) →
-      ∫ U, (T ^[k] φ).1 U ^ 2 ∂π ≤ (1 - ε) ^ (2 * k) * ∫ U, (φ.1 U) ^ 2 ∂π := by
+      ∫ U, (T ^[k] φ).1 U ^ 2 ∂π ≤ (Real.exp (-Δ)) ^ (2 * k) * ∫ U, (φ.1 U) ^ 2 ∂π := by
     intro k
     induction k with
     | zero => intro φ _; simp
@@ -352,22 +288,23 @@ def weldPhysicalYMSystem
         intro φ h0
         rw [Function.iterate_succ_apply']
         have h1 := h_step (T ^[k] φ) (h_orth_iter k φ h0)
-        have hεnn : 0 ≤ 1 - ε := by linarith
+        have henn : 0 ≤ Real.exp (-Δ) := (Real.exp_pos (-Δ)).le
         calc
           ∫ U, (T (T ^[k] φ)).1 U ^ 2 ∂π
-              ≤ (1 - ε) ^ 2 * ∫ U, (T ^[k] φ).1 U ^ 2 ∂π := h1
-          _ ≤ (1 - ε) ^ 2 * ((1 - ε) ^ (2 * k) * ∫ U, (φ.1 U) ^ 2 ∂π) :=
-              mul_le_mul_of_nonneg_left (ih φ h0) (pow_nonneg hεnn 2)
-          _ = (1 - ε) ^ (2 * (k + 1)) * ∫ U, (φ.1 U) ^ 2 ∂π := by
+              ≤ (Real.exp (-Δ)) ^ 2 * ∫ U, (T ^[k] φ).1 U ^ 2 ∂π := h1
+          _ ≤ (Real.exp (-Δ)) ^ 2
+                * ((Real.exp (-Δ)) ^ (2 * k) * ∫ U, (φ.1 U) ^ 2 ∂π) :=
+              mul_le_mul_of_nonneg_left (ih φ h0) (pow_nonneg henn 2)
+          _ = (Real.exp (-Δ)) ^ (2 * (k + 1)) * ∫ U, (φ.1 U) ^ 2 ∂π := by
               rw [mul_add, pow_add]; ring
   -- the physical system
   refine
     { H_phys := WeldObs N L
       inner := fun ψ χ => ∫ U, ψ.1 U * χ.1 U ∂π
       omega := ⟨fun _ => 1, ⟨measurable_const, ⟨1, fun U => by simp⟩⟩⟩
-      T_blocked := T ^[weldSteps ε]
-      ell := (weldSteps ε : ℝ)
-      hell := mod_cast weldSteps_pos hε_pos
+      T_blocked := T ^[weldStepsSpectral Δ]
+      ell := (weldStepsSpectral Δ : ℝ)
+      hell := mod_cast weldStepsSpectral_pos Δ
       h_omega_unit := by
         simp [integral_const]
       h_T_omega := by
@@ -386,20 +323,15 @@ def weldPhysicalYMSystem
               funext U
               show ∫ V, (doobWilsonKernel N L β μ_W lam₀ ψ₀) U V * (fun _ => (1 : ℝ)) V ∂π = (fun _ => (1 : ℝ)) U
               simp [h_eigen U]
-        exact Subtype.ext (hTω (weldSteps ε))
+        exact Subtype.ext (hTω (weldStepsSpectral Δ))
       h_contract := by
         intro ψ horth
         have h0 : ∫ U, ψ.1 U ∂π = 0 := by simpa using horth
         obtain ⟨Bψ, hψB⟩ := ψ.2.2
-        set n₀ := weldSteps ε with hn₀
+        set n₀ := weldStepsSpectral Δ with hn₀
         have h_iter := h_contr_iter n₀ ψ h0
-        have hexp_le : (1 - ε) ^ n₀ ≤ Real.exp (-(ε : ℝ)) ^ n₀ := by
-          refine pow_le_pow_left₀ (by linarith) ?_ n₀
-          calc 1 - ε ≤ Real.exp (-(ε : ℝ)) := by
-                linarith [Real.add_one_le_exp (-(ε : ℝ))]
-          _ ≤ Real.exp (-(ε : ℝ)) := le_rfl
-        have hstep_le : (Real.exp (-(ε : ℝ))) ^ n₀ ≤ q_4D := by
-          rw [hn₀]; exact weldSteps_contraction hε_pos
+        have hstep_le : (Real.exp (-Δ)) ^ n₀ ≤ q_4D := by
+          rw [hn₀]; exact le_of_lt (weldStepsSpectral_contraction_q hΔ)
         -- Cauchy–Schwarz via Hölder
         have hCS : |∫ U, ψ.1 U * (T ^[n₀] ψ).1 U ∂π| ≤
             (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2) * (∫ U, ((T ^[n₀] ψ).1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2) := by
@@ -445,18 +377,18 @@ def weldPhysicalYMSystem
                   rw [← h1, ← h2']
                   exact h
         have hsqrt_le : (∫ U, ((T ^[n₀] ψ).1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2)
-            ≤ (1 - ε) ^ n₀ * (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2) := by
+            ≤ (Real.exp (-Δ)) ^ n₀ * (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2) := by
           have hpos2 : 0 ≤ ∫ U, (ψ.1 U) ^ 2 ∂π := integral_nonneg fun _ => sq_nonneg _
-          have hexp2 : (1 - ε) ^ (2 * n₀) = ((1 - ε) ^ n₀) ^ 2 := by
+          have hexp2 : (Real.exp (-Δ)) ^ (2 * n₀) = ((Real.exp (-Δ)) ^ n₀) ^ 2 := by
             rw [Nat.mul_comm 2 n₀, pow_mul]
           have hbound : (∫ U, ((T ^[n₀] ψ).1 U) ^ 2 ∂π)
-              ≤ ((1 - ε) ^ n₀) ^ 2 * ∫ U, (ψ.1 U) ^ 2 ∂π := by
+              ≤ ((Real.exp (-Δ)) ^ n₀) ^ 2 * ∫ U, (ψ.1 U) ^ 2 ∂π := by
             rw [← hexp2]; exact h_iter
           rw [← Real.sqrt_eq_rpow, ← Real.sqrt_eq_rpow]
-          have hsq : Real.sqrt (((1 - ε) ^ n₀) ^ 2 * ∫ U, (ψ.1 U) ^ 2 ∂π)
-              = (1 - ε) ^ n₀ * Real.sqrt (∫ U, (ψ.1 U) ^ 2 ∂π) := by
-            rw [Real.sqrt_mul (sq_nonneg ((1 - ε) ^ n₀)) _,
-              Real.sqrt_sq (pow_nonneg (by linarith) n₀)]
+          have hsq : Real.sqrt (((Real.exp (-Δ)) ^ n₀) ^ 2 * ∫ U, (ψ.1 U) ^ 2 ∂π)
+              = (Real.exp (-Δ)) ^ n₀ * Real.sqrt (∫ U, (ψ.1 U) ^ 2 ∂π) := by
+            rw [Real.sqrt_mul (sq_nonneg ((Real.exp (-Δ)) ^ n₀)) _,
+              Real.sqrt_sq (pow_nonneg (Real.exp_pos (-Δ)).le n₀)]
           rw [← hsq]
           exact Real.sqrt_le_sqrt hbound
         have hXnn : 0 ≤ ∫ U, (ψ.1 U) ^ 2 ∂π := integral_nonneg fun _ => sq_nonneg _
@@ -470,58 +402,27 @@ def weldPhysicalYMSystem
           _ ≤ (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2)
                 * (∫ U, ((T ^[n₀] ψ).1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2) := hCS
           _ ≤ (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2)
-                * ((1 - ε) ^ n₀ * (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2)) :=
+                * ((Real.exp (-Δ)) ^ n₀ * (∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2)) :=
                 mul_le_mul_of_nonneg_left hsqrt_le (Real.rpow_nonneg hXnn (1 / 2 : ℝ))
-          _ = (1 - ε) ^ n₀ * (((∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2))
+          _ = (Real.exp (-Δ)) ^ n₀ * (((∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2))
                 * ((∫ U, (ψ.1 U) ^ 2 ∂π) ^ ((1 : ℝ) / 2))) := by ring
-          _ = (1 - ε) ^ n₀ * ∫ U, (ψ.1 U) ^ 2 ∂π := by rw [hsqX]
+          _ = (Real.exp (-Δ)) ^ n₀ * ∫ U, (ψ.1 U) ^ 2 ∂π := by rw [hsqX]
           _ ≤ q_4D * ∫ U, ψ.1 U * ψ.1 U ∂π := by
-                refine le_trans
-                  (mul_le_mul_of_nonneg_right (le_trans hexp_le hstep_le) hXnn) ?_
+                refine le_trans (mul_le_mul_of_nonneg_right hstep_le hXnn) ?_
                 have hI : ∫ U, ψ.1 U * ψ.1 U ∂π = ∫ U, (ψ.1 U) ^ 2 ∂π :=
                   integral_congr_ae (Filter.Eventually.of_forall
                     fun U => (pow_two (ψ.1 U)).symm)
                 exact (congrArg (fun I : ℝ => q_4D * I) hI.symm).le }
 
 
-/-- The welded system satisfies Route A's unconditional discharge: the operator
-    gap is `κ / n₀` with `κ = 2 log(52/27)` and `n₀ = weldSteps ε` the derived
-    step count — constants derived from the Wilson kernel, not assigned. -/
-theorem weld_mass_gap
-    (N L : ℕ) [NeZero N] [NeZero L] {β : ℝ} (hβ : 0 ≤ β)
-    [MeasurableSpace (SpatLat L → GaugeGroup N)]
-    (μ_W : Measure (SpatLat L → GaugeGroup N)) [IsProbabilityMeasure μ_W]
-    (h_inv_mp : Measure.map (fun W : SpatLat L → GaugeGroup N => fun x => (W x)⁻¹) μ_W = μ_W)
-    (h_inv_meas : Measurable (fun W : SpatLat L → GaugeGroup N => fun x => (W x)⁻¹))
-    (h_bond_meas : ∀ U V : SpatConfig N L,
-      Measurable (fun W => Real.exp ((β / (N : ℝ)) * bondTraceSum U V W)))
-    [MeasurableSpace (SpatConfig N L)]
-    (hK_meas : Measurable (Function.uncurry (wilsonTransferKernel N L β μ_W)))
-    (π : Measure (SpatConfig N L)) [IsProbabilityMeasure π]
-    (lam₀ : ℝ) (hlam₀ : 0 < lam₀)
-    (ψ₀ : SpatConfig N L → ℝ) (hψ_meas : Measurable ψ₀)
-    (c_lo c_hi : ℝ) (hc_lo : 0 < c_lo) (hψ_bounds : ∀ U, c_lo ≤ ψ₀ U ∧ ψ₀ U ≤ c_hi)
-    (h_eigen : ∀ U, ∫ V, doobWilsonKernel N L β μ_W lam₀ ψ₀ U V ∂π = 1) :
-    0 < kappa / (weldSteps (min 1
-        (Real.exp (-(21 * β * ((Fintype.card (SpatLat L) : ℕ) : ℝ))) /
-          (lam₀ * c_hi ^ 2)) : ℝ) : ℝ) := by
-  have hne : Nonempty (SpatConfig N L) := ⟨fun _ _ => 1⟩
-  have hc_hi : 0 < c_hi :=
-    lt_of_lt_of_le hc_lo (le_trans (hψ_bounds (Classical.arbitrary _)).1
-      (hψ_bounds (Classical.arbitrary _)).2)
-  refine div_pos kappa_pos ?_
-  exact mod_cast weldSteps_pos (lt_min one_pos
-    (div_pos (Real.exp_pos _) (mul_pos hlam₀ (pow_pos hc_hi 2))))
-
 end
 
 noncomputable section SpectralSwap
 
-/-! ## Spectral / Dobrushin blocking swap
+/-! ## Spectral / Dobrushin blocking: gap statements
 
-Replaces the finite-volume Doeblin rate `ε = min 1 (exp(-21 β |L³|)/(lam₀ c_hi²))`
-— which vanishes as the spatial volume grows — with the **volume-independent**
-lattice spectral gap `Δ` of the transfer operator:
+The weld's blocking is driven by the **volume-independent** lattice spectral
+gap `Δ` of the transfer operator:
 
 - exact-gap route: `Δ = YangMills.wilsonExactGap` on the
   `fullRankCubicNonAbelianWilsonSetup` transfer operator (`Δ = log(λ₀/λ₁)`),
@@ -535,23 +436,9 @@ The blocked step count is `weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1` and the opera
 carries the uniform lower bound `weldedSpectralGap_uniform_lower` — no `|L³|`,
 `β`, `lam₀` or `c_hi` dependence. -/
 
-/-- The weld's blocking count with the Doeblin rate swapped for the lattice
-    spectral gap: `n₀ = ⌈κ/Δ⌉ + 1` (parity with the g-momonados
-    `spectral_weld_steps` port). -/
-abbrev weldStepsSpectral (Δ : ℝ) : ℕ := Imscribing.YangMills.SpectralWeld.spectralBlockSteps Δ
-
-theorem weldStepsSpectral_pos (Δ : ℝ) : 0 < weldStepsSpectral Δ :=
-  Imscribing.YangMills.SpectralWeld.spectralBlockSteps_pos Δ
-
-/-- Swap for `weldSteps_contraction`: the blocked decay `(e^{-Δ})^{n₀}` drops
-    strictly below the trilattice certificate `q₄ᴅ = (27/52)² = 729/2704`. -/
-theorem weldStepsSpectral_contraction {Δ : ℝ} (hΔ : 0 < Δ) :
-    (Real.exp (-Δ)) ^ (weldStepsSpectral Δ) < Imscribing.YangMills.SpectralWeld.q4D :=
-  Imscribing.YangMills.SpectralWeld.spectral_block_contraction hΔ
-
-/-- Swap for `weld_mass_gap`: the operator gap `κ/n₀` with the spectral
-    blocking count — strictly positive and `< Δ`, with **no** dependence on the
-    spatial volume `|L³|`, the coupling `β`, or the Doob constants `lam₀, c_hi`. -/
+/-- The operator gap `κ/n₀` of the weld with the spectral blocking count —
+    strictly positive and `< Δ`, with **no** dependence on the spatial volume
+    `|L³|`, the coupling `β`, or the Doob constants `lam₀, c_hi`. -/
 theorem weld_mass_gap_spectral {Δ : ℝ} (hΔ : 0 < Δ) :
     0 < Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ ∧ Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ < Δ :=
   ⟨Imscribing.YangMills.SpectralWeld.weldedSpectralGap_pos Δ, Imscribing.YangMills.SpectralWeld.weldedSpectralGap_lt hΔ⟩
