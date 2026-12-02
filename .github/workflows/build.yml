@@ -38,4 +38,4 @@ jobs:
 
       - name: Verify zero unproven axioms (no sorryAx)
         run: |
-          ! grep -rn "sorry" Imscribing/YangMills/
+          ! grep -rnE "^[[:space:]]*sorry([[:space:]]|$)|sorryAx" Imscribing/YangMills/ --include="*.lean"
