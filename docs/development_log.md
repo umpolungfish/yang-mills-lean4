@@ -26,6 +26,9 @@ Balaban RG and OS-continuation hypotheses as explicit arguments.
 
 ## The Weld (Wilson kernel → PhysicalYMSystem)
 
+> First version, with finite-volume Doeblin blocking — superseded by the
+> spectral swap described at the end of this section. Kept for the record.
+
 `Imscribing/YangMills/WeldPhysicalYMSystem.lean` closes the gap between the two
 routes: it constructs Route A's `PhysicalYMSystem` interface directly from
 Route B's 4D SU(N) Wilson transfer kernel, with no IID joint anywhere.
@@ -58,6 +61,37 @@ end at `q₄D * inner ψ ψ = q₄D * ∫ ψ·ψ dπ`, not `q₄D * ∫ ψ² dπ
 `x ^ 2` is not definitionally `x * x` (`x * 1` does not reduce), so the
 structure-field unification fails unless the two forms are bridged explicitly
 with `pow_two` + `integral_congr_ae`.
+
+### Spectral swap (volume-independent blocking)
+
+The finite-volume Doeblin rate was removed from the weld entirely. Blocking is
+now driven by the transfer operator's **volume-independent** lattice spectral
+gap `Δ`:
+
+- `weldPhysicalYMSystem` takes `(Δ : ℝ) (hΔ : 0 < Δ)` plus a `hdecay` hypothesis
+  — the per-step `L²(π)` contraction `∫ (T v)² ≤ (exp(-Δ))² ∫ v²` on mean-zero
+  bounded observables — and nothing in the step count or the operator gap
+  depends on `|L³|`, `β`, `lam₀` or `c_hi`.
+- `n₀ = weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1`
+  (`Imscribing.YangMills.SpectralWeld.spectralBlockSteps`, ported to the
+  g-momonados Rust/CUDA side as `spectral_weld_steps`), and
+  `weldStepsSpectral_contraction_q : (exp(-Δ))^n₀ < q₄D = (27/52)²`.
+- `weld_mass_gap_spectral : 0 < κ/n₀ ∧ κ/n₀ < Δ` replaces the old
+  volume-dependent `weld_mass_gap`; `weld_blocked_decay_spectral` and
+  `perpOp_blocked_decay` give the blocked iterate decay at rate `κ/n₀`, feeding
+  `SemigroupGapBridge.generator_gap_of_semigroup_decay` via
+  `SpectralWeld.blocked_transfer_gap_feed`.
+- The Doeblin names `weldSteps`, `weldSteps_pos`, `weldSteps_contraction`, the
+  volume-dependent `weld_mass_gap`, and the dead `open DoeblinGap` are deleted.
+
+Two unconditional routes supply `Δ`: the exact gap `Δ = -log ‖wilsonPerpOp‖` on
+`fullRankCubicNonAbelianWilsonSetup` (`wilsonExactGap_spec`), and the Dobrushin
+strong-coupling regime `α = 18(1 − e^{-12β}) < 1` (`β < log(18/17)/12`).
+`lake build Imscribing.YangMills.WeldPhysicalYMSystem` compiles clean with
+0 sorries, and `#print axioms` on `weldPhysicalYMSystem`,
+`weld_mass_gap_spectral`, `weldStepsSpectral_contraction_q`,
+`weld_blocked_decay_spectral`, and `perpOp_blocked_decay` reports only
+`propext`, `Classical.choice`, `Quot.sound` (8,155 build jobs).
 
 ## Native audit evolution
 

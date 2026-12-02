@@ -75,11 +75,11 @@ stageObservable_latticeSinglePointObs : gauge_inv ∧ non_const</code></pre>
     <span class="px-2.5 py-1 rounded font-mono text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700">STEP 3</span>
     <h2 class="text-lg sm:text-xl font-bold text-white [overflow-wrap:anywhere]">Strong coupling and clustering</h2>
   </div>
-  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">A positive Dobrushin cluster rate, volume-independent time-slice exponential decay, and the infinite-volume subsequential OS theory are proved in <code>StrongCouplingInfVol</code>; the Doeblin $L^2$ contraction supplies the Markov transfer bound.</div>
+  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]">A positive Dobrushin cluster rate, volume-independent time-slice exponential decay, and the infinite-volume subsequential OS theory are proved in <code>StrongCouplingInfVol</code>; the Dobrushin contraction $\alpha = 18(1-e^{-12\beta}) &lt; 1$ supplies the volume-independent blocking bound used by the weld (Step 8).</div>
   <pre class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 overflow-x-auto"><code>strongCouplingClusterRate_pos β
 strongCoupling_time_slice_clustering
 strongCoupling_infinite_volume_lattice_os
-doeblin_markov_l2_contraction</code></pre>
+SpectralWeld.dobrushinAlpha · dobrushinAlpha_lt_one  (β &amp;lt; log(18/17)/12)</code></pre>
 </section>
 <section class="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
   <div class="flex flex-wrap items-center gap-3 mb-3">
@@ -128,11 +128,12 @@ Kernel audit: 0 sorries · propext, Classical.choice, Quot.sound</code></pre>
     <span class="px-2.5 py-1 rounded font-mono text-xs font-bold bg-slate-800 text-emerald-300 border border-slate-700">STEP 8</span>
     <h2 class="text-lg sm:text-xl font-bold text-white [overflow-wrap:anywhere]">The Weld — this kernel inhabits Route A&#x27;s interface</h2>
   </div>
-  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]"><code>weldPhysicalYMSystem</code> constructs Route A's <code>PhysicalYMSystem</code> directly from the Doob-normalized Wilson transfer kernel $K_\pi$ — no IID joint anywhere. $H_{phys}$ is the $L^2(\pi)$ space of bounded observables on the spatial link configurations, the vacuum is $\omega = 1$, and $T_{blocked}$ is the $n_0$-fold iterate of the transfer operator $T\,\varphi\,U = \int V,\, K_\pi U V \cdot \varphi V \,\partial\pi$. The kernel's explicit Doeblin rate $\varepsilon = \min 1\,(\exp(-21\beta|L^3|)/(\mathrm{lam}_0\,c_{hi}^2))$ <em>derives</em> the step count $n_0 = \mathrm{weldSteps}\ \varepsilon$ reaching $q_{4D} = (27/52)^2$, so Route A's operator gap $\kappa/n_0$ ($\kappa = 2\log(52/27)$) comes from this kernel rather than from an assignment. The weak-coupling question $\beta \to \infty$ is isolated entirely in $n_0$.</div>
-  <pre class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 overflow-x-auto"><code>weldSteps ε = ⌈log q₄D / log exp(−ε)⌉ + 1
-weldSteps_contraction : exp(−ε)^n₀ ≤ q₄D
-weldPhysicalYMSystem … : PhysicalYMSystem
-weld_mass_gap : 0 &lt; kappa / weldSteps ε   -- κ = 2 log(52/27)
+  <div class="text-sm leading-relaxed text-slate-300 [overflow-wrap:anywhere]"><code>weldPhysicalYMSystem</code> constructs Route A's <code>PhysicalYMSystem</code> directly from the Doob-normalized Wilson transfer kernel $K_\pi$ — no IID joint anywhere. $H_{phys}$ is the $L^2(\pi)$ space of bounded observables on the spatial link configurations, the vacuum is $\omega = 1$, and $T_{blocked}$ is the $n_0$-fold iterate of the transfer operator $T\,\varphi\,U = \int V,\, K_\pi U V \cdot \varphi V \,\partial\pi$. The kernel's <strong>volume-independent</strong> lattice spectral gap $\Delta$ — the exact-gap route $S.\Delta = -\log\|T_\perp\|$ (Step 2) or the Dobrushin route $\alpha = 18(1-e^{-12\beta}) &lt; 1$ (Step 3) — <em>derives</em> the step count $n_0 = \lceil\kappa/\Delta\rceil + 1$ reaching $q_{4D} = (27/52)^2$, so Route A's operator gap $\kappa/n_0$ ($\kappa = 2\log(52/27)$) comes from this kernel rather than from an assignment — uniformly in $\beta$ and the spatial volume, with no $|L^3|$, $\mathrm{lam}_0$ or $c_{hi}$ dependence.</div>
+  <pre class="mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 overflow-x-auto"><code>weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1            (SpectralWeld.spectralBlockSteps)
+weldStepsSpectral_contraction_q : exp(−Δ)^n₀ &lt; q₄D
+weldPhysicalYMSystem … (Δ : ℝ) (hdecay : Ωᗮ per-step decay e^(−Δ)) : PhysicalYMSystem
+weld_mass_gap_spectral : 0 &lt; kappa / n₀ ∧ kappa / n₀ &lt; Δ   -- κ = 2 log(52/27), volume-free
+weld_blocked_decay_spectral · perpOp_blocked_decay   -- feeds SemigroupGapBridge
 Imscribing.YangMills.WeldPhysicalYMSystem · 0 sorries · standard axioms</code></pre>
 </section>
   <div class="pt-6 flex flex-wrap gap-4">

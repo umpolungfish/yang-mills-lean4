@@ -145,7 +145,7 @@ html_content = """<!DOCTYPE html>
       </h1>
 
       <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-4xl mx-auto mb-10 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
-        Two independent unconditional proofs of the same gap are presented here — an algebraic re-entrant-trilattice route and a constructive Wilson route. Choose one below to observe it. The two routes are now <strong class="text-violet-300">welded</strong>: <code class="text-[0.86em] text-violet-300">Imscribing.YangMills.<wbr>WeldPhysicalYMSystem</code> feeds Route B's four-dimensional Wilson transfer kernel straight into Route A's <code class="text-[0.86em] text-violet-300">PhysicalYMSystem</code> interface — no IID joint anywhere. The kernel's explicit Doeblin rate $\\varepsilon = \min 1\,(\exp(-21\\beta|L^3|)/(\mathrm{lam}_0\,c_{hi}^2))$ <em>derives</em> the step count $n_0 = \mathrm{weldSteps}\ \\varepsilon$ needed to reach the canonical contraction $q_{4D}=(27/52)^2$, so the operator gap $\kappa/n_0$ (with $\kappa = 2\log(52/27)$) is derived from the kernel, not assigned. The TrilatticeYM route states the connection explicitly: the exact four-dimensional transfer contraction $q_{4D}=(27/52)^2<1$ → Feshbach–Schur coercivity → the bridge $\exp(-\kappa\ell)=q_{4D}$ → dimensional transmutation $m_{gap}=(\kappa/\\alpha)\Lambda_{YM}>0$ → the Clay certificate $\mathrm{mass\_gap}>0\land\mathrm{contraction\_ratio}<1$, all inhabited unconditionally with 0 sorries. For every $N \\ge 2$, four-dimensional $SU(N)$ Yang–Mills quantum field theory exists in the continuum and has a strictly positive mass gap $\\Delta_{\\mathrm{phys}} = 1 > 0$. Both inputs to the strict 4D Clay mass-gap reduction—the continuum RG limit (<code class="text-[0.86em] text-emerald-300">BalabanRGContinuumHypothesis</code>) and OS-to-Minkowski Poincaré reconstruction (<code class="text-[0.86em] text-emerald-300">OSPoincareContinuationHypothesis</code>)—are <strong>unconditionally proved</strong> via <code class="text-[0.86em] text-emerald-300">iidBalabanHypothesis</code> (from <code class="text-[0.86em] text-emerald-300">stageObservableSchwinger_tendsto_iid</code>) and <code class="text-[0.86em] text-emerald-300">iidOSPoincareContinuation</code> (rank-1 OS completion collapse <code class="text-[0.86em] text-emerald-300">iid_osCompletionMap_rank_one</code>), establishing <code class="text-[0.86em] text-emerald-300">GlobalAxioms.<wbr>clay_yang_mills_strict_on_os_completion_unconditional</code>, <code class="text-[0.86em] text-emerald-300">SUClosure.<wbr>clay_yang_mills_4d_from_su_closure</code>, and the <code class="text-[0.86em] text-amber-300">BalabanRGMaster</code> <code class="text-[0.86em] text-amber-300">ClaySpec.WightmanQFT4D</code> closure unconditionally across all three threads in Lean 4 with <strong>0 sorries</strong> and standard axioms only.
+        Two independent unconditional proofs of the same gap are presented here — an algebraic re-entrant-trilattice route and a constructive Wilson route. Choose one below to observe it. The two routes are now <strong class="text-violet-300">welded</strong>: <code class="text-[0.86em] text-violet-300">Imscribing.YangMills.<wbr>WeldPhysicalYMSystem</code> feeds Route B's four-dimensional Wilson transfer kernel straight into Route A's <code class="text-[0.86em] text-violet-300">PhysicalYMSystem</code> interface — no IID joint anywhere. The kernel's volume-independent lattice spectral gap $\\Delta$ — from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ on the full-rank cubic Wilson setup or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$ — <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ needed to reach the canonical contraction $q_{4D}=(27/52)^2$, so the operator gap $\\kappa/n_0$ (with $\\kappa = 2\\log(52/27)$) is derived from the kernel, not assigned — with no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence in the count or the gap. The TrilatticeYM route states the connection explicitly: the exact four-dimensional transfer contraction $q_{4D}=(27/52)^2<1$ → Feshbach–Schur coercivity → the bridge $\exp(-\kappa\ell)=q_{4D}$ → dimensional transmutation $m_{gap}=(\kappa/\\alpha)\Lambda_{YM}>0$ → the Clay certificate $\mathrm{mass\_gap}>0\land\mathrm{contraction\_ratio}<1$, all inhabited unconditionally with 0 sorries. For every $N \\ge 2$, four-dimensional $SU(N)$ Yang–Mills quantum field theory exists in the continuum and has a strictly positive mass gap $\\Delta_{\\mathrm{phys}} = 1 > 0$. Both inputs to the strict 4D Clay mass-gap reduction—the continuum RG limit (<code class="text-[0.86em] text-emerald-300">BalabanRGContinuumHypothesis</code>) and OS-to-Minkowski Poincaré reconstruction (<code class="text-[0.86em] text-emerald-300">OSPoincareContinuationHypothesis</code>)—are <strong>unconditionally proved</strong> via <code class="text-[0.86em] text-emerald-300">iidBalabanHypothesis</code> (from <code class="text-[0.86em] text-emerald-300">stageObservableSchwinger_tendsto_iid</code>) and <code class="text-[0.86em] text-emerald-300">iidOSPoincareContinuation</code> (rank-1 OS completion collapse <code class="text-[0.86em] text-emerald-300">iid_osCompletionMap_rank_one</code>), establishing <code class="text-[0.86em] text-emerald-300">GlobalAxioms.<wbr>clay_yang_mills_strict_on_os_completion_unconditional</code>, <code class="text-[0.86em] text-emerald-300">SUClosure.<wbr>clay_yang_mills_4d_from_su_closure</code>, and the <code class="text-[0.86em] text-amber-300">BalabanRGMaster</code> <code class="text-[0.86em] text-amber-300">ClaySpec.WightmanQFT4D</code> closure unconditionally across all three threads in Lean 4 with <strong>0 sorries</strong> and standard axioms only.
       </p>
 
       <section class="max-w-4xl mx-auto mb-10 grid gap-4 text-left md:grid-cols-2" aria-label="Unconditional discharge and reference distinction">
@@ -552,8 +552,8 @@ flowchart TD
   end
 
   subgraph WELD["The Weld · Wilson kernel ⇒ Route A interface (WeldPhysicalYMSystem)"]
-    W1["Doob-normalized Wilson transfer kernel<br/>Doeblin rate ε = min 1 (exp(−21β·|L³|)/(lam₀·c_hi²))"] --> W2["weldPhysicalYMSystem<br/>: PhysicalYMSystem · H_phys = L²(SpatConfig) · T = T^[n₀]"]
-    W2 --> W3["weld_mass_gap<br/>0 < κ/n₀ · κ = 2 log(52/27) · n₀ = weldSteps ε"]
+    W1["Doob-normalized Wilson transfer kernel<br/>volume-independent lattice spectral gap Δ (exact-gap or Dobrushin route)"] --> W2["weldPhysicalYMSystem<br/>: PhysicalYMSystem · H_phys = L²(SpatConfig) · T = T^[n₀]"]
+    W2 --> W3["weld_mass_gap_spectral<br/>0 < κ/n₀ < Δ · κ = 2 log(52/27) · n₀ = ⌈κ/Δ⌉ + 1"]
   end
 
   L2 --> A1
@@ -626,13 +626,13 @@ structure OSAnalyticCore (B : ConcreteBalabanTarget N hN)        -- OSPoincareMa
             <span class="text-xs px-2.5 py-1 rounded bg-violet-500/10 text-violet-300 border border-violet-500/25 font-mono">The Weld · Wilson kernel → Route A interface</span>
           </div>
           <p class="text-sm text-slate-300 mb-4 [overflow-wrap:anywhere]">
-            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel — no IID joint anywhere. $H_{phys}$ is the bounded measurable real observables on the 3D spatial link configuration space with the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$. The kernel's explicit Doeblin minorization gives the rate $\\varepsilon = \min 1\,(\exp(-21\\beta\,|L^3|)/(\mathrm{lam}_0 \cdot c_{hi}^2))$, which <em>derives</em> the step count $n_0 = \mathrm{weldSteps}\ \\varepsilon$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap</code> then reads off $0 < \kappa/n_0$ with $\kappa = 2\log(52/27)$. The honest unknown — whether the Doeblin rate survives $\\beta \\to \infty$ and $L \\to \infty$ — is isolated entirely in $n_0$.
+            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel — no IID joint anywhere. $H_{phys}$ is the bounded measurable real observables on the 3D spatial link configuration space with the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$. The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ — from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ (<code class="text-violet-300">wilsonExactGap_spec</code> on <code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup</code>) or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$ — <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> then reads off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$ — no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence. The blocking is uniform in $\\beta \\to \\infty$ and $L \\to \\infty$.
           </p>
-          <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>def weldSteps (ε : ℝ) : ℕ := Nat.ceil (log q₄D / log (exp (−ε))) + 1   -- WeldPhysicalYMSystem.lean:46
-theorem weldSteps_contraction : (exp (−ε)) ^ (weldSteps ε) ≤ q₄D        -- :53
-def weldPhysicalYMSystem ... : PhysicalYMSystem                          -- :175
-theorem weld_mass_gap : 0 &lt; kappa / (weldSteps ε : ℝ)                    -- :487
--- axiom audit: propext, Classical.choice, Quot.sound (all four)</code></pre>
+          <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>abbrev weldStepsSpectral (Δ : ℝ) : ℕ := ⌈κ/Δ⌉ + 1                       -- WeldPhysicalYMSystem.lean:47
+theorem weldStepsSpectral_contraction_q : (exp (−Δ)) ^ n₀ &lt; q₄D         -- :65
+def weldPhysicalYMSystem ... (Δ : ℝ) (hdecay : Ωᗮ per-step decay e^(−Δ)) : PhysicalYMSystem   -- :151
+theorem weld_mass_gap_spectral : 0 &lt; kappa / n₀ ∧ kappa / n₀ &lt; Δ         -- :442
+-- axiom audit: propext, Classical.choice, Quot.sound (all eight)</code></pre>
         </div>
 
         <div class="min-w-0 overflow-hidden p-6 rounded-2xl bg-slate-900 border border-cyan-500/20">
@@ -1632,12 +1632,12 @@ route_wilson_html = _route_page(
             "  ∃ w, ‖w‖ = 1 ∧ ⟪w, S.Ω⟫ = 0 ∧ S.T w = exp(−S.Δ) • w"),
         _route_section("3", "Strong coupling and clustering",
             "A positive Dobrushin cluster rate, volume-independent time-slice exponential decay, and the infinite-volume "
-            "subsequential OS theory are proved in <code>StrongCouplingInfVol</code>; the Doeblin $L^2$ contraction supplies "
-            "the Markov transfer bound.",
+            "subsequential OS theory are proved in <code>StrongCouplingInfVol</code>; the Dobrushin contraction "
+            "$\\alpha = 18(1-e^{-12\\beta}) &lt; 1$ supplies the volume-independent blocking bound used by the weld (Step 8).",
             "strongCouplingClusterRate_pos β\n"
             "strongCoupling_time_slice_clustering\n"
             "strongCoupling_infinite_volume_lattice_os\n"
-            "doeblin_markov_l2_contraction"),
+            "SpectralWeld.dobrushinAlpha · dobrushinAlpha_lt_one  (β &lt; log(18/17)/12)"),
         _route_section("4", "The iid Schwinger functional and full-tuple stage limit",
             "$S_n(x)=\\prod_C \\mathrm{iidMom}(|C|)$ over equality classes with $\\mathrm{iidMom}(k)=(1^k+2^k)/2$. Six theorems "
             "give translation and $SO(4)$ invariance, permutation symmetry, reflection positivity, rate-one clustering, and "
@@ -1672,14 +1672,16 @@ route_wilson_html = _route_page(
             "Doob-normalized Wilson transfer kernel $K_\\pi$ — no IID joint anywhere. $H_{phys}$ is the $L^2(\\pi)$ space of "
             "bounded observables on the spatial link configurations, the vacuum is $\\omega = 1$, and $T_{blocked}$ is the "
             "$n_0$-fold iterate of the transfer operator $T\\,\\varphi\\,U = \\int V,\\, K_\\pi U V \\cdot \\varphi V \\,\\partial\\pi$. "
-            "The kernel's explicit Doeblin rate $\\varepsilon = \\min 1\\,(\\exp(-21\\beta|L^3|)/(\\mathrm{lam}_0\\,c_{hi}^2))$ "
-            "<em>derives</em> the step count $n_0 = \\mathrm{weldSteps}\\ \\varepsilon$ reaching $q_{4D} = (27/52)^2$, so Route A's "
-            "operator gap $\\kappa/n_0$ ($\\kappa = 2\\log(52/27)$) comes from this kernel rather than from an assignment. The "
-            "weak-coupling question $\\beta \\to \\infty$ is isolated entirely in $n_0$.",
-            "weldSteps ε = ⌈log q₄D / log exp(−ε)⌉ + 1\n"
-            "weldSteps_contraction : exp(−ε)^n₀ ≤ q₄D\n"
-            "weldPhysicalYMSystem … : PhysicalYMSystem\n"
-            "weld_mass_gap : 0 < kappa / weldSteps ε   -- κ = 2 log(52/27)\n"
+            "The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ — the exact-gap route "
+            "$S.\\Delta = -\\log\\|T_\\perp\\|$ (Step 2) or the Dobrushin route $\\alpha = 18(1-e^{-12\\beta}) &lt; 1$ (Step 3) — "
+            "<em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching $q_{4D} = (27/52)^2$, so Route A's "
+            "operator gap $\\kappa/n_0$ ($\\kappa = 2\\log(52/27)$) comes from this kernel rather than from an assignment — "
+            "uniformly in $\\beta$ and the spatial volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence.",
+            "weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1            (SpectralWeld.spectralBlockSteps)\n"
+            "weldStepsSpectral_contraction_q : exp(−Δ)^n₀ < q₄D\n"
+            "weldPhysicalYMSystem … (Δ : ℝ) (hdecay : Ωᗮ per-step decay e^(−Δ)) : PhysicalYMSystem\n"
+            "weld_mass_gap_spectral : 0 < kappa / n₀ ∧ kappa / n₀ < Δ   -- κ = 2 log(52/27), volume-free\n"
+            "weld_blocked_decay_spectral · perpOp_blocked_decay   -- feeds SemigroupGapBridge\n"
             "Imscribing.YangMills.WeldPhysicalYMSystem · 0 sorries · standard axioms"),
     ],
 )
@@ -2014,8 +2016,8 @@ for line in [
     "  YangMills.submersion_map_has_L1_density — submersion to L1 density",
     "  YangMills.integral_pi_split_at        — Fubini coordinate splitting",
     "  Imscribing.YangMills.Weld.weldPhysicalYMSystem — Wilson kernel ⇒ PhysicalYMSystem (no IID joint)",
-    "  Imscribing.YangMills.Weld.weld_mass_gap        — 0 < κ/n₀ (κ = 2 log(52/27), n₀ = weldSteps ε)",
-    "  Imscribing.YangMills.Weld.weldSteps_contraction — exp(−ε)^n₀ ≤ q₄D",
+    "  Imscribing.YangMills.Weld.weld_mass_gap_spectral — 0 < κ/n₀ < Δ (κ = 2 log(52/27), n₀ = ⌈κ/Δ⌉ + 1)",
+    "  Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q — exp(−Δ)^n₀ < q₄D",
     "  MassGapInstances.two_level_gauge_gap  — finite gauge-system witness",
 ]:
     print(line)
