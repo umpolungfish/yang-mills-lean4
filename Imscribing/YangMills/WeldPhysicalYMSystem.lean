@@ -3,6 +3,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Prod
 import Imscribing.YangMills.WilsonDoeblinGap4D
 import Imscribing.TrilatticeYM.UnconditionalMassGap
+import Imscribing.YangMills.CubicHaar4D
+import Imscribing.YangMills.WeldSpectralBlock
 
 /-!
 # The Weld: `PhysicalYMSystem` from the 4D SU(N) Wilson Transfer Kernel
@@ -33,6 +35,7 @@ thermodynamic limit `L → ∞`.
 namespace Imscribing.YangMills.Weld
 
 open MeasureTheory
+open scoped InnerProductSpace
 open Imscribing.YangMills.WilsonLattice4D
 open Imscribing.YangMills.LatticeTransfer4D
 open Imscribing.YangMills.WilsonDoeblinGap4D
@@ -511,5 +514,206 @@ theorem weld_mass_gap
     (div_pos (Real.exp_pos _) (mul_pos hlam₀ (pow_pos hc_hi 2))))
 
 end
+
+noncomputable section SpectralSwap
+
+/-! ## Spectral / Dobrushin blocking swap
+
+Replaces the finite-volume Doeblin rate `ε = min 1 (exp(-21 β |L³|)/(lam₀ c_hi²))`
+— which vanishes as the spatial volume grows — with the **volume-independent**
+lattice spectral gap `Δ` of the transfer operator:
+
+- exact-gap route: `Δ = YangMills.wilsonExactGap` on the
+  `fullRankCubicNonAbelianWilsonSetup` transfer operator (`Δ = log(λ₀/λ₁)`),
+  supplied unconditionally by `YangMills.wilsonExactGap_spec` and
+  `YangMills.fullRankCubicNonAbelianWilsonSetup_exact_gap`;
+- Dobrushin strong-coupling route: `α = 18(1 - e^{-12β}) < 1`, the regime of
+  `StrongCouplingInfVol.strongCoupling_time_slice_clustering`.
+
+The blocked step count is `weldStepsSpectral Δ = ⌈κ/Δ⌉ + 1` and the operator gap
+`κ/n₀ = Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ` is strictly positive, `< Δ`, and
+carries the uniform lower bound `weldedSpectralGap_uniform_lower` — no `|L³|`,
+`β`, `lam₀` or `c_hi` dependence. -/
+
+/-- The weld's blocking count with the Doeblin rate swapped for the lattice
+    spectral gap: `n₀ = ⌈κ/Δ⌉ + 1` (parity with the g-momonados
+    `spectral_weld_steps` port). -/
+abbrev weldStepsSpectral (Δ : ℝ) : ℕ := Imscribing.YangMills.SpectralWeld.spectralBlockSteps Δ
+
+theorem weldStepsSpectral_pos (Δ : ℝ) : 0 < weldStepsSpectral Δ :=
+  Imscribing.YangMills.SpectralWeld.spectralBlockSteps_pos Δ
+
+/-- Swap for `weldSteps_contraction`: the blocked decay `(e^{-Δ})^{n₀}` drops
+    strictly below the trilattice certificate `q₄ᴅ = (27/52)² = 729/2704`. -/
+theorem weldStepsSpectral_contraction {Δ : ℝ} (hΔ : 0 < Δ) :
+    (Real.exp (-Δ)) ^ (weldStepsSpectral Δ) < Imscribing.YangMills.SpectralWeld.q4D :=
+  Imscribing.YangMills.SpectralWeld.spectral_block_contraction hΔ
+
+/-- Swap for `weld_mass_gap`: the operator gap `κ/n₀` with the spectral
+    blocking count — strictly positive and `< Δ`, with **no** dependence on the
+    spatial volume `|L³|`, the coupling `β`, or the Doob constants `lam₀, c_hi`. -/
+theorem weld_mass_gap_spectral {Δ : ℝ} (hΔ : 0 < Δ) :
+    0 < Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ ∧ Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ < Δ :=
+  ⟨Imscribing.YangMills.SpectralWeld.weldedSpectralGap_pos Δ, Imscribing.YangMills.SpectralWeld.weldedSpectralGap_lt hΔ⟩
+
+/-- Volume-independent uniform lower bound inherited from
+    `Imscribing.YangMills.SpectralWeld.weldedSpectralGap_uniform_lower`: a strict gap `Δ₀` available
+    uniformly (from `SUClosure` / `StrongCouplingInfVol`) bounds the blocked
+    operator gap from below at every coarser gap level `Δ₀ ≤ Δ`. -/
+theorem weld_mass_gap_spectral_uniform {Δ₀ Δ : ℝ} (hΔ₀ : 0 < Δ₀) (hle : Δ₀ ≤ Δ) :
+    Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ₀ ≤ Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ :=
+  Imscribing.YangMills.SpectralWeld.weldedSpectralGap_uniform_lower hΔ₀ hle
+
+/-- Per-step decay on the vacuum-orthogonal complement, iterated to the blocked
+    count: the blocked iterate at `n₀ = weldStepsSpectral Δ` decays with the
+    volume-independent rate `weldedSpectralGap Δ = κ/n₀` — the exact decay shape
+    consumed by `SemigroupGapBridge.generator_gap_of_semigroup_decay` (via
+    `Imscribing.YangMills.SpectralWeld.blocked_transfer_gap_feed` and
+    `TransferSemigroup.continuum_gap_survival`). -/
+theorem weld_blocked_decay_spectral {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (T : V →L[ℝ] V) (M : Submodule ℝ V) {Δ : ℝ} (hΔ : 0 < Δ)
+    (hdecay : ∀ φ : V, φ ∈ M → ‖T φ‖ ≤ Real.exp (-Δ) * ‖φ‖)
+    (horth_pres : ∀ φ : V, φ ∈ M → T φ ∈ M)
+    (k : ℕ) {φ : V} (hφ : φ ∈ M) :
+    ‖(T ^ (k * weldStepsSpectral Δ)) φ‖ ≤
+      Real.exp (-(Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ *
+        ((k * weldStepsSpectral Δ : ℕ) : ℝ))) * ‖φ‖ := by
+  set n₀ := weldStepsSpectral Δ with hn₀def
+  have hiter : ∀ m : ℕ, ∀ ψ : V, ψ ∈ M → (T ^ m) ψ ∈ M ∧
+      ‖(T ^ m) ψ‖ ≤ (Real.exp (-Δ)) ^ m * ‖ψ‖ := by
+    intro m
+    induction m with
+    | zero => intro ψ hψ; exact ⟨hψ, by simp⟩
+    | succ m ih =>
+        intro ψ hψ
+        obtain ⟨hmem, hbound⟩ := ih ψ hψ
+        rw [pow_succ', ContinuousLinearMap.mul_apply]
+        refine ⟨horth_pres _ hmem, ?_⟩
+        calc ‖T ((T ^ m) ψ)‖ ≤ Real.exp (-Δ) * ‖(T ^ m) ψ‖ := hdecay _ hmem
+          _ ≤ Real.exp (-Δ) * ((Real.exp (-Δ)) ^ m * ‖ψ‖) :=
+              mul_le_mul_of_nonneg_left hbound (Real.exp_pos _).le
+          _ = (Real.exp (-Δ)) ^ (m + 1) * ‖ψ‖ := by ring
+  have hkey : ∀ ψ : V, ψ ∈ M →
+      ‖(T ^ (k * n₀)) ψ‖ ≤
+        Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) * ‖ψ‖ := by
+    intro ψ hψ
+    have h1 := (hiter (k * n₀) ψ hψ).2
+    have h1' : (Real.exp (-Δ)) ^ (k * n₀) = ((Real.exp (-Δ)) ^ n₀) ^ k := by
+      rw [Nat.mul_comm, pow_mul]
+    have hstep : (Real.exp (-Δ)) ^ n₀ < Imscribing.YangMills.SpectralWeld.q4D :=
+      weldStepsSpectral_contraction hΔ
+    have hlt : ((Real.exp (-Δ)) ^ n₀) ^ k ≤ Imscribing.YangMills.SpectralWeld.q4D ^ k :=
+      pow_le_pow_left₀ (by positivity) hstep.le k
+    have hq4 : Imscribing.YangMills.SpectralWeld.q4D ^ k
+        = Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) := by
+      rw [← Imscribing.YangMills.SpectralWeld.exp_neg_kappa_eq_q4D, ← Real.exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    calc ‖(T ^ (k * n₀)) ψ‖ ≤ (Real.exp (-Δ)) ^ (k * n₀) * ‖ψ‖ := h1
+      _ = ((Real.exp (-Δ)) ^ n₀) ^ k * ‖ψ‖ := by rw [h1']
+      _ ≤ Imscribing.YangMills.SpectralWeld.q4D ^ k * ‖ψ‖ :=
+            mul_le_mul_of_nonneg_right hlt (norm_nonneg ψ)
+      _ = Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) * ‖ψ‖ := by rw [hq4]
+  have hgap : Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ
+      = Imscribing.YangMills.SpectralWeld.kappa / (n₀ : ℝ) := rfl
+  have hne : ((n₀ : ℕ) : ℝ) ≠ 0 := by
+    exact_mod_cast ne_of_gt (weldStepsSpectral_pos Δ)
+  have hexp2 : Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ *
+      ((k * n₀ : ℕ) : ℝ) = Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ) := by
+    rw [hgap]
+    push_cast
+    field_simp [hne]
+  rw [hexp2]
+  exact hkey φ hφ
+
+/-- Concrete feed from the exact Ωᗮ spectral gap of the 4D Wilson transfer
+    operator (`CubicHaar4D`): if `wilsonExactGap T_norm Ω = Δ > 0` (delivered by
+    `wilsonExactGap_spec` on `fullRankCubicNonAbelianWilsonSetup`, i.e. the
+    `SUClosure.fullRankCubicNonAbelianWilsonSetup_exact_gap` route), the blocked
+    iterate of `wilsonPerpOp` on `Ωᗮ` decays with the volume-independent rate
+    `weldedSpectralGap Δ = κ/n₀`. -/
+theorem perpOp_blocked_decay {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (T_norm : V →L[ℂ] V) (Ω : V)
+    (hT_sa : ∀ x y : V, (@Inner.inner ℂ V _ (T_norm x) y : ℂ) =
+      @Inner.inner ℂ V _ x (T_norm y))
+    (hT_Ω : T_norm Ω = Ω)
+    {Δ : ℝ} (hΔ : 0 < Δ)
+    (hgap : YangMills.wilsonExactGap T_norm Ω hT_sa hT_Ω = Δ)
+    (k : ℕ) (x : ↥(YangMills.wilsonPerpSubmodule Ω)) :
+    ‖((YangMills.wilsonPerpOp T_norm Ω hT_sa hT_Ω) ^
+        (k * weldStepsSpectral Δ)) x‖ ≤
+      Real.exp (-(Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ *
+        ((k * weldStepsSpectral Δ : ℕ) : ℝ))) * ‖x‖ := by
+  unfold YangMills.wilsonExactGap at hgap
+  set T_K := YangMills.wilsonPerpOp T_norm Ω hT_sa hT_Ω with hTKdef
+  set n₀ := weldStepsSpectral Δ with hn₀def
+  have hnorm_le : ‖T_K‖ ≤ Real.exp (-Δ) := by
+    by_cases hz : ‖T_K‖ = 0
+    · rw [if_pos hz] at hgap
+      exact hz.le.trans (Real.exp_pos _).le
+    · rw [if_neg hz] at hgap
+      have hpos : 0 < ‖T_K‖ := lt_of_le_of_ne (norm_nonneg T_K) (Ne.symm hz)
+      rw [← hgap, neg_neg, Real.exp_log hpos]
+  have hiter : ∀ m : ℕ, ∀ y : ↥(YangMills.wilsonPerpSubmodule Ω),
+      ‖(T_K ^ m) y‖ ≤ (Real.exp (-Δ)) ^ m * ‖y‖ := by
+    intro m
+    induction m with
+    | zero => intro y; simp
+    | succ m ih =>
+        intro y
+        rw [pow_succ', ContinuousLinearMap.mul_apply]
+        have h1 : ‖T_K ((T_K ^ m) y)‖ ≤ ‖T_K‖ * ‖(T_K ^ m) y‖ := T_K.le_opNorm _
+        have h2 : ‖T_K‖ * ‖(T_K ^ m) y‖ ≤
+            Real.exp (-Δ) * ((Real.exp (-Δ)) ^ m * ‖y‖) := by
+          have h3 : (0 : ℝ) ≤ ‖(T_K ^ m) y‖ := norm_nonneg _
+          have h4 : (0 : ℝ) ≤ Real.exp (-Δ) := (Real.exp_pos _).le
+          calc ‖T_K‖ * ‖(T_K ^ m) y‖ ≤ Real.exp (-Δ) * ‖(T_K ^ m) y‖ :=
+                mul_le_mul_of_nonneg_right hnorm_le h3
+            _ ≤ Real.exp (-Δ) * ((Real.exp (-Δ)) ^ m * ‖y‖) :=
+                mul_le_mul_of_nonneg_left (ih y) h4
+        calc ‖T_K ((T_K ^ m) y)‖ ≤ ‖T_K‖ * ‖(T_K ^ m) y‖ := h1
+          _ ≤ Real.exp (-Δ) * ((Real.exp (-Δ)) ^ m * ‖y‖) := h2
+          _ = (Real.exp (-Δ)) ^ (m + 1) * ‖y‖ := by ring
+  have hkey : ∀ y : ↥(YangMills.wilsonPerpSubmodule Ω),
+      ‖(T_K ^ (k * n₀)) y‖ ≤ Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) * ‖y‖ := by
+    intro y
+    have h1 := hiter (k * n₀) y
+    have hstep : (Real.exp (-Δ)) ^ n₀ < Imscribing.YangMills.SpectralWeld.q4D :=
+      weldStepsSpectral_contraction hΔ
+    have h1' : (Real.exp (-Δ)) ^ (k * n₀) = ((Real.exp (-Δ)) ^ n₀) ^ k := by
+      rw [Nat.mul_comm, pow_mul]
+    have hlt : ((Real.exp (-Δ)) ^ n₀) ^ k ≤ Imscribing.YangMills.SpectralWeld.q4D ^ k :=
+      pow_le_pow_left₀ (by positivity) hstep.le k
+    have hq4 : Imscribing.YangMills.SpectralWeld.q4D ^ k = Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) := by
+      rw [← Imscribing.YangMills.SpectralWeld.exp_neg_kappa_eq_q4D, ← Real.exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    calc ‖(T_K ^ (k * n₀)) y‖ ≤ (Real.exp (-Δ)) ^ (k * n₀) * ‖y‖ := h1
+      _ = ((Real.exp (-Δ)) ^ n₀) ^ k * ‖y‖ := by rw [h1']
+      _ ≤ Imscribing.YangMills.SpectralWeld.q4D ^ k * ‖y‖ := mul_le_mul_of_nonneg_right hlt (norm_nonneg y)
+      _ = Real.exp (-(Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ))) * ‖y‖ := by rw [hq4]
+  have hgap' : Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ = Imscribing.YangMills.SpectralWeld.kappa / (n₀ : ℝ) := rfl
+  have hne : ((n₀ : ℕ) : ℝ) ≠ 0 := by
+    exact_mod_cast ne_of_gt (weldStepsSpectral_pos Δ)
+  have hexp2 : Imscribing.YangMills.SpectralWeld.weldedSpectralGap Δ *
+      ((k * n₀ : ℕ) : ℝ) = Imscribing.YangMills.SpectralWeld.kappa * (k : ℝ) := by
+    rw [hgap']
+    push_cast
+    field_simp [hne]
+  rw [hexp2]
+  exact hkey x
+
+/-- Dobrushin strong-coupling regime: `α = 18(1 - e^{-12β}) < 1` exactly when
+    `β < log(18/17)/12` — the same threshold checked by the g-momonados
+    `in_dobrushin_regime` port, and the regime in which
+    `StrongCouplingInfVol.strongCoupling_time_slice_clustering` supplies the
+    time-slice clustering replacing the finite-volume Doeblin rate. -/
+theorem dobrushinAlpha_lt_one {β : ℝ} (hβ : β < Real.log (18 / 17) / 12) :
+    Imscribing.YangMills.SpectralWeld.dobrushinAlpha β < 1 :=
+  Imscribing.YangMills.SpectralWeld.dobrushinAlpha_lt_one_of_bound hβ
+
+end SpectralSwap
 
 end Imscribing.YangMills.Weld

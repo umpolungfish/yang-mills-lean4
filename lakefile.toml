@@ -97,6 +97,7 @@ globs = [
   "Imscribing.YangMills.LatticeTransferOperator4D",
   "Imscribing.YangMills.WilsonDoeblinGap4D",
   "Imscribing.YangMills.WeldPhysicalYMSystem",
+  "Imscribing.YangMills.WeldSpectralBlock",
   "Imscribing.YangMills.IBPBoundaryToWightman",
   "Imscribing.YangMills.PoincareLieAlgebraAndNelson",
   "Imscribing.YangMills.MinimalClayReduction",

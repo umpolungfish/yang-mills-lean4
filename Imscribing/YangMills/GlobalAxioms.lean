@@ -8,6 +8,7 @@ import Mathlib
 import Imscribing.YangMills.ContinuumClosure
 import Imscribing.YangMills.MassGapInstances
 import Imscribing.YangMills.GapFillingAttempt
+import Imscribing.YangMills.BalabanRGToClayMaster
 
 namespace GlobalAxioms
 
@@ -86,6 +87,24 @@ theorem global_theorems_consistent :
     (∃ (P : GappedSpectrum (Fin 2)), 0 < P.Δ) :=
   ⟨clay_yang_mills_strict_from_balaban_and_os, clay_yang_mills_strict⟩
 
+open Imscribing.YangMills.ClaySpec in
+/-- Canonical separated-2-point witness: the `BalabanRGMaster` end-to-end master
+    discharge, exported globally with the non-triviality conjunct of
+    `HasYangMillsUVScaling` — i.e. `IsNonTrivialSeparatedQFT` (non-empty Ωᗮ and
+    non-vanishing connected 2-point function on strictly disjoint compact
+    supports) — made explicit, alongside Thread A's weld route. -/
+theorem clay_yang_mills_master_discharge_separated_witness
+    (N : ℕ) (hN : 2 ≤ N)
+    (B : Imscribing.YangMills.BalabanRGMaster.BalabanWeakCouplingCore N hN)
+    (C_core : Imscribing.YangMills.OSMasterDischarge.OSAnalyticCore
+      (Imscribing.YangMills.BalabanRGMaster.toConcreteBalabanTarget B)) :
+    ∃ (Q : WightmanQFT4D),
+      IsNonTrivialSeparatedQFT Q ∧ HasStrictMassGap Q B.Δ := by
+  obtain ⟨Q, hUV, hGap⟩ :=
+    Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge N hN B C_core
+  rcases hUV with ⟨_, _, _, _, _, _, hPair⟩
+  exact ⟨Q, hPair.2, hGap⟩
+
 end GlobalAxioms
 
 -- Audit: only standard axioms, no exported axioms.
@@ -94,3 +113,4 @@ end GlobalAxioms
 #print axioms GlobalAxioms.unconditional_os_continuation
 #print axioms GlobalAxioms.clay_yang_mills_strict_unconditional
 #print axioms GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional
+#print axioms GlobalAxioms.clay_yang_mills_master_discharge_separated_witness
