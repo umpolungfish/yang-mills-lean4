@@ -1,7 +1,7 @@
 name = "«yang-mills»"
 version = "0.1.0"
 keywords = ["mathematics", "quantum-field-theory", "yang-mills", "formal-verification"]
-defaultTargets = ["Imscribing.YangMills"]
+defaultTargets = ["Imscribing"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -96,6 +96,7 @@ globs = [
   "Imscribing.YangMills.DoeblinTransferGap4D",
   "Imscribing.YangMills.LatticeTransferOperator4D",
   "Imscribing.YangMills.WilsonDoeblinGap4D",
+  "Imscribing.YangMills.WeldPhysicalYMSystem",
   "Imscribing.YangMills.IBPBoundaryToWightman",
   "Imscribing.YangMills.PoincareLieAlgebraAndNelson",
   "Imscribing.YangMills.MinimalClayReduction",
@@ -136,7 +137,24 @@ globs = [
   "Imscribing.YangMills.GapFillingAttempt",
   "Imscribing.YangMills.SUClosure",
 
-  "Imscribing.TrilatticeYM.YM_Closure_Bridge",
+  "Imscribing.TrilatticeYM.AssignedModel",
+  "Imscribing.TrilatticeYM.CatalanRecoupling",
+  "Imscribing.TrilatticeYM.ClosureTransfer",
+  "Imscribing.TrilatticeYM.CubeGluing",
+  "Imscribing.TrilatticeYM.Feshbach",
+  "Imscribing.TrilatticeYM.FourCubeIncidence",
+  "Imscribing.TrilatticeYM.FourCubeIntertwiner",
+  "Imscribing.TrilatticeYM.FourCubeSpectrum",
+  "Imscribing.TrilatticeYM.Frobenius",
+  "Imscribing.TrilatticeYM.GNSReconstruction",
+  "Imscribing.TrilatticeYM.GNS_Reconstruction",
+  "Imscribing.TrilatticeYM.MassGapBridge",
+  "Imscribing.TrilatticeYM.MultiLinkVacuum",
+  "Imscribing.TrilatticeYM.SICChannel",
+  "Imscribing.TrilatticeYM.Trilattice",
   "Imscribing.TrilatticeYM.UnconditionalMassGap",
-  "Imscribing.TrilatticeYM.GNSReconstruction"
+  "Imscribing.TrilatticeYM.YM_Closure_Bridge",
+  "Imscribing.TrilatticeYM.YM_Duality_Bridge",
+  "Imscribing.TrilatticeYM.YM_MassGap_Engine",
+  "Imscribing.TrilatticeYM.AxiomAudit"
 ]

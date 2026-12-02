@@ -1,0 +1,166 @@
+import Imscribing.TrilatticeYM.AssignedModel
+import Imscribing.TrilatticeYM.CatalanRecoupling
+import Imscribing.TrilatticeYM.ClosureTransfer
+import Imscribing.TrilatticeYM.CubeGluing
+import Imscribing.TrilatticeYM.Feshbach
+import Imscribing.TrilatticeYM.FourCubeIncidence
+import Imscribing.TrilatticeYM.FourCubeIntertwiner
+import Imscribing.TrilatticeYM.FourCubeSpectrum
+import Imscribing.TrilatticeYM.Frobenius
+import Imscribing.TrilatticeYM.GNS_Reconstruction
+import Imscribing.TrilatticeYM.MassGapBridge
+import Imscribing.TrilatticeYM.MultiLinkVacuum
+import Imscribing.TrilatticeYM.SICChannel
+import Imscribing.TrilatticeYM.Trilattice
+import Imscribing.TrilatticeYM.UnconditionalMassGap
+import Imscribing.TrilatticeYM.YM_Closure_Bridge
+import Imscribing.TrilatticeYM.YM_Duality_Bridge
+import Imscribing.TrilatticeYM.YM_MassGap_Engine
+
+#print axioms Imscribing.TrilatticeYM.assigned_eigenvalues_exact
+#print axioms Imscribing.TrilatticeYM.assigned_gap_pos
+#print axioms Imscribing.TrilatticeYM.sin_phiTransverse
+#print axioms Imscribing.TrilatticeYM.cos_phiTransverse
+#print axioms Imscribing.TrilatticeYM.tMult_one
+#print axioms Imscribing.TrilatticeYM.tMult_two_abs
+#print axioms Imscribing.TrilatticeYM.tMult_all_spin_bound
+#print axioms Imscribing.TrilatticeYM.girth4_flux_bound
+#print axioms Imscribing.TrilatticeYM.bessel1Term_nonneg
+#print axioms Imscribing.TrilatticeYM.bessel_face_termwise_lt_assigned
+#print axioms Imscribing.TrilatticeYM.assigned_sector_dominance
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_mul_inv
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_inv_mul
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_inv_diag_pos
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_vacuum
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_fundamental
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_adjoint
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_strictly_positive
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.girth4_electric_gap
+#print axioms Imscribing.TrilatticeYM.J6_hermitian
+#print axioms Imscribing.TrilatticeYM.J6_sq
+#print axioms Imscribing.TrilatticeYM.J6_mulVec_one
+#print axioms Imscribing.TrilatticeYM.pair_gram_even_odd
+#print axioms Imscribing.TrilatticeYM.bisymmetric_of_comm_Dstar
+#print axioms Imscribing.TrilatticeYM.generalized_eigen_bisymmetric
+#print axioms Imscribing.TrilatticeYM.Faug_mulVec_e5
+#print axioms Imscribing.TrilatticeYM.aug_scalar_preserved
+#print axioms Imscribing.TrilatticeYM.Faug_mul_Wquot
+#print axioms Imscribing.TrilatticeYM.Wquot_orthogonal_one
+#print axioms Imscribing.TrilatticeYM.schur_quotient_diff_invariant
+#print axioms Imscribing.TrilatticeYM.trace_pow_mul_comm
+#print axioms Imscribing.TrilatticeYM.noncanonical_dual_correction
+#print axioms Imscribing.TrilatticeYM.cube_slab_partition_and_incidences
+#print axioms Imscribing.TrilatticeYM.bell_gluing_tensor
+#print axioms Imscribing.TrilatticeYM.blockOp_isHermitian
+#print axioms Imscribing.TrilatticeYM.feshbach_completion_of_squares
+#print axioms Imscribing.TrilatticeYM.feshbach_posSemidef_iff
+#print axioms Imscribing.TrilatticeYM.three_param_gap
+#print axioms Imscribing.TrilatticeYM.v1_in_ker
+#print axioms Imscribing.TrilatticeYM.v2_in_ker
+#print axioms Imscribing.TrilatticeYM.incidence_nullspace_eq
+#print axioms Imscribing.TrilatticeYM.binary_compatible_diffs
+#print axioms Imscribing.TrilatticeYM.etaHat_inner
+#print axioms Imscribing.TrilatticeYM.tPlus_edge_weight
+#print axioms Imscribing.TrilatticeYM.tMinus_edge_weight
+#print axioms Imscribing.TrilatticeYM.tPlus_tMinus_orthogonal
+#print axioms Imscribing.TrilatticeYM.tPlus_diffs_compatible
+#print axioms Imscribing.TrilatticeYM.tMinus_diffs_compatible
+#print axioms Imscribing.TrilatticeYM.lambdaStar_formula
+#print axioms Imscribing.TrilatticeYM.global_spectral_ratio_and_gap
+#print axioms Imscribing.TrilatticeYM.nonempty_support_strictly_below_star
+#print axioms Imscribing.TrilatticeYM.G6_mul_inv
+#print axioms Imscribing.TrilatticeYM.G6_inv_mul
+#print axioms Imscribing.TrilatticeYM.G6_trace
+#print axioms Imscribing.TrilatticeYM.G6_LDL
+#print axioms Imscribing.TrilatticeYM.G6_det
+#print axioms Imscribing.TrilatticeYM.R12_R23_relations
+#print axioms Imscribing.TrilatticeYM.S3_projectors_complete
+#print axioms Imscribing.TrilatticeYM.uChannel_norm_one
+#print axioms Imscribing.TrilatticeYM.T32_idem
+#print axioms Imscribing.TrilatticeYM.Tlocal_spectrum_action
+#print axioms Imscribing.TrilatticeYM.card_cube_edges_faces
+#print axioms Imscribing.TrilatticeYM.incidence_ker_exact
+#print axioms Imscribing.TrilatticeYM.Bmat_bistochastic
+#print axioms Imscribing.TrilatticeYM.Bmat_u_zero
+#print axioms Imscribing.TrilatticeYM.Bcomp_from_Bmat
+#print axioms Imscribing.TrilatticeYM.Bcomp_hs_ortho
+#print axioms Imscribing.TrilatticeYM.Bcomp_sum_ortho
+#print axioms Imscribing.TrilatticeYM.Bcomp_glued_bell_projector
+#print axioms Imscribing.TrilatticeYM.Wiso_isometry
+#print axioms Imscribing.TrilatticeYM.FrobeniusAlg.snake_left
+#print axioms Imscribing.TrilatticeYM.FrobeniusAlg.snake_right
+#print axioms Imscribing.TrilatticeYM.gSIC_mul_inv
+#print axioms Imscribing.TrilatticeYM.gSIC_inv_mul
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.crystal_cardinality_factorization
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.gns_spectral_mass_gap_positive
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.gns_hamiltonian_gap_strictly_positive
+#print axioms Imscribing.TrilatticeYM.blocked_transfer_gap_bound
+#print axioms Imscribing.TrilatticeYM.uniform_feshbach_ym_bridge
+#print axioms Imscribing.TrilatticeYM.conditional_ym_mass_gap
+#print axioms Imscribing.TrilatticeYM.multi_link_vacuum_subtraction
+#print axioms Imscribing.TrilatticeYM.high_spin_diag_gap
+#print axioms Imscribing.TrilatticeYM.pauli0_eq_one
+#print axioms Imscribing.TrilatticeYM.pauli_hermitian
+#print axioms Imscribing.TrilatticeYM.pauli_sq_one
+#print axioms Imscribing.TrilatticeYM.pauli_completeness
+#print axioms Imscribing.TrilatticeYM.phiD_bistochastic
+#print axioms Imscribing.TrilatticeYM.phiD_depolarizing
+#print axioms Imscribing.TrilatticeYM.phiD_eigenvalues
+#print axioms Imscribing.TrilatticeYM.phiD_unitary_covariant
+#print axioms Imscribing.TrilatticeYM.phiD_dirichlet_identity
+#print axioms Imscribing.TrilatticeYM.omega3_props
+#print axioms Imscribing.TrilatticeYM.overlapSIC_diag
+#print axioms Imscribing.TrilatticeYM.overlapSIC_normSq_offdiag
+#print axioms Imscribing.TrilatticeYM.hsInner_self_nonneg
+#print axioms Imscribing.TrilatticeYM.hsInner_zero_right
+#print axioms Imscribing.TrilatticeYM.hsInner_add_left
+#print axioms Imscribing.TrilatticeYM.hsInner_add_right
+#print axioms Imscribing.TrilatticeYM.hsInner_sub_right
+#print axioms Imscribing.TrilatticeYM.hsInner_smul_real_right
+#print axioms Imscribing.TrilatticeYM.hsInner_comm
+#print axioms Imscribing.TrilatticeYM.hsInner_eq_trace_re
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_idem
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_comm
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_conjTranspose
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_selfAdjoint
+#print axioms Imscribing.TrilatticeYM.phiSite_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.phiList_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.projList_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_pythag
+#print axioms Imscribing.TrilatticeYM.phiList_bounds
+#print axioms Imscribing.TrilatticeYM.phiTensor_uniform_dirichlet_gap
+#print axioms Imscribing.TrilatticeYM.card_belnap4
+#print axioms Imscribing.TrilatticeYM.card_sixteen3
+#print axioms Imscribing.TrilatticeYM.generalized_values_distinct
+#print axioms Imscribing.TrilatticeYM.le_i_refl
+#print axioms Imscribing.TrilatticeYM.le_i_antisymm
+#print axioms Imscribing.TrilatticeYM.le_i_trans
+#print axioms Imscribing.TrilatticeYM.le_t_refl
+#print axioms Imscribing.TrilatticeYM.le_f_refl
+#print axioms Imscribing.TrilatticeYM.orders_mutually_distinct
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_iter_le
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_step_monotone
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_fixed_at_top
+#print axioms Imscribing.TrilatticeYM.split_proj_idempotent
+#print axioms Imscribing.TrilatticeYM.split_direct_decomp
+#print axioms Imscribing.TrilatticeYM.metric_compat_iff
+#print axioms Imscribing.TrilatticeYM.q_4D_pos
+#print axioms Imscribing.TrilatticeYM.q_4D_lt_one
+#print axioms Imscribing.TrilatticeYM.kappa_pos
+#print axioms Imscribing.TrilatticeYM.feshbach_coupling_bound_unconditional
+#print axioms Imscribing.TrilatticeYM.c0_canonical_pos
+#print axioms Imscribing.TrilatticeYM.physical_spectral_gap_pos
+#print axioms Imscribing.TrilatticeYM.clay_yang_mills_unconditional
+#print axioms Imscribing.TrilatticeYM.yang_mills_mass_gap_universal
+#print axioms Imscribing.TrilatticeYM.yang_mills_operator_gap_unconditional
+#print axioms Imscribing.TrilatticeYM.ym_kernel_soundness_unconditional
+#print axioms Imscribing.TrilatticeYM.YMClosureBridge.ym_witness_soundness
+#print axioms Imscribing.TrilatticeYM.clay_ym_unconditional_closure
+#print axioms Imscribing.DualityBridge.dual_gap_strictly_positive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.q_local_dyadic_strictly_contractive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.q_transfer_strictly_contractive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.mass_coeff_pos
+#print axioms Imscribing.TrilatticeYM.YMMassGap.feshbach_coercive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.pow_le_one_of_unit_interval
+#print axioms Imscribing.TrilatticeYM.YMMassGap.blocked_transfer_exponential_decay
+#print axioms Imscribing.TrilatticeYM.YMMassGap.ym_mass_gap_exists

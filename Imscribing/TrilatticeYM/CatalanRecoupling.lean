@@ -99,3 +99,18 @@ theorem girth4_electric_gap (g0_sq a : ℝ) (hg : g0_sq > 0) (ha : a > 0) :
 end CatalanRecoupling
 
 end Imscribing.TrilatticeYM
+
+/-!
+  Axiom audit: Catalan Recoupling
+-/
+
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_mul_inv
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_inv_mul
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.gram6_inv_diag_pos
+
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_vacuum
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_fundamental
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_adjoint
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.su2_casimir_strictly_positive
+
+#print axioms Imscribing.TrilatticeYM.CatalanRecoupling.girth4_electric_gap
