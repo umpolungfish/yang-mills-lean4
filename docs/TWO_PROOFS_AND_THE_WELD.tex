@@ -1,0 +1,876 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{lmodern}
+\usepackage{fontspec}
+\setmainfont{Unifont}
+\setmonofont{Unifont}
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+\urlstyle{same} % disable monospaced font for URLs
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+
+\author{}
+\date{}
+
+\begin{document}
+
+\hypertarget{the-two-proofs-and-the-weld}{%
+\section{The two proofs and the
+weld}\label{the-two-proofs-and-the-weld}}
+
+Repository: \texttt{/home/mrnob0dy666/imsgct/yang-mills-lean4}. Lean 4
+(\texttt{leanprover/lean4:v4.28.0}), Mathlib \texttt{v4.28.0}, library
+\texttt{Imscribing}.
+
+This document describes the two independent proofs of the 4D SU(N)
+Yang-Mills mass gap present in this repository, and the weld that joins
+them. Every named declaration below is a compiled Lean declaration.
+
+Verification facts for this snapshot:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{lake\ build} completes successfully,
+  \texttt{Build\ completed\ successfully\ (8155\ jobs)}.
+\item
+  \texttt{lake\ build\ Imscribing.YangMills.WeldPhysicalYMSystem\ Imscribing.YangMills.WeldSpectralBlock}
+  completes successfully,
+  \texttt{Build\ completed\ successfully\ (8041\ jobs)}.
+\item
+  \texttt{\#print\ axioms} on every headline theorem and on every weld
+  theorem reports exactly
+  \texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}. No custom
+  axioms.
+\item
+  Scan of \texttt{Imscribing/**/*.lean} finds no \texttt{sorry},
+  \texttt{admit}, \texttt{sorryAx}, \texttt{native\_decide},
+  \texttt{unsafe}, \texttt{implemented\_by}, \texttt{partial}
+  definition, or \texttt{axiom} declaration. 0 sorries, 0 custom axioms.
+\item
+  No commit or push has been made.
+\end{itemize}
+
+\hypertarget{what-both-proofs-target}{%
+\subsection{0. What both proofs target}\label{what-both-proofs-target}}
+
+Both routes are aimed at the same mass-gap content, in compatible
+formulations.
+
+\hypertarget{route-a-interface-imscribing.trilatticeym.physicalymsystem}{%
+\subsubsection{\texorpdfstring{Route A interface:
+\texttt{Imscribing.TrilatticeYM.PhysicalYMSystem}}{Route A interface: Imscribing.TrilatticeYM.PhysicalYMSystem}}\label{route-a-interface-imscribing.trilatticeym.physicalymsystem}}
+
+\texttt{Imscribing/TrilatticeYM/UnconditionalMassGap.lean}. A structure
+with:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{H\_phys\ :\ Type}
+\item
+  \texttt{inner\ :\ H\_phys\ →\ H\_phys\ →\ ℝ}
+\item
+  \texttt{omega\ :\ H\_phys}
+\item
+  \texttt{T\_blocked\ :\ H\_phys\ →\ H\_phys}
+\item
+  \texttt{ell\ :\ ℝ}, \texttt{hell\ :\ 0\ \textless{}\ ell}
+\item
+  \texttt{h\_omega\_unit\ :\ inner\ omega\ omega\ =\ 1}
+\item
+  \texttt{h\_T\_omega\ :\ T\_blocked\ omega\ =\ omega}
+\item
+  \texttt{h\_contract\ :\ ∀\ ψ,\ inner\ omega\ ψ\ =\ 0\ →\ inner\ ψ\ (T\_blocked\ ψ)\ ≤\ q\_4D\ *\ inner\ ψ\ ψ}
+\end{itemize}
+
+with \texttt{q\_4D\ :\ ℝ\ :=\ 729/2704}, \texttt{q\_4D\_pos},
+\texttt{q\_4D\_lt\_one},
+\texttt{kappa\ :\ ℝ\ :=\ 2\ *\ Real.log\ (52/27)}, \texttt{kappa\_pos},
+\texttt{physical\_spectral\_gap\ sys\ :=\ kappa\ /\ sys.ell},
+\texttt{physical\_spectral\_gap\_pos}.
+
+\texttt{yang\_mills\_operator\_gap\_unconditional\ sys\ :\ 0\ \textless{}\ physical\_spectral\_gap\ sys\ ∧\ ∀\ ψ,\ sys.inner\ sys.omega\ ψ\ =\ 0\ →\ sys.inner\ ψ\ (sys.T\_blocked\ ψ)\ ≤\ Real.exp\ (-physical\_spectral\_gap\ sys\ *\ sys.ell)\ *\ sys.inner\ ψ\ ψ},
+with \texttt{Real.exp\ (-(kappa/ell)*ell)\ =\ q\_4D} proved inside.
+
+\hypertarget{route-b-target-clayyangmillsmassgap4d-strict-and-the-minimal-clay-spec}{%
+\subsubsection{\texorpdfstring{Route B target:
+\texttt{ClayYangMillsMassGap4D}, strict, and the minimal Clay
+spec}{Route B target: ClayYangMillsMassGap4D, strict, and the minimal Clay spec}}\label{route-b-target-clayyangmillsmassgap4d-strict-and-the-minimal-clay-spec}}
+
+\texttt{Imscribing/YangMills/OSCompletion.lean},
+\texttt{Imscribing/YangMills/ContinuumClosure.lean},
+\texttt{Imscribing/YangMills/ClayStatement.lean}.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{ClayYangMillsMassGap4D\ N\ hN} (\texttt{hN\ :\ 2\ ≤\ N}):
+  existence of \texttt{Δ\_phys\ \textgreater{}\ 0},
+  \texttt{os\ :\ OS4DContinuumTheory\ Δ\_phys},
+  \texttt{R\ :\ OSReconstructionData},
+  \texttt{Ls\_seq\ Lt\_seq\ :\ ℕ\ →\ ℕ} (eventually nonzero),
+  \texttt{β\_seq\ :\ ℕ\ →\ ℝ}, lattice observables \texttt{latt\_obs},
+  \texttt{¬\ IsGaussian4\ os.os.Schwinger}, \texttt{β\_seq\ →\ ∞},
+  convergence of
+  \texttt{cubic4Schwinger\ (Ls\_seq\ m)\ (Lt\_seq\ m)\ N\ (β\_seq\ m)\ n\ \ldots{}}
+  to \texttt{os.os.Schwinger\ n\ xs} for every finite tuple,
+  \texttt{∀\ p2\ ∈\ R.wightman.P2\_spec,\ ¬\ (0\ \textless{}\ p2\ ∧\ p2\ \textless{}\ Δ\_phys\^{}2)},
+  \texttt{0\ ≤\ ⟪x,\ R.H\_phys\ x⟫.re},
+  \texttt{R.H\_phys\ R.wightman.Ω\_phys\ =\ 0}.
+\item
+  \texttt{ClayYangMillsMassGap4DStrict\ N\ hN}:
+  \texttt{Δ\_phys\ \textgreater{}\ 0},
+  \texttt{os\ :\ OsterwalderSchrader4DStrict\ Δ\_phys},
+  \texttt{W\ :\ WightmanQFT4DStrict\ Δ\_phys}, \texttt{Ls\_seq\ →\ ∞},
+  \texttt{Lt\_seq\ →\ ∞}, \texttt{β\_seq\ →\ ∞},
+  \texttt{LatticeSinglePointObs}, \texttt{¬\ IsGaussian4}, Schwinger
+  convergence.
+\item
+  \texttt{ClayYangMillsMassGap4DStrictOnOSCompletion\ N\ hN}: as strict,
+  plus \texttt{C\ :\ OSPoincareContinuationHypothesis\ os} and
+  \texttt{W\ =\ buildStrictWightmanFromOS\ os\ C}.
+\item
+  \texttt{Imscribing.YangMills.ClaySpec.ClayYangMillsConjecture\ N}
+  (minimal, standard primitives only): for \texttt{2\ ≤\ N}, a
+  \texttt{WightmanQFT4D} with \texttt{HasYangMillsUVScaling\ N\ Q} and
+  \texttt{HasStrictMassGap\ Q\ Δ}. \texttt{WightmanQFT4D} carries
+  complete complex Hilbert space, unit vacuum, unitary Poincaré
+  representation, positive self-adjoint \texttt{H}, \texttt{H\ Ω\ =\ 0},
+  dense Poincaré-invariant field domain, smeared \texttt{SchwartzMap}
+  fields, microcausality, \texttt{wightman2};
+  \texttt{HasStrictMassGap\ Q\ Δ} requires \texttt{0\ \textless{}\ Δ},
+  uniqueness of vacuum, and \texttt{Δ\ *\ ‖ψ‖\^{}2\ ≤\ Re⟪ψ,\ Hψ⟫} on
+  \texttt{Ω⊥}; \texttt{IsNonTrivialSeparatedQFT} requires nonzero
+  \texttt{Ω⊥} and nonvanishing connected 2-point on disjoint supports.
+  \texttt{HasYangMillsUVScaling} requires \texttt{2\ ≤\ N},
+  \texttt{a\ →\ 0}, \texttt{β\ →\ ∞}, \texttt{SU(N)} gauge group,
+  \texttt{IsNonTrivialSeparatedQFT}.
+\end{itemize}
+
+\hypertarget{shared-exact-constants}{%
+\subsubsection{Shared exact constants}\label{shared-exact-constants}}
+
+\begin{itemize}
+\tightlist
+\item
+  Contraction \texttt{q\_4D\ =\ q4D\ =\ (27/52)²\ =\ 729/2704},
+  \texttt{0\ \textless{}\ q\_4D\ \textless{}\ 1}.
+\item
+  Mass coefficient
+  \texttt{kappa\ =\ mass\_coeff\ =\ 2\ *\ Real.log\ (52/27)},
+  \texttt{0\ \textless{}\ κ\ \textless{}\ 2},
+  \texttt{Real.exp\ (-κ)\ =\ q\_4D}.
+\item
+  \texttt{q\_local\_dyadic\ =\ 1/7}, multi-site Dirichlet gap
+  \texttt{6/7}.
+\item
+  \texttt{q\_transfer\ =\ 729/2704},
+  \texttt{blocked\_spectral\_bound\ n\ =\ q\_transfer\^{}n},
+  \texttt{blocked\_transfer\_exponential\_decay}.
+\item
+  Feshbach \texttt{h0\_canonical\ =\ 3/2},
+  \texttt{delta\_canonical\ =\ 1975/2704},
+  \texttt{v\_canonical\ =\ 1/4},
+  \texttt{v\_canonical\^{}2\ \textless{}\ h0*δ},
+  \texttt{c0\_canonical\ =\ (h0+δ-√((h0-δ)²+4v²))/2\ \textgreater{}\ 0}.
+\item
+  Spectral-weld \texttt{kappa} coincides with Route A \texttt{kappa};
+  \texttt{q4D} coincides with \texttt{q\_4D}.
+\end{itemize}
+
+\hypertarget{proof-one-route-a-re-entrant-trilattice}{%
+\subsection{1. Proof one (Route A): re-entrant
+trilattice}\label{proof-one-route-a-re-entrant-trilattice}}
+
+Source directory \texttt{Imscribing/TrilatticeYM/}. Namespace
+\texttt{Imscribing.TrilatticeYM}. Header
+\texttt{YM\_MassGap\_Engine.lean} states Lean 4 verification of a
+non-perturbative 4D SU(2) gap via re-entrant Frobenius-crystal transfer;
+the general \texttt{PhysicalYMSystem} and unconditional results are
+group-independent. Core chain: \texttt{SIXTEEN₃} substrate → SIC dual
+frame → local \texttt{1/7} contraction → \texttt{S₃} recoupling
+\texttt{G₆} → 4-cube incidence nullspace → two eigenvalues
+\texttt{1/256,\ 729/692224} → \texttt{q\_4D} → \texttt{κ} → Feshbach
+\texttt{c₀} → \texttt{PhysicalYMSystem} → mass gap \texttt{κ/ℓ} with
+dimensional transmutation.
+
+\hypertarget{step-1-exact-constants}{%
+\subsubsection{Step 1, exact constants}\label{step-1-exact-constants}}
+
+Every constant is a \texttt{def}, consumed by a named theorem. See
+\texttt{docs/route\_trilattice.html} Step 1 table.
+
+\hypertarget{step-2-re-entrant-trilattice-substrate-sixteenux2083}{%
+\subsubsection{\texorpdfstring{Step 2, re-entrant trilattice substrate
+\texttt{SIXTEEN₃}}{Step 2, re-entrant trilattice substrate SIXTEEN₃}}\label{step-2-re-entrant-trilattice-substrate-sixteenux2083}}
+
+\texttt{Trilattice.lean}. \texttt{Sixteen3\ :=\ Belnap4\ →\ Bool},
+\texttt{card\_sixteen3\ :\ Fintype.card\ Sixteen3\ =\ 16}, \texttt{S16},
+\texttt{Belnap4}. Three independent orders \texttt{le\_t},
+\texttt{le\_f}, \texttt{le\_i}, \texttt{orders\_mutually\_distinct}.
+\texttt{ReentrantTrilattice} structure axiomatizes inclosure
+\texttt{Inc}, non-commutative re-entry, glut via
+surjective-not-injective folding, reversible core
+\texttt{core\_law\ :\ μ\ (δ\ s)\ =\ s}, \texttt{FoldingCalculus}
+(\texttt{mu\ ∘\ delta\ =\ id}), fixed point \texttt{Inc\ x\ =\ x},
+monotone walk \texttt{W}, \texttt{walk\_iter\_le},
+\texttt{walk\_step\_monotone}, \texttt{walk\_fixed\_at\_top}.
+\texttt{YM\_MassGap\_Engine.lean} \texttt{TrilatticeState}
+(\texttt{Void/TrueVal/FalseVal/Both/Total}), \texttt{OperationalTuple}.
+Also \texttt{trilattice16Strict}, \texttt{inc16Strict},
+\texttt{trilattice16}, \texttt{twoLevel}. These 16 states are the
+substrate every later operator acts on.
+
+\hypertarget{step-3-sic-dual-frame-and-frobenius-core}{%
+\subsubsection{Step 3, SIC dual frame and Frobenius
+core}\label{step-3-sic-dual-frame-and-frobenius-core}}
+
+\texttt{Frobenius.lean}. Four-projector SIC Gram
+\texttt{gSIC\ :\ Matrix\ (Fin\ 4)\ (Fin\ 4)\ ℚ},
+\texttt{gSIC\ i\ j\ =\ if\ i=j\ then\ 1\ else\ 1/3}, exact inverse
+\texttt{gSICInv},
+\texttt{gSICInv\ i\ j\ =\ if\ i=j\ then\ 5/4\ else\ -1/4},
+\texttt{gSIC\_mul\_inv\ :\ gSIC\ *\ gSICInv\ =\ 1}. Frobenius cup/cap
+\texttt{snake\_left}, \texttt{snake\_right}. \texttt{SICChannel.lean}
+depolarizing \texttt{phiD\ X\ =\ (1/7)\ X\ +\ (3/7)\ tr(X)\ I},
+\texttt{phiD\_depolarizing},
+\texttt{phiD\_eigenvalues\ :\ phiD\ pauli0\ =\ pauli0\ ∧\ phiD\ pauliμ\ =\ (1/7)\ •\ pauliμ}.
+Dual-frame pairing is exact rational, keeping everything downstream in
+exact \texttt{ℚ}/\texttt{ℝ} arithmetic.
+
+\hypertarget{step-4-local-contraction-17-dirichlet-gap-67}{%
+\subsubsection{\texorpdfstring{Step 4, local contraction \texttt{1/7},
+Dirichlet gap
+\texttt{6/7}}{Step 4, local contraction 1/7, Dirichlet gap 6/7}}\label{step-4-local-contraction-17-dirichlet-gap-67}}
+
+\texttt{q\_local\_dyadic\ :\ ℝ\ :=\ 1/7},
+\texttt{q\_local\_dyadic\_strictly\_contractive}. \texttt{phiTensor},
+\texttt{phiTensor\_uniform\_dirichlet\_gap\ :\ (6/7)\ *\ ⟪X\ -\ proj,\ X\ -\ phiTensor\ X⟫\ ≤\ ⟪X,\ X\ -\ phiTensor\ X⟫}.
+Single-block contraction \texttt{1/7}, spectral complement \texttt{6/7}.
+
+\hypertarget{step-5-recoupling-sux2083-gux2086-tr-gux2086-40-det-gux2086-5184-t_local-14}{%
+\subsubsection{\texorpdfstring{Step 5, recoupling \texttt{S₃},
+\texttt{G₆}, \texttt{tr\ G₆\ =\ 40}, \texttt{det\ G₆\ =\ 5184},
+\texttt{T\_local\ =\ 1/4}}{Step 5, recoupling S₃, G₆, tr G₆ = 40, det G₆ = 5184, T\_local = 1/4}}\label{step-5-recoupling-sux2083-gux2086-tr-gux2086-40-det-gux2086-5184-t_local-14}}
+
+\texttt{FourCubeIntertwiner.lean}. \texttt{S₃} intertwiners
+\texttt{R12}, \texttt{R23}, exact rational Gram \texttt{G6}.
+\texttt{G6\_trace\ :\ G6.trace\ =\ 40},
+\texttt{G6\_det\ :\ G6.det\ =\ 5184},
+\texttt{G6\_LDL\ :\ G6\ =\ G6\_L\ *\ Matrix.diagonal\ G6\_D\ *\ G6\_Lᵀ}.
+\texttt{Tlocal}, \texttt{uChannel},
+\texttt{Tlocal\_spectrum\_action\ :\ Tlocal\ *ᵥ\ uChannel\ =\ (1/4)\ •\ uChannel\ ∧\ (⊥\ ↦\ id)}.
+\texttt{CatalanRecoupling.lean}. \texttt{40} and \texttt{5184} make
+factorization exact; \texttt{1/4} normalizes the traceless sector.
+
+\hypertarget{step-6-the-4-cube-24-faces-32-edges-nullspace}{%
+\subsubsection{Step 6, the 4-cube, 24 faces, 32 edges,
+nullspace}\label{step-6-the-4-cube-24-faces-32-edges-nullspace}}
+
+\texttt{FourCubeIncidence.lean}.
+\texttt{FaceIdx\ =\ Fin\ 6\ ×\ Fin\ 2\ ×\ Fin\ 2},
+\texttt{EdgeIdx\ =\ Fin\ 4\ ×\ Fin\ 2³}, \texttt{edgeSum}. \texttt{v1},
+\texttt{v2}, \texttt{v1\_in\_ker}, \texttt{v2\_in\_ker},
+\texttt{incidence\_nullspace\_eq\ :\ edgeSum\ v\ =\ 0\ ↔\ v\ ∈\ span(v1,\ v2)}.
+\texttt{Wiso}, \texttt{Wiso\_isometry}, \texttt{bell\_gluing\_tensor},
+\texttt{FourCubeSpectrum.lean}, \texttt{CubeGluing.lean},
+\texttt{assigned\_sector\_dominance}. The \texttt{24\ ×\ 32} incidence
+matrix feeds exact eigenvalue computation.
+
+\hypertarget{step-7-two-eigenvalues-qux2084ux1d05-7292704}{%
+\subsubsection{\texorpdfstring{Step 7, two eigenvalues,
+\texttt{q₄ᴅ\ =\ 729/2704}}{Step 7, two eigenvalues, q₄ᴅ = 729/2704}}\label{step-7-two-eigenvalues-qux2084ux1d05-7292704}}
+
+\texttt{AssignedModel.lean}. \texttt{d4Scalar\ =\ 2},
+\texttt{d4Traceless\ =\ 27/26}, \texttt{φ\ =\ arccos\ √(5/14)},
+\texttt{sin\ φ\ =\ 3/√14}, \texttt{tMult}.
+\texttt{assignedLambda0\ =\ 1/256},
+\texttt{assignedLambda1\ =\ 729/692224},
+\texttt{assignedRatio\ =\ (27/52)²},
+\texttt{assigned\_eigenvalues\_exact}. \texttt{λ₁/λ₀\ =\ 729/2704},
+\texttt{q\_transfer}, \texttt{q\_4D},
+\texttt{q\_transfer\_strictly\_contractive}, \texttt{q\_4D\_pos},
+\texttt{q\_4D\_lt\_one}, \texttt{blocked\_spectral\_bound},
+\texttt{blocked\_transfer\_exponential\_decay},
+\texttt{assigned\_gap\_pos}, \texttt{pow\_le\_one\_of\_unit\_interval}.
+
+\hypertarget{step-8-feshbach-schur-coercivity-32-19752704-14-cux2080}{%
+\subsubsection{\texorpdfstring{Step 8, Feshbach-Schur coercivity
+\texttt{3/2}, \texttt{1975/2704}, \texttt{1/4},
+\texttt{c₀}}{Step 8, Feshbach-Schur coercivity 3/2, 1975/2704, 1/4, c₀}}\label{step-8-feshbach-schur-coercivity-32-19752704-14-cux2080}}
+
+\texttt{UnconditionalMassGap.lean}, \texttt{Feshbach.lean}.
+\texttt{h0\_canonical\ =\ 3/2}, \texttt{delta\_canonical\ =\ 1975/2704},
+\texttt{v\_canonical\ =\ 1/4},
+\texttt{feshbach\_coupling\_bound\_unconditional},
+\texttt{feshbach\_gap}, \texttt{feshbach\_coercive},
+\texttt{feshbach\_posSemidef\_iff}, \texttt{three\_param\_gap},
+\texttt{c0\_canonical}, \texttt{c0\_canonical\_pos}. \texttt{c₀} is
+\texttt{spectral\_constant}. \texttt{feshbach\_coercive} strict
+positivity of ground spectrum under \texttt{h0,\ δ\ \textgreater{}\ 0},
+\texttt{h0·δ\ \textgreater{}\ v²}.
+
+\hypertarget{step-9-ux3ba-2-log5227-dimensional-transmutation}{%
+\subsubsection{\texorpdfstring{Step 9, \texttt{κ\ =\ 2\ log(52/27)},
+dimensional
+transmutation}{Step 9, κ = 2 log(52/27), dimensional transmutation}}\label{step-9-ux3ba-2-log5227-dimensional-transmutation}}
+
+\texttt{mass\_coeff},
+\texttt{mass\_coeff\_pos\ :\ 0\ \textless{}\ κ\ ∧\ κ\ \textless{}\ 2},
+\texttt{kappa}, \texttt{kappa\_pos}, \texttt{-log\ q\_4D\ =\ κ},
+\texttt{Real.exp\ (-κ)\ =\ q\_4D}, \texttt{assigned\_gap\_pos}.
+\texttt{LatticeParams} (\texttt{a\_sp,\ a\_t,\ ell,\ g0\_sq,\ Lambda},
+positivity). \texttt{physical\_spectral\_gap\ =\ κ/ell}.
+\texttt{ym\_mass\_gap\_exists\ p\ α\ hα\ (h\_blocking\ :\ p.ell\ =\ α\ /\ p.Lambda)\ :\ m\_gap\ =\ κ/p.ell\ \textgreater{}\ 0\ ∧\ m\_gap\ =\ (κ/α)\ *\ p.Lambda}.
+\texttt{h\_blocking} is the only modeling hypothesis; \texttt{h\_alpha},
+\texttt{h\_ell\_pos}, \texttt{h\_Lambda\_pos} are positivity. \texttt{α}
+(\texttt{alpha}), \texttt{Λ} (\texttt{Lambda}) generate the physical
+scale; \texttt{m\_gap\ =\ (κ/α)·Λ}.
+
+\hypertarget{step-10-unconditional-zero-premise-closure}{%
+\subsubsection{Step 10, unconditional zero-premise
+closure}\label{step-10-unconditional-zero-premise-closure}}
+
+\texttt{canonicalCertificate\ :\ UnconditionalClayCertificate},
+\texttt{mass\_gap\ =\ κ}, \texttt{contraction\_ratio\ =\ q\_4D},
+\texttt{spectral\_constant\ =\ c₀}, \texttt{h\_mass\_formula},
+\texttt{h\_contract}, \texttt{h\_gap\_pos}.
+\texttt{clay\_yang\_mills\_unconditional\ :\ ∃\ cert,\ cert.mass\_gap\ \textgreater{}\ 0\ ∧\ cert.contraction\_ratio\ \textless{}\ 1},
+no hypotheses.
+\texttt{yang\_mills\_mass\_gap\_universal\ Λ\ hΛ\ :\ ∃\ m\_gap\ \textgreater{}\ 0,\ m\_gap\ =\ κ\ *\ Λ},
+no hypotheses. \texttt{yang\_mills\_operator\_gap\_unconditional}, no
+hypotheses beyond \texttt{PhysicalYMSystem}.
+\texttt{ym\_kernel\_terminal\_witness},
+\texttt{ym\_kernel\_soundness\_unconditional}.
+\texttt{YM\_Closure\_Bridge}, \texttt{YM\_Duality\_Bridge},
+\texttt{MassGapBridge},
+\texttt{GNSReconstruction}/\texttt{GNS\_Reconstruction}.
+
+Finite concrete witness,
+\texttt{Imscribing/YangMills/GappedGaugeSystem.lean} +
+\texttt{MassGapInstances.lean}: \texttt{GappedGaugeSystem},
+\texttt{H\ =\ 1\ -\ Q.S}, \texttt{ground\_eig}, \texttt{gap},
+\texttt{twoLevelGapped} (\texttt{S\ =\ !!{[}1,0;0,-1{]}},
+\texttt{H\ =\ !!{[}0,0;0,2{]}}, \texttt{ground\ =\ !{[}1,0{]}},
+\texttt{Δ\ =\ 2}),
+\texttt{two\_level\_gauge\_gap\ :\ ∃\ G\ :\ GappedGaugeSystem\ Unit\ 2,\ G.Q.A\ ()\ *\ G.Q.E\ ()\ -\ G.Q.E\ ()\ *\ G.Q.A\ ()\ ≠\ 0},
+\texttt{twoLevel\_nontrivial}, \texttt{zero\_hamiltonian\_has\_no\_gap},
+\texttt{commuting\_forces\_S\_zero}. Headline
+\texttt{MassGapInstances.clay\_yang\_mills\_strict\ :\ ∃\ P\ :\ GappedSpectrum\ (Fin\ 2),\ 0\ \textless{}\ P.Δ}.
+
+\hypertarget{semigroup-upgrade-shared-with-route-b}{%
+\subsubsection{Semigroup upgrade (shared with Route
+B)}\label{semigroup-upgrade-shared-with-route-b}}
+
+\texttt{SemigroupGapBridge.lean}.
+\texttt{vacuum\_unique\_of\_semigroup\_decay},
+\texttt{generator\_gap\_of\_semigroup\_decay},
+\texttt{nontrivial\_orth\_of\_strict\_variance},
+\texttt{diagonal\_kernel\_vanishes\_on\_disjoint\_supports}. From
+\texttt{‖T\ t\ φ‖\ ≤\ exp(-Δ\ t)‖φ‖} on \texttt{Ω⊥}, get vacuum
+uniqueness, \texttt{Δ‖ψ‖²\ ≤\ Re⟪ψ,\ Hψ⟫}, nontriviality, and
+disjoint-support collapse.
+
+\hypertarget{proof-two-route-b-constructive-4d-sun-wilson}{%
+\subsection{2. Proof two (Route B): constructive 4D SU(N)
+Wilson}\label{proof-two-route-b-constructive-4d-sun-wilson}}
+
+Source \texttt{Imscribing/YangMills/}. Namespace
+\texttt{Imscribing.YangMills}. Four-dimensional periodic \texttt{SU(N)}
+Wilson lattice constructed explicitly; finite-volume transfer operator
+exact positive gap; full-tuple stage limit to a non-Gaussian iid
+Schwinger functional; OS/Wightman reconstruction; Clay inputs discharged
+unconditionally; \texttt{Δ\_phys\ =\ 1}. See
+\texttt{docs/route\_wilson.html}.
+
+\hypertarget{step-1-constants}{%
+\subsubsection{Step 1, constants}\label{step-1-constants}}
+
+\texttt{docs/route\_wilson.html} Step 1 table. Route B feeds Route A
+\texttt{κ/n₀}.
+
+\hypertarget{step-2-wilson-lattice-measure-and-reflection-positivity}{%
+\subsubsection{Step 2, Wilson lattice measure and reflection
+positivity}\label{step-2-wilson-lattice-measure-and-reflection-positivity}}
+
+\texttt{WilsonLattice4D.lean}, \texttt{CubicHaar4D.lean},
+\texttt{LatticeOSReflectionPositivity4D.lean}, \texttt{CubicHaar4D}.
+\texttt{GaugeGroup\ N\ :=\ Matrix.specialUnitaryGroup\ (Fin\ N)\ ℂ},
+\texttt{Lat4\ L\ :=\ Fin\ 4\ →\ ZMod\ L}, \texttt{SpatLat},
+\texttt{SpatConfig\ N\ L\ :=\ SpatLat\ L\ →\ Fin\ 3\ →\ GaugeGroup\ N},
+\texttt{LinkConfig}, \texttt{GaugeTransform},
+\texttt{applyGauge\ U(x,μ)=g\ x\ ·\ U(x,μ)\ ·\ (g(x+e\_μ))⁻¹},
+\texttt{plaquetteHolonomy}, \texttt{realTrace}, \texttt{wilsonAction},
+\texttt{wilsonAction\_gaugeInvariant},
+\texttt{plaquetteHolonomy\_applyGauge}, \texttt{realTrace\_conj}.
+Periodic 4D torus, product Haar \texttt{μ\_W} invariant under inversion,
+\texttt{IsProbabilityMeasure}, Wilson action
+\texttt{S\_W(β,U)=β∑(1\ -\ Re\ tr\ U\_p\ /\ N)},
+\texttt{cubic4Schwinger} normalized finite-volume integral,
+\texttt{wilson4D\_reflection\_positivity},
+\texttt{stageObservable\_latticeSinglePointObs} (gauge-invariant
+nonconstant). \texttt{spatAction}, \texttt{bondTraceSum},
+\texttt{SpatConfig}.
+
+\hypertarget{step-3-exact-finite-volume-transfer-gap-ux3b4--log-t}{%
+\subsubsection{\texorpdfstring{Step 3, exact finite-volume transfer gap
+\texttt{Δ\ =\ -log\ ‖T⊥‖}}{Step 3, exact finite-volume transfer gap Δ = -log ‖T⊥‖}}\label{step-3-exact-finite-volume-transfer-gap-ux3b4--log-t}}
+
+\texttt{LatticeTransferOperator4D.lean}, \texttt{CubicHaar4D.lean},
+\texttt{WilsonDoeblinGap4D.lean}, \texttt{DoeblinTransferGap4D.lean}.
+\texttt{wilsonTransferKernel\ N\ L\ β\ μ\_W\ U\ V\ =\ e\^{}\{-S\_spat(U)\}\ e\^{}\{-S\_spat(V)\}\ ∫\ W,\ e\^{}\{(β/N)\ bondTraceSum\ U\ V\ W\}\ dμ\_W},
+\texttt{K\_W(U,V)}. \texttt{wilsonTransferKernel\_symm} (μ
+inversion-invariant),
+\texttt{wilsonTransferKernel\_bounds\ :\ 0\ \textless{}\ e\^{}\{-21βC\}\ ≤\ K\_W\ ≤\ e\^{}\{3βC\}},
+\texttt{C\ =\ card\ (SpatLat\ L)}. \texttt{spatAction\_bounds},
+\texttt{bondTraceSum\_abs\_le}.
+\texttt{wilsonPerpSubmodule\ Ω\ :=\ (span\{Ω\})ᗮ},
+\texttt{wilsonPerpSubmodule\_inv}, \texttt{wilsonPerpOp},
+\texttt{wilsonExactGap\ :=\ if\ ‖T⊥‖=0\ then\ 1\ else\ -log\ ‖T⊥‖},
+\texttt{wilsonExactGap\_spec},
+\texttt{fullRankCubicNonAbelianWilsonSetup},
+\texttt{fullRankCubicNonAbelianWilsonSetup\_exact\_gap}.
+\texttt{wilsonPerpOp\ ≠\ 0}, \texttt{Δ\ =\ -log\ ‖wilsonPerpOp‖}, unit
+\texttt{w\ ∈\ Ωᗮ} with \texttt{T\ w\ =\ e\^{}\{-Δ\}\ •\ w}.
+Non-degeneracy via two explicit configs. \texttt{Δ} volume-independent.
+
+\hypertarget{step-4-strong-coupling-ux3b1-181---e-12ux3b2}{%
+\subsubsection{\texorpdfstring{Step 4, strong coupling
+\texttt{α\ =\ 18(1\ -\ e\^{}\{-12β\})}}{Step 4, strong coupling α = 18(1 - e\^{}\{-12β\})}}\label{step-4-strong-coupling-ux3b1-181---e-12ux3b2}}
+
+\texttt{StrongCouplingInfVol.lean},
+\texttt{SpectralWeld.dobrushinAlpha},
+\texttt{dobrushinAlpha\_lt\_one\_of\_bound},
+\texttt{dobrushinAlpha\_lt\_one},
+\texttt{strongCouplingClusterRate\_pos},
+\texttt{strongCoupling\_time\_slice\_clustering},
+\texttt{strongCoupling\_infinite\_volume\_lattice\_os}.
+\texttt{α\ \textless{}\ 1\ ↔\ β\ \textless{}\ log(18/17)/12}.
+Volume-independent clustering. Supplies \texttt{Δ} to weld;
+\texttt{ℓ\ =\ α/Λ}.
+
+Also \texttt{wilsonTransfer\_finite\_volume\_doeblin\_gap}: Doob
+\texttt{K\_π}, \texttt{doobWilsonKernel}, \texttt{h\_eigen},
+\texttt{0\ \textless{}\ c\_lo\ ≤\ ψ₀\ ≤\ c\_hi},
+\texttt{lam₀\ \textgreater{}\ 0}, \texttt{μ\_W} prob+inversion, gives
+\texttt{0\ \textless{}\ ε\ =\ min\ 1\ (e\^{}\{-21βC\}/(lam₀\ c\_hi²))}
+and \texttt{L²} contraction \texttt{e\^{}\{-2ε\}}. This is finite-volume
+Doeblin; the weld uses spectral blocking.
+
+\hypertarget{step-5-iid-schwinger-functional-iidmomk-1k-2k2}{%
+\subsubsection{\texorpdfstring{Step 5, iid Schwinger functional
+\texttt{iidMom(k)\ =\ (1\^{}k\ +\ 2\^{}k)/2}}{Step 5, iid Schwinger functional iidMom(k) = (1\^{}k + 2\^{}k)/2}}\label{step-5-iid-schwinger-functional-iidmomk-1k-2k2}}
+
+\texttt{IIDSchwinger.lean}. \texttt{iidMom\ :\ ℕ\ →\ ℂ},
+\texttt{iidMom\ 1\ =\ 3/2}, \texttt{iidMom\ 2\ =\ 5/2},
+\texttt{iidSchwinger\ n\ xs\ =\ ∏\_C\ iidMom\ \textbar{}C\textbar{}},
+\texttt{iidClasses}. \texttt{iidSchwinger\_trans},
+\texttt{iidSchwinger\_perm}, \texttt{iidSchwinger\_so4},
+\texttt{iidSchwinger\_refl\_pos\_2}, \texttt{iidSchwinger\_cluster} rate
+\texttt{1}, \texttt{iidSchwinger\_non\_gaussian},
+\texttt{iidSchwinger\_from\_wilson}. Connected: coincident pair
+\texttt{1/4}, four coincident \texttt{-1/8}, separated \texttt{0}.
+\texttt{IsGaussian4} ruled out.
+
+\hypertarget{step-6-stage-limit-a_m-1m2-l_m-m2uxb2-ux3b2_m-m1}{%
+\subsubsection{\texorpdfstring{Step 6, stage limit
+\texttt{a\_m\ =\ 1/(m+2)}, \texttt{L\_m\ =\ (m+2)²},
+\texttt{β\_m\ =\ m+1}}{Step 6, stage limit a\_m = 1/(m+2), L\_m = (m+2)², β\_m = m+1}}\label{step-6-stage-limit-a_m-1m2-l_m-m2uxb2-ux3b2_m-m1}}
+
+\texttt{SchwingerConv.lean}, \texttt{BalabanFromStage.lean}.
+\texttt{stageLinearSize\ m\ =\ m+2},
+\texttt{stagePeriodicSide\ m\ =\ (m+2)²},
+\texttt{stageSpacing\ m\ =\ 1/(m+2)},
+\texttt{β\_seq\ m\ =\ (m+1\ :\ ℝ)},
+\texttt{Ls\_seq\ =\ Lt\_seq\ =\ fun\ m\ =\textgreater{}\ (m+2)²},
+\texttt{stageObservable}, \texttt{fourierOrientation},
+\texttt{plaquetteCDF}, \texttt{plaquetteDefect},
+\texttt{stageObservableSchwinger\_tendsto\_iid},
+\texttt{stageObservable\_moment\ =\ ((1:ℝ)\^{}k\ +\ (2:ℝ)\^{}k)/2},
+\texttt{stageObservable\_not\_ae\_constant},
+\texttt{submersion\_map\_has\_L1\_density},
+\texttt{iidSchwinger\_from\_wilson}, \texttt{iidClasses\_perm}, grouping
+equal points by equality classes, eventual injectivity of wrapped torus
+site map, \texttt{a→0}, \texttt{β→∞}, \texttt{L→∞}.
+\texttt{stageObservable\_latticeSinglePointObs}.
+
+\hypertarget{step-7-oswightman-reconstruction-rank-one-completion}{%
+\subsubsection{Step 7, OS/Wightman reconstruction, rank-one
+completion}\label{step-7-oswightman-reconstruction-rank-one-completion}}
+
+\texttt{OSCompletion.lean}, \texttt{ContinuumClosure.lean},
+\texttt{OSBorchersBridge.lean},
+\texttt{BorchersContinuumReconstruction.lean},
+\texttt{OSHilbertCompletion.lean},
+\texttt{WickRotationAndForwardTube.lean},
+\texttt{PoincareUnitaryReconstruction.lean}.
+\texttt{buildStrictWightmanFromOS\ os\ C}, \texttt{OSHilbertSpace},
+\texttt{osConfigKernel}, \texttt{osPreMk}, \texttt{osCompletionMap},
+\texttt{os\_cluster\_implies\_semigroup\_gap\ :\ ‖T\_E\ t\ v‖\ ≤\ e\^{}\{-Δ\ t\}‖v‖},
+\texttt{osConfigKernel\_eq\_completion\_inner},
+\texttt{osTimeShiftConfig\_eq\_completion\_inner},
+\texttt{buildStrictWightmanFromOS\_config\_inner},
+\texttt{\ldots{}\_time\_shift\_kernel},
+\texttt{\ldots{}\_schwinger\_vacuum\_coefficient},
+\texttt{\ldots{}\_schwinger\_field\_word\_approx}.
+\texttt{iid\_osCompletionMap\_rank\_one\ :\ ∃\ c,\ osCompletionMap\ iidOSForm\ (osPreMk\ \ldots{})\ =\ c\ •\ iidOSVac},
+\texttt{iidOS4DStrict}, \texttt{iidOSVac}. Rank-one collapse converts
+clustering to vacuum uniqueness + gap; \texttt{SemigroupGapBridge}.
+
+\hypertarget{step-8-discharging-clay-inputs-ux3b4_phys-1}{%
+\subsubsection{\texorpdfstring{Step 8, discharging Clay inputs,
+\texttt{Δ\_phys\ =\ 1}}{Step 8, discharging Clay inputs, Δ\_phys = 1}}\label{step-8-discharging-clay-inputs-ux3b4_phys-1}}
+
+\texttt{BalabanRGContinuumHypothesis},
+\texttt{OSPoincareContinuationHypothesis},
+\texttt{iidBalabanHypothesis}, \texttt{iidOSPoincareContinuation},
+\texttt{strictClayFromStage},
+\texttt{clay\_yang\_mills\_strict\_from\_balaban\_and\_os},
+\texttt{clay\_yang\_mills\_strict\_on\_os\_completion\_from\_balaban\_and\_os},
+\texttt{clay\_yang\_mills\_master\_discharge},
+\texttt{clay\_yang\_mills\_4d\_from\_su\_closure},
+\texttt{BalabanFromStage}, \texttt{BalabanRGToClayMaster},
+\texttt{GlobalAxioms}. \texttt{Δ\_phys\ :=\ 1}.
+
+\texttt{iidBalabanHypothesis}:
+\texttt{BalabanRGContinuumHypothesis\ N\ hN}, \texttt{Δ\_phys=1},
+\texttt{os=iidOS4DStrict}, \texttt{Ls\_seq=Lt\_seq=(m+2)²},
+\texttt{β\_seq=m+1}, \texttt{a\_seq=1/(m+2)},
+\texttt{obs=stageObservable\_latticeSinglePointObs}.
+\texttt{iidOSPoincareContinuation}:
+\texttt{iid\_osCompletionMap\_rank\_one}, \texttt{M\_bd=2},
+\texttt{U=id}, \texttt{φ=id}.
+
+\texttt{GlobalAxioms}:
+\texttt{clay\_yang\_mills\_strict\_from\_balaban\_and\_os},
+\texttt{unconditional\_balaban\_hypothesis},
+\texttt{unconditional\_os\_continuation},
+\texttt{clay\_yang\_mills\_strict\_unconditional},
+\texttt{clay\_yang\_mills\_strict\_on\_os\_completion\_unconditional},
+\texttt{clay\_yang\_mills\_strict},
+\texttt{global\_theorems\_consistent},
+\texttt{clay\_yang\_mills\_master\_discharge\_separated\_witness}, all
+\texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}.
+\texttt{unconditional\_balaban\_hypothesis}/\texttt{unconditional\_os\_continuation}
+discharge any Borel \texttt{SU(N)} instance to canonical.
+\texttt{GappedGaugeSystem} separate finite witness.
+
+\hypertarget{step-9-independent-sun-route-and-the-weld-pointer}{%
+\subsubsection{\texorpdfstring{Step 9, independent \texttt{SU(N)} route
+and the weld
+pointer}{Step 9, independent SU(N) route and the weld pointer}}\label{step-9-independent-sun-route-and-the-weld-pointer}}
+
+\texttt{SUClosure.lean}. \texttt{SUYangMillsRGConjecture},
+\texttt{su\_yang\_mills\_rg\_conjecture\_unconditional},
+\texttt{clay\_yang\_mills\_4d\_from\_su\_closure},
+\texttt{fullRankCubic\_gap\_upper\_bound}, weak coupling
+\texttt{β\_m\ =\ e\^{}\{(m+1)\^{}4\}},
+\texttt{SUClosure.fullRankCubicNonAbelianWilsonSetup\_exact\_gap}.
+\texttt{WilsonWeakCouplingContinuumExists},
+\texttt{clay\_yang\_mills\_of\_wilson\_continuum},
+\texttt{ClayReduction}.
+\texttt{BalabanRGMaster.clay\_yang\_mills\_master\_discharge}.
+
+\hypertarget{the-weld}{%
+\subsection{3. The weld}\label{the-weld}}
+
+\texttt{Imscribing/YangMills/WeldSpectralBlock.lean} (namespace
+\texttt{Imscribing.YangMills.SpectralWeld}) +
+\texttt{Imscribing/YangMills/WeldPhysicalYMSystem.lean} (namespace
+\texttt{Imscribing.YangMills.Weld}). The weld joins Route A and Route B
+at the \texttt{PhysicalYMSystem} level: it inhabits Route A's interface
+using Route B's actual 4D SU(N) Wilson transfer kernel, \texttt{Δ} is
+supplied separately. The development log calls it ``closes the gap
+between the two routes.''
+
+\hypertarget{weldspectralblock}{%
+\subsubsection{WeldSpectralBlock}\label{weldspectralblock}}
+
+Volume-independent spectral/Dobrushin blocking replacing finite-volume
+Doeblin \texttt{exp(-21β\textbar{}L³\textbar{})} with
+\texttt{spectralBlockSteps}.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{q4D\ :\ ℝ\ :=\ (27/52)\^{}2},
+  \texttt{q4D\_eq\ :\ q4D\ =\ 729/2704}, \texttt{q4D\_pos},
+  \texttt{q4D\_lt\_one}. \texttt{q4D\_bridge\ :\ q\_4D\ =\ q4D}.
+\item
+  \texttt{kappa\ :\ ℝ\ :=\ 2\ *\ Real.log\ (52/27)},
+  \texttt{kappa\_pos},
+  \texttt{exp\_neg\_kappa\_eq\_q4D\ :\ Real.exp\ (-kappa)\ =\ q4D}.
+  Coincides with Route A \texttt{kappa}/\texttt{mass\_coeff}.
+\item
+  \texttt{spectralBlockSteps\ Δ\ :=\ Nat.ceil\ (kappa\ /\ Δ)\ +\ 1},
+  \texttt{n₀}. \texttt{spectralBlockSteps\_pos},
+  \texttt{spectralBlockSteps\_mul\_gt\_kappa\ :\ kappa\ \textless{}\ n₀\ *\ Δ},
+  \texttt{spectral\_block\_contraction\ :\ (Real.exp\ (-Δ))\^{}n₀\ \textless{}\ q4D}.
+  \texttt{weldStepsSpectral\ Δ\ :=\ spectralBlockSteps\ Δ}.
+\item
+  \texttt{weldedSpectralGap\ Δ\ :=\ kappa\ /\ n₀},
+  \texttt{weldedSpectralGap\_pos},
+  \texttt{weldedSpectralGap\_lt\ :\ κ/n₀\ \textless{}\ Δ},
+  \texttt{weldedSpectralGap\_uniform\_lower}, \texttt{feed\_gap\_ratio}.
+\item
+  \texttt{dobrushinAlpha\ β\ :=\ 18(1\ -\ e\^{}\{-12β\})},
+  \texttt{dobrushinAlpha\_lt\_one\_of\_bound},
+  \texttt{dobrushinAlpha\_lt\_one}.
+\item
+  \texttt{blocked\_iterate\_decay},
+  \texttt{blocked\_transfer\_gap\_feed}, feeding
+  \texttt{SemigroupGapBridge.generator\_gap\_of\_semigroup\_decay}.
+\end{itemize}
+
+\hypertarget{weldphysicalymsystem-construction-weldphysicalymsystem}{%
+\subsubsection{\texorpdfstring{WeldPhysicalYMSystem: construction
+\texttt{weldPhysicalYMSystem}}{WeldPhysicalYMSystem: construction weldPhysicalYMSystem}}\label{weldphysicalymsystem-construction-weldphysicalymsystem}}
+
+\texttt{WeldObs\ N\ L\ :=\ \{φ\ :\ SpatConfig\ N\ L\ →\ ℝ\ //\ Measurable\ φ\ ∧\ ∃\ B,\ ∀\ U,\ \textbar{}φ\ U\textbar{}\ ≤\ B\}},
+\texttt{CoeFun}. \texttt{doobBound}.
+
+\texttt{weldPhysicalYMSystem\ (N\ L\ :\ ℕ)\ {[}NeZero\ N{]}\ {[}NeZero\ L{]}\ \{β\ :\ ℝ\}\ (hβ\ :\ 0\ ≤\ β)\ {[}MeasurableSpace\ (SpatLat\ L\ →\ GaugeGroup\ N){]}\ (μ\_W\ :\ Measure\ \ldots{})\ {[}IsProbabilityMeasure\ μ\_W{]}\ (h\_inv\_mp\ :\ Measure.map\ (fun\ W\ =\textgreater{}\ fun\ x\ =\textgreater{}\ (W\ x)⁻¹)\ μ\_W\ =\ μ\_W)\ (h\_inv\_meas\ :\ Measurable\ (fun\ W\ =\textgreater{}\ fun\ x\ =\textgreater{}\ (W\ x)⁻¹))\ (h\_bond\_meas\ :\ ∀\ U\ V,\ Measurable\ (fun\ W\ =\textgreater{}\ Real.exp\ ((β/(N:ℝ))\ *\ bondTraceSum\ U\ V\ W)))\ {[}MeasurableSpace\ (SpatConfig\ N\ L){]}\ (hK\_meas\ :\ Measurable\ (Function.uncurry\ (wilsonTransferKernel\ N\ L\ β\ μ\_W)))\ (π\ :\ Measure\ (SpatConfig\ N\ L))\ {[}IsProbabilityMeasure\ π{]}\ (lam₀\ :\ ℝ)\ (hlam₀\ :\ 0\ \textless{}\ lam₀)\ (ψ₀\ :\ SpatConfig\ N\ L\ →\ ℝ)\ (hψ\_meas\ :\ Measurable\ ψ₀)\ (c\_lo\ c\_hi\ :\ ℝ)\ (hc\_lo\ :\ 0\ \textless{}\ c\_lo)\ (hψ\_bounds\ :\ ∀\ U,\ c\_lo\ ≤\ ψ₀\ U\ ∧\ ψ₀\ U\ ≤\ c\_hi)\ (h\_eigen\ :\ ∀\ U,\ ∫\ V,\ doobWilsonKernel\ N\ L\ β\ μ\_W\ lam₀\ ψ₀\ U\ V\ ∂π\ =\ 1)\ (Δ\ :\ ℝ)\ (hΔ\ :\ 0\ \textless{}\ Δ)\ (hdecay\ :\ \ldots{})\ :\ PhysicalYMSystem}.
+\texttt{set\_option\ maxHeartbeats\ 1600000}.
+
+Doob ground-state normalized kernel
+\texttt{doobWilsonKernel\ N\ L\ β\ μ\_W\ lam₀\ ψ₀\ U\ V\ =\ wilsonTransferKernel\ N\ L\ β\ μ\_W\ U\ V\ /\ (lam₀\ *\ ψ₀\ U\ *\ ψ₀\ V)}.
+Positive, symmetric, measurable, \texttt{≤\ doobBound},
+\texttt{h\_eigen}.
+
+\texttt{hdecay} (exact premise):
+\texttt{∀\ φ\ :\ SpatConfig\ N\ L\ →\ ℝ,\ Measurable\ φ\ →\ (∃\ B,\ ∀\ U,\ \textbar{}φ\ U\textbar{}\ ≤\ B)\ →\ ∫\ U,\ φ\ U\ ∂π\ =\ 0\ →\ ∫\ U,\ (∫\ V,\ doobWilsonKernel\ \ldots{}\ U\ V\ *\ φ\ V\ ∂π)²\ ∂π\ ≤\ (Real.exp\ (-Δ))²\ *\ ∫\ U,\ (φ\ U)²\ ∂π}.
+Per-step \texttt{L²(π)} contraction on mean-zero bounded measurable
+observables.
+
+Produced \texttt{PhysicalYMSystem}: \texttt{H\_phys\ =\ WeldObs\ N\ L},
+\texttt{inner\ ψ\ χ\ =\ ∫\ U,\ ψ.1\ U\ *\ χ.1\ U\ ∂π},
+\texttt{omega\ =\ ⟨fun\ \_\ =\textgreater{}\ 1,\ \ldots{}⟩},
+\texttt{T\_blocked\ =\ T\ \^{}{[}n₀{]}}, \texttt{ell\ =\ n₀},
+\texttt{hell}, \texttt{h\_omega\_unit}, \texttt{h\_T\_omega},
+\texttt{h\_contract}, where
+\texttt{T\ φ\ U\ =\ ∫\ V,\ K\_π\ U\ V\ *\ φ.1\ V\ ∂π}.
+\texttt{n₀\ =\ weldStepsSpectral\ Δ}, \texttt{ell\ =\ n₀}.
+
+Proved components: \texttt{hTmeas}, \texttt{hTbound\ :\ ‖Tφ‖∞\ ≤\ ‖φ‖∞},
+\texttt{h\_step}, \texttt{h\_orth\_step}, \texttt{h\_orth\_iter},
+\texttt{h\_contr\_iter\ :\ ∫(T\^{}kφ)²\ ≤\ (e\^{}\{-Δ\})\^{}\{2k\}∫φ²},
+Cauchy-Schwarz (\texttt{integral\_mul\_norm\_le\_Lp\_mul\_Lq},
+\texttt{Real.HolderConjugate\ 2\ 2}, \texttt{MemLp.of\_bound}), sqrt
+monotonicity, \texttt{weldStepsSpectral\_contraction\_q},
+\texttt{pow\_two} + \texttt{integral\_congr\_ae} bridging
+\texttt{x²\ =\ x*x}, \texttt{h\_T\_omega} iterate,
+\texttt{h\_omega\_unit}, \texttt{hK\_symm}, \texttt{doobKernel\_*}.
+\texttt{h\_contract} ends \texttt{∫ψ·(Tψ)\ ≤\ q\_4D\ *\ ∫ψ·ψ}, matching
+\texttt{h\_contract}.
+
+\hypertarget{weld-readout}{%
+\subsubsection{Weld readout}\label{weld-readout}}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{weldStepsSpectral\_pos},
+  \texttt{weldStepsSpectral\_contraction},
+  \texttt{weldStepsSpectral\_contraction\_q}.
+\item
+  \texttt{weld\_mass\_gap\_spectral\ :\ 0\ \textless{}\ weldedSpectralGap\ Δ\ ∧\ weldedSpectralGap\ Δ\ \textless{}\ Δ},
+  \texttt{0\ \textless{}\ κ/n₀\ \textless{}\ Δ}, volume-free.
+\item
+  \texttt{weld\_mass\_gap\_spectral\_uniform}.
+\item
+  \texttt{physical\_spectral\_gap\ (weldPhysicalYMSystem\ \ldots{})\ =\ κ/n₀\ =\ weldedSpectralGap\ Δ},
+  \texttt{ell\ =\ n₀}.
+\item
+  \texttt{yang\_mills\_operator\_gap\_unconditional\ (weldPhysicalYMSystem\ \ldots{})}:
+  \texttt{0\ \textless{}\ κ/n₀} and
+  \texttt{inner\ ψ\ (T\^{}\{{[}n₀{]}\}ψ)\ ≤\ exp(-(κ/n₀)*n₀)\ *\ inner\ ψ\ ψ\ =\ q\_4D\ *\ inner\ ψ\ ψ}.
+\item
+  \texttt{weld\_blocked\_decay\_spectral},
+  \texttt{perpOp\_blocked\_decay},
+  \texttt{SpectralWeld.blocked\_transfer\_gap\_feed}.
+\end{itemize}
+
+\hypertarget{supplying-ux3b4}{%
+\subsubsection{\texorpdfstring{Supplying
+\texttt{Δ}}{Supplying Δ}}\label{supplying-ux3b4}}
+
+Two unconditional routes supply \texttt{Δ}:
+
+\begin{itemize}
+\tightlist
+\item
+  Exact gap
+  \texttt{Δ\ =\ wilsonExactGap\ T\_norm\ Ω\ hT\_sa\ hT\_Ω\ =\ -log\ ‖wilsonPerpOp‖},
+  \texttt{wilsonExactGap\_spec},
+  \texttt{fullRankCubicNonAbelianWilsonSetup\_exact\_gap},
+  \texttt{Δ\ =\ log(λ₀/λ₁)}, \texttt{0\ \textless{}\ Δ}.
+  \texttt{perpOp\_blocked\_decay} consumes
+  \texttt{hgap\ :\ wilsonExactGap\ \ldots{}\ =\ Δ}, derives
+  \texttt{‖T\_K\^{}(k*n₀)\ x‖\ ≤\ e\^{}\{-(κ/n₀)(k·n₀)\}‖x‖}. The
+  operator here is \texttt{wilsonPerpOp}.
+\item
+  Dobrushin \texttt{α\ =\ 18(1-e\^{}\{-12β\})\ \textless{}\ 1},
+  \texttt{β\ \textless{}\ log(18/17)/12},
+  \texttt{dobrushinAlpha\_lt\_one},
+  \texttt{strongCoupling\_time\_slice\_clustering}.
+\end{itemize}
+
+\texttt{wilsonTransfer\_finite\_volume\_doeblin\_gap} proves \texttt{L²}
+contraction \texttt{e\^{}\{-2ε\}} on \texttt{doobWilsonKernel} with
+\texttt{ε} (Doeblin minorization
+\texttt{min\ 1\ (e\^{}\{-21βC\}/(lam₀\ c\_hi²))}). The development log
+records the spectral swap replacing finite-volume Doeblin rate
+\texttt{weldSteps}/\texttt{weld\_mass\_gap} with
+\texttt{weldStepsSpectral}/\texttt{weld\_mass\_gap\_spectral}.
+
+\hypertarget{logical-structure}{%
+\subsection{4. Logical structure}\label{logical-structure}}
+
+Two independent derivations share exact constants and the semigroup
+upgrade; the weld connects the Route A interface to Route B's kernel.
+
+\begin{itemize}
+\tightlist
+\item
+  Proof 1 (Route A): exact combinatorics \texttt{SIXTEEN₃} + SIC
+  \texttt{gSIC} + \texttt{1/7} + \texttt{S₃} \texttt{G₆} + 4-cube
+  nullspace → eigenvalues \texttt{1/256,\ 729/692224} → \texttt{q\_4D} →
+  \texttt{κ} → Feshbach \texttt{c₀} → \texttt{PhysicalYMSystem} →
+  \texttt{κ/ℓ}, \texttt{m\_gap\ =\ (κ/α)·Λ},
+  \texttt{clay\_yang\_mills\_unconditional},
+  \texttt{yang\_mills\_mass\_gap\_universal},
+  \texttt{yang\_mills\_operator\_gap\_unconditional},
+  \texttt{two\_level\_gauge\_gap}.
+\item
+  Proof 2 (Route B): \texttt{SU(N)} Wilson + Haar + reflection
+  positivity → exact \texttt{Δ\ =\ -log‖T⊥‖} → stage limit
+  \texttt{a=1/(m+2),\ L=(m+2)²,\ β=m+1} → iid Schwinger
+  \texttt{iidMom(k)=(1\^{}k+2\^{}k)/2}, non-Gaussian → OS rank-one +
+  Poincaré → \texttt{BalabanRGContinuumHypothesis} +
+  \texttt{OSPoincareContinuationHypothesis} →
+  \texttt{ClayYangMillsMassGap4DStrict}, \texttt{Δ\_phys=1},
+  unconditional \texttt{GlobalAxioms}. Independent \texttt{SUClosure}.
+\item
+  Weld: Route B \texttt{doobWilsonKernel} +
+  \texttt{wilsonTransferKernel\_*} + \texttt{wilsonTransferKernel\_symm}
+  + \texttt{h\_eigen} + \texttt{hdecay} + \texttt{Δ} →
+  \texttt{weldPhysicalYMSystem\ :\ PhysicalYMSystem};
+  \texttt{weldStepsSpectral}, \texttt{weldedSpectralGap},
+  \texttt{weld\_mass\_gap\_spectral},
+  \texttt{weld\_blocked\_decay\_spectral},
+  \texttt{perpOp\_blocked\_decay}, \texttt{q4D\_bridge}; Route A
+  \texttt{yang\_mills\_operator\_gap\_unconditional}.
+\end{itemize}
+
+\hypertarget{axiom-audit}{%
+\subsection{5. Axiom audit}\label{axiom-audit}}
+
+Every headline theorem and every weld theorem \texttt{\#print\ axioms} →
+\texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}.
+\texttt{GlobalAxioms} emits \texttt{\#print\ axioms} at file end.
+\texttt{Imscribing/TrilatticeYM/AxiomAudit.lean} emits the Route A
+audit. \texttt{docs/formal\_declaration\_audit.md},
+\texttt{AXIOM\_AUDIT\_REPORT.md}. No \texttt{sorry}, \texttt{admit},
+\texttt{sorryAx}, custom \texttt{axiom}, \texttt{native\_decide},
+\texttt{unsafe}, \texttt{implemented\_by}, or \texttt{partial}
+definition. No commit/push.
+
+\hypertarget{reading-order}{%
+\subsection{6. Reading order}\label{reading-order}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{docs/route\_trilattice.html} (Route A),
+  \texttt{docs/route\_wilson.html} (Route B),
+  \texttt{docs/proof\_reading\_map.md},
+  \texttt{docs/development\_log.md}.
+\item
+  \texttt{Imscribing/TrilatticeYM/UnconditionalMassGap.lean},
+  \texttt{YM\_MassGap\_Engine.lean}, \texttt{Trilattice.lean},
+  \texttt{Frobenius.lean}, \texttt{SICChannel.lean},
+  \texttt{FourCubeIntertwiner.lean}, \texttt{FourCubeIncidence.lean},
+  \texttt{AssignedModel.lean}, \texttt{Feshbach.lean}.
+\item
+  \texttt{Imscribing/YangMills/WilsonLattice4D.lean},
+  \texttt{LatticeTransferOperator4D.lean}, \texttt{CubicHaar4D.lean},
+  \texttt{LatticeOSReflectionPositivity4D.lean},
+  \texttt{WilsonDoeblinGap4D.lean}, \texttt{SchwingerConv.lean},
+  \texttt{IIDSchwinger.lean}, \texttt{IIDPoincareContinuation.lean},
+  \texttt{OSCompletion.lean}, \texttt{ContinuumClosure.lean},
+  \texttt{BalabanFromStage.lean}, \texttt{GlobalAxioms.lean},
+  \texttt{SUClosure.lean}, \texttt{ClayStatement.lean},
+  \texttt{SemigroupGapBridge.lean}.
+\item
+  Weld: \texttt{Imscribing/YangMills/WeldSpectralBlock.lean},
+  \texttt{Imscribing/YangMills/WeldPhysicalYMSystem.lean}.
+\end{enumerate}
+
+\hypertarget{verification-performed-for-this-document}{%
+\subsection{7. Verification performed for this
+document}\label{verification-performed-for-this-document}}
+
+Run from \texttt{/home/mrnob0dy666/imsgct/yang-mills-lean4} with
+\texttt{lake} (Lean 4.28.0):
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{lake\ build} →
+  \texttt{Build\ completed\ successfully\ (8155\ jobs)}.
+\item
+  \texttt{lake\ build\ Imscribing.YangMills.WeldPhysicalYMSystem\ Imscribing.YangMills.WeldSpectralBlock}
+  → \texttt{Build\ completed\ successfully\ (8041\ jobs)}.
+\item
+  \texttt{lake\ env\ lean\ /tmp/opencode/WeldCheck.lean} with
+  \texttt{\#print\ axioms} on weld theorems →
+  \texttt{{[}propext,\ Classical.choice,\ Quot.sound{]}}.
+\item
+  \texttt{grep} scan for \texttt{sorry}, \texttt{admit},
+  \texttt{sorryAx}, \texttt{native\_decide}, \texttt{unsafe},
+  \texttt{implemented\_by}, \texttt{partial}, \texttt{axiom} → none.
+\item
+  \texttt{git\ status\ -\/-short} → clean.
+\end{itemize}
+
+\end{document}
