@@ -567,7 +567,7 @@ flowchart TB
   end
  subgraph WELD["The Weld · WeldPhysicalYMSystem"]
     direction TB
-        W2["weld_mass_gap_spectral<br>0 &lt; κ/n₀ &lt; Δ · q4D_bridge: q₄D = (27/52)²"]
+        W2["weld_mass_gap_spectral<br>Δ/(1+2Δ/κ) &lt; κ/n₀ &lt; Δ · q4D_bridge: q₄D = (27/52)²"]
         W1["Doob-normalized Wilson transfer kernel<br>weldStepsSpectral: n₀ = ⌈κ/Δ⌉ + 1"]
   end
     A1 --> A2
@@ -647,13 +647,19 @@ structure OSAnalyticCore (B : ConcreteBalabanTarget N hN)        -- OSPoincareMa
             <span class="text-xs px-2.5 py-1 rounded bg-violet-500/10 text-violet-300 border border-violet-500/25 font-mono">The Weld · Wilson kernel → Route A interface</span>
           </div>
           <p class="text-sm text-slate-300 mb-4 [overflow-wrap:anywhere]">
-            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel. No IID joint anywhere. $H_{phys}$ is the bounded measurable real observables on the 3D spatial link configuration space with the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$. The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ (from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ (<code class="text-violet-300">wilsonExactGap_spec</code> on <code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup</code>) or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$) <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> then reads off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$, with no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence. The blocking is uniform in $\\beta \\to \\infty$ and $L \\to \\infty$.
+            Constructs Route A's <code class="text-violet-300">PhysicalYMSystem</code> directly from Route B's 4D $SU(N)$ Wilson transfer kernel. No IID joint anywhere. $H_{phys}$ is the real square-integrable $\pi$-measurable observables on the 3D spatial link configuration space, complete under the raw $L^2(\pi)$ pairing $\mathrm{inner}\ \psi\ \chi = \int \psi\,\chi\,d\pi$; the vacuum $\omega$ is the constant observable $1$; $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator $T\,\\varphi\,U = \int V,\ K_\pi\,U\,V \cdot \\varphi\,V\ \partial\pi$, with $T^*\omega = \omega$ so that $\omega^\perp$ is $T$-invariant (derived in <code class="text-violet-300">SpectralWeld.mem_vacuumPerp_map_of_adjoint_fix</code>). The kernel's <strong>volume-independent</strong> lattice spectral gap $\\Delta$ (from the exact-gap route $\\Delta = -\\log\\|T_\\perp\\|$ (<code class="text-violet-300">wilsonExactGap_spec</code> on <code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup</code>) or the Dobrushin strong-coupling route $\\alpha = 18(1-e^{-12\\beta}) < 1$) <em>derives</em> the step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ reaching the canonical contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> then reads off the sharp two-sided welded gap $\\Delta/(1 + 2\\Delta/\\kappa) < \\kappa/n_0 < \\Delta$ (so $\\Delta_{weld}/\\Delta \\to 1$ as $\\Delta \\to 0^+$) with $\\kappa = 2\\log(52/27)$, with no $|L^3|$, $\\beta$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence. The blocking is uniform in $\\beta \\to \\infty$ and $L \\to \\infty$.
           </p>
           <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>abbrev weldStepsSpectral (Δ : ℝ) : ℕ := ⌈κ/Δ⌉ + 1                       -- WeldPhysicalYMSystem.lean:47
 theorem weldStepsSpectral_contraction_q : (exp (−Δ)) ^ n₀ &lt; q₄D         -- :65
 def weldPhysicalYMSystem ... (Δ : ℝ) (hdecay : Ωᗮ per-step decay e^(−Δ)) : PhysicalYMSystem   -- :151
 theorem weld_mass_gap_spectral : 0 &lt; kappa / n₀ ∧ kappa / n₀ &lt; Δ         -- :442
--- axiom audit: propext, Classical.choice, Quot.sound (all eight)</code></pre>
+-- WeldSpectralBlock.lean (SpectralWeld namespace):
+def vacuumPerp (ω : H) : Submodule ℝ H := (Submodule.span ℝ {ω})ᗮ   -- ω⊥
+lemma mem_vacuumPerp_map_of_adjoint_fix (hAdj : T.adjoint ω = ω) : T φ ∈ vacuumPerp ω
+theorem volume_independent_spectral_weld :
+  ‖restrictOp (T ^ n₀) (mem_inv_pow T hInv n₀)‖ &lt; q₄D
+  ∧ Δ/(1 + 2·Δ/κ) &lt; κ/n₀ &lt; Δ
+-- axiom audit: propext, Classical.choice, Quot.sound (all eleven)</code></pre>
         </div>
 
         <div class="min-w-0 overflow-hidden p-6 rounded-2xl bg-slate-900 border border-cyan-500/20">
@@ -1606,7 +1612,7 @@ def _provenance_table():
             'dimensional transmutation: m<sub>gap</sub> = &kappa;/&ell; = (&kappa;/&alpha;)&middot;&Lambda;'),
         row('&kappa;/n<sub>0</sub>, n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1',
             '<code class="text-violet-300">SpectralWeld.spectralBlockSteps</code> via <code class="text-violet-300">WeldPhysicalYMSystem</code> <span class="text-slate-500">(Route B kernel)</span>',
-            '<code class="text-violet-300">weld_mass_gap_spectral</code> reads off 0 &lt; &kappa;/n<sub>0</sub> &lt; &Delta;',
+            '<code class="text-violet-300">weld_mass_gap_spectral</code> reads off &Delta;/(1+2&Delta;/&kappa;) &lt; &kappa;/n<sub>0</sub> &lt; &Delta; <span class="text-slate-500">(sharp; SpectralWeld.volume_independent_spectral_weld)</span>',
             "inhabits Route A's <code>PhysicalYMSystem</code>"),
     ]
     return (
@@ -1792,7 +1798,7 @@ def _wilson_provenance_table():
             'the strict Clay certificate'),
         row('n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1, gap &kappa;/n<sub>0</sub>',
             '<code class="text-violet-300">weldStepsSpectral</code> = <code class="text-violet-300">SpectralWeld.spectralBlockSteps</code>, <code class="text-violet-300">q4D_bridge</code>, <code class="text-violet-300">weldPhysicalYMSystem</code>, <code class="text-violet-300">weld_mass_gap_spectral</code> <span class="text-slate-500">(WeldPhysicalYMSystem.lean)</span>',
-            'inhabits Route A\'s <code>PhysicalYMSystem</code>; <code>weld_blocked_decay_spectral</code>, <code>perpOp_blocked_decay</code> feed <code>SemigroupGapBridge</code>',
+            'inhabits Route A\'s <code>PhysicalYMSystem</code>; <code>weld_blocked_decay_spectral</code>, <code>perpOp_blocked_decay</code> feed <code>SemigroupGapBridge</code>; <code class="text-violet-300">SpectralWeld.volume_independent_spectral_weld</code> sharpens the gap to &Delta;/(1+2&Delta;/&kappa;) &lt; &kappa;/n<sub>0</sub> &lt; &Delta; with $T^*\\omega = \\omega$-derived $\\omega^\\perp$-invariance <span class="text-slate-500">(WeldSpectralBlock.lean)</span>',
             'the welded operator gap'),
     ]
     return (
@@ -1919,12 +1925,14 @@ route_wilson_html = _route_page(
             "<code>weldStepsSpectral = SpectralWeld.spectralBlockSteps</code> turns it into "
             "$n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$; <code>q4D_bridge</code> ties $q_{4D} = (27/52)^2$ to "
             "Route A's constant; <code>weld_mass_gap_spectral</code> and <code>weld_mass_gap_spectral_uniform</code> read "
-            "off $0 < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$, uniformly in $\\beta$ and the spatial "
-            "volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence.",
+            "off the sharp bound $\\Delta/(1 + 2\\Delta/\\kappa) < \\kappa/n_0 < \\Delta$ with $\\kappa = 2\\log(52/27)$, uniformly in $\\beta$ and the spatial "
+            "volume, with no $|L^3|$, $\\mathrm{lam}_0$ or $c_{hi}$ dependence; <code>SpectralWeld.volume_independent_spectral_weld</code> "
+            "(WeldSpectralBlock.lean) adds the operator contraction strictly below $q_{4D}$ on $\\omega^\\perp$, derived from $T^*\\omega = \\omega$.",
             "weldStepsSpectral \u0394 = \u2308\u03ba/\u0394\u2309 + 1            (SpectralWeld.spectralBlockSteps)\n"
             "weldStepsSpectral_contraction_q : exp(\u2212\u0394)^n\u2080 < q\u2084\u1d30\n"
             "q4D_bridge : q_4D = SpectralWeld.q4D = (27/52)\u00b2\n"
             "weld_mass_gap_spectral : 0 < \u03ba / n\u2080 \u2227 \u03ba / n\u2080 < \u0394   -- \u03ba = 2 log(52/27), volume-free\n"
+            "SpectralWeld.volume_independent_spectral_weld : \u0394/(1+2\u0394/\u03ba) < \u03ba/n\u2080 < \u0394, T^n\u2080|_(\u03c9\u22a5) < q\u2084\u1d30, from T*\u03c9 = \u03c9\n"
             "weld_blocked_decay_spectral \u00b7 perpOp_blocked_decay   -- feeds SemigroupGapBridge\n"
             "Imscribing.YangMills.WeldPhysicalYMSystem \u00b7 0 sorries \u00b7 standard axioms"),
     ],
@@ -2260,6 +2268,7 @@ for line in [
     "  YangMills.integral_pi_split_at        : Fubini coordinate splitting",
     "  Imscribing.YangMills.Weld.weldPhysicalYMSystem : Wilson kernel ⇒ PhysicalYMSystem (no IID joint)",
     "  Imscribing.YangMills.Weld.weld_mass_gap_spectral : 0 < κ/n₀ < Δ (κ = 2 log(52/27), n₀ = ⌈κ/Δ⌉ + 1)",
+    "  Imscribing.YangMills.SpectralWeld.volume_independent_spectral_weld : Δ/(1+2Δ/κ) < κ/n₀ < Δ ∧ ‖T^n₀|_(ω⊥)‖ < q₄D (WeldSpectralBlock.lean)",
     "  Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q : exp(−Δ)^n₀ < q₄D",
     "  MassGapInstances.two_level_gauge_gap  : finite gauge-system witness",
 ]:

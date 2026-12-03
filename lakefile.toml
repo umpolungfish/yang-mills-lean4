@@ -43,7 +43,6 @@ globs = [
   "Imscribing.YangMills.PlaquetteReflection",
   "Imscribing.YangMills.Dicke",
   "Imscribing.YangMills.UnifiedLattice",
-  "Imscribing.YangMills.SpectralWeld",
   "Imscribing.YangMills.MassGapInstances",
   "Imscribing.YangMills.GlobalAxioms",
   "Imscribing.YangMills.GappedGaugeSystem",

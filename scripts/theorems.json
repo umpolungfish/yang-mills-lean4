@@ -2748,5 +2748,35 @@
       "Quot.sound"
     ],
     "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "name": "Imscribing.YangMills.SpectralWeld.mem_vacuumPerp_map_of_adjoint_fix",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "name": "Imscribing.YangMills.SpectralWeld.weldedSpectralGap_sharp_lower",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "status": "PASS"
+  },
+  {
+    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "name": "Imscribing.YangMills.SpectralWeld.volume_independent_spectral_weld",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "status": "PASS"
   }
 ]

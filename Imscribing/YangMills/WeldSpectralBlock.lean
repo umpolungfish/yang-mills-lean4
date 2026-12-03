@@ -9,6 +9,8 @@ Dobrushin blocking `spectralBlockSteps Δ := ⌈κ / Δ⌉ + 1` over `q₄ᴅ = 
 
 namespace Imscribing.YangMills.SpectralWeld
 
+open Real InnerProductSpace
+
 noncomputable def q4D : ℝ := (27 / 52 : ℝ) ^ 2
 
 theorem q4D_eq : q4D = 729 / 2704 := by
@@ -169,5 +171,159 @@ theorem blocked_transfer_gap_feed {E : Type*} [NormedAddCommGroup E] [NormedSpac
     field_simp [hne]
   rw [hexp] at h
   exact h
+
+theorem spectralBlockSteps_ge_two {Δ : ℝ} (hΔ : 0 < Δ) :
+    2 ≤ spectralBlockSteps Δ := by
+  have hpos : 0 < kappa / Δ := div_pos kappa_pos hΔ
+  have hceil : 1 ≤ Nat.ceil (kappa / Δ) := Nat.ceil_pos.mpr hpos
+  exact Nat.succ_le_succ hceil
+
+theorem spectralBlockSteps_lt_kappa_div_add_two {Δ : ℝ} (hΔ : 0 < Δ) :
+    (spectralBlockSteps Δ : ℝ) < kappa / Δ + 2 := by
+  have hnonneg : 0 ≤ kappa / Δ := div_nonneg kappa_pos.le hΔ.le
+  have hlt : (Nat.ceil (kappa / Δ) : ℝ) < kappa / Δ + 1 := Nat.ceil_lt_add_one hnonneg
+  unfold spectralBlockSteps
+  push_cast
+  linarith
+
+/-- The sharp two-sided welded-gap bound: the ceiling slack costs at most one
+    extra blocking step, so `Δ / (1 + 2 Δ / κ) < κ / n₀ < Δ` uniformly in `Δ`,
+    and `weldedSpectralGap Δ / Δ → 1` as `Δ → 0+`. -/
+theorem weldedSpectralGap_sharp_lower {Δ : ℝ} (hΔ : 0 < Δ) :
+    Δ / (1 + 2 * Δ / kappa) < weldedSpectralGap Δ := by
+  have hn0 : (0 : ℝ) < (spectralBlockSteps Δ : ℝ) :=
+    Nat.cast_pos.mpr (spectralBlockSteps_pos Δ)
+  have hden : 0 < 1 + 2 * Δ / kappa := by
+    have h2 : 0 < 2 * Δ := by linarith
+    have h3 := div_pos h2 kappa_pos
+    linarith
+  have hk0 : kappa ≠ 0 := ne_of_gt kappa_pos
+  have hlt := spectralBlockSteps_lt_kappa_div_add_two hΔ
+  unfold weldedSpectralGap
+  rw [div_lt_div_iff₀ hden hn0]
+  have hid : kappa * (1 + 2 * Δ / kappa) = kappa + 2 * Δ := by
+    field_simp [hk0]
+  have hstep : (spectralBlockSteps Δ : ℝ) * Δ < kappa + 2 * Δ := by
+    have h2 := mul_lt_mul_of_pos_right hlt hΔ
+    have hkd : kappa / Δ * Δ = kappa := div_mul_cancel₀ _ (ne_of_gt hΔ)
+    calc (spectralBlockSteps Δ : ℝ) * Δ < (kappa / Δ + 2) * Δ := h2
+      _ = kappa / Δ * Δ + 2 * Δ := by ring
+      _ = kappa + 2 * Δ := by rw [hkd]
+  rw [hid]
+  linarith
+
+/-! ### Operator-theoretic weld: adjoint-fixed vacuum and subspace contraction -/
+
+section OperatorWeld
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- Orthogonal complement of the vacuum ray `ℝ ∙ ω`. -/
+noncomputable def vacuumPerp (ω : H) : Submodule ℝ H :=
+  (Submodule.span ℝ {ω})ᗮ
+
+/-- Invariance of `ω^⊥` under `T` from `T† ω = ω`: for `φ ∈ ω^⊥`,
+    `⟪ω, T φ⟫ = ⟪T† ω, φ⟫ = ⟪ω, φ⟫ = 0`. -/
+lemma mem_vacuumPerp_map_of_adjoint_fix
+    (T : H →L[ℝ] H) {ω : H} (hAdj : T.adjoint ω = ω)
+    {φ : H} (hφ : φ ∈ vacuumPerp ω) : T φ ∈ vacuumPerp ω := by
+  rw [vacuumPerp, Submodule.mem_orthogonal] at hφ ⊢
+  intro u hu
+  rcases Submodule.mem_span_singleton.mp hu with ⟨c, rfl⟩
+  have h0 : ⟪ω, φ⟫_ℝ = 0 := hφ ω (Submodule.mem_span_singleton_self ω)
+  calc
+    ⟪c • ω, T φ⟫_ℝ = c * ⟪ω, T φ⟫_ℝ := by simp [inner_smul_left]
+    _ = c * ⟪T.adjoint ω, φ⟫_ℝ := by rw [← ContinuousLinearMap.adjoint_inner_left]
+    _ = c * ⟪ω, φ⟫_ℝ := by rw [hAdj]
+    _ = 0 := by rw [h0, mul_zero]
+
+/-- Invariance under `T ^ n` by induction. -/
+lemma mem_inv_pow {V : Submodule ℝ H} (T : H →L[ℝ] H)
+    (hInv : ∀ x ∈ V, T x ∈ V) : ∀ (n : ℕ) {x : H}, x ∈ V → (T ^ n) x ∈ V
+  | 0, _, hx => by simpa using hx
+  | n + 1, x, hx => by
+    rw [pow_succ', ContinuousLinearMap.mul_apply]
+    exact hInv _ (mem_inv_pow T hInv n hx)
+
+/-- Restriction of a `T`-invariant operator to a submodule `V`. -/
+noncomputable def restrictOp {V : Submodule ℝ H} (T : H →L[ℝ] H) (hInv : ∀ x ∈ V, T x ∈ V) :
+    V →L[ℝ] V where
+  toLinearMap := T.toLinearMap.restrict hInv
+  cont := (T.continuous.comp continuous_subtype_val).subtype_mk _
+
+@[simp]
+lemma coe_restrictOp {V : Submodule ℝ H} (T : H →L[ℝ] H) (hInv : ∀ x ∈ V, T x ∈ V)
+    (v : V) : ((restrictOp T hInv v : V) : H) = T (v : H) :=
+  rfl
+
+/-- Pointwise decay of the powers of `T` on an invariant submodule: with
+    `‖T y‖ ≤ exp (-Δ) * ‖y‖` on `V`, every power satisfies
+    `‖(T ^ n) x‖ ≤ (exp (-Δ)) ^ n * ‖x‖` for `x ∈ V`. Bounding powers
+    pointwise avoids the operator-norm ring structure on the submodule. -/
+lemma pow_norm_le {V : Submodule ℝ H} {T : H →L[ℝ] H} {Δ : ℝ}
+    (hInv : ∀ x ∈ V, T x ∈ V)
+    (hGap : ∀ y ∈ V, ‖T y‖ ≤ Real.exp (-Δ) * ‖y‖) :
+    ∀ (n : ℕ) {x : H}, x ∈ V → ‖(T ^ n) x‖ ≤ (Real.exp (-Δ)) ^ n * ‖x‖
+  | 0, _, _ => by simpa using le_refl _
+  | n + 1, x, hx => by
+    have hy : (T ^ n) x ∈ V := mem_inv_pow T hInv n hx
+    have h1 : ‖T ((T ^ n) x)‖ ≤ Real.exp (-Δ) * ‖(T ^ n) x‖ := hGap _ hy
+    have h2 : ‖(T ^ n) x‖ ≤ (Real.exp (-Δ)) ^ n * ‖x‖ := pow_norm_le hInv hGap n hx
+    rw [pow_succ', ContinuousLinearMap.mul_apply]
+    calc ‖T ((T ^ n) x)‖ ≤ Real.exp (-Δ) * ‖(T ^ n) x‖ := h1
+      _ ≤ Real.exp (-Δ) * ((Real.exp (-Δ)) ^ n * ‖x‖) :=
+          mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le
+      _ = (Real.exp (-Δ)) ^ (n + 1) * ‖x‖ := by
+          rw [pow_succ]
+          ring
+
+/-- **Volume-Independent Spectral Weld (operator form, `thm:weld`)**: for a
+    bounded operator `T` with `T† ω = ω` and `‖T|_{ω^⊥}‖ ≤ exp (-Δ)` (`Δ > 0`),
+    the blocked operator `T_blocked := T ^ n₀(Δ)` satisfies
+    `‖T_blocked|_{ω^⊥}‖ < q4D`, and the welded gap `weldedSpectralGap Δ`
+    satisfies the sharp two-sided bound
+    `Δ / (1 + 2 Δ / κ) < weldedSpectralGap Δ < Δ`. -/
+theorem volume_independent_spectral_weld
+    (T : H →L[ℝ] H) (ω : H) (hAdj : T.adjoint ω = ω)
+    {Δ : ℝ} (hΔ : 0 < Δ)
+    (hInv : ∀ x ∈ vacuumPerp ω, T x ∈ vacuumPerp ω :=
+      fun _ hx => mem_vacuumPerp_map_of_adjoint_fix T hAdj hx)
+    (hGap : ‖restrictOp T hInv‖ ≤ Real.exp (-Δ)) :
+    ‖restrictOp (T ^ spectralBlockSteps Δ)
+        (fun x hx => mem_inv_pow T hInv (spectralBlockSteps Δ) hx)‖ < q4D ∧
+    (0 < weldedSpectralGap Δ ∧
+     Δ / (1 + 2 * Δ / kappa) < weldedSpectralGap Δ ∧
+     weldedSpectralGap Δ < Δ) := by
+  refine ⟨?_, weldedSpectralGap_pos Δ, weldedSpectralGap_sharp_lower hΔ,
+    weldedSpectralGap_lt hΔ⟩
+  have hgappt : ∀ y ∈ vacuumPerp ω, ‖T y‖ ≤ Real.exp (-Δ) * ‖y‖ := by
+    intro y hy
+    have h1 : ‖(restrictOp T hInv (⟨y, hy⟩ : vacuumPerp ω) : vacuumPerp ω)‖
+        ≤ ‖restrictOp T hInv‖ * ‖(⟨y, hy⟩ : vacuumPerp ω)‖ :=
+      ContinuousLinearMap.le_opNorm _ _
+    have h2 : ‖(⟨y, hy⟩ : vacuumPerp ω)‖ = ‖y‖ := rfl
+    have h3 : ((restrictOp T hInv (⟨y, hy⟩ : vacuumPerp ω) : vacuumPerp ω) : H) = T y := rfl
+    calc ‖T y‖
+        = ‖((restrictOp T hInv (⟨y, hy⟩ : vacuumPerp ω) : vacuumPerp ω) : H)‖ := by rw [h3]
+      _ = ‖(restrictOp T hInv (⟨y, hy⟩ : vacuumPerp ω) : vacuumPerp ω)‖ := rfl
+      _ ≤ ‖restrictOp T hInv‖ * ‖(⟨y, hy⟩ : vacuumPerp ω)‖ := h1
+      _ ≤ Real.exp (-Δ) * ‖(⟨y, hy⟩ : vacuumPerp ω)‖ :=
+          mul_le_mul_of_nonneg_right hGap (norm_nonneg _)
+      _ = Real.exp (-Δ) * ‖y‖ := by rw [h2]
+  have hdec := pow_norm_le (V := vacuumPerp ω) (T := T) hInv hgappt
+  have hnorm : ‖restrictOp (T ^ spectralBlockSteps Δ) (fun x hx => mem_inv_pow T hInv (spectralBlockSteps Δ) hx)‖
+      ≤ (Real.exp (-Δ)) ^ spectralBlockSteps Δ := by
+    rw [ContinuousLinearMap.opNorm_le_iff (by positivity)]
+    intro v
+    calc ‖restrictOp (T ^ spectralBlockSteps Δ) (fun x hx => mem_inv_pow T hInv (spectralBlockSteps Δ) hx) v‖
+        = ‖(T ^ spectralBlockSteps Δ) (v : H)‖ := rfl
+      _ ≤ (Real.exp (-Δ)) ^ spectralBlockSteps Δ * ‖(v : H)‖ :=
+          hdec (spectralBlockSteps Δ) v.property
+      _ = (Real.exp (-Δ)) ^ spectralBlockSteps Δ * ‖v‖ := rfl
+  calc ‖restrictOp (T ^ spectralBlockSteps Δ) (fun x hx => mem_inv_pow T hInv (spectralBlockSteps Δ) hx)‖
+      ≤ (Real.exp (-Δ)) ^ spectralBlockSteps Δ := hnorm
+    _ < q4D := spectral_block_contraction hΔ
+
+end OperatorWeld
 
 end Imscribing.YangMills.SpectralWeld
