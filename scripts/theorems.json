@@ -2610,7 +2610,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.feshbach_coupling_bound_unconditional",
     "axioms": [
       "Classical.choice",
@@ -2620,7 +2620,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.clay_yang_mills_unconditional",
     "axioms": [
       "Classical.choice",
@@ -2630,7 +2630,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.yang_mills_mass_gap_universal",
     "axioms": [
       "Classical.choice",
@@ -2640,7 +2640,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.yang_mills_operator_gap_unconditional",
     "axioms": [
       "Classical.choice",
@@ -2650,7 +2650,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.ym_kernel_soundness_unconditional",
     "axioms": [
       "Classical.choice",
@@ -2660,7 +2660,7 @@
     "status": "PASS"
   },
   {
-    "section": "§53. Trilattice unconditional mass-gap route (Route A)",
+    "section": "§53. Algebraic spectral engine (Stage 2)",
     "name": "TrilatticeYM.gns_unconditional_physical_gap",
     "axioms": [
       "Classical.choice",
@@ -2670,7 +2670,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weldStepsSpectral_pos",
     "axioms": [
       "propext",
@@ -2680,7 +2680,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weldStepsSpectral_contraction",
     "axioms": [
       "propext",
@@ -2690,7 +2690,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.q4D_bridge",
     "axioms": [
       "propext",
@@ -2700,7 +2700,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q",
     "axioms": [
       "propext",
@@ -2710,7 +2710,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weldPhysicalYMSystem",
     "axioms": [
       "propext",
@@ -2720,7 +2720,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weld_mass_gap_spectral",
     "axioms": [
       "propext",
@@ -2730,7 +2730,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.weld_blocked_decay_spectral",
     "axioms": [
       "propext",
@@ -2740,7 +2740,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.Weld.perpOp_blocked_decay",
     "axioms": [
       "propext",
@@ -2750,7 +2750,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.SpectralWeld.mem_vacuumPerp_map_of_adjoint_fix",
     "axioms": [
       "propext",
@@ -2760,7 +2760,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.SpectralWeld.weldedSpectralGap_sharp_lower",
     "axioms": [
       "propext",
@@ -2770,7 +2770,7 @@
     "status": "PASS"
   },
   {
-    "section": "§54. The Weld: Wilson transfer kernel inhabits PhysicalYMSystem (volume-independent spectral blocking)",
+    "section": "§54. Temporal coarse-graining (Stage 3)",
     "name": "Imscribing.YangMills.SpectralWeld.volume_independent_spectral_weld",
     "axioms": [
       "propext",

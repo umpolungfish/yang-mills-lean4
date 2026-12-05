@@ -18,7 +18,7 @@ export function TrilatticeLabsView() {
     <div className="space-y-6">
       <div className="rounded-xl border border-slate-800 bg-[#0c1220] p-4 sm:p-5">
         <div className="text-xs font-mono uppercase tracking-wider text-violet-400">
-          Route A · Trilattice Interactive Instrumentation (3 Laboratories)
+          Appendix A.1 · Algebraic Trilattice Instrumentation (3 Laboratories)
         </div>
         <h1 className="mt-1 text-xl font-bold text-white">
           Re-entrant State Dynamics, SIC Dual Reconstruction, and Dimensional Transmutation

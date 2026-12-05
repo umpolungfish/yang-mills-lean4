@@ -1,5 +1,5 @@
 // ============================================================================
-// Route A · TrilatticeYM interactive mathematics
+// Appendix A.1 · TrilatticeYM interactive mathematics
 // Faithful JS shadows of the Lean 4 declarations in Imscribing.TrilatticeYM,
 // formalizing Shramko and Wansing's SIXTEEN_3 trilattice.
 // Every function here mirrors a kernel-checked definition; nothing is invented.

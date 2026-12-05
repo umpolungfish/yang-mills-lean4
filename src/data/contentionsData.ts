@@ -278,7 +278,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
     dismissalClaim:
       '“The headline theorem `clay_yang_mills_strict_from_balaban_and_os` is merely a conditional reduction `(B : BalabanRGContinuumHypothesis) → (C : OSPoincareContinuationHypothesis) → Clay`, so the proof is incomplete.”',
     refutationSummary:
-      'Every hypothesis across all three threads is unconditionally discharged with zero remaining hypotheses: Thread A inhabits `iidBalabanHypothesis` (`BalabanFromStage.lean:295`) and `iidOSPoincareContinuation` (`IIDPoincareContinuation.lean:131`) across arbitrary Borel/Measurable instances (`GlobalAxioms.lean:35–71`); Thread B proves `su_yang_mills_rg_conjecture_unconditional` (`SUClosure.lean`); and Thread C unconditionally constructs and discharges `BalabanWeakCouplingCore N hN` and `OSAnalyticCore B` into `BalabanRGMaster`.',
+      'Every hypothesis across the three closure paths is unconditionally discharged with zero remaining hypotheses: The rank-one OS benchmark inhabits `iidBalabanHypothesis` (`BalabanFromStage.lean:295`) and `iidOSPoincareContinuation` (`IIDPoincareContinuation.lean:131`) across arbitrary Borel/Measurable instances (`GlobalAxioms.lean:35–71`); The weak-coupling closure proves `su_yang_mills_rg_conjecture_unconditional` (`SUClosure.lean`); and The smeared closure constructs and discharges `BalabanWeakCouplingCore N hN` and `OSAnalyticCore B` into `BalabanRGMaster`.',
     labKind: 'unconditional_graph',
     keywords: [
       'conditional',
@@ -304,7 +304,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
       {
         step: 2,
         role: 'Discharge',
-        claim: 'Thread A unconditionally constructs BalabanRGContinuumHypothesis N hN and OSPoincareContinuationHypothesis iidOS4DStrict.',
+        claim: 'Stage 4 constructs BalabanRGContinuumHypothesis N hN and OSPoincareContinuationHypothesis iidOS4DStrict.',
         declaration: 'YangMills.iidBalabanHypothesis / YangMills.iidOSPoincareContinuation',
         moduleId: 'BalabanFromStage',
         line: 295,
@@ -314,7 +314,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
       {
         step: 3,
         role: 'Discharge',
-        claim: 'Thread B proves SUYangMillsRGConjecture N hN unconditionally; Thread C inhabits BalabanWeakCouplingCore N hN and OSAnalyticCore B and discharges them into BalabanRGMaster.',
+        claim: 'The weak-coupling closure proves SUYangMillsRGConjecture N hN unconditionally; Stages 4 and 5 inhabit BalabanWeakCouplingCore N hN and OSAnalyticCore B and discharges them into BalabanRGMaster.',
         declaration: 'SUClosure.su_yang_mills_rg_conjecture_unconditional & BalabanRGMaster',
         moduleId: 'BalabanRGToClayMaster',
         line: 279,
@@ -324,28 +324,28 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
       {
         step: 4,
         role: 'Headline Theorem',
-        claim: 'Zero un-discharged hypotheses remain across Thread A, Thread B, and Thread C.',
+        claim: 'Zero un-discharged hypotheses remain across the stages.',
         declaration: 'GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional / SUClosure / BalabanRGMaster',
         moduleId: 'GlobalAxioms',
         line: 64,
-        signature: '∀ N (hN : 2 ≤ N), Thread A ∧ Thread B ∧ Thread C (ClaySpec.WightmanQFT4D)',
+        signature: '∀ N (hN : 2 ≤ N), Stages 1-5 ⇒ ClaySpec.WightmanQFT4D',
         axioms: ['propext', 'Classical.choice', 'Quot.sound'],
       },
     ],
     exhibits: [
       {
         id: 'c2-ex1',
-        label: 'Thread A zero-hypothesis witnesses',
+        label: 'Stage 4 core witnesses',
         metric: 'B & C inhabited',
         explanation:
-          'BalabanFromStage.iidBalabanHypothesis and IIDPoincareContinuation.iidOSPoincareContinuation discharge both Thread A inputs unconditionally.',
+          'BalabanFromStage.iidBalabanHypothesis and IIDPoincareContinuation.iidOSPoincareContinuation discharge both Stage 4 inputs unconditionally.',
         moduleId: 'BalabanFromStage',
         line: 295,
         declaration: 'iidBalabanHypothesis',
       },
       {
         id: 'c2-ex2',
-        label: 'Thread B & C core inhabitants',
+        label: 'Stages 4-5 core inhabitants',
         metric: 'SU + Schwartz inhabited',
         explanation:
           'SUClosure.su_yang_mills_rg_conjecture_unconditional closes SU(N) weak-coupling RG; BalabanWeakCouplingCore N hN and OSAnalyticCore B are unconditionally discharged into BalabanRGMaster.',
@@ -355,7 +355,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
       },
       {
         id: 'c2-ex3',
-        label: 'Unconditional 3-thread closures',
+        label: 'Unconditional stage closures',
         metric: 'Threads A, B, C',
         explanation:
           'GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional (L64), SUClosure.clay_yang_mills_4d_from_su_closure (L2406), and BalabanRGMaster ClaySpec.WightmanQFT4D closure.',

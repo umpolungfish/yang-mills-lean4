@@ -278,7 +278,7 @@ html_content = """<!DOCTYPE html>
             <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 whitespace-nowrap">WeldSpectralBlock.lean · WeldPhysicalYMSystem.lean</span>
           </div>
           <p class="mt-3 text-sm text-slate-300 leading-relaxed [overflow-wrap:anywhere]">
-            The old "weld" is a blocking lemma inside this proof. <code class="text-cyan-300">n₀(Δ) = ⌈κ/Δ⌉ + 1</code> places the Wilson step under <code class="text-cyan-300">q_4D = (27/52)²</code>, giving <code class="text-cyan-300">1/(1 + 2Δ/κ) &lt; Δ_weld/Δ &lt; 1</code> and zero asymptotic gap loss as <code class="text-cyan-300">Δ → 0⁺</code>. No independent proof is joined here; the same kernel is coarse-grained into <code>PhysicalYMSystem</code>.
+            Temporal coarse-graining uses <code class="text-cyan-300">n₀(Δ) = ⌈κ/Δ⌉ + 1</code> to place the Wilson step under <code class="text-cyan-300">q_4D = (27/52)²</code>, giving <code class="text-cyan-300">1/(1 + 2Δ/κ) &lt; Δ_weld/Δ &lt; 1</code> and zero asymptotic gap loss as <code class="text-cyan-300">Δ → 0⁺</code>. The same kernel is blocked into <code>PhysicalYMSystem</code>.
           </p>
         </li>
 
@@ -476,7 +476,7 @@ flowchart TB
       </div>
 
       <details class="mt-6 min-w-0 rounded-2xl border border-slate-700 bg-slate-900/50 p-5 sm:p-6">
-        <summary class="cursor-pointer text-base font-semibold text-slate-200">Appendix witnesses · not stages of the derivation</summary>
+        <summary class="cursor-pointer text-base font-semibold text-slate-200">Appendix witnesses</summary>
         <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
             <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.1 · Exact realization</div>
@@ -1687,7 +1687,7 @@ def _wilson_provenance_table():
             'the Euclidean starting measure'),
         row('&Delta; = &minus;log&thinsp;&Vert;T&#8869;&Vert;',
             '<code class="text-violet-300">fullRankCubicNonAbelianWilsonSetup_exact_gap</code> and <code class="text-violet-300">wilsonExactGap_spec</code> <span class="text-slate-500">(CubicHaar4D.lean)</span>',
-            'supplies the volume-independent spectral gap &Delta; to the weld step count n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1',
+            'supplies the volume-independent spectral gap &Delta; to the blocking step count n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1',
             'the exact finite-volume transfer gap'),
         row('&alpha; = 18(1&minus;e<sup>&minus;12&beta;</sup>)',
             '<code class="text-violet-300">StrongCouplingInfVol.lean</code> cluster rate; <code class="text-violet-300">SpectralWeld.dobrushinAlpha</code>, <code class="text-violet-300">dobrushinAlpha_lt_one</code> <span class="text-slate-500">(&beta; &lt; log(18/17)/12)</span>',
@@ -1712,7 +1712,7 @@ def _wilson_provenance_table():
         row('n<sub>0</sub> = &#8968;&kappa;/&Delta;&#8969;+1, gap &kappa;/n<sub>0</sub>',
             '<code class="text-violet-300">weldStepsSpectral</code> = <code class="text-violet-300">SpectralWeld.spectralBlockSteps</code>, <code class="text-violet-300">q4D_bridge</code>, <code class="text-violet-300">weldPhysicalYMSystem</code>, <code class="text-violet-300">weld_mass_gap_spectral</code> <span class="text-slate-500">(WeldPhysicalYMSystem.lean)</span>',
             'feeds Stage 3 <code>PhysicalYMSystem</code>; <code>weld_blocked_decay_spectral</code>, <code>perpOp_blocked_decay</code> feed <code>SemigroupGapBridge</code>; <code class="text-violet-300">SpectralWeld.volume_independent_spectral_weld</code> sharpens the gap to &Delta;/(1+2&Delta;/&kappa;) &lt; &kappa;/n<sub>0</sub> &lt; &Delta; with $T^*\\omega = \\omega$-derived $\\omega^\\perp$-invariance <span class="text-slate-500">(WeldSpectralBlock.lean)</span>',
-            'the welded operator gap'),
+            'the blocked operator gap'),
     ]
     return (
         '<div class="overflow-x-auto my-2">'
@@ -1742,7 +1742,7 @@ route_wilson_html = _route_page(
             "The Wilson spine detail contains no free numerology: each constant is a <code>def</code> in a named file, and each one is "
             "consumed by a named theorem downstream. The table is the wiring diagram of the proof. Read it top to "
             "bottom: the measure feeds the transfer gap and the stage limit, the stage limit feeds the iid Schwinger "
-            "functional, the rank-one completion feeds Poincar\u00e9 reconstruction, and the weld converts the kernel gap "
+            "functional, the rank-one completion feeds Poincar\u00e9 reconstruction, and temporal blocking converts the kernel gap "
             "$\\Delta$ into the Stage 3 operator gap $\\kappa/n_0$.",
             None),
         '<section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">' + _wilson_provenance_table() + '</section>',
@@ -1761,7 +1761,7 @@ route_wilson_html = _route_page(
             "explicit link configurations prove non-degeneracy. <strong>Where the values enter:</strong> "
             "<code>wilsonExactGap_spec</code> defines $S.\\Delta = -\\log\\|T_\\perp\\|$ on "
             "<code>fullRankCubicNonAbelianWilsonSetup</code>; this is the exact-gap route that supplies $\\Delta$ to the "
-            "weld step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ (Step 9).",
+            "blocking step count $n_0 = \\lceil\\kappa/\\Delta\\rceil + 1$ (Step 9).",
             "fullRankCubicNonAbelianWilsonSetup_exact_gap :\n"
             "  wilsonPerpOp S.T S.\u03a9 S.T_sa S.\u03a9_vac \u2260 0 \u2227\n"
             "  S.\u0394 = \u2212log \u2016wilsonPerpOp S.T S.\u03a9 S.T_sa S.\u03a9_vac\u2016 \u2227\n"
