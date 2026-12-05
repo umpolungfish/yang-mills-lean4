@@ -24,7 +24,7 @@ const NAV_ITEMS: Array<{ id: MainTab; label: string }> = [
   { id: 'elegant', label: 'Slickest Proofs' },
   { id: 'proof', label: 'Proof Overview' },
   { id: 'labs', label: '4D Labs' },
-  { id: 'route_a_labs', label: 'Route A Labs' },
+  { id: 'route_a_labs', label: 'Algebraic Appendix Labs' },
   { id: 'matrix', label: '27-Component Audit' },
   { id: 'explorer', label: 'Source Explorer' },
   { id: 'docs', label: 'Docs' },
@@ -130,11 +130,11 @@ export function App() {
             </a>
             <button
               type="button"
-              onClick={() => handleOpenSourceLine('GlobalAxioms', 64, 'clay_yang_mills_strict_on_os_completion_unconditional')}
+              onClick={() => handleOpenSourceLine('BalabanRGToClayMaster', 279, 'clay_yang_mills_master_discharge')}
               className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-500/40 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 xl:inline-flex"
             >
               <Code2 className="h-3.5 w-3.5" />
-              Inspect GlobalAxioms.lean
+              Inspect main theorem
             </button>
           </div>
         </div>

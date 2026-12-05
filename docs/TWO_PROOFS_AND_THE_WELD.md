@@ -1,5 +1,7 @@
 # The two proofs and the weld
 
+> Historical manuscript. This records the superseded two-route presentation. The current canonical presentation is the single five-stage proof spine in `Imscribing/YangMills/MainProof.lean`, `paper/yang-mills-formalization.tex`, `README.md`, and the GitHub Pages site. The algebraic route and the weld below now appear as an appendix realization and a Stage 3 blocking lemma, not as competing proofs.
+
 Repository: `/home/mrnob0dy666/imsgct/yang-mills-lean4`. Lean 4 (`leanprover/lean4:v4.28.0`), Mathlib `v4.28.0`, library `Imscribing`.
 
 This document describes the two independent proofs of the 4D SU(N) Yang-Mills mass gap present in this repository, and the weld that joins them. Every named declaration below is a compiled Lean declaration.

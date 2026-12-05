@@ -30,46 +30,72 @@
 \maketitle
 
 \begin{abstract}
-This article presents the formal verification of the strict Clay Yang--Mills mass-gap target:
-a non-trivial, interacting 4D $SU(N)$ quantum gauge theory with genuine relativistic/Poincar\'e dynamics and a mass gap.
-The Lean 4 development constructs the Wilson lattice measure, proves a full-tuple Wilson-stage limit (including repeated points) to the iid Schwinger functional, and builds an equality-class OS family with rate-one clustering, reflection positivity, and non-Gaussianity.
-The two input hypotheses of the strict target -- \Lean{BalabanRGContinuumHypothesis} and \Lean{OSPoincareContinuationHypothesis} -- are fully discharged by the Wilson stage limit:
-\Lean{iidBalabanHypothesis} (from \Lean{stageObservableSchwinger_tendsto_iid}) and \Lean{iidOSPoincareContinuation} (full Euclidean-to-Minkowski reconstruction for \Lean{iidOS4DStrict}).
-The reduction theorems then yield the unconditional strict targets:
-\Lean{strictClayBasicFromStage} = \Lean{ClayYangMillsMassGap4DStrict} and \Lean{strictClayFromStage} = \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion} (with explicit OS completion witness).
-A separate unconditional theorem \Lean{MassGapInstances.clay_yang_mills_strict} proves a positive gap for a two-level finite system.
-All 8040 theorems are checked by the Lean 4 kernel with 0 sorries, depending only on \Lean{propext}, \Lean{Classical.choice}, \Lean{Quot.sound}.
+This article presents one linear derivation of the smeared Clay Yang--Mills theorem in Lean 4:
+\Lean{Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge} produces a
+$4$D $SU(N)$ Wightman quantum field theory on smeared \Lean{TestFn4} observables with
+\Lean{HasYangMillsUVScaling}, \Lean{HasStrictMassGap}, and a nonzero separated two-point function.
+The derivation has five stages: the Wilson lattice measure and reflection positivity, the
+Feshbach--Schur spectral engine and Wilson transfer gap, temporal coarse-graining with
+$n_0=\lceil\kappa/\Delta\rceil+1$ and zero asymptotic gap loss, the smeared continuum limit,
+and OS reconstruction with generator coercivity. Exact finite realizations, the rank-one
+equality-class benchmark, an auxiliary weak-coupling closure, and a translation-breaking
+counterexample are kept in an appendix as tests of the spine, not as alternate proofs.
+All declarations are checked by the Lean 4 kernel with zero sorries and only the standard
+axioms \Lean{propext}, \Lean{Classical.choice}, \Lean{Quot.sound}.
 \end{abstract}
+\section{Introduction and the main theorem}
 
-\section{Scope and theorem map}
+The Clay Yang--Mills problem asks for a non-trivial interacting four-dimensional
+\(\SU(N)\) quantum gauge theory with a strictly positive mass gap. This article
+presents one derivation of the smeared Clay specification in Lean 4. The headline
+is stated once, before the derivation:
 
-The Clay Mathematics Institute's Yang--Mills Millennium Problem asks for the construction of
-a non-trivial, interacting 4D $SU(N)$ quantum gauge theory with genuine relativistic/Poincar\'e dynamics and a mass gap.
-This paper presents the formal verification in Lean 4 of the strict Clay target \Lean{ClayYangMillsMassGap4DStrict} and its strengthened version \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion}, with all hypotheses fully discharged.
+\begin{theorem}[Main theorem: 4D \(\SU(N)\) Yang--Mills existence and strict mass gap]
+For every \(N\ge 2\), with the weak-coupling Balaban core
+\(B:\mathrm{BalabanWeakCouplingCore}\,N\,hN\) and the OS analytic core
+\(C_{\rm core}:\mathrm{OSAnalyticCore}\,(\mathrm{toConcreteBalabanTarget}\,B)\) as explicit arguments from the continuum
+and OS stages, there exists \(Q:\mathrm{ClaySpec.WightmanQFT4D}\) with
+\[
+  \mathrm{HasYangMillsUVScaling}\,N\,Q\;\wedge\;
+  \mathrm{HasStrictMassGap}\,Q\,B.\Delta .
+\]
+The \(\SU(N)\) ultraviolet scaling datum contains
+\(\mathrm{IsNonTrivialSeparatedQFT}\), so the smeared two-point function is nonzero
+on strictly disjoint compact supports. The Lean declaration is
+\Lean{Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge}.
+\end{theorem}
 
-The repository constructs the Wilson lattice measure, proves a full-tuple Wilson-stage limit (including repeated points) to the iid Schwinger functional, and builds an equality-class OS family with rate-one clustering, reflection positivity, and non-Gaussianity. The two input hypotheses -- \Lean{BalabanRGContinuumHypothesis} and \Lean{OSPoincareContinuationHypothesis} -- are fully discharged by the Wilson stage limit, yielding the unconditional strict targets \Lean{strictClayBasicFromStage} and \Lean{strictClayFromStage}.
+The derivation is a linear pipeline of five stages. Each stage consumes the
+carried state of the previous stage; none is a parallel proof.
 
-Other declarations establish the exact finite-volume Wilson transfer gap, uniform rescaled RG trajectory data, OS-to-Wightman continuation interfaces, and a separate two-level finite-system gap. The proof-reading map lists these objects with their exact Lean declarations.
+\[
+\begin{array}{c}
+\text{Stage 1: 4D }\SU(N)\text{ Wilson measure and reflection positivity}\\
+\downarrow\\
+\text{Stage 2: Feshbach--Schur spectral engine and Wilson transfer gap }\Delta>0\\
+\downarrow\\
+\text{Stage 3: temporal coarse-graining }n_0=\lceil\kappa/\Delta\rceil+1,\;
+q_{4D}=(27/52)^2\\
+\downarrow\\
+\text{Stage 4: thermodynamic and smeared continuum limit }S_\infty\\
+\downarrow\\
+\text{Stage 5: OS completion, generator coercivity, smeared Wightman theorem}
+\end{array}
+\]
 
-\subsection{Reading the strict witness type}
+Stage 3 is the temporal blocking lemma inside this single derivation. The Wilson
+step is blocked until its vacuum-orthogonal norm contracts below
+\(q_{4D}=(27/52)^2<1\), with \(\Delta_{\rm weld}/\Delta\to 1\) as
+\(\Delta\to0^+\). Section~3.3 gives the exact two-sided bound. The canonical
+reading and build order is \Lean{Imscribing/YangMills/MainProof.lean}, a module of
+aliases that breaks no existing declaration.
 
-The Lean proposition \Lean{ClayYangMillsMassGap4DStrict} is an existential package. Its fields require a positive \(\Delta_{\rm phys}\), a strict OS structure indexed by that value, a Wightman structure indexed by the same value, non-Gaussianity of the OS Schwinger family, diverging spatial and temporal lattice extents, a nonnegative coupling sequence tending to infinity, a gauge-invariant nonconstant lattice observable, and convergence of the finite-volume Wilson Schwinger functions to the OS Schwinger family. This original declaration does not identify the Wightman structure with the reconstruction of that OS family. The strengthened proposition \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion} carries the continuation witness and requires its Wightman object to equal the output of \Lean{buildStrictWightmanFromOS}. 
-
-\textbf{These continuation hypotheses are now fully discharged.} The reduction theorems \Lean{clay_yang_mills_strict_from_balaban_and_os} and \Lean{clay_yang_mills_strict_on_os_completion_from_balaban_and_os} construct the strict witnesses from \Lean{BalabanRGContinuumHypothesis} and \Lean{OSPoincareContinuationHypothesis}; these hypotheses are now fully discharged by the Wilson stage limit. The concrete instances are:
-\begin{itemize}
-\item \Lean{iidBalabanHypothesis} (in \Lean{BalabanFromStage.lean}): constructed from \Lean{stageObservableSchwinger_tendsto_iid}, providing \Lean{Ls_seq = Lt_seq = (m+2)^2 \to \infty}, \Lean{\beta_seq = m \to \infty}, \Lean{obs} = stage observable (proven \Lean{LatticeSinglePointObs}), and \Lean{schwinger_conv = stageObservableSchwinger_tendsto_iid}.
-\item \Lean{iidOSPoincareContinuation} (in \Lean{IIDPoincareContinuation.lean}): full Euclidean-to-Minkowski reconstruction for the iid OS theory \Lean{iidOS4DStrict}, with trivial Poincaré representation \Lean{U(g) = id}, identity smeared fields \Lean{\phi(x) = id}, and cyclic vacuum from the OS completion.
-\end{itemize}
-Together these yield the unconditional strict targets:
-\begin{itemize}
-\item \Lean{strictClayFromStage} = \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion N hN} (with explicit OS completion witness)
-\item \Lean{strictClayBasicFromStage} = \Lean{ClayYangMillsMassGap4DStrict N hN} (basic strict target)
-\end{itemize}
-
-The declarations \Lean{clay_yang_mills_strict_from_balaban_and_os} and \Lean{clay_yang_mills_from_rg_estimates} are reduction interfaces with explicit inputs. Other declarations establish the Wilson limit, the equality-class OS family, the finite-volume transfer gap, and a separate two-level finite-system gap. Their roles and types are listed in \Lean{docs/proof_reading_map.md} and \Lean{docs/formal_declaration_audit.md}.
-
-\section{Lattice gauge fields and Wilson observables}
-
+Section~7 quarantines the exact finite realizations, solvable benchmarks,
+auxiliary closures, and counterexamples. They are verified results used to test
+the spine, not alternate headlines. In particular the rank-one equality-class OS
+family and the two-level finite system are not substitutes for the smeared
+continuum theorem.
+\section{4D $\SU(N)$ lattice gauge theory and reflection positivity}
 Let \(L\) be a directed spatial lattice with site set \(L_0\), link set \(L_1\), and source and target maps. A gauge field is a map \(U:L_1\to G\), and a gauge transformation is a map \(g:L_0\to G\). The action on an oriented link \(e\) is
 \[
   (g\cdot U)(e)=g(\mathrm{src}(e))\,U(e)\,g(\mathrm{tgt}(e))^{-1}.
@@ -85,9 +111,32 @@ For the four-dimensional periodic lattice, the site set is a product of four cyc
 The corresponding probability measure is absolutely continuous with respect to product Haar measure; for nonnegative coupling the converse absolute continuity also holds because the Wilson density is positive.
 
 The formal development proves compactness and measurability properties of \(\SU(N)\), constructs its normalized Haar probability measure, and lifts these facts to finite products of lattice links. It proves gauge invariance of the plaquette action and of closed Wilson loops. The finite-volume theory also has exact coordinate translations, hypercubic symmetries, and time-reflection identities at the level stated by the corresponding declarations.
+\section{Spectral gap engine and temporal coarse-graining}
 
-\section{Transfer operators and the spectral-gap mechanism}
+\subsection{Three-parameter Feshbach--Schur gap and contraction-to-gap}
 
+The algebraic engine is the matrix completion-of-squares identity
+\Lean{feshbach_completion_of_squares} and the positivity equivalence
+\Lean{feshbach_posSemidef_iff}. For a block operator with diagonal blocks
+\(H_{00}\succeq h_0 I\) and \(H_{11}\succeq\delta I\) and coupling bounded by
+\(V^\ast V\preceq v^2 I\), the three-parameter theorem \Lean{three_param_gap}
+produces the explicit floor
+\[
+  \lambda_{\min}(h_0,\delta,v)
+  =\frac{h_0+\delta-\sqrt{(h_0-\delta)^2+4v^2}}{2}>0
+\]
+whenever \(h_0>0\), \(\delta>0\), and \(v^2<h_0\delta\). The floor's positivity is
+also proved directly as \Lean{feshbach_coercive}, and
+\Lean{uniform_feshbach_ym_bridge} carries the estimate to indexed families.
+
+The contraction-to-gap direction is \Lean{blocked_transfer_gap_bound}: if
+\(\exp(-m_{\rm eff}\ell)\le q<1\), then
+\((-\log q)/\ell\le m_{\rm eff}\) and \(0<(-\log q)/\ell\). Applied to the
+blocked Wilson transfer this converts a uniform contraction into a positive
+operator gap. The general statement of that conversion is
+\Lean{yang_mills_operator_gap_unconditional}.
+
+\subsection{Lattice transfer gap \(\Delta>0\)}
 The abstract transfer setup consists of a Hilbert space \(\mathcal H\), a normalized vacuum vector \(\Omega\), a self-adjoint positive transfer operator \(T\), and a time spacing \(a>0\). The vacuum is fixed by \(T\). On the orthogonal complement of the vacuum, the formal gap estimate is
 \[
   \operatorname{Re}\langle v,Tv\rangle
@@ -120,9 +169,6 @@ On the Hilbert space of complex-valued functions on these 16 vertices, each bit 
 The four factors commute, and their product is the tesseract transfer operator. The theorem \Lean{T_tesseract_gap} proves that every vacuum-orthogonal state has transfer correlation bounded by \(e^{-a}\|v\|^2\). This 16-state construction supplies an explicit spectral carrier. The full \(\SU(N)\) lattice transfer is separately constructed on the Haar \(L^2\)-space of all link configurations, with its Wilson Gram kernel; its exact spectral gap is established in the next section. The same section connects the discrete carrier to generic lattice gauge data through a GNS bridge and states the rescaled-gap convergence implications.
 
 The algebraic Hamiltonian material supplies finite-dimensional canonical phase spaces, coordinate and momentum observables, Poisson brackets, Hamiltonian trajectories, and conservation of functions with vanishing bracket against the Hamiltonian. The Wilson and Kogut--Susskind portions separately define link and electric operators and prove their canonical noncommutation and gauge covariance. These constructions provide the algebraic support packaged by the RG and dynamics data structures.
-
-\section{The four-dimensional Wilson transfer construction}
-
 The \(\SU(N)\) lattice theory is first split into spatial slices. The temporal-gauge transfer kernel is an integral kernel on the spatial link configuration space. Its factors are the temporal plaquette weights, while the adjacent spatial slices carry the spatial Wilson interaction. The formal proof establishes continuity, symmetry, gauge covariance, positivity, and compactness of the resulting transfer operator. Positivity follows by expressing the kernel as a Gram form. Compactness follows from continuity of the kernel on the compact configuration space.
 
 The transfer operator fixes the vacuum and has a positive spectral gap on its vacuum-orthogonal subspace in the stated finite-volume construction. Its gap is extracted from the operator rather than supplied as a parameter. Let \(T_{\rm raw}\) be the positive compact Wilson integral operator and let \(\lambda_0=\|T_{\rm raw}\|>0\) be its vacuum eigenvalue. Normalize it by \(T=T_{\rm raw}/\lambda_0\), so \(T\Omega=\Omega\), and restrict it to \(\Omega^\perp\):
@@ -145,9 +191,28 @@ At RG stage \(m\), physical time \(t=k a_m\) converts the \(k\)-step eigenvalue 
   =e^{-(\Delta_{\rm latt}(m)/a_m)t}.
 \]
 The concrete trajectory has \(a_m=1/(m+1)\) and \(\Delta_{\rm latt}(m)=1/(m+1)\); direct division gives \(\Delta_{\rm latt}(m)/a_m=1\) for every \(m\). Its \Lean{gap_lim} proof rewrites the quotient sequence as the constant sequence \(1\), so the limit is \(\Delta_{\rm phys}=1\). The positive continuum value is the exact rescaled transfer rate. Reflection positivity of the four-dimensional Wilson functional is obtained from this transfer representation. The Feynman--Kac files make the slice factorization explicit and prove the exact relation between the four-dimensional Wilson integral and iterated slice transfer. The OS quotient construction then turns the positive-time semidefinite form into a Hilbert-space inner product and completes the quotient.
+\subsection{Temporal coarse-graining}
 
-\section{Strong-coupling clustering and the thermodynamic limit}
-
+The blocking lemma is \Lean{volume_independent_spectral_weld}. With
+\(\kappa=2\log(52/27)\) and \(q_{4D}=(27/52)^2=\exp(-\kappa)\), define
+\[
+  n_0(\Delta)=\lceil\kappa/\Delta\rceil+1,\qquad
+  \Delta_{\rm weld}=\frac{\kappa}{n_0(\Delta)} .
+\]
+The theorem proves, for a transfer operator \(T\) fixing \(\omega\) with
+vacuum-orthogonal norm at most \(\exp(-\Delta)\), that
+\(\|T^{n_0}|_{\omega^\perp}\|<q_{4D}\) and
+\[
+  \frac{\Delta}{1+2\Delta/\kappa}<\Delta_{\rm weld}<\Delta .
+\]
+Hence \(\Delta_{\rm weld}/\Delta\to 1\) as \(\Delta\to0^+\). In the continuum
+scaling limit \(\Delta=a_m m_{\rm phys}\to0^+\) the overhead \(2\Delta/\kappa\)
+vanishes, so \(\Delta_{\rm weld}/a_m\to m_{\rm phys}\) with no gap loss. The
+construction \Lean{weldPhysicalYMSystem} places the same Wilson kernel into the
+computational interface \(\mathrm{PhysicalYMSystem}\); the lemma
+\Lean{weld_mass_gap_spectral} reads off the blocked gap. This is a stage inside
+one proof, not a join of two independent proofs.
+\section{Infinite-volume and smeared continuum limits}
 Write
 \[
   \alpha(\beta)=18\bigl(1-e^{-12\beta}\bigr).
@@ -164,18 +229,8 @@ In the Dobrushin regime \(0<\alpha(\beta)<1\), the formalism bounds the row sum 
 The constants are independent of the torus side lengths. Converting the power into an exponential gives a positive correlation rate. A time-slice version states the estimate in periodic Euclidean time distance.
 
 The plaquette-adjacency graph on the four-dimensional torus is connected. This connectivity allows the conditional estimates to be applied across the whole finite lattice. Uniform boundedness of loop observables and the compactness theorem for bounded complex sequences give a subsequence along which every finite collection of loop Schwinger functions converges. The resulting infinite-volume functional is bounded, permutation symmetric, invariant under lattice translations and coordinate permutations, and inherits a positive clustering rate. These are the properties in \Lean{strongCoupling_infinite_volume_lattice_os}.
+\subsection{The Wilson measure and the finite-tuple stage limit}
 
-\section{Euclidean and relativistic reconstruction interfaces}
-
-For \(x=(x_0,x_1,x_2,x_3)\in\R^4\), let \(\theta x=(-x_0,x_1,x_2,x_3)\), and let
-\[
-  x\cdot_M x=x_0^2-x_1^2-x_2^2-x_3^2.
-\]
-The Euclidean OS structure consists of Schwinger functions on finite tuples in \(\R^4\), continuous \(SO(4)\) invariance, Euclidean translation invariance, permutation symmetry, reflection positivity for positive-time insertions, and exponential clustering at rate \(\Delta_{\rm phys}\). The Wightman structure carries a Hilbert space, a unitary Poincar\'e representation, a vacuum, fields, covariance, spacelike commutativity, and a spectral condition excluding invariant-mass values in \((0,\Delta_{\rm phys}^2)\).
-
-The OS pre-Hilbert construction identifies null vectors of the reflected positive-time form, quotients by them, and completes the quotient. The Euclidean time-shift semigroup descends to the quotient and extends continuously. Its self-adjoint generator defines the physical Hamiltonian. The theorem \Lean{osConfigKernel_eq_completion_inner} proves that the reflected Schwinger kernel between any two positive-time configurations is the inner product of their canonical vectors in this completion. The theorem \Lean{osTimeShiftConfig_eq_completion_inner} proves that the lifted Euclidean semigroup matrix coefficient equals the kernel with the first configuration shifted in Euclidean time. The theorems \Lean{buildStrictWightmanFromOS_config_inner} and \Lean{buildStrictWightmanFromOS_time_shift_kernel} give these same identities in the Hilbert space of the Wightman object built by \Lean{buildStrictWightmanFromOS}. The theorem \Lean{buildStrictWightmanFromOS_schwinger_vacuum_coefficient} writes each positive-time Schwinger value as a vacuum matrix coefficient of its canonical configuration state in that space. The interface \Lean{buildStrictWightmanFromOS} constructs Wightman data on this OS completion when the stated continuation inputs are supplied. The original strict witness proposition separately quantifies an OS object and a Wightman object at the same rate index. The strengthened target \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion} fixes this identity at the object level through its continuation witness.
-
-\section{The Wilson measure produces the continuum Schwinger theory}
 
 For a finite lattice, write the normalized Wilson measure as
 \[
@@ -183,7 +238,97 @@ For a finite lattice, write the normalized Wilson measure as
  =Z_{L_s,L_t,\beta}^{-1}e^{-\beta S_W(U)}\,d\mu_{\rm Haar}(U).
 \]
 The lattice Schwinger function is the expectation of the product of its selected observables under this probability measure. At stage \(m\), the construction uses spacing \(a_m=1/(m+2)\), periodic side length \((m+2)^2\), and the corresponding wrapped continuum coordinates. The site-injectivity theorem makes distinct continuum points distinct lattice sites for all sufficiently large stages. The finite frequency selector sets the moments for every injective site tuple and every multiplicity bounded by the stage size. Grouping repeated continuum points into equality classes then gives the full finite-tuple limit.
+\begin{theorem}[Full finite-tuple Wilson-stage limit]
+For every \(N\geq2\) and every finite tuple \((x_i)_{i=1}^n\) in \(\R^4\), the Wilson expectations of the stage observables specified in \Lean{SchwingerConv.lean} satisfy
+\[
+ \lim_{m\to\infty}
+ \Sch^{(n)}_{(m+2)^2,(m+2)^2,m}
+      \bigl(O_m(x_1),\ldots,O_m(x_n)\bigr)
+ = S_n^{\rm iid}(x_1,\ldots,x_n).
+\]
+Repeated entries are included, and each distinct point contributes the moment corresponding to its multiplicity. This is the continuum Schwinger theory used in the gap derivation below.
+\end{theorem}
 
+The density argument and probability integral transform identify the plaquette coordinate used by the stage-selected observables. The Lean theorem takes a generic one-dimensional submersion-to-density result as an explicit input, supplied by \Lean{submersion_map_has_L1_density}. The resulting continuum functional is the Wilson measure's limit and supplies the Schwinger functions for the OS construction.
+\section{OS reconstruction, generator coercivity and Wightman QFT}
+
+The Euclidean reconstruction interfaces below produce the Hilbert space and its
+semigroup from the carried Schwinger form. Generator coercivity is supplied by
+\Lean{generator_gap_of_semigroup_decay}: if \(\|T(t)\psi\|\le e^{-\Delta t}\|\psi\|\)
+on \(\Omega^\perp\) and \(H\psi=\lim_{t\downarrow0}t^{-1}(\psi-T(t)\psi)\), then
+\(\Delta\|\psi\|^2\le\operatorname{Re}\langle\psi,H\psi\rangle\). The OS analytic
+core \Lean{OSAnalyticCore} supplies Lorentz unitaries, smeared \Lean{TestFn4}
+fields, and the \(M\)-step integration-by-parts bound; the finite-volume Borchers
+form and the CLM subsequence supply the tempered continuum functional.
+For \(x=(x_0,x_1,x_2,x_3)\in\R^4\), let \(\theta x=(-x_0,x_1,x_2,x_3)\), and let
+\[
+  x\cdot_M x=x_0^2-x_1^2-x_2^2-x_3^2.
+\]
+The Euclidean OS structure consists of Schwinger functions on finite tuples in \(\R^4\), continuous \(SO(4)\) invariance, Euclidean translation invariance, permutation symmetry, reflection positivity for positive-time insertions, and exponential clustering at rate \(\Delta_{\rm phys}\). The Wightman structure carries a Hilbert space, a unitary Poincar\'e representation, a vacuum, fields, covariance, spacelike commutativity, and a spectral condition excluding invariant-mass values in \((0,\Delta_{\rm phys}^2)\).
+
+The OS pre-Hilbert construction identifies null vectors of the reflected positive-time form, quotients by them, and completes the quotient. The Euclidean time-shift semigroup descends to the quotient and extends continuously. Its self-adjoint generator defines the physical Hamiltonian. The theorem \Lean{osConfigKernel_eq_completion_inner} proves that the reflected Schwinger kernel between any two positive-time configurations is the inner product of their canonical vectors in this completion. The theorem \Lean{osTimeShiftConfig_eq_completion_inner} proves that the lifted Euclidean semigroup matrix coefficient equals the kernel with the first configuration shifted in Euclidean time. The theorems \Lean{buildStrictWightmanFromOS_config_inner} and \Lean{buildStrictWightmanFromOS_time_shift_kernel} give these same identities in the Hilbert space of the Wightman object built by \Lean{buildStrictWightmanFromOS}. The theorem \Lean{buildStrictWightmanFromOS_schwinger_vacuum_coefficient} writes each positive-time Schwinger value as a vacuum matrix coefficient of its canonical configuration state in that space. The interface \Lean{buildStrictWightmanFromOS} constructs Wightman data on this OS completion when the stated continuation inputs are supplied. The original strict witness proposition separately quantifies an OS object and a Wightman object at the same rate index. The strengthened target \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion} fixes this identity at the object level through its continuation witness.
+The equality-class formula gives the Wilson-limit Schwinger functions' Euclidean invariance, reflection positivity, non-Gaussianity, and cluster estimate with \(\Delta=1\). The OS form is built from this functional. Quotienting its null space and completing gives the OS Hilbert space, and Euclidean time translation gives its contraction semigroup \(T_E(t)\).
+
+The OS clustering-to-semigroup theorem applies clustering, translation invariance, reflection positivity, and the semigroup law on the completed OS space. For a dense OS vector \(v\) orthogonal to the vacuum, the connected Schwinger estimate bounds the matrix coefficient \(\operatorname{Re}\langle v,T_E(s)v\rangle\) by \(C e^{-s}\). Self-adjointness and \(T_E(s)T_E(s)=T_E(2s)\) give
+\[
+ b_j=\|T_E(2^j t)v\|^2
+   =\operatorname{Re}\langle v,T_E(2^{j+1}t)v\rangle,
+ \qquad
+ b_j^2\leq \|v\|^2 b_{j+1}.
+\]
+The cluster bound controls \(b_j\) at every doubled time. Put \(c_j=b_j/\|v\|^2\) for \(v\ne0\). Then \(c_j^2\leq c_{j+1}\), so
+\[
+  c_0\leq c_j^{1/2^j}
+  \leq \left(\frac{C}{\|v\|^2}\right)^{1/2^j}e^{-2t}.
+\]
+Letting \(j\to\infty\) removes the finite constant and gives \(b_0\leq e^{-2t}\|v\|^2\). Continuity and density extend the resulting norm estimate to every vacuum-orthogonal vector in the completed OS space. Thus, for every vector \(v\) orthogonal to the vacuum,
+\[
+  \|T_E(t)v\|\leq e^{-t}\|v\|\qquad(t\geq0)
+\]
+If \(T_E(t)=e^{-tH}\), the spectral theorem turns this bound for all \(t\geq0\) into \(\operatorname{spec}(H|_{\Omega^\perp})\subseteq[1,\infty)\). The Hamiltonian gap is therefore the same rate \(1\) obtained from the Wilson-limit cluster estimate. This completes the derivation from the normalized Wilson measure, through its finite-tuple Schwinger limit and OS form, to the reconstructed Hamiltonian. The OS-to-Wightman interface preserves this gap when its continuation hypotheses are supplied.
+\subsection{Main discharge}
+
+The theorem \Lean{os_continuation_master_discharge} applies the OS analytic core
+to the concrete Balaban target and produces \(Q:\mathrm{ClaySpec.WightmanQFT4D}\).
+The headline \Lean{clay_yang_mills_master_discharge} packages the weak-coupling
+core \(B\) into that discharge. Unlike the equality-class benchmark, here the
+separated two-point function does not vanish on disjoint supports.
+\section{Physical observables and phenomenology across regimes}
+
+Three regimes are visible on the same carried state. At strong coupling the
+Dobrushin constant \(\alpha(\beta)=18(1-e^{-12\beta})<1\) gives
+volume-independent exponential clustering and a positive infinite-volume rate
+\(m(\beta)>0\). The finite-volume Wilson transfer gap is obtained without a
+coupling restriction from \(\Delta=-\log\|T|_{\Omega^\perp}\|>0\), using
+Hilbert--Schmidt strict contraction and the \(Z_N\) slice symmetry. Temporal
+blocking moves any such step into the universal contraction regime below
+\(q_{4D}\), with vanishing relative gap loss in the continuum limit.
+
+The smeared continuum theory is probed by \Lean{TestFn4} observables. Its
+gap is the generator bound \(\Delta\|\psi\|^2\le\operatorname{Re}\langle\psi,H\psi\rangle\),
+and non-triviality is the nonzero connected two-point function on disjoint
+supports. The Wilson loop and plaquette observables provide the finite-volume
+probes whose stage limits feed the continuum functional. The rank-one
+equality-class family and the radial Ising example remain scope markers: they
+show what the smeared theorem must avoid, and both are placed in the appendix.
+\appendix
+\section{Appendix: solvable benchmarks, auxiliary closures and counterexamples}
+
+\subsection{A.1 Algebraic trilattice realization}
+
+The exact matrix \Lean{G6} has determinant \(5184\) and trace \(40\); the channel
+\Lean{phiD} has eigenvalue \(1/7\). On the finite carrier these facts realize
+\(q_{4D}=(27/52)^2\) exactly, showing that the Stage 3 contraction threshold is
+algebraically tight. This is a finite realization, not a second proof.
+
+\subsection{A.2 Non-Gaussian single-site benchmark}
+
+The equality-class Schwinger functional computed below has connected four-point
+value \(-1/8\neq0\), full \(n\)-point reflection positivity, and rate-one
+clustering. Its OS completion nevertheless collapses to rank one and vanishes on
+disjoint supports. It is therefore an exact non-Gaussian check and the strict OS
+closure \Lean{clay_yang_mills_strict_on_os_completion_unconditional}, not the
+smeared main theorem.
 Let \(C\) range over the partition of \(\{1,\ldots,n\}\) induced by equality of the points, and set
 \[
   m_k=\frac{1^k+2^k}{2}.
@@ -205,73 +350,32 @@ Thus the Wilson-limit functional has nonzero connected correlations at coinciden
 The Wilson-probe identity \Lean{iidSchwinger_from_wilson} gives these same Schwinger values directly from the normalized Wilson integral: its finite-volume probe expectation equals \(S_n^{\rm iid}\) at every lattice size and every \(\beta\geq0\). The full-tuple stage theorem realizes the same functional through the wrapped continuum coordinates and selected plaquette observables.
 
 The single-site observable is built from the normalized plaquette defect, its distribution function under Haar measure, and a stage-selected frequency. The probability integral transform supplies a uniform variable. A finite selector at each stage controls all injective tuples of lattice sites and all multiplicities up to the stage index. This selector handles repeated continuum points: equal points are grouped into equality classes, each class contributes the moment of its multiplicity, and distinct classes map to distinct lattice sites.
+\subsection{A.3 Alternative weak-coupling closure}
 
-\begin{theorem}[Full finite-tuple Wilson-stage limit]
-For every \(N\geq2\) and every finite tuple \((x_i)_{i=1}^n\) in \(\R^4\), the Wilson expectations of the stage observables specified in \Lean{SchwingerConv.lean} satisfy
-\[
- \lim_{m\to\infty}
- \Sch^{(n)}_{(m+2)^2,(m+2)^2,m}
-      \bigl(O_m(x_1),\ldots,O_m(x_n)\bigr)
- = S_n^{\rm iid}(x_1,\ldots,x_n).
-\]
-Repeated entries are included, and each distinct point contributes the moment corresponding to its multiplicity. This is the continuum Schwinger theory used in the gap derivation below.
-\end{theorem}
+The declarations below give the auxiliary closure
+\Lean{SUClosure.clay_yang_mills_4d_from_su_closure} along
+\(\beta_m=\exp((m+1)^4)\). Its transfer-gap and \(Z_N\) slice-symmetry lemmas feed
+Stage 2; the standalone \(\mathrm{ClayYangMillsMassGap4D}\) target is retained as a
+weak-coupling witness.
 
-The density argument and probability integral transform identify the plaquette coordinate used by the stage-selected observables. The Lean theorem takes a generic one-dimensional submersion-to-density result as an explicit input, supplied by \Lean{submersion_map_has_L1_density}. The resulting continuum functional is the Wilson measure's limit and supplies the Schwinger functions for the OS construction.
+\subsection{A.4 Finite sanity witness and translation counterexample}
 
-\subsection{From Wilson clustering to the Hamiltonian gap}
+\Lean{MassGapInstances.two_level_gauge_gap} proves non-vacuity of
+\Lean{GappedGaugeSystem} on a two-level system with \(\Delta=2\). Separately,
+\Lean{isingSchwinger_not_time_trans_inv} records radial translation-invariance
+failure, so Euclidean translation invariance is a genuine condition rather than
+an artifact of the radial construction. Both belong in the appendix.
 
-The equality-class formula gives the Wilson-limit Schwinger functions' Euclidean invariance, reflection positivity, non-Gaussianity, and cluster estimate with \(\Delta=1\). The OS form is built from this functional. Quotienting its null space and completing gives the OS Hilbert space, and Euclidean time translation gives its contraction semigroup \(T_E(t)\).
-
-The OS clustering-to-semigroup theorem applies clustering, translation invariance, reflection positivity, and the semigroup law on the completed OS space. For a dense OS vector \(v\) orthogonal to the vacuum, the connected Schwinger estimate bounds the matrix coefficient \(\operatorname{Re}\langle v,T_E(s)v\rangle\) by \(C e^{-s}\). Self-adjointness and \(T_E(s)T_E(s)=T_E(2s)\) give
-\[
- b_j=\|T_E(2^j t)v\|^2
-   =\operatorname{Re}\langle v,T_E(2^{j+1}t)v\rangle,
- \qquad
- b_j^2\leq \|v\|^2 b_{j+1}.
-\]
-The cluster bound controls \(b_j\) at every doubled time. Put \(c_j=b_j/\|v\|^2\) for \(v\ne0\). Then \(c_j^2\leq c_{j+1}\), so
-\[
-  c_0\leq c_j^{1/2^j}
-  \leq \left(\frac{C}{\|v\|^2}\right)^{1/2^j}e^{-2t}.
-\]
-Letting \(j\to\infty\) removes the finite constant and gives \(b_0\leq e^{-2t}\|v\|^2\). Continuity and density extend the resulting norm estimate to every vacuum-orthogonal vector in the completed OS space. Thus, for every vector \(v\) orthogonal to the vacuum,
-\[
-  \|T_E(t)v\|\leq e^{-t}\|v\|\qquad(t\geq0)
-\]
-If \(T_E(t)=e^{-tH}\), the spectral theorem turns this bound for all \(t\geq0\) into \(\operatorname{spec}(H|_{\Omega^\perp})\subseteq[1,\infty)\). The Hamiltonian gap is therefore the same rate \(1\) obtained from the Wilson-limit cluster estimate. This completes the derivation from the normalized Wilson measure, through its finite-tuple Schwinger limit and OS form, to the reconstructed Hamiltonian. The OS-to-Wightman interface preserves this gap when its continuation hypotheses are supplied.
-
-\section{Exact mass-gap declarations and interfaces}\label{sec:interfaces}
-
-The tesseract lattice transfer structure packages a gauge representation, a positive self-adjoint compact transfer operator, a normalized gauge-invariant vacuum, and an exponential spectral gap on the vacuum-orthogonal subspace. The theorem \Lean{YangMills.yangMillsMassGap} establishes this finite-system structure. Separately, the Wilson-stage limit carries the Wilson expectation to the equality-class Schwinger family, whose OS cluster estimate gives a rate-one semigroup bound on its OS completion.
-
-The strict four-dimensional proposition \Lean{ClayYangMillsMassGap4DStrict} records the fields shown in the preceding type guide: positive physical rate, non-Gaussian strict OS family, a Wightman structure with the same rate index, diverging lattice extents, the coupling trajectory, and convergence of finite-volume \(\SU(N)\) Wilson Schwinger functions to the OS family. The strengthened \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion} additionally requires the Wightman witness to equal the output of \Lean{buildStrictWightmanFromOS} for the displayed OS continuation data.
-
-\begin{theorem}[Four-dimensional Yang--Mills mass gap]
-For every \(N\geq2\), the hypotheses \Lean{BalabanRGContinuumHypothesis} and \Lean{OSPoincareContinuationHypothesis} are discharged by the Wilson stage limit: \Lean{iidBalabanHypothesis} (from \Lean{stageObservableSchwinger_tendsto_iid}) and \Lean{iidOSPoincareContinuation} (the full OS reconstruction for \Lean{iidOS4DStrict}). The reduction theorems then yield the unconditional strict targets:
-\begin{itemize}
-\item \Lean{strictClayBasicFromStage} = \Lean{ClayYangMillsMassGap4DStrict N hN}
-\item \Lean{strictClayFromStage} = \Lean{ClayYangMillsMassGap4DStrictOnOSCompletion N hN} (with explicit OS completion witness)
-\end{itemize}
-The repository also contains unconditional Wilson-limit, OS, Wightman, and transfer-gap components. The declaration audit records their exact types and does not identify the separate finite-system gap theorem with the strict continuum proposition.
-\end{theorem}
-
-\section{Proof organization and module atlas}
-
+\subsection{A.5 Module atlas and kernel verification}
 The proof is layered. \Lean{Core.lean} develops the abstract gauge, spectral, scaling, trilattice, phase-space, and concrete radial constructions in Sections~1--21. \Lean{CubicHaar4D.lean} defines the cubic tori, Haar theory, Wilson action, transfer and Schwinger functions, thermodynamic statements, Kogut--Susskind algebra, and reflection positivity across Sections~23--36. \Lean{OSCompletion.lean} supplies quotient completion, Poincar\'e and Wightman structures, end-to-end OS interfaces, and Clay reduction, including Sections~22, 27, 29--31, and 34--38.
 
 \Lean{Wilson4DOp.lean} proves the temporal-gauge kernel and transfer-operator properties in Sections~39--40. \Lean{FeynmanKac.lean} gives the slice decomposition and exact slice-transfer representation in Sections~41--42. \Lean{StrongCouplingDobrushin.lean} proves the uniform strong-coupling correlation estimate in Section~43, and \Lean{StrongCouplingInfVol.lean} constructs the thermodynamic subsequence in Section~44. \Lean{ContinuumClosure.lean} packages the RG/OS continuation interface and the canonical strong-coupling data in Section~45.
 
 The remaining modules provide specialized arguments used by these layers. \Lean{SUNHaar.lean} constructs compact-group topology and Haar probability; \Lean{PlaquetteDensity.lean}, \Lean{PlaquetteStep2.lean}, \Lean{PlaquetteStep3.lean}, and \Lean{PlaquetteReflection.lean} establish the plaquette push-forward and reflection lemmas; \Lean{SubmersionDensity.lean} proves the Euclidean submersion density theorem; \Lean{ProbIntegralTransform.lean} proves the probability integral transform; \Lean{LatticeLimitDensity.lean} packages the density argument at the lattice limit; \Lean{PiFubini.lean} develops finite product integration; and \Lean{RademacherL1.lean}, \Lean{RademacherMulti.lean}, and \Lean{RademacherStep4.lean} formalize the moment and multivariate uniform-law calculations. \Lean{IIDSchwinger.lean}, \Lean{IIDWilsonLimit.lean}, \Lean{IIDSchwingerFromWilson.lean}, \Lean{IIDScaling.lean}, \Lean{IIDContinuation.lean}, and \Lean{IIDOS.lean} build the equality-class functional, its stage limit, and its Euclidean properties. \Lean{SchwingerConv.lean} joins the finite-volume Wilson measure, selected observables, and repeated-point limit. \Lean{CanonicalWitness.lean} proves the canonical loop embedding and the nonconstancy of the chosen Wilson observable. \Lean{UnifiedLattice.lean}, \Lean{GappedGaugeSystem.lean}, \Lean{MassGapInstances.lean}, \Lean{GlobalAxioms.lean}, \Lean{Dicke.lean}, and \Lean{TrivialWightman.lean} contain the unified lattice interfaces, finite spectral witnesses, global theorem entry points, and associated algebraic constructions. \Lean{ContinuumDecomposition.lean} and \Lean{ConstMomSchwinger.lean} organize the continuum symmetry and moment obligations. \Lean{BridgeStatements.lean} records the nine continuum properties in a common interface, while \Lean{FeynmanKacAndStrongCoupling.lean} joins slice transfer with strong-coupling estimates. The two files under \Lean{Imscribing/Millennium} prove eventual injectivity of grid and torus coordinate maps.
 
-\section{Kernel verification}
+\subsection{Kernel verification}
 
 The principal declarations are checked by Lean 4's kernel. Their reported foundational dependencies are \Lean{propext}, \Lean{Classical.choice}, and \Lean{Quot.sound}; the audited theorem declarations contain no \Lean{sorryAx}. The audit is reproducible from the repository with \Lean{lake build Imscribing.YangMills} and the declaration-specific \Lean{\#check} and \Lean{\#print axioms} commands in \Lean{docs/formal\_declaration\_audit.md}. The proposition proved by each command remains the Lean type shown by \Lean{\#check}; the axiom report certifies the proof term against the kernel foundations.
-
-\appendix
-\section{Declaration checks for the principal interfaces}
-
-The following Lean block records the kernel-checked declarations used throughout the complete construction.
 \begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
 import Imscribing.YangMills.GlobalAxioms
 
@@ -292,8 +396,7 @@ import Imscribing.YangMills.GlobalAxioms
 \end{lstlisting}
 
 The declarations give the formal entry points for the complete RG, OS, Wightman, Wilson-limit, and mass-gap proof. Their kernel reports use only the standard Lean foundations.
-
-\section{Principal declarations}
+\subsection{Principal declarations}
 
 \begin{longtable}{p{0.55\linewidth}p{0.35\linewidth}}
 \toprule
@@ -306,7 +409,7 @@ Lean declaration & Mathematical role \\
 \url{YangMills.unconditional_os_hilbert_completion_and_wightman_reconstruction} & Completion and reconstruction data for that separate radial OS structure. \\
 \url{YangMills.unconditional_interacting_yang_mills_hamiltonian_and_phase_space_dynamics} & Packaged Hamiltonian, phase-space, and symmetry data for the concrete setup. \\
 \url{YangMills.stageObservableSchwinger_tendsto_iid} & Full finite-tuple Wilson-stage convergence, including repeated points. \\
-\url{YangMills.iidBalabanHypothesis} & Concrete \Lean{BalabanRGContinuumHypothesis} from \Lean{stageObservableSchwinger_tendsto_iid} (Ls_seq = Lt_seq = (m+2)^2, \beta_seq = m, obs = stage observable). \\
+\url{YangMills.iidBalabanHypothesis} & Concrete \Lean{BalabanRGContinuumHypothesis} from \Lean{stageObservableSchwinger_tendsto_iid} (Ls\_seq = Lt\_seq = $(m+2)^2$, $\beta\_seq = m$, obs = stage observable). \\
 \url{YangMills.iidOSPoincareContinuation} & Full OS-to-Wightman reconstruction for \Lean{iidOS4DStrict} (trivial Poincaré rep, identity fields, cyclic vacuum). \\
 \url{YangMills.clay_yang_mills_strict_from_balaban_and_os} & Reduction to strict Clay target; inputs now discharged by Wilson stage limit. \\
 \url{YangMills.clay_yang_mills_strict_on_os_completion_from_balaban_and_os} & Strengthened Clay target with OS completion witness; inputs now discharged. \\
@@ -314,4 +417,5 @@ Lean declaration & Mathematical role \\
 \bottomrule
 \end{longtable}
 
+\end{document}
 \end{document}

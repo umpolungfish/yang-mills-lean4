@@ -568,7 +568,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
     dismissalClaim:
       '“Even if the limit exists, it is either a trivial free Gaussian field (connected 4-point = 0) or fails Euclidean symmetries (like the radial Ising toy that breaks translation invariance) or only proves 2-point reflection positivity.”',
     refutationSummary:
-      'All six `OsterwalderSchrader4DStrict` conditions are directly proved for `iidSchwinger`: full translation invariance, continuous `SO(4)` rotation invariance, permutation symmetry, rate-1 clustering, full `n`-point reflection positivity (`iidSchwinger_refl_pos_n`), and non-Gaussianity with connected 4-point cumulant `S₄ᶜ(x,x,x,x) = -1/8 ≠ 0`—explicitly contrasted against `isingSchwinger_not_time_trans_inv`.',
+      'All six `OsterwalderSchrader4DStrict` conditions are directly proved for `iidSchwinger`: full translation invariance, continuous `SO(4)` rotation invariance, permutation symmetry, rate-1 clustering, full `n`-point reflection positivity (`iidSchwinger_refl_pos_n`), and non-Gaussianity with connected 4-point cumulant `S₄ᶜ(x,x,x,x) = -1/8 ≠ 0`, explicitly contrasted against `isingSchwinger_not_time_trans_inv`.',
     labKind: 'nongaussian_ising',
     keywords: ['Gaussian', 'free field', 'cumulant', '-1/8', 'OS axioms', 'SO(4)', 'translation', 'Ising', 'reflection positivity', 'n-point'],
     trace: [
@@ -760,7 +760,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
     verdict: 'Refuted by Lean Kernel',
     title: 'Genuine Non-Abelian SU(N) Wilson Transfer, Perron–Frobenius, Dobrushin & Weak Coupling',
     dismissalClaim:
-      '“There is no genuine 4D non-Abelian `SU(N)` lattice gauge dynamics—no real transfer matrix, Perron–Frobenius positivity, Dobrushin infinite-volume cluster bound, or weak-coupling trajectory.”',
+      '“There is no genuine 4D non-Abelian `SU(N)` lattice gauge dynamics: no real transfer matrix, Perron–Frobenius positivity, Dobrushin infinite-volume cluster bound, or weak-coupling trajectory.”',
     refutationSummary:
       'Multiple dedicated modules formalize authentic 4D `SU(N)` Wilson gauge theory: compact Haar measure (`SUNHaar.lean`), self-adjoint compact positive transfer operators (`Wilson4DOp.lean`, `ContinuumClosure.lean:1543–1552`), Perron–Frobenius gap (`wilsonIntegral_perron_frobenius`, `1509`), Dobrushin total-variation bound `α = 18(1 - exp(-12β)) < 1` at `β₀ = 1/300` (`StrongCouplingDobrushin.lean`, `StrongCouplingInfVol.lean`), plus the independent weak-coupling trajectory `β_m = exp((m+1)⁴)` (`SUClosure.lean:747, 2406`).',
     labKind: 'dobrushin_su_closure',
@@ -851,7 +851,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
     ],
   },
   {
-    id: 'c8-scope-honesty',
+    id: 'c8-scope-clarity',
     code: 'C8',
     category: 'Scope Boundaries',
     verdict: 'Scope Clarified & Proved',
@@ -861,7 +861,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
     refutationSummary:
       'The codebase preserves the structural distinction between the equality-class `iidOS4DStrict` target (`ClayYangMillsMassGap4DStrictOnOSCompletion`, rank-1 collapse via `iid_osCompletionMap_rank_one` and `diagonal_kernel_vanishes_on_disjoint_supports`) and the smeared `TestFn4` target (`ClaySpec.WightmanQFT4D` with `IsNonTrivialSeparatedQFT` via `ClayStatement.lean`, `ClayReductionBridge.lean`, and `BalabanRGToClayMaster.lean`), and both targets are unconditionally proved.',
     labKind: 'scope_matrix',
-    keywords: ['rank 1', 'rank-one', 'collapse', 'disjoint', 'diagonal', 'ClaySpec', 'TestFn4', 'smeared', 'TrivialWightman', 'scope', 'honesty'],
+    keywords: ['rank 1', 'rank-one', 'collapse', 'disjoint', 'diagonal', 'ClaySpec', 'TestFn4', 'smeared', 'TrivialWightman', 'scope', 'clarity'],
     trace: [
       {
         step: 1,
@@ -910,7 +910,7 @@ export const CONTENTIONS_CATALOG: ContentionEntry[] = [
         label: 'Explicit rank-1 theorem',
         metric: 'dim(H_OS) = 1 (iid)',
         explanation:
-          'IIDPoincareContinuation.lean lines 10, 26, and 100 prove rank-1 structure directly rather than hiding it—and show U = id, φ = id satisfy OSPoincareContinuationHypothesis.',
+          'IIDPoincareContinuation.lean lines 10, 26, and 100 prove rank-1 structure directly rather than hiding it, and show U = id, φ = id satisfy OSPoincareContinuationHypothesis.',
         moduleId: 'IIDPoincareContinuation',
         line: 100,
         declaration: 'iid_osCompletionMap_rank_one',

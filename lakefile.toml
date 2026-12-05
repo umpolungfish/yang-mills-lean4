@@ -137,6 +137,8 @@ globs = [
   "Imscribing.YangMills.BalabanFromStage",
   "Imscribing.YangMills.GapFillingAttempt",
   "Imscribing.YangMills.SUClosure",
+  "Imscribing.YangMills.MainProof",
+  "Imscribing.YangMills.ValidationAppendix",
 
   "Imscribing.TrilatticeYM.AssignedModel",
   "Imscribing.TrilatticeYM.CatalanRecoupling",

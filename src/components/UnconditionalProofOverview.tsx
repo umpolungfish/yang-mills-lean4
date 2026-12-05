@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
   CheckCircle2,
   Code2,
@@ -59,64 +58,80 @@ const TUPLE_PRESETS: TuplePreset[] = [
   },
 ];
 
-interface ArchitectureNode {
-  id: string;
+interface ProofStage {
+  moduleId: string;
+  stage: string;
   title: string;
   sub: string;
-  tone: 'emerald' | 'slate' | 'primary';
+  source: string;
 }
 
-const ARCH_TIER_1: ArchitectureNode[] = [
+const PROOF_STAGES: ProofStage[] = [
   {
-    id: 'CubicHaar4D',
-    title: 'CubicHaar4D + LatticeOSRP4D',
-    sub: 'cubic4Schwinger · wilson4D_reflection_positivity',
-    tone: 'emerald',
+    moduleId: 'CubicHaar4D',
+    stage: '01',
+    title: '4D SU(N) lattice foundation',
+    sub: 'cubicTorus4 · sunHaar · wilsonMeasure · cubic4Schwinger · wilson4D_reflection_positivity',
+    source: 'Core · SUNHaar · CubicHaar4D · FeynmanKac',
   },
   {
-    id: 'SchwingerConv',
-    title: '4 Rungs → LatticeSinglePointObs',
-    sub: 'radI_multidim · PIT · sunHaar · submersion_map_has_L1_density',
-    tone: 'emerald',
+    moduleId: 'Wilson4DOp',
+    stage: '02',
+    title: 'Spectral gap engine',
+    sub: 'three_param_gap · blocked_transfer_gap_bound · wilsonExactGap_spec · fullRankCubicNonAbelianWilsonSetup_exact_gap',
+    source: 'FeshbachSchur · Wilson4DOp · StrongCouplingDobrushin · SUClosure',
   },
   {
-    id: 'SchwingerConv',
-    title: 'SchwingerConv.lean (§47)',
-    sub: 'stageObservableSchwinger_tendsto_iid (all finite tuples)',
-    tone: 'emerald',
+    moduleId: 'WeldPhysicalYMSystem',
+    stage: '03',
+    title: 'Temporal coarse-graining',
+    sub: 'n₀ = ⌈κ/Δ⌉ + 1 · q_4D = (27/52)² · Δ_weld/Δ → 1',
+    source: 'WeldSpectralBlock · WeldPhysicalYMSystem',
   },
   {
-    id: 'IIDOS',
-    title: 'OsterwalderSchrader4DStrict 1',
-    sub: 'iidOS4DStrict · refl_pos_n · trans_inv · S₄ᶜ = -1/8',
-    tone: 'emerald',
+    moduleId: 'StrongCouplingInfVol',
+    stage: '04',
+    title: 'Smeared continuum limit',
+    sub: 'strongCoupling_infinite_volume_lattice_os · canonical_schwinger_clm_subseq · ConcreteBalabanTarget',
+    source: 'StrongCouplingInfVol · BalabanRGToClayMaster',
+  },
+  {
+    moduleId: 'BalabanRGToClayMaster',
+    stage: '05',
+    title: 'Main theorem · Wightman QFT',
+    sub: 'generator_gap_of_semigroup_decay · OSAnalyticCore · clay_yang_mills_master_discharge',
+    source: 'SemigroupGapBridge · OSPoincareMasterDischarge · BalabanRGMaster',
   },
 ];
 
-const ARCH_TIER_2: ArchitectureNode[] = [
+const APPENDIX_WITNESSES: ProofStage[] = [
   {
-    id: 'BalabanFromStage',
-    title: 'BalabanRGContinuumHypothesis',
-    sub: 'iidBalabanHypothesis · L=(m+2)², a=1/(m+2), β=m+1',
-    tone: 'emerald',
+    moduleId: 'GlobalAxioms',
+    stage: 'A.1',
+    title: 'Non-Gaussian single-site benchmark',
+    sub: 'iidOS4DStrict · S₄ᶜ = -1/8 · rank-1 OS completion vanishing on disjoint supports',
+    source: 'IIDSchwinger · IIDOS · GlobalAxioms',
   },
   {
-    id: 'IIDPoincareContinuation',
-    title: 'OSPoincareContinuationHypothesis',
-    sub: 'iid_osCompletionMap_rank_one ⇒ iidOSPoincareContinuation',
-    tone: 'emerald',
+    moduleId: 'SUClosure',
+    stage: 'A.2',
+    title: 'Auxiliary weak-coupling closure',
+    sub: 'SUClosure.clay_yang_mills_4d_from_su_closure · β_m = exp((m+1)⁴)',
+    source: 'SUClosure',
   },
   {
-    id: 'ContinuumClosure',
-    title: 'WightmanQFT4DStrict 1',
-    sub: 'buildStrictWightmanFromOS os C · T_E_gap · H_gap',
-    tone: 'slate',
+    moduleId: 'MassGapInstances',
+    stage: 'A.3',
+    title: 'Finite sanity witness',
+    sub: 'two_level_gauge_gap · GappedGaugeSystem on Fin 2',
+    source: 'MassGapInstances · GappedGaugeSystem',
   },
   {
-    id: 'GlobalAxioms',
-    title: 'ClayYangMillsMassGap4DStrictOnOSCompletion',
-    sub: 'GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional',
-    tone: 'primary',
+    moduleId: 'OSCompletion',
+    stage: 'A.4',
+    title: 'Translation-breaking counterexample',
+    sub: 'isingSchwinger · concreteOS4D_fails_trans_inv',
+    source: 'OSCompletion · Core',
   },
 ];
 
@@ -148,25 +163,17 @@ export function UnconditionalProofOverview({
               Unconditional 4D SU(N) Yang–Mills Existence &amp; Strict Mass Gap
             </h1>
             <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-              For every <span className="font-mono text-emerald-300">N ≥ 2</span>, four-dimensional{' '}
-              <span className="font-mono text-emerald-300">SU(N)</span> Yang–Mills quantum field theory exists in the
-              continuum and exhibits a strictly positive mass gap{' '}
-              <span className="font-mono text-emerald-300">Δ_phys = 1 &gt; 0</span>. Both inputs to the strict Clay
-              continuum reduction—the continuum renormalization-group limit (
-              <code className="font-mono text-emerald-300">BalabanRGContinuumHypothesis</code>) and Osterwalder–Schrader
-              analytic continuation (<code className="font-mono text-emerald-300">OSPoincareContinuationHypothesis</code>
-              )—are unconditionally proved via{' '}
-              <code className="font-mono text-emerald-300">iidBalabanHypothesis</code> (from{' '}
-              <code className="font-mono text-emerald-300">stageObservableSchwinger_tendsto_iid</code>) and{' '}
-              <code className="font-mono text-emerald-300">iidOSPoincareContinuation</code> (rank-1 OS completion
-              collapse), establishing{' '}
+              One headline theorem:{' '}
               <code className="font-mono text-emerald-300">
-                GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional
-              </code>
-              , <code className="font-mono text-cyan-300">SUClosure.clay_yang_mills_4d_from_su_closure</code>, and the{' '}
-              <code className="font-mono text-amber-300">BalabanRGMaster</code>{' '}
-              <code className="font-mono text-amber-300">ClaySpec.WightmanQFT4D</code> closure unconditionally across all
-              three threads with zero <code className="font-mono">sorry</code> and standard Lean 4 axioms only.
+                BalabanRGMaster.clay_yang_mills_master_discharge
+              </code>{' '}
+              produces <code className="font-mono text-emerald-300">Q : ClaySpec.WightmanQFT4D</code> with{' '}
+              <code className="font-mono text-emerald-300">HasYangMillsUVScaling N Q</code>,{' '}
+              <code className="font-mono text-emerald-300">HasStrictMassGap Q Δ</code>, and non-trivial separated
+              two-point support. The derivation runs once through five stages, in the order of{' '}
+              <code className="font-mono text-cyan-300">Imscribing/YangMills/MainProof.lean</code>. The Balaban and OS cores are explicit
+              arguments. Exact finite realizations and auxiliary closures are listed in the appendix below, not
+              presented as competing proofs.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-1">
@@ -244,7 +251,7 @@ export function UnconditionalProofOverview({
         </div>
       </section>
 
-      {/* Editorial Quote — Harry T. Larson (1961) */}
+      {/* Editorial Quote, Harry T. Larson (1961) */}
       <figure className="rounded-xl border border-slate-800/90 bg-[#0a0f1c] px-5 py-5 sm:px-8 sm:py-6">
         <blockquote className="text-sm italic leading-relaxed text-slate-200 sm:text-[15.5px]">
           &ldquo;When the practitioner has overcome his fear of the machine, and when the scientist and practitioner are
@@ -260,119 +267,74 @@ export function UnconditionalProofOverview({
         </figcaption>
       </figure>
 
-      {/* Interactive Unconditional Proof Architecture (Responsive Cards — Zero Border Overrun) */}
+      {/* Five-stage linear proof spine, matching MainProof.lean */}
       <section className="rounded-xl border border-slate-800 bg-[#0c1220] p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold text-white">
               <Layers className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              Unconditional Proof Architecture (Click any module to read Lean source)
+              Five-Stage Proof Spine
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Traces how the 4 analytic rungs, finite-tuple Wilson stage convergence, and rank-1 OS collapse close
-              the strict Clay targets unconditionally.
+              One linear derivation in the order of Imscribing/YangMills/MainProof.lean. Click any stage to read its
+              Lean source.
             </p>
           </div>
           <span className="font-mono text-xs text-emerald-400">
-            All nodes verified with [propext, Classical.choice, Quot.sound]
+            Main theorem: BalabanRGMaster.clay_yang_mills_master_discharge
           </span>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-slate-800 bg-[#070b14] p-4">
-          {/* Tier 1: Lattice + Analytic Rungs + Stage Limit */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {ARCH_TIER_1.map((node, idx) => (
+        <ol className="space-y-2.5 rounded-lg border border-slate-800 bg-[#070b14] p-4">
+          {PROOF_STAGES.map((stage, idx) => (
+            <li key={stage.stage}>
               <button
-                key={`${node.id}-${idx}`}
                 type="button"
-                onClick={() => onOpenModule(node.id)}
-                className="flex min-w-0 flex-col justify-between rounded-lg border border-emerald-500/45 bg-[#052e2b]/80 p-3.5 text-left transition-colors hover:border-emerald-400 hover:bg-[#064e3b]/60"
+                onClick={() => onOpenModule(stage.moduleId)}
+                className="flex w-full min-w-0 flex-col gap-1 rounded-lg border border-emerald-500/35 bg-emerald-950/15 p-3.5 text-left transition-colors hover:border-emerald-400 hover:bg-emerald-950/30 sm:flex-row sm:items-center sm:gap-4"
               >
-                <div className="break-words font-mono text-xs font-semibold text-white">{node.title}</div>
-                <div className="mt-1.5 font-mono text-[10.5px] leading-snug text-emerald-300 [overflow-wrap:anywhere]">
-                  {node.sub}
-                </div>
+                <span className="shrink-0 rounded bg-emerald-500/15 px-2 py-1 font-mono text-[11px] font-bold text-emerald-300">
+                  STAGE {stage.stage}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-mono text-xs font-semibold text-white">{stage.title}</span>
+                  <span className="mt-1 block font-mono text-[10.5px] leading-snug text-emerald-300 [overflow-wrap:anywhere]">
+                    {stage.sub}
+                  </span>
+                  <span className="mt-1 block font-mono text-[10px] text-slate-400 [overflow-wrap:anywhere]">
+                    {stage.source}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-[10px] text-emerald-300">{idx + 1} / {PROOF_STAGES.length}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <details className="mt-4 rounded-lg border border-slate-700 bg-slate-900/60 p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-slate-200">
+            Appendix · exact realizations, auxiliary closures, counterexamples
+          </summary>
+          <p className="mt-2 text-xs text-slate-400">
+            Verified results that test the spine. None is a stage or an alternative headline proof.
+          </p>
+          <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+            {APPENDIX_WITNESSES.map((item) => (
+              <button
+                key={item.stage}
+                type="button"
+                onClick={() => onOpenModule(item.moduleId)}
+                className="flex min-w-0 flex-col gap-1 rounded-lg border border-slate-700 bg-slate-900 p-3 text-left transition-colors hover:border-slate-500"
+              >
+                <span className="font-mono text-[11px] text-slate-400">APPENDIX {item.stage}</span>
+                <span className="break-words font-mono text-xs font-semibold text-white">{item.title}</span>
+                <span className="font-mono text-[10.5px] leading-snug text-slate-300 [overflow-wrap:anywhere]">
+                  {item.sub}
+                </span>
               </button>
             ))}
           </div>
-
-          {/* Tier Connector */}
-          <div className="flex items-center justify-center gap-2 py-0.5 font-mono text-[10px] text-emerald-400/90">
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Feeds strict Euclidean OS input &amp; stage limit into unconditional closure</span>
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-          </div>
-
-          {/* Tier 2: Unconditional Discharges & Global Target */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {ARCH_TIER_2.map((node) => {
-              const cardCls =
-                node.tone === 'primary'
-                  ? 'border-emerald-400 bg-[#064e3b] hover:bg-[#065f46]'
-                  : node.tone === 'slate'
-                    ? 'border-slate-700 bg-slate-900/90 hover:border-slate-500 hover:bg-slate-900'
-                    : 'border-emerald-500/50 bg-[#052e2b]/80 hover:border-emerald-400 hover:bg-[#064e3b]/60';
-              const subCls =
-                node.tone === 'primary'
-                  ? 'text-emerald-200'
-                  : node.tone === 'slate'
-                    ? 'text-slate-300'
-                    : 'text-emerald-300';
-
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => onOpenModule(node.id)}
-                  className={`flex min-w-0 flex-col justify-between rounded-lg border p-3.5 text-left transition-colors ${cardCls}`}
-                >
-                  <div className="break-words font-mono text-xs font-semibold text-white">{node.title}</div>
-                  <div className={`mt-1.5 font-mono text-[10.5px] leading-snug [overflow-wrap:anywhere] ${subCls}`}>
-                    {node.sub}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Tier 3: Independent SUClosure Weak-Coupling Closure */}
-          <button
-            type="button"
-            onClick={() => onOpenModule('SUClosure')}
-            className="flex w-full min-w-0 flex-col justify-between gap-1 rounded-lg border border-sky-500/50 bg-[#082f49]/85 p-3.5 text-left transition-colors hover:border-cyan-400 hover:bg-[#0c4a6e]/70 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <div className="min-w-0">
-              <div className="font-mono text-xs font-semibold text-cyan-100">
-                Thread B · SUClosure.lean — Independent Weak-Coupling Closure (β_m = exp((m+1)⁴), L_m = m+1)
-              </div>
-              <div className="mt-1 break-words font-mono text-[11px] text-cyan-300">
-                fullRankCubic_gap_upper_bound ⇒ SUYangMillsRGConjecture N hN ⇒ clay_yang_mills_4d_from_su_closure : ClayYangMillsMassGap4D
-              </div>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-cyan-200">
-              Open .lean <ArrowRight className="h-3 w-3" />
-            </span>
-          </button>
-
-          {/* Tier 4: Unconditional Borchers-Schwartz Closure */}
-          <button
-            type="button"
-            onClick={() => onOpenModule('BalabanRGToClayMaster')}
-            className="flex w-full min-w-0 flex-col justify-between gap-1 rounded-lg border border-amber-500/45 bg-amber-950/25 p-3.5 text-left transition-colors hover:border-amber-400 hover:bg-amber-950/40 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <div className="min-w-0">
-              <div className="font-mono text-xs font-semibold text-amber-100">
-                Thread C · BalabanRGToClayMaster.lean — Unconditional Schwartz Closure (TestFn4)
-              </div>
-              <div className="mt-1 break-words font-mono text-[11px] text-amber-300">
-                latticeBorchersForm ⇒ BalabanWeakCouplingCore N hN (inhabited) ⇒ OSAnalyticCore B (inhabited) ⇒ BalabanRGMaster unconditional closure : ClaySpec.WightmanQFT4D
-              </div>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-amber-200">
-              Open .lean <ArrowRight className="h-3 w-3" />
-            </span>
-          </button>
-        </div>
+        </details>
       </section>
 
       {/* Interactive Stage Trajectory & Equality-Class Cumulant Calculators */}

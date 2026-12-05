@@ -38,7 +38,7 @@ test('All audited axioms across traces and replay samples contain strictly stand
 
 test('filterContentions matches keywords, categories, declarations, and claims accurately', () => {
   const rankOneHits = filterContentions(CONTENTIONS_CATALOG, 'rank-1', 'ALL');
-  assert.ok(rankOneHits.some((c) => c.id === 'c8-scope-honesty'));
+  assert.ok(rankOneHits.some((c) => c.id === 'c8-scope-clarity'));
 
   const isingHits = filterContentions(CONTENTIONS_CATALOG, 'Ising', 'OS & Non-Gaussianity');
   assert.equal(isingHits.length, 1);

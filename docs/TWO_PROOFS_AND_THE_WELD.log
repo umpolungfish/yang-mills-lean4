@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.2.3)  2 DEC 2026 23:58
+This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.2.3)  5 DEC 2026 00:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -785,203 +785,209 @@ LaTeX Info: Redefining \nameref on input line 53.
 
 
 LaTeX Font Warning: Font shape `TU/Unifont(0)/b/n' undefined
-(Font)              using `TU/Unifont(0)/m/n' instead on input line 57.
+(Font)              using `TU/Unifont(0)/m/n' instead on input line 54.
 
 
-Underfull \hbox (badness 1484) in paragraph at lines 59--62
+Underfull \hbox (badness 1014) in paragraph at lines 54--55
+\TU/Unifont(0)/m/n/10 Historical manuscript. This records the superseded two-ro
+ute
+ []
+
+
+Underfull \hbox (badness 1484) in paragraph at lines 62--65
 \TU/Unifont(0)/m/n/10 Repository: \TU/Unifont(1)/m/n/10 /home/mrnob0dy666/imsgc
 t/yang-mills-lean4\TU/Unifont(0)/m/n/10 . Lean 4
  []
 
 
-Overfull \hbox (134.75pt too wide) in paragraph at lines 75--79
+Overfull \hbox (134.75pt too wide) in paragraph at lines 78--82
 []\TU/Unifont(1)/m/n/10 lake build Imscribing.YangMills.WeldPhysicalYMSystem Im
 scribing.YangMills.WeldSpectralBlock
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 75--79
+Underfull \hbox (badness 10000) in paragraph at lines 78--82
 \TU/Unifont(0)/m/n/10 completes successfully, \TU/Unifont(1)/m/n/10 Build compl
 eted successfully (8041
  []
 
 
 LaTeX Font Warning: Font shape `TU/Unifont(1)/b/n' undefined
-(Font)              using `TU/Unifont(1)/m/n' instead on input line 100.
+(Font)              using `TU/Unifont(1)/m/n' instead on input line 103.
 
+[1
 
-Underfull \hbox (badness 10000) in paragraph at lines 122--123
+]
+Underfull \hbox (badness 10000) in paragraph at lines 125--126
 []\TU/Unifont(1)/m/n/10 h_contract : ∀ ψ, inner omega ψ = 0 → inner ψ (T_blocke
 d ψ) ≤
  []
 
 
-Underfull \hbox (badness 3780) in paragraph at lines 125--130
+Underfull \hbox (badness 3780) in paragraph at lines 128--133
 \TU/Unifont(1)/m/n/10 Real.log (52/27)\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/m/
 n/10 kappa_pos\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/m/n/10 physical_spectral_g
 ap sys := kappa /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 131--133
+Underfull \hbox (badness 10000) in paragraph at lines 134--136
 \TU/Unifont(1)/m/n/10 sys ∧ ∀ ψ, sys.inner sys.omega ψ = 0 → sys.inner ψ (sys.T
 _blocked ψ)
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 131--133
+Underfull \hbox (badness 10000) in paragraph at lines 134--136
 \TU/Unifont(1)/m/n/10 ≤ Real.exp (-physical_spectral_gap sys * sys.ell) * sys.i
 nner ψ ψ\TU/Unifont(0)/b/n/10 ,
  []
 
-[1
 
-]
-Overfull \hbox (66.16669pt too wide) in paragraph at lines 139--142
+Overfull \hbox (66.16669pt too wide) in paragraph at lines 142--145
 \TU/Unifont(1)/b/n/10 Imscribing/YangMills/OSCompletion.lean\TU/Unifont(0)/b/n/
 10 , \TU/Unifont(1)/b/n/10 Imscribing/YangMills/ContinuumClosure.lean\TU/Unifon
 t(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 2903) in paragraph at lines 146--160
+Underfull \hbox (badness 2903) in paragraph at lines 149--163
 \TU/Unifont(1)/b/n/10 → ∞\TU/Unifont(0)/b/n/10 , convergence of \TU/Unifont(1)/
 b/n/10 cubic4Schwinger (Ls_seq m) (Lt_seq m) N
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 146--160
+Underfull \hbox (badness 6396) in paragraph at lines 149--163
 \TU/Unifont(1)/b/n/10 ∀ p2 ∈ R.wightman.P2_spec, ¬ (0 < p2 ∧ p2 < Δ_phys^2)\TU/
 Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 0 ≤ ⟪x,
  []
 
 
-Overfull \hbox (72.00003pt too wide) in paragraph at lines 160--168
+Overfull \hbox (72.00003pt too wide) in paragraph at lines 163--171
 []\TU/Unifont(1)/b/n/10 ClayYangMillsMassGap4DStrict N hN\TU/Unifont(0)/b/n/10 
 : \TU/Unifont(1)/b/n/10 Δ_phys > 0\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10
  os : OsterwalderSchrader4DStrict
  []
 
 
-Underfull \hbox (badness 3354) in paragraph at lines 160--168
+Underfull \hbox (badness 3354) in paragraph at lines 163--171
 \TU/Unifont(1)/b/n/10 β_seq → ∞\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 La
 tticeSinglePointObs\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 ¬ IsGaussian4\
 TU/Unifont(0)/b/n/10 , Schwinger
  []
 
 
-Overfull \hbox (41.66669pt too wide) in paragraph at lines 168--172
+Overfull \hbox (41.66669pt too wide) in paragraph at lines 171--175
 \TU/Unifont(1)/b/n/10 C : OSPoincareContinuationHypothesis os \TU/Unifont(0)/b/
 n/10 and \TU/Unifont(1)/b/n/10 W = buildStrictWightmanFromOS
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 172--187
+Underfull \hbox (badness 10000) in paragraph at lines 175--190
 []\TU/Unifont(1)/b/n/10 Imscribing.YangMills.ClaySpec.ClayYangMillsConjecture N
  \TU/Unifont(0)/b/n/10 (mini-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 172--187
+Underfull \hbox (badness 10000) in paragraph at lines 175--190
 \TU/Unifont(0)/b/n/10 with \TU/Unifont(1)/b/n/10 HasYangMillsUVScaling N Q \TU/
 Unifont(0)/b/n/10 and \TU/Unifont(1)/b/n/10 HasStrictMassGap Q Δ\TU/Unifont(0)/
 b/n/10 .
  []
 
 
-Underfull \hbox (badness 1038) in paragraph at lines 172--187
+Underfull \hbox (badness 1038) in paragraph at lines 175--190
 \TU/Unifont(1)/b/n/10 Re⟪ψ, Hψ⟫ \TU/Unifont(0)/b/n/10 on \TU/Unifont(1)/b/n/10 
 Ω⊥\TU/Unifont(0)/b/n/10 ; \TU/Unifont(1)/b/n/10 IsNonTrivialSeparatedQFT \TU/Un
 ifont(0)/b/n/10 requires nonzero
  []
 
-
-Underfull \hbox (badness 1377) in paragraph at lines 206--210
+[2]
+Underfull \hbox (badness 1377) in paragraph at lines 209--213
 []\TU/Unifont(1)/b/n/10 q_transfer = 729/2704\TU/Unifont(0)/b/n/10 , \TU/Unifon
 t(1)/b/n/10 blocked_spectral_bound n = q_transfer^n\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 210--216
+Underfull \hbox (badness 10000) in paragraph at lines 213--219
 []\TU/Unifont(0)/b/n/10 Feshbach \TU/Unifont(1)/b/n/10 h0_canonical = 3/2\TU/Un
 ifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 delta_canonical = 1975/2704\TU/Unifont(
 0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 210--216
+Underfull \hbox (badness 10000) in paragraph at lines 213--219
 \TU/Unifont(1)/b/n/10 v_canonical = 1/4\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 v_canonical^2 < h0*δ\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 c0_cano
 nical =
  []
 
-[2]
-Overfull \hbox (32.61115pt too wide) in paragraph at lines 224--235
+
+Overfull \hbox (32.61115pt too wide) in paragraph at lines 227--238
 \TU/Unifont(0)/b/n/10 Source directory \TU/Unifont(1)/b/n/10 Imscribing/Trilatt
 iceYM/\TU/Unifont(0)/b/n/10 . Namespace \TU/Unifont(1)/b/n/10 Imscribing.Trilat
 ticeYM\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 8151) in paragraph at lines 246--262
+Underfull \hbox (badness 8151) in paragraph at lines 249--265
 \TU/Unifont(1)/b/n/10 Trilattice.lean\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n
 /10 Sixteen3 := Belnap4 → Bool\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 car
 d_sixteen3 :
  []
 
 
-Overfull \hbox (18.91669pt too wide) in paragraph at lines 246--262
+Overfull \hbox (18.91669pt too wide) in paragraph at lines 249--265
 \TU/Unifont(1)/b/n/10 YM_MassGap_Engine.lean TrilatticeState \TU/Unifont(0)/b/n
 /10 (\TU/Unifont(1)/b/n/10 Void/TrueVal/FalseVal/Both/Total\TU/Unifont(0)/b/n/1
 0 ),
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 267--279
+Underfull \hbox (badness 10000) in paragraph at lines 270--282
 \TU/Unifont(1)/b/n/10 i j = if i=j then 5/4 else -1/4\TU/Unifont(0)/b/n/10 , \T
 U/Unifont(1)/b/n/10 gSIC_mul_inv : gSIC * gSICInv =
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 267--279
+Underfull \hbox (badness 10000) in paragraph at lines 270--282
 \TU/Unifont(0)/b/n/10 depolarizing \TU/Unifont(1)/b/n/10 phiD X = (1/7) X + (3/
 7) tr(X) I\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 phiD_depolarizing\TU/Un
 ifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 267--279
+Underfull \hbox (badness 10000) in paragraph at lines 270--282
 \TU/Unifont(1)/b/n/10 phiD_eigenvalues : phiD pauli0 = pauli0 ∧ phiD pauliμ = (
 1/7) •
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 285--289
+[3]
+Underfull \hbox (badness 10000) in paragraph at lines 288--292
 \TU/Unifont(1)/b/n/10 q_local_dyadic : ℝ := 1/7\TU/Unifont(0)/b/n/10 , \TU/Unif
 ont(1)/b/n/10 q_local_dyadic_strictly_contractive\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 285--289
+Underfull \hbox (badness 10000) in paragraph at lines 288--292
 \TU/Unifont(1)/b/n/10 phiTensor\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 ph
 iTensor_uniform_dirichlet_gap : (6/7) * ⟪X - proj, X
  []
 
-[3]
-Underfull \hbox (badness 1205) in paragraph at lines 295--304
+
+Underfull \hbox (badness 1205) in paragraph at lines 298--307
 \TU/Unifont(0)/b/n/10 nal Gram \TU/Unifont(1)/b/n/10 G6\TU/Unifont(0)/b/n/10 . 
 \TU/Unifont(1)/b/n/10 G6_trace : G6.trace = 40\TU/Unifont(0)/b/n/10 , \TU/Unifo
 nt(1)/b/n/10 G6_det : G6.det = 5184\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 295--304
+Underfull \hbox (badness 10000) in paragraph at lines 298--307
 \TU/Unifont(1)/b/n/10 Tlocal_spectrum_action : Tlocal *ᵥ uChannel = (1/4) • uCh
 annel ∧ (⊥ ↦
  []
 
 
-Overfull \hbox (34.44455pt too wide) in paragraph at lines 309--318
+Overfull \hbox (34.44455pt too wide) in paragraph at lines 312--321
 \TU/Unifont(1)/b/n/10 Fin 4 × Fin 2³\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/
 10 edgeSum\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 v1\TU/Unifont(0)/b/n/10
  , \TU/Unifont(1)/b/n/10 v2\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 v1_in_
@@ -990,7 +996,7 @@ ker\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 v2_in_ker\TU/Unifont(0)/b/n/10
  []
 
 
-Overfull \hbox (30.94449pt too wide) in paragraph at lines 309--318
+Overfull \hbox (30.94449pt too wide) in paragraph at lines 312--321
 \TU/Unifont(1)/b/n/10 : edgeSum v = 0 ↔ v ∈ span(v1, v2)\TU/Unifont(0)/b/n/10 .
  \TU/Unifont(1)/b/n/10 Wiso\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 Wiso_i
 sometry\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 bell_gluing_tensor\TU/Unif
@@ -998,21 +1004,21 @@ ont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 2591) in paragraph at lines 309--318
+Underfull \hbox (badness 2591) in paragraph at lines 312--321
 \TU/Unifont(1)/b/n/10 FourCubeSpectrum.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(
 1)/b/n/10 CubeGluing.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 assigned
 _sector_dominance\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 5908) in paragraph at lines 323--335
+Underfull \hbox (badness 5908) in paragraph at lines 326--338
 \TU/Unifont(1)/b/n/10 AssignedModel.lean\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/
 b/n/10 d4Scalar = 2\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 d4Traceless = 
 27/26\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 φ =
  []
 
 
-Underfull \hbox (badness 1769) in paragraph at lines 323--335
+Underfull \hbox (badness 1769) in paragraph at lines 326--338
 \TU/Unifont(1)/b/n/10 arccos √(5/14)\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/
 10 sin φ = 3/√14\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 tMult\TU/Unifont(
 0)/b/n/10 . \TU/Unifont(1)/b/n/10 assignedLambda0 = 1/256\TU/Unifont(0)/b/n/10 
@@ -1020,14 +1026,14 @@ Underfull \hbox (badness 1769) in paragraph at lines 323--335
  []
 
 
-Overfull \hbox (63.83337pt too wide) in paragraph at lines 323--335
+Overfull \hbox (63.83337pt too wide) in paragraph at lines 326--338
 \TU/Unifont(1)/b/n/10 assignedLambda1 = 729/692224\TU/Unifont(0)/b/n/10 , \TU/U
 nifont(1)/b/n/10 assignedRatio = (27/52)²\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 assigned_eigenvalues_exact\TU/Unifont(0)/b/n/10 .
  []
 
 
-Overfull \hbox (58.50006pt too wide) in paragraph at lines 323--335
+Overfull \hbox (58.50006pt too wide) in paragraph at lines 326--338
 \TU/Unifont(1)/b/n/10 q_4D_pos\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 q_4
 D_lt_one\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 blocked_spectral_bound\TU
 /Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 blocked_transfer_exponential_decay\T
@@ -1035,21 +1041,21 @@ U/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 5667) in paragraph at lines 341--351
+Underfull \hbox (badness 5667) in paragraph at lines 344--354
 \TU/Unifont(1)/b/n/10 UnconditionalMassGap.lean\TU/Unifont(0)/b/n/10 , \TU/Unif
 ont(1)/b/n/10 Feshbach.lean\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 h0_can
 onical = 3/2\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (79.83337pt too wide) in paragraph at lines 341--351
+Overfull \hbox (79.83337pt too wide) in paragraph at lines 344--354
 \TU/Unifont(1)/b/n/10 delta_canonical = 1975/2704\TU/Unifont(0)/b/n/10 , \TU/Un
 ifont(1)/b/n/10 v_canonical = 1/4\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
 feshbach_coupling_bound_unconditional\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (18.50006pt too wide) in paragraph at lines 341--351
+Overfull \hbox (18.50006pt too wide) in paragraph at lines 344--354
 \TU/Unifont(1)/b/n/10 feshbach_gap\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10
  feshbach_coercive\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 feshbach_posSem
 idef_iff\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 three_param_gap\TU/Unifon
@@ -1057,7 +1063,7 @@ t(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (22.5556pt too wide) in paragraph at lines 341--351
+Overfull \hbox (22.5556pt too wide) in paragraph at lines 344--354
 \TU/Unifont(1)/b/n/10 c0_canonical\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10
  c0_canonical_pos\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 c₀ \TU/Unifont(0
 )/b/n/10 is \TU/Unifont(1)/b/n/10 spectral_constant\TU/Unifont(0)/b/n/10 . \TU/
@@ -1065,226 +1071,226 @@ Unifont(1)/b/n/10 feshbach_coercive
  []
 
 [4]
-Underfull \hbox (badness 10000) in paragraph at lines 373--387
+Underfull \hbox (badness 10000) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 canonicalCertificate : UnconditionalClayCertificate\TU/Un
 ifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 mass_gap = κ\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 373--387
+Underfull \hbox (badness 6396) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 contraction_ratio = q_4D\TU/Unifont(0)/b/n/10 , \TU/Unifo
 nt(1)/b/n/10 spectral_constant = c₀\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/1
 0 h_mass_formula\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 3826) in paragraph at lines 373--387
+Underfull \hbox (badness 3826) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 h_contract\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 h
 _gap_pos\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 clay_yang_mills_unconditi
 onal : ∃ cert,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 373--387
+Underfull \hbox (badness 10000) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 cert.mass_gap > 0 ∧ cert.contraction_ratio < 1\TU/Unifont
 (0)/b/n/10 , no hypotheses.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 373--387
+Underfull \hbox (badness 10000) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 yang_mills_mass_gap_universal Λ hΛ : ∃ m_gap > 0, m_gap =
  κ * Λ\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 2521) in paragraph at lines 373--387
+Underfull \hbox (badness 2521) in paragraph at lines 376--390
 \TU/Unifont(0)/b/n/10 no hypotheses. \TU/Unifont(1)/b/n/10 yang_mills_operator_
 gap_unconditional\TU/Unifont(0)/b/n/10 , no hy-
  []
 
 
-Underfull \hbox (badness 3482) in paragraph at lines 373--387
+Underfull \hbox (badness 3482) in paragraph at lines 376--390
 \TU/Unifont(0)/b/n/10 potheses beyond \TU/Unifont(1)/b/n/10 PhysicalYMSystem\TU
 /Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 ym_kernel_terminal_witness\TU/Unifon
 t(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (12.2778pt too wide) in paragraph at lines 373--387
+Overfull \hbox (12.2778pt too wide) in paragraph at lines 376--390
 \TU/Unifont(1)/b/n/10 ym_kernel_soundness_unconditional\TU/Unifont(0)/b/n/10 . 
 \TU/Unifont(1)/b/n/10 YM_Closure_Bridge\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 YM_Duality_Bridge\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 388--399
+Underfull \hbox (badness 6396) in paragraph at lines 391--402
 \TU/Unifont(1)/b/n/10 G.Q.A () * G.Q.E () - G.Q.E () * G.Q.A () ≠ 0\TU/Unifont(
 0)/b/n/10 , \TU/Unifont(1)/b/n/10 twoLevel_nontrivial\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 3078) in paragraph at lines 388--399
+Underfull \hbox (badness 3078) in paragraph at lines 391--402
 \TU/Unifont(1)/b/n/10 zero_hamiltonian_has_no_gap\TU/Unifont(0)/b/n/10 , \TU/Un
 ifont(1)/b/n/10 commuting_forces_S_zero\TU/Unifont(0)/b/n/10 . Headline
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 388--399
+Underfull \hbox (badness 10000) in paragraph at lines 391--402
 \TU/Unifont(1)/b/n/10 MassGapInstances.clay_yang_mills_strict : ∃ P : GappedSpe
 ctrum (Fin
  []
 
 
-Overfull \hbox (112.2778pt too wide) in paragraph at lines 404--412
+Overfull \hbox (112.2778pt too wide) in paragraph at lines 407--415
 \TU/Unifont(1)/b/n/10 SemigroupGapBridge.lean\TU/Unifont(0)/b/n/10 . \TU/Unifon
 t(1)/b/n/10 vacuum_unique_of_semigroup_decay\TU/Unifont(0)/b/n/10 , \TU/Unifont
 (1)/b/n/10 generator_gap_of_semigroup_decay\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (60.16669pt too wide) in paragraph at lines 404--412
+Overfull \hbox (60.16669pt too wide) in paragraph at lines 407--415
 \TU/Unifont(1)/b/n/10 nontrivial_orth_of_strict_variance\TU/Unifont(0)/b/n/10 ,
  \TU/Unifont(1)/b/n/10 diagonal_kernel_vanishes_on_disjoint_supports\TU/Unifont
 (0)/b/n/10 .
  []
 
-
-Overfull \hbox (34.58337pt too wide) in paragraph at lines 435--453
+[5]
+Overfull \hbox (34.58337pt too wide) in paragraph at lines 438--456
 \TU/Unifont(1)/b/n/10 WilsonLattice4D.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1
 )/b/n/10 CubicHaar4D.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 LatticeO
 SReflectionPositivity4D.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 435--453
+Underfull \hbox (badness 10000) in paragraph at lines 438--456
 \TU/Unifont(1)/b/n/10 CubicHaar4D\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 
 GaugeGroup N := Matrix.specialUnitaryGroup (Fin N) ℂ\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 435--453
+Underfull \hbox (badness 10000) in paragraph at lines 438--456
 \TU/Unifont(1)/b/n/10 Lat4 L := Fin 4 → ZMod L\TU/Unifont(0)/b/n/10 , \TU/Unifo
 nt(1)/b/n/10 SpatLat\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 SpatConfig N 
 L := SpatLat L →
  []
 
 
-Overfull \hbox (18.58337pt too wide) in paragraph at lines 435--453
+Overfull \hbox (18.58337pt too wide) in paragraph at lines 438--456
 \TU/Unifont(1)/b/n/10 wilsonAction_gaugeInvariant\TU/Unifont(0)/b/n/10 , \TU/Un
 ifont(1)/b/n/10 plaquetteHolonomy_applyGauge\TU/Unifont(0)/b/n/10 , \TU/Unifont
 (1)/b/n/10 realTrace_conj\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 2165) in paragraph at lines 435--453
+Underfull \hbox (badness 2165) in paragraph at lines 438--456
 \TU/Unifont(0)/b/n/10 Periodic 4D torus, product Haar \TU/Unifont(1)/b/n/10 μ_W
  \TU/Unifont(0)/b/n/10 invariant under inver-
  []
 
 
-Underfull \hbox (badness 6396) in paragraph at lines 435--453
+Underfull \hbox (badness 6396) in paragraph at lines 438--456
 \TU/Unifont(0)/b/n/10 sion, \TU/Unifont(1)/b/n/10 IsProbabilityMeasure\TU/Unifo
 nt(0)/b/n/10 , Wilson action \TU/Unifont(1)/b/n/10 S_W(β,U)=β∑(1 - Re
  []
 
 
-Underfull \hbox (badness 3428) in paragraph at lines 435--453
+Underfull \hbox (badness 3428) in paragraph at lines 438--456
 \TU/Unifont(1)/b/n/10 tr U_p / N)\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
 cubic4Schwinger \TU/Unifont(0)/b/n/10 normalized finite-volume integral,
  []
 
-[5]
-Overfull \hbox (19.83337pt too wide) in paragraph at lines 458--475
+
+Overfull \hbox (19.83337pt too wide) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 LatticeTransferOperator4D.lean\TU/Unifont(0)/b/n/10 , \TU
 /Unifont(1)/b/n/10 CubicHaar4D.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/1
 0 WilsonDoeblinGap4D.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 458--475
+Underfull \hbox (badness 10000) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 DoeblinTransferGap4D.lean\TU/Unifont(0)/b/n/10 . \TU/Unif
 ont(1)/b/n/10 wilsonTransferKernel N L β μ_W U V
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 458--475
+Underfull \hbox (badness 10000) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 = e^{-S_spat(U)} e^{-S_spat(V)} ∫ W, e^{(β/N) bondTraceSu
 m U V W}
  []
 
 
-Overfull \hbox (12.61115pt too wide) in paragraph at lines 458--475
+Overfull \hbox (12.61115pt too wide) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 (SpatLat L)\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 
 spatAction_bounds\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 bondTraceSum_abs
 _le\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 wilsonPerpSubmodule
  []
 
 
-Overfull \hbox (1.00006pt too wide) in paragraph at lines 458--475
+Overfull \hbox (1.00006pt too wide) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 Ω := (span{Ω})ᗮ\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n
 /10 wilsonPerpSubmodule_inv\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 wilson
 PerpOp\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 wilsonExactGap
  []
 
 
-Overfull \hbox (109.83337pt too wide) in paragraph at lines 458--475
+Overfull \hbox (109.83337pt too wide) in paragraph at lines 461--478
 \TU/Unifont(1)/b/n/10 := if ‖T⊥‖=0 then 1 else -log ‖T⊥‖\TU/Unifont(0)/b/n/10 ,
  \TU/Unifont(1)/b/n/10 wilsonExactGap_spec\TU/Unifont(0)/b/n/10 , \TU/Unifont(1
 )/b/n/10 fullRankCubicNonAbelianWilsonSetup\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (84.83337pt too wide) in paragraph at lines 480--490
+Overfull \hbox (84.83337pt too wide) in paragraph at lines 483--493
 \TU/Unifont(1)/b/n/10 StrongCouplingInfVol.lean\TU/Unifont(0)/b/n/10 , \TU/Unif
 ont(1)/b/n/10 SpectralWeld.dobrushinAlpha\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 dobrushinAlpha_lt_one_of_bound\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (104.83337pt too wide) in paragraph at lines 480--490
+Overfull \hbox (104.83337pt too wide) in paragraph at lines 483--493
 \TU/Unifont(1)/b/n/10 dobrushinAlpha_lt_one\TU/Unifont(0)/b/n/10 , \TU/Unifont(
 1)/b/n/10 strongCouplingClusterRate_pos\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 strongCoupling_time_slice_clustering\TU/Unifont(0)/b/n/10 ,
  []
 
-
-Overfull \hbox (18.4167pt too wide) in paragraph at lines 491--498
+[6]
+Overfull \hbox (18.4167pt too wide) in paragraph at lines 494--501
 []\TU/Unifont(0)/b/n/10 Also \TU/Unifont(1)/b/n/10 wilsonTransfer_finite_volume
 _doeblin_gap\TU/Unifont(0)/b/n/10 : Doob \TU/Unifont(1)/b/n/10 K_π\TU/Unifont(0
 )/b/n/10 , \TU/Unifont(1)/b/n/10 doobWilsonKernel\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 503--513
+Underfull \hbox (badness 10000) in paragraph at lines 506--516
 \TU/Unifont(1)/b/n/10 iidSchwinger_perm\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 iidSchwinger_so4\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 iidSchwinge
 r_refl_pos_2\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (50.50006pt too wide) in paragraph at lines 503--513
+Overfull \hbox (50.50006pt too wide) in paragraph at lines 506--516
 \TU/Unifont(1)/b/n/10 iidSchwinger_cluster \TU/Unifont(0)/b/n/10 rate \TU/Unifo
 nt(1)/b/n/10 1\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 iidSchwinger_non_ga
 ussian\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 iidSchwinger_from_wilson\TU
 /Unifont(0)/b/n/10 .
  []
 
-[6]
-Underfull \hbox (badness 3078) in paragraph at lines 519--535
+
+Underfull \hbox (badness 3078) in paragraph at lines 522--538
 \TU/Unifont(1)/b/n/10 SchwingerConv.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/
 b/n/10 BalabanFromStage.lean\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 stage
 LinearSize m =
  []
 
 
-Underfull \hbox (badness 3009) in paragraph at lines 519--535
+Underfull \hbox (badness 3009) in paragraph at lines 522--538
 \TU/Unifont(1)/b/n/10 m = (m+1 : ℝ)\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/1
 0 Ls_seq = Lt_seq = fun m => (m+2)²\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/1
 0 stageObservable\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (88.16672pt too wide) in paragraph at lines 519--535
+Overfull \hbox (88.16672pt too wide) in paragraph at lines 522--538
 \TU/Unifont(1)/b/n/10 fourierOrientation\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/
 b/n/10 plaquetteCDF\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 plaquetteDefec
 t\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 stageObservableSchwinger_tendsto
@@ -1292,21 +1298,21 @@ _iid\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (51.16669pt too wide) in paragraph at lines 519--535
+Overfull \hbox (51.16669pt too wide) in paragraph at lines 522--538
 \TU/Unifont(1)/b/n/10 stageObservable_moment = ((1:ℝ)^k + (2:ℝ)^k)/2\TU/Unifont
 (0)/b/n/10 , \TU/Unifont(1)/b/n/10 stageObservable_not_ae_constant\TU/Unifont(0
 )/b/n/10 ,
  []
 
 
-Overfull \hbox (14.83337pt too wide) in paragraph at lines 519--535
+Overfull \hbox (14.83337pt too wide) in paragraph at lines 522--538
 \TU/Unifont(1)/b/n/10 submersion_map_has_L1_density\TU/Unifont(0)/b/n/10 , \TU/
 Unifont(1)/b/n/10 iidSchwinger_from_wilson\TU/Unifont(0)/b/n/10 , \TU/Unifont(1
 )/b/n/10 iidClasses_perm\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (28.3612pt too wide) in paragraph at lines 519--535
+Overfull \hbox (28.3612pt too wide) in paragraph at lines 522--538
 \TU/Unifont(0)/b/n/10 wrapped torus site map, \TU/Unifont(1)/b/n/10 a→0\TU/Unif
 ont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 β→∞\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 L→∞\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 stageObservable_lattic
@@ -1314,66 +1320,66 @@ eSinglePointObs\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 540--558
+Underfull \hbox (badness 10000) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 OSCompletion.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 ContinuumClosure.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 OSBorc
 hersBridge.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 540--558
+Underfull \hbox (badness 10000) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 BorchersContinuumReconstruction.lean\TU/Unifont(0)/b/n/10
  , \TU/Unifont(1)/b/n/10 OSHilbertCompletion.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 2189) in paragraph at lines 540--558
+Underfull \hbox (badness 2189) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 WickRotationAndForwardTube.lean\TU/Unifont(0)/b/n/10 , \T
 U/Unifont(1)/b/n/10 PoincareUnitaryReconstruction.lean\TU/Unifont(0)/b/n/10 .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 540--558
+Underfull \hbox (badness 10000) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 buildStrictWightmanFromOS os C\TU/Unifont(0)/b/n/10 , \TU
 /Unifont(1)/b/n/10 OSHilbertSpace\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
 osConfigKernel\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (109.58337pt too wide) in paragraph at lines 540--558
+Overfull \hbox (109.58337pt too wide) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 v‖ ≤ e^{-Δ t}‖v‖\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/
 n/10 osConfigKernel_eq_completion_inner\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 osTimeShiftConfig_eq_completion_inner\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (109.83337pt too wide) in paragraph at lines 540--558
+Overfull \hbox (109.83337pt too wide) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 buildStrictWightmanFromOS_config_inner\TU/Unifont(0)/b/n/
 10 , \TU/Unifont(1)/b/n/10 …_time_shift_kernel\TU/Unifont(0)/b/n/10 , \TU/Unifo
 nt(1)/b/n/10 …_schwinger_vacuum_coefficient\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 1377) in paragraph at lines 540--558
+Underfull \hbox (badness 1377) in paragraph at lines 543--561
 \TU/Unifont(1)/b/n/10 osCompletionMap iidOSForm (osPreMk …) = c • iidOSVac\TU/U
 nifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 iidOS4DStrict\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 563--573
+Underfull \hbox (badness 10000) in paragraph at lines 566--576
 \TU/Unifont(1)/b/n/10 BalabanRGContinuumHypothesis\TU/Unifont(0)/b/n/10 , \TU/U
 nifont(1)/b/n/10 OSPoincareContinuationHypothesis\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (171.16669pt too wide) in paragraph at lines 563--573
+Overfull \hbox (171.16669pt too wide) in paragraph at lines 566--576
 \TU/Unifont(1)/b/n/10 clay_yang_mills_strict_from_balaban_and_os\TU/Unifont(0)/
 b/n/10 , \TU/Unifont(1)/b/n/10 clay_yang_mills_strict_on_os_completion_from_bal
 aban_and_os\TU/Unifont(0)/b/n/10 ,
  []
 
-
-Underfull \hbox (badness 1377) in paragraph at lines 574--582
+[7]
+Underfull \hbox (badness 1377) in paragraph at lines 577--585
 \TU/Unifont(1)/b/n/10 os=iidOS4DStrict\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/
 n/10 Ls_seq=Lt_seq=(m+2)²\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 β_seq=m+
 1\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 a_seq=1/(m+2)\TU/Unifont(0)/b/n/
@@ -1381,83 +1387,83 @@ n/10 Ls_seq=Lt_seq=(m+2)²\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 β_seq=m
  []
 
 
-Overfull \hbox (107.00002pt too wide) in paragraph at lines 583--596
+Overfull \hbox (107.00002pt too wide) in paragraph at lines 586--599
 []\TU/Unifont(1)/b/n/10 GlobalAxioms\TU/Unifont(0)/b/n/10 : \TU/Unifont(1)/b/n/
 10 clay_yang_mills_strict_from_balaban_and_os\TU/Unifont(0)/b/n/10 , \TU/Unifon
 t(1)/b/n/10 unconditional_balaban_hypothesis\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 1377) in paragraph at lines 583--596
+Underfull \hbox (badness 1377) in paragraph at lines 586--599
 \TU/Unifont(1)/b/n/10 unconditional_os_continuation\TU/Unifont(0)/b/n/10 , \TU/
 Unifont(1)/b/n/10 clay_yang_mills_strict_unconditional\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (41.16669pt too wide) in paragraph at lines 583--596
+Overfull \hbox (41.16669pt too wide) in paragraph at lines 586--599
 \TU/Unifont(1)/b/n/10 clay_yang_mills_strict_on_os_completion_unconditional\TU/
 Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 clay_yang_mills_strict\TU/Unifont(0)/
 b/n/10 ,
  []
 
 
-Overfull \hbox (46.16669pt too wide) in paragraph at lines 583--596
+Overfull \hbox (46.16669pt too wide) in paragraph at lines 586--599
 \TU/Unifont(1)/b/n/10 global_theorems_consistent\TU/Unifont(0)/b/n/10 , \TU/Uni
 font(1)/b/n/10 clay_yang_mills_master_discharge_separated_witness\TU/Unifont(0)
 /b/n/10 ,
  []
 
 
-Overfull \hbox (189.44446pt too wide) in paragraph at lines 583--596
+Overfull \hbox (189.44446pt too wide) in paragraph at lines 586--599
 \TU/Unifont(0)/b/n/10 all \TU/Unifont(1)/b/n/10 [propext, Classical.choice, Quo
 t.sound]\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 unconditional_balaban_hyp
 othesis\TU/Unifont(0)/b/n/10 /\TU/Unifont(1)/b/n/10 unconditional_os_continuati
 on
  []
 
-[7]
-Overfull \hbox (67.2778pt too wide) in paragraph at lines 602--612
+
+Overfull \hbox (67.2778pt too wide) in paragraph at lines 605--615
 \TU/Unifont(1)/b/n/10 SUClosure.lean\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/
 10 SUYangMillsRGConjecture\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 su_yang
 _mills_rg_conjecture_unconditional\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 602--612
+Underfull \hbox (badness 10000) in paragraph at lines 605--615
 \TU/Unifont(1)/b/n/10 clay_yang_mills_4d_from_su_closure\TU/Unifont(0)/b/n/10 ,
  \TU/Unifont(1)/b/n/10 fullRankCubic_gap_upper_bound\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (86.58337pt too wide) in paragraph at lines 602--612
+Overfull \hbox (86.58337pt too wide) in paragraph at lines 605--615
 \TU/Unifont(0)/b/n/10 weak coupling \TU/Unifont(1)/b/n/10 β_m = e^{(m+1)^4}\TU/
 Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 SUClosure.fullRankCubicNonAbelianWils
 onSetup_exact_gap\TU/Unifont(0)/b/n/10 .
  []
 
 
-Overfull \hbox (5.91669pt too wide) in paragraph at lines 602--612
+Overfull \hbox (5.91669pt too wide) in paragraph at lines 605--615
 \TU/Unifont(1)/b/n/10 WilsonWeakCouplingContinuumExists\TU/Unifont(0)/b/n/10 , 
 \TU/Unifont(1)/b/n/10 clay_yang_mills_of_wilson_continuum\TU/Unifont(0)/b/n/10 
 ,
  []
 
 
-Overfull \hbox (95.66669pt too wide) in paragraph at lines 616--624
+Overfull \hbox (95.66669pt too wide) in paragraph at lines 619--627
 \TU/Unifont(1)/b/n/10 Imscribing/YangMills/WeldSpectralBlock.lean \TU/Unifont(0
 )/b/n/10 (namespace \TU/Unifont(1)/b/n/10 Imscribing.YangMills.SpectralWeld\TU/
 Unifont(0)/b/n/10 )
  []
 
 
-Overfull \hbox (80.25003pt too wide) in paragraph at lines 616--624
+Overfull \hbox (80.25003pt too wide) in paragraph at lines 619--627
 \TU/Unifont(0)/b/n/10 + \TU/Unifont(1)/b/n/10 Imscribing/YangMills/WeldPhysical
 YMSystem.lean \TU/Unifont(0)/b/n/10 (namespace \TU/Unifont(1)/b/n/10 Imscribing
 .YangMills.Weld\TU/Unifont(0)/b/n/10 ).
  []
 
 
-Overfull \hbox (7.50006pt too wide) in paragraph at lines 635--639
+Overfull \hbox (7.50006pt too wide) in paragraph at lines 638--642
 []\TU/Unifont(1)/b/n/10 q4D : ℝ := (27/52)^2\TU/Unifont(0)/b/n/10 , \TU/Unifont
 (1)/b/n/10 q4D_eq : q4D = 729/2704\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10
  q4D_pos\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 q4D_lt_one\TU/Unifont(0)/
@@ -1465,149 +1471,149 @@ b/n/10 .
  []
 
 
-Overfull \hbox (7.33337pt too wide) in paragraph at lines 639--644
+Overfull \hbox (7.33337pt too wide) in paragraph at lines 642--647
 []\TU/Unifont(1)/b/n/10 kappa : ℝ := 2 * Real.log (52/27)\TU/Unifont(0)/b/n/10 
 , \TU/Unifont(1)/b/n/10 kappa_pos\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
 exp_neg_kappa_eq_q4D
  []
 
 
-Overfull \hbox (3.16505pt too wide) in paragraph at lines 639--644
+Overfull \hbox (3.16505pt too wide) in paragraph at lines 642--647
 \TU/Unifont(1)/b/n/10 : Real.exp (-kappa) = q4D\TU/Unifont(0)/b/n/10 . Coincide
 s with Route A \TU/Unifont(1)/b/n/10 kappa\TU/Unifont(0)/b/n/10 /\TU/Unifont(1)
 /b/n/10 mass_coeff\TU/Unifont(0)/b/n/10 . 
  []
 
 
-Overfull \hbox (62.2778pt too wide) in paragraph at lines 644--650
+Overfull \hbox (62.2778pt too wide) in paragraph at lines 647--653
 []\TU/Unifont(1)/b/n/10 spectralBlockSteps Δ := Nat.ceil (kappa / Δ) + 1\TU/Uni
 font(0)/b/n/10 , \TU/Unifont(1)/b/n/10 n₀\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)
 /b/n/10 spectralBlockSteps_pos\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (58.33334pt too wide) in paragraph at lines 644--650
+Overfull \hbox (58.33334pt too wide) in paragraph at lines 647--653
 \TU/Unifont(1)/b/n/10 spectralBlockSteps_mul_gt_kappa : kappa < n₀ * Δ\TU/Unifo
 nt(0)/b/n/10 , \TU/Unifont(1)/b/n/10 spectral_block_contraction
  []
 
 
-Overfull \hbox (23.33334pt too wide) in paragraph at lines 644--650
+Overfull \hbox (23.33334pt too wide) in paragraph at lines 647--653
 \TU/Unifont(1)/b/n/10 : (Real.exp (-Δ))^n₀ < q4D\TU/Unifont(0)/b/n/10 . \TU/Uni
 font(1)/b/n/10 weldStepsSpectral Δ := spectralBlockSteps
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 650--655
+Underfull \hbox (badness 10000) in paragraph at lines 653--658
 []\TU/Unifont(1)/b/n/10 weldedSpectralGap Δ := kappa / n₀\TU/Unifont(0)/b/n/10 
 , \TU/Unifont(1)/b/n/10 weldedSpectralGap_pos\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (0.58334pt too wide) in paragraph at lines 650--655
+Overfull \hbox (0.58334pt too wide) in paragraph at lines 653--658
 \TU/Unifont(1)/b/n/10 weldedSpectralGap_lt : κ/n₀ < Δ\TU/Unifont(0)/b/n/10 , \T
 U/Unifont(1)/b/n/10 weldedSpectralGap_uniform_lower\TU/Unifont(0)/b/n/10 ,
  []
 
-
-Overfull \hbox (21.16669pt too wide) in paragraph at lines 655--659
+[8]
+Overfull \hbox (21.16669pt too wide) in paragraph at lines 658--662
 []\TU/Unifont(1)/b/n/10 dobrushinAlpha β := 18(1 - e^{-12β})\TU/Unifont(0)/b/n/
 10 , \TU/Unifont(1)/b/n/10 dobrushinAlpha_lt_one_of_bound\TU/Unifont(0)/b/n/10 
 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 659--662
+Underfull \hbox (badness 10000) in paragraph at lines 662--665
 []\TU/Unifont(1)/b/n/10 blocked_iterate_decay\TU/Unifont(0)/b/n/10 , \TU/Unifon
 t(1)/b/n/10 blocked_transfer_gap_feed\TU/Unifont(0)/b/n/10 , feeding
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 668--670
+Underfull \hbox (badness 10000) in paragraph at lines 671--673
 \TU/Unifont(1)/b/n/10 WeldObs N L := {φ : SpatConfig N L → ℝ // Measurable φ ∧ 
 ∃ B, ∀ U, |φ
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 []\TU/Unifont(1)/b/n/10 weldPhysicalYMSystem (N L : ℕ) [NeZero N] [NeZero L] {β
  : ℝ} (hβ : 0
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 ≤ β) [MeasurableSpace (SpatLat L → GaugeGroup N)] (μ_W : 
 Measure …)
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 [IsProbabilityMeasure μ_W] (h_inv_mp : Measure.map (fun W
  => fun x
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 => (W x)⁻¹) μ_W = μ_W) (h_inv_meas : Measurable (fun W =>
  fun x => (W
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 x)⁻¹)) (h_bond_meas : ∀ U V, Measurable (fun W => Real.ex
 p ((β/(N:ℝ))
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 * bondTraceSum U V W))) [MeasurableSpace (SpatConfig N L)
 ] (hK_meas
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 : Measurable (Function.uncurry (wilsonTransferKernel N L 
 β μ_W)))
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 (π : Measure (SpatConfig N L)) [IsProbabilityMeasure π] (
 lam₀ : ℝ)
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 (hlam₀ : 0 < lam₀) (ψ₀ : SpatConfig N L → ℝ) (hψ_meas : M
 easurable
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 ψ₀) (c_lo c_hi : ℝ) (hc_lo : 0 < c_lo) (hψ_bounds : ∀ U, 
 c_lo ≤ ψ₀ U
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 ∧ ψ₀ U ≤ c_hi) (h_eigen : ∀ U, ∫ V, doobWilsonKernel N L 
 β μ_W lam₀
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 671--673
+Underfull \hbox (badness 10000) in paragraph at lines 674--676
 \TU/Unifont(1)/b/n/10 ψ₀ U V ∂π = 1) (Δ : ℝ) (hΔ : 0 < Δ) (hdecay : …) : Physic
 alYMSystem\TU/Unifont(0)/b/n/10 .
  []
 
-[8]
-Underfull \hbox (badness 10000) in paragraph at lines 679--683
+
+Underfull \hbox (badness 10000) in paragraph at lines 682--686
 \TU/Unifont(1)/b/n/10 B, ∀ U, |φ U| ≤ B) → ∫ U, φ U ∂π = 0 → ∫ U, (∫ V, doobWil
 sonKernel …
  []
 
 
-Overfull \hbox (2.66673pt too wide) in paragraph at lines 693--704
+Overfull \hbox (2.66673pt too wide) in paragraph at lines 696--707
 []\TU/Unifont(0)/b/n/10 Proved components: \TU/Unifont(1)/b/n/10 hTmeas\TU/Unif
 ont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 hTbound : ‖Tφ‖∞ ≤ ‖φ‖∞\TU/Unifont(0)/b/n/
 10 , \TU/Unifont(1)/b/n/10 h_step\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
@@ -1615,108 +1621,108 @@ h_orth_step\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 693--704
+Underfull \hbox (badness 10000) in paragraph at lines 696--707
 \TU/Unifont(1)/b/n/10 h_orth_iter\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 
 h_contr_iter : ∫(T^kφ)² ≤ (e^{-Δ})^{2k}∫φ²\TU/Unifont(0)/b/n/10 , Cauchy-
  []
 
 
-Underfull \hbox (badness 3009) in paragraph at lines 693--704
+Underfull \hbox (badness 3009) in paragraph at lines 696--707
 \TU/Unifont(0)/b/n/10 Schwarz (\TU/Unifont(1)/b/n/10 integral_mul_norm_le_Lp_mu
 l_Lq\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 Real.HolderConjugate 2 2\TU/U
 nifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (103.83337pt too wide) in paragraph at lines 711--715
+Overfull \hbox (103.83337pt too wide) in paragraph at lines 714--718
 []\TU/Unifont(1)/b/n/10 weldStepsSpectral_pos\TU/Unifont(0)/b/n/10 , \TU/Unifon
 t(1)/b/n/10 weldStepsSpectral_contraction\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 weldStepsSpectral_contraction_q\TU/Unifont(0)/b/n/10 . 
  []
 
-
-Overfull \hbox (20.0pt too wide) in paragraph at lines 715--718
+[9]
+Overfull \hbox (20.0pt too wide) in paragraph at lines 718--721
 []\TU/Unifont(1)/b/n/10 weld_mass_gap_spectral : 0 < weldedSpectralGap Δ ∧ weld
 edSpectralGap
  []
 
 
-Overfull \hbox (45.0pt too wide) in paragraph at lines 720--723
+Overfull \hbox (45.0pt too wide) in paragraph at lines 723--726
 []\TU/Unifont(1)/b/n/10 physical_spectral_gap (weldPhysicalYMSystem …) = κ/n₀ =
  weldedSpectralGap
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 723--727
+Underfull \hbox (badness 10000) in paragraph at lines 726--730
 []\TU/Unifont(1)/b/n/10 yang_mills_operator_gap_unconditional (weldPhysicalYMSy
 stem …)\TU/Unifont(0)/b/n/10 :
  []
 
 
-Overfull \hbox (123.83337pt too wide) in paragraph at lines 727--730
+Overfull \hbox (123.83337pt too wide) in paragraph at lines 730--733
 []\TU/Unifont(1)/b/n/10 weld_blocked_decay_spectral\TU/Unifont(0)/b/n/10 , \TU/
 Unifont(1)/b/n/10 perpOp_blocked_decay\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/
 n/10 SpectralWeld.blocked_transfer_gap_feed\TU/Unifont(0)/b/n/10 . 
  []
 
-[9]
-Overfull \hbox (29.16669pt too wide) in paragraph at lines 741--751
+
+Overfull \hbox (29.16669pt too wide) in paragraph at lines 744--754
 []\TU/Unifont(0)/b/n/10 Exact gap \TU/Unifont(1)/b/n/10 Δ = wilsonExactGap T_no
 rm Ω hT_sa hT_Ω = -log ‖wilsonPerpOp‖\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (5.91669pt too wide) in paragraph at lines 741--751
+Overfull \hbox (5.91669pt too wide) in paragraph at lines 744--754
 \TU/Unifont(1)/b/n/10 wilsonExactGap_spec\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 fullRankCubicNonAbelianWilsonSetup_exact_gap\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 1728) in paragraph at lines 741--751
+Underfull \hbox (badness 1728) in paragraph at lines 744--754
 \TU/Unifont(1)/b/n/10 Δ = log(λ₀/λ₁)\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/
 10 0 < Δ\TU/Unifont(0)/b/n/10 . \TU/Unifont(1)/b/n/10 perpOp_blocked_decay \TU/
 Unifont(0)/b/n/10 consumes \TU/Unifont(1)/b/n/10 hgap :
  []
 
 
-Overfull \hbox (12.91669pt too wide) in paragraph at lines 741--751
+Overfull \hbox (12.91669pt too wide) in paragraph at lines 744--754
 \TU/Unifont(1)/b/n/10 wilsonExactGap … = Δ\TU/Unifont(0)/b/n/10 , derives \TU/U
 nifont(1)/b/n/10 ‖T_K^(k*n₀) x‖ ≤ e^{-(κ/n₀)(k·n₀)}‖x‖\TU/Unifont(0)/b/n/10 .
  []
 
 
-Overfull \hbox (48.16672pt too wide) in paragraph at lines 751--755
+Overfull \hbox (48.16672pt too wide) in paragraph at lines 754--758
 []\TU/Unifont(0)/b/n/10 Dobrushin \TU/Unifont(1)/b/n/10 α = 18(1-e^{-12β}) < 1\
 TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 β < log(18/17)/12\TU/Unifont(0)/b/
 n/10 , \TU/Unifont(1)/b/n/10 dobrushinAlpha_lt_one\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 757--764
+Underfull \hbox (badness 10000) in paragraph at lines 760--767
 []\TU/Unifont(1)/b/n/10 wilsonTransfer_finite_volume_doeblin_gap \TU/Unifont(0)
 /b/n/10 proves \TU/Unifont(1)/b/n/10 L² \TU/Unifont(0)/b/n/10 contraction
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 774--784
+Underfull \hbox (badness 10000) in paragraph at lines 777--787
 \TU/Unifont(1)/b/n/10 clay_yang_mills_unconditional\TU/Unifont(0)/b/n/10 , \TU/
 Unifont(1)/b/n/10 yang_mills_mass_gap_universal\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Underfull \hbox (badness 1895) in paragraph at lines 784--793
+Underfull \hbox (badness 1895) in paragraph at lines 787--796
 \TU/Unifont(1)/b/n/10 β=m+1 \TU/Unifont(0)/b/n/10 → iid Schwinger \TU/Unifont(1
 )/b/n/10 iidMom(k)=(1^k+2^k)/2\TU/Unifont(0)/b/n/10 , non-Gaussian
  []
 
 
-Underfull \hbox (badness 2617) in paragraph at lines 793--802
+Underfull \hbox (badness 2617) in paragraph at lines 796--805
 []\TU/Unifont(0)/b/n/10 Weld: Route B \TU/Unifont(1)/b/n/10 doobWilsonKernel \T
 U/Unifont(0)/b/n/10 + \TU/Unifont(1)/b/n/10 wilsonTransferKernel_*
  []
 
 
-Underfull \hbox (badness 2865) in paragraph at lines 793--802
+Underfull \hbox (badness 2865) in paragraph at lines 796--805
 \TU/Unifont(0)/b/n/10 + \TU/Unifont(1)/b/n/10 wilsonTransferKernel_symm \TU/Uni
 font(0)/b/n/10 + \TU/Unifont(1)/b/n/10 h_eigen \TU/Unifont(0)/b/n/10 + \TU/Unif
 ont(1)/b/n/10 hdecay \TU/Unifont(0)/b/n/10 + \TU/Unifont(1)/b/n/10 Δ \TU/Unifon
@@ -1724,40 +1730,40 @@ t(0)/b/n/10 →
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 793--802
+Underfull \hbox (badness 10000) in paragraph at lines 796--805
 \TU/Unifont(1)/b/n/10 weldPhysicalYMSystem : PhysicalYMSystem\TU/Unifont(0)/b/n
 /10 ; \TU/Unifont(1)/b/n/10 weldStepsSpectral\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (29.58337pt too wide) in paragraph at lines 793--802
+Overfull \hbox (29.58337pt too wide) in paragraph at lines 796--805
 \TU/Unifont(1)/b/n/10 weldedSpectralGap\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 weld_mass_gap_spectral\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 weld_
 blocked_decay_spectral\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (70.72061pt too wide) in paragraph at lines 793--802
+Overfull \hbox (70.72061pt too wide) in paragraph at lines 796--805
 \TU/Unifont(1)/b/n/10 perpOp_blocked_decay\TU/Unifont(0)/b/n/10 , \TU/Unifont(1
 )/b/n/10 q4D_bridge\TU/Unifont(0)/b/n/10 ; Route A \TU/Unifont(1)/b/n/10 yang_m
 ills_operator_gap_unconditional\TU/Unifont(0)/b/n/10 . 
  []
 
 [10]
-Underfull \hbox (badness 1895) in paragraph at lines 824--829
+Underfull \hbox (badness 1895) in paragraph at lines 827--832
 []\TU/Unifont(1)/b/n/10 docs/route_trilattice.html \TU/Unifont(0)/b/n/10 (Route
  A), \TU/Unifont(1)/b/n/10 docs/route_wilson.html
  []
 
 
-Overfull \hbox (46.16669pt too wide) in paragraph at lines 829--835
+Overfull \hbox (46.16669pt too wide) in paragraph at lines 832--838
 []\TU/Unifont(1)/b/n/10 Imscribing/TrilatticeYM/UnconditionalMassGap.lean\TU/Un
 ifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 YM_MassGap_Engine.lean\TU/Unifont(0)/b/
 n/10 ,
  []
 
 
-Overfull \hbox (48.25006pt too wide) in paragraph at lines 829--835
+Overfull \hbox (48.25006pt too wide) in paragraph at lines 832--838
 \TU/Unifont(1)/b/n/10 Trilattice.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n
 /10 Frobenius.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 SICChannel.lean
 \TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 FourCubeIntertwiner.lean\TU/Unifo
@@ -1765,28 +1771,28 @@ nt(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (46.16669pt too wide) in paragraph at lines 835--845
+Overfull \hbox (46.16669pt too wide) in paragraph at lines 838--848
 []\TU/Unifont(1)/b/n/10 Imscribing/YangMills/WilsonLattice4D.lean\TU/Unifont(0)
 /b/n/10 , \TU/Unifont(1)/b/n/10 LatticeTransferOperator4D.lean\TU/Unifont(0)/b/
 n/10 ,
  []
 
 
-Overfull \hbox (74.83337pt too wide) in paragraph at lines 835--845
+Overfull \hbox (74.83337pt too wide) in paragraph at lines 838--848
 \TU/Unifont(1)/b/n/10 CubicHaar4D.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/
 n/10 LatticeOSReflectionPositivity4D.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)
 /b/n/10 WilsonDoeblinGap4D.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (14.83337pt too wide) in paragraph at lines 835--845
+Overfull \hbox (14.83337pt too wide) in paragraph at lines 838--848
 \TU/Unifont(1)/b/n/10 SchwingerConv.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/
 b/n/10 IIDSchwinger.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 IIDPoinca
 reContinuation.lean\TU/Unifont(0)/b/n/10 ,
  []
 
 
-Overfull \hbox (67.50006pt too wide) in paragraph at lines 835--845
+Overfull \hbox (67.50006pt too wide) in paragraph at lines 838--848
 \TU/Unifont(1)/b/n/10 GlobalAxioms.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b
 /n/10 SUClosure.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 ClayStatement
 .lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 SemigroupGapBridge.lean\TU/U
@@ -1794,14 +1800,14 @@ nifont(0)/b/n/10 .
  []
 
 
-Overfull \hbox (165.75002pt too wide) in paragraph at lines 845--847
+Overfull \hbox (165.75002pt too wide) in paragraph at lines 848--850
 []\TU/Unifont(0)/b/n/10 Weld: \TU/Unifont(1)/b/n/10 Imscribing/YangMills/WeldSp
 ectralBlock.lean\TU/Unifont(0)/b/n/10 , \TU/Unifont(1)/b/n/10 Imscribing/YangMi
 lls/WeldPhysicalYMSystem.lean\TU/Unifont(0)/b/n/10 . 
  []
 
 
-Overfull \hbox (134.75pt too wide) in paragraph at lines 862--865
+Overfull \hbox (134.75pt too wide) in paragraph at lines 865--868
 []\TU/Unifont(1)/b/n/10 lake build Imscribing.YangMills.WeldPhysicalYMSystem Im
 scribing.YangMills.WeldSpectralBlock
  []
@@ -1815,12 +1821,12 @@ LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
 
  ) 
 Here is how much of TeX's memory you used:
- 17552 strings out of 476191
- 324734 string characters out of 5812073
- 806173 words of memory out of 5000000
- 38119 multiletter control sequences out of 15000+600000
+ 17553 strings out of 476191
+ 324765 string characters out of 5812073
+ 804173 words of memory out of 5000000
+ 38120 multiletter control sequences out of 15000+600000
  469959 words of font info for 43 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 74i,5n,121p,1205b,409s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 74i,6n,121p,1205b,405s stack positions out of 5000i,500n,10000p,200000b,80000s
 
 Output written on TWO_PROOFS_AND_THE_WELD.pdf (11 pages).
