@@ -47,8 +47,8 @@ axioms \Lean{propext}, \Lean{Classical.choice}, \Lean{Quot.sound}.
 
 The Clay Yang--Mills problem asks for a non-trivial interacting four-dimensional
 \(\SU(N)\) quantum gauge theory with a strictly positive mass gap. This article
-presents one derivation of the smeared Clay specification in Lean 4. The headline
-is stated once, before the derivation:
+presents a derivation of the smeared Clay specification in Lean 4. The main
+theorem is:
 
 \begin{theorem}[Main theorem: 4D \(\SU(N)\) Yang--Mills existence and strict mass gap]
 For every \(N\ge 2\), with the weak-coupling Balaban core
@@ -90,11 +90,10 @@ step is blocked until its vacuum-orthogonal norm contracts below
 reading and build order is \Lean{Imscribing/YangMills/MainProof.lean}, a module of
 aliases that breaks no existing declaration.
 
-Section~7 quarantines the exact finite realizations, solvable benchmarks,
+Section~7 contains the exact finite realizations, solvable benchmarks,
 auxiliary closures, and counterexamples. They are verified results used to test
-the spine, not alternate headlines. In particular the rank-one equality-class OS
-family and the two-level finite system are not substitutes for the smeared
-continuum theorem.
+the spine. The rank-one equality-class OS family and the two-level finite system
+are benchmarks alongside the smeared continuum theorem.
 \section{4D $\SU(N)$ lattice gauge theory and reflection positivity}
 Let \(L\) be a directed spatial lattice with site set \(L_0\), link set \(L_1\), and source and target maps. A gauge field is a map \(U:L_1\to G\), and a gauge transformation is a map \(g:L_0\to G\). The action on an oriented link \(e\) is
 \[
@@ -210,8 +209,7 @@ scaling limit \(\Delta=a_m m_{\rm phys}\to0^+\) the overhead \(2\Delta/\kappa\)
 vanishes, so \(\Delta_{\rm weld}/a_m\to m_{\rm phys}\) with no gap loss. The
 construction \Lean{weldPhysicalYMSystem} places the same Wilson kernel into the
 computational interface \(\mathrm{PhysicalYMSystem}\); the lemma
-\Lean{weld_mass_gap_spectral} reads off the blocked gap. This is a stage inside
-one proof, not a join of two independent proofs.
+\Lean{weld_mass_gap_spectral} reads off the blocked gap.
 \section{Infinite-volume and smeared continuum limits}
 Write
 \[

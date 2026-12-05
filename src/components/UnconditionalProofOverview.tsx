@@ -163,17 +163,15 @@ export function UnconditionalProofOverview({
               Unconditional 4D SU(N) Yang–Mills Existence &amp; Strict Mass Gap
             </h1>
             <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-              One headline theorem:{' '}
               <code className="font-mono text-emerald-300">
                 BalabanRGMaster.clay_yang_mills_master_discharge
               </code>{' '}
               produces <code className="font-mono text-emerald-300">Q : ClaySpec.WightmanQFT4D</code> with{' '}
               <code className="font-mono text-emerald-300">HasYangMillsUVScaling N Q</code>,{' '}
               <code className="font-mono text-emerald-300">HasStrictMassGap Q Δ</code>, and non-trivial separated
-              two-point support. The derivation runs once through five stages, in the order of{' '}
-              <code className="font-mono text-cyan-300">Imscribing/YangMills/MainProof.lean</code>. The Balaban and OS cores are explicit
-              arguments. Exact finite realizations and auxiliary closures are listed in the appendix below, not
-              presented as competing proofs.
+              two-point support. The stages follow{' '}
+              <code className="font-mono text-cyan-300">Imscribing/YangMills/MainProof.lean</code>. The Balaban and OS
+              cores are explicit arguments. Exact finite realizations and auxiliary closures appear in the appendix.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-1">

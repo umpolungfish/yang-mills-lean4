@@ -11,7 +11,7 @@
 
 ## The main theorem
 
-There is one headline. `Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge`, defined in [`Imscribing/YangMills/BalabanRGToClayMaster.lean`](./Imscribing/YangMills/BalabanRGToClayMaster.lean), discharges the smeared Clay specification at the end of a single derivation:
+`Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge`, defined in [`Imscribing/YangMills/BalabanRGToClayMaster.lean`](./Imscribing/YangMills/BalabanRGToClayMaster.lean), discharges the smeared Clay specification:
 
 ```lean
 theorem clay_yang_mills_master_discharge
@@ -22,7 +22,7 @@ theorem clay_yang_mills_master_discharge
       HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q B.Δ
 ```
 
-`WightmanQFT4D` is the smeared `TestFn4` theory. `HasYangMillsUVScaling` carries `IsNonTrivialSeparatedQFT`, so the separated two-point function is nonzero on disjoint compact supports. The theorem takes the Stage 4 Balaban core `B` and the Stage 5 OS analytic core `C_core` as explicit arguments. The exact finite realizations and auxiliary Clay closures below are not alternative headline theorems.
+`WightmanQFT4D` is the smeared `TestFn4` theory. `HasYangMillsUVScaling` carries `IsNonTrivialSeparatedQFT`, so the separated two-point function is nonzero on disjoint compact supports. The theorem takes the Stage 4 Balaban core `B` and the Stage 5 OS analytic core `C_core` as explicit arguments. The exact finite realizations and auxiliary Clay closures are listed in the appendix.
 
 The canonical reading and build order is [`Imscribing/YangMills/MainProof.lean`](./Imscribing/YangMills/MainProof.lean). It contains only aliases to existing declarations and breaks nothing.
 
@@ -36,7 +36,7 @@ The canonical reading and build order is [`Imscribing/YangMills/MainProof.lean`]
 | 4 | Thermodynamic and smeared continuum limit: infinite-volume loop limit, Borchers form to Schwartz functionals, Balaban weak-coupling core | `strongCoupling_infinite_volume_lattice_os`, `canonical_schwinger_clm_subseq`, `toConcreteBalabanTarget` | `StrongCouplingInfVol.lean`, `CanonicalBalabanSubsequentialBridge.lean`, `BalabanRGToClayMaster.lean` |
 | 5 | OS completion, generator coercivity, smeared Wightman QFT and the main discharge | `generator_gap_of_semigroup_decay`, `os_continuation_master_discharge`, `clay_yang_mills_master_discharge` | `SemigroupGapBridge.lean`, `OSPoincareMasterDischarge.lean`, `BalabanRGToClayMaster.lean` |
 
-Stage 3 is a blocking lemma inside this derivation, not a join between two independent proofs. The same Wilson transfer kernel is coarse-grained by `n₀(Δ) = ⌈κ/Δ⌉ + 1` steps into the contraction threshold `q_4D = (27/52)² < 1`:
+Stage 3 blocks the Wilson transfer kernel by `n₀(Δ) = ⌈κ/Δ⌉ + 1` steps into the contraction threshold `q_4D = (27/52)² < 1`:
 
 ```text
 1/(1 + 2Δ/κ) < Δ_weld/Δ < 1     therefore     lim(Δ → 0⁺) Δ_weld/Δ = 1

@@ -128,15 +128,15 @@
       </h1>
 
       <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-6 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
-        Single headline theorem: <code class="text-[0.86em] text-emerald-300">Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge</code> produces <code class="text-[0.86em] text-emerald-300">Q : ClaySpec.WightmanQFT4D</code> with <code class="text-[0.86em] text-emerald-300">HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ</code> and non-trivial separated two-point function. The canonical reading order is <code class="text-[0.86em] text-cyan-300">Imscribing/YangMills/MainProof.lean</code>.
+        <code class="text-[0.86em] text-emerald-300">Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge</code> produces <code class="text-[0.86em] text-emerald-300">Q : ClaySpec.WightmanQFT4D</code> with <code class="text-[0.86em] text-emerald-300">HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ</code> and non-trivial separated two-point function. The stages are read in <code class="text-[0.86em] text-cyan-300">Imscribing/YangMills/MainProof.lean</code>.
       </p>
 
       <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-6 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
-        The derivation runs once, top to bottom: 4D Wilson measure and reflection positivity, the spectral gap engine, temporal coarse-graining, the smeared continuum limit, and OS-to-Wightman reconstruction. Exact finite realizations, auxiliary closures, and counterexamples are quarantined in the Appendix.
+        The stages are 4D Wilson measure and reflection positivity, the spectral gap engine, temporal coarse-graining, the smeared continuum limit, and OS-to-Wightman reconstruction. Exact finite realizations, auxiliary closures, and counterexamples appear in the Appendix.
       </p>
 
       <p class="hero-copy text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed font-light min-w-0 [overflow-wrap:anywhere]">
-        Temporal coarse-graining is the bridge inside this single proof, not a join between two proofs: $n_0 = \lceil\kappa/\Delta\rceil + 1$ places the Wilson step in $q_{4D} = (27/52)^2 < 1$, with $1/(1 + 2\Delta/\kappa) &lt; \Delta_{\mathrm{weld}}/\Delta &lt; 1$, so the blocking overhead vanishes as $\Delta \to 0^+$.
+        Temporal coarse-graining: $n_0 = \lceil\kappa/\Delta\rceil + 1$ places the Wilson step in $q_{4D} = (27/52)^2 < 1$, with $1/(1 + 2\Delta/\kappa) &lt; \Delta_{\mathrm{weld}}/\Delta &lt; 1$, so the blocking overhead vanishes as $\Delta \to 0^+$.
       </p>
 
       <div class="mb-10"></div>
@@ -145,7 +145,7 @@
         <article class="min-w-0 overflow-hidden rounded-xl border border-emerald-500/30 bg-slate-900/70 p-5">
           <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-300">Main Theorem · Stage 5 Discharge</h2>
           <p class="mt-2 text-sm leading-relaxed text-slate-300 min-w-0 [overflow-wrap:anywhere]">
-            <code class="text-[0.84em] text-emerald-300">BalabanRGMaster.<wbr>clay_yang_mills_master_discharge</code> is the single headline: a smeared <code class="text-[0.84em] text-emerald-300">TestFn4</code> Wightman theory with <code class="text-[0.84em] text-emerald-300">HasYangMillsUVScaling</code>, <code class="text-[0.84em] text-emerald-300">HasStrictMassGap</code>, and non-trivial separated two-point support. Its two analytic cores are explicit arguments from the Stage 4 and Stage 5 constructions.
+            <code class="text-[0.84em] text-emerald-300">BalabanRGMaster.<wbr>clay_yang_mills_master_discharge</code> discharges a smeared <code class="text-[0.84em] text-emerald-300">TestFn4</code> Wightman theory with <code class="text-[0.84em] text-emerald-300">HasYangMillsUVScaling</code>, <code class="text-[0.84em] text-emerald-300">HasStrictMassGap</code>, and non-trivial separated two-point support. Its two analytic cores are explicit arguments from the Stage 4 and Stage 5 constructions.
           </p>
         </article>
         <article class="min-w-0 overflow-hidden rounded-xl border border-slate-600/40 bg-slate-900/70 p-5">
@@ -293,7 +293,7 @@
             <span class="px-3 py-1 rounded-full text-xs font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">OSPoincareMasterDischarge · SemigroupGapBridge</span>
           </div>
           <p class="mt-3 text-sm text-slate-200 leading-relaxed [overflow-wrap:anywhere]">
-            <code class="text-amber-300">OSAnalyticCore</code> and <code class="text-amber-300">SemigroupGapBridge</code> (<code class="text-amber-300">Δ‖ψ‖² ≤ Re⟨ψ, Hψ⟩</code>) turn semigroup decay into generator coercivity, then the master theorem discharges the smeared <code>TestFn4</code> Wightman theory. This is the only headline; the rank-1 and two-level closures are not alternate proofs.
+            <code class="text-amber-300">OSAnalyticCore</code> and <code class="text-amber-300">SemigroupGapBridge</code> (<code class="text-amber-300">Δ‖ψ‖² ≤ Re⟨ψ, Hψ⟩</code>) turn semigroup decay into generator coercivity, then the master theorem discharges the smeared <code>TestFn4</code> Wightman theory. The rank-1 and two-level closures are appendix witnesses.
           </p>
           <pre class="mt-4 p-3.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-xs text-amber-200 overflow-x-auto"><code>theorem clay_yang_mills_master_discharge
     (N : ℕ) (hN : 2 ≤ N)
@@ -846,7 +846,7 @@ structure OSAnalyticCore (B : ConcreteBalabanTarget N hN)        -- OSPoincareMa
             <span class="text-xs px-2.5 py-1 rounded bg-violet-500/10 text-violet-300 border border-violet-500/25 font-mono">Stage 3 · Temporal blocking lemma</span>
           </div>
           <p class="text-sm text-slate-300 mb-4 [overflow-wrap:anywhere]">
-            Temporal coarse-graining is a stage inside the single derivation, not a join between two proofs. <code class="text-violet-300">weldPhysicalYMSystem</code> constructs <code>PhysicalYMSystem</code> from the same 4D $SU(N)$ Wilson transfer kernel and its $L^2(\pi)$ observables; the vacuum $\omega$ is the constant observable $1$, and $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator. The volume-independent lattice gap $\Delta$ derives $n_0 = \lceil\kappa/\Deltaceil + 1$ and the contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> reads off $\Delta/(1+2\Delta/\kappa) < \kappa/n_0 < \Delta$, so $\Delta_{weld}/\Delta 	o 1$ as $\Delta 	o 0^+$, uniformly in $eta$ and the spatial volume.
+            <code class="text-violet-300">weldPhysicalYMSystem</code> constructs <code>PhysicalYMSystem</code> from the same 4D $SU(N)$ Wilson transfer kernel and its $L^2(\pi)$ observables; the vacuum $\omega$ is the constant observable $1$, and $T_{blocked}$ is the $n_0$-fold iterate of the Doob-normalized transfer operator. The volume-independent lattice gap $\Delta$ derives $n_0 = \lceil\kappa/\Delta\rceil + 1$ and the contraction $q_{4D} = (27/52)^2$; <code class="text-violet-300">weld_mass_gap_spectral</code> reads off $\Delta/(1+2\Delta/\kappa) < \kappa/n_0 < \Delta$, so $\Delta_{weld}/\Delta \to 1$ as $\Delta \to 0^+$, uniformly in $\beta$ and the spatial volume.
           </p>
           <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-300 overflow-x-auto"><code>abbrev weldStepsSpectral (Δ : ℝ) : ℕ := ⌈κ/Δ⌉ + 1                       -- WeldPhysicalYMSystem.lean:47
 theorem weldStepsSpectral_contraction_q : (exp (−Δ)) ^ n₀ &lt; q₄D         -- :65

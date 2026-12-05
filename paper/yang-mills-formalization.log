@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.3)  5 DEC 2026 00:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.3)  5 DEC 2026 00:58
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -580,38 +580,38 @@ Package microtype Info: Loading generic protrusion settings for font family
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 98.
+(hyperref)                removing `math shift' on input line 97.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 98.
+(hyperref)                removing `math shift' on input line 97.
 
 [2]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 139.
+(hyperref)                removing `math shift' on input line 138.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\Delta' on input line 139.
+(hyperref)                removing `\Delta' on input line 138.
 
 [3] [4] [5] [6] [7] [8] [9]
-Underfull \hbox (badness 4132) in paragraph at lines 408--409
+Underfull \hbox (badness 4132) in paragraph at lines 406--407
 \T1/cmr/m/n/10.95 (+20) prop-er-ties of the sep-a-rate ra-
  []
 
 
-Underfull \hbox (badness 3758) in paragraph at lines 408--409
+Underfull \hbox (badness 3758) in paragraph at lines 406--407
 \T1/cmr/m/n/10.95 (+20) dial fam-ily, whose translation-
  []
 
 
-Underfull \hbox (badness 5681) in paragraph at lines 409--410
+Underfull \hbox (badness 5681) in paragraph at lines 407--408
 []|\T1/cmr/m/n/10.95 (+20) Completion and re-con-struc-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 410--411
+Underfull \hbox (badness 10000) in paragraph at lines 408--409
 []|\T1/cmr/m/n/10.95 (+20) Packaged Hamil-to-nian, phase-
  []
 
@@ -651,7 +651,7 @@ texmf/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/fonts/type1/pu
 blic/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti10
 95.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb></usr/share/t
 exmf/fonts/type1/public/cm-super/sftt1095.pfb>
-Output written on yang-mills-formalization.pdf (11 pages, 476643 bytes).
+Output written on yang-mills-formalization.pdf (11 pages, 476526 bytes).
 PDF statistics:
  432 PDF objects out of 1000 (max. 8388607)
  363 compressed objects within 4 object streams
