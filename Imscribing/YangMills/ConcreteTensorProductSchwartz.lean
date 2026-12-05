@@ -263,13 +263,13 @@ noncomputable def concreteReflectTensorData : ReflectTensorData where
   tensor_smul_left := fun m n c f g => by ext x; exact mul_assoc c (f (projLeft m n x)) (g (projRight m n x))
   tensor_add_right := fun m n f g₁ g₂ => by ext x; exact mul_add (f (projLeft m n x)) (g₁ (projRight m n x)) (g₂ (projRight m n x))
   tensor_smul_right := fun m n c f g => by ext x; change f (projLeft m n x) * (c * g (projRight m n x)) = c * (f (projLeft m n x) * g (projRight m n x)); ring
-  tensor_seminorm_le := fun m n k => by
-    refine ⟨∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ),
-      Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _, fun f g => ?_⟩
-    have h_bd : 0 ≤ (∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ)) *
+  tensor_seminorm_le := fun m n k f g => by
+    have h_binom : (∑ j ∈ Finset.range (k + 1), (k.choose j : ℝ)) = (2 : ℝ) ^ k := by
+      rw [← Nat.cast_sum, Nat.sum_range_choose, Nat.cast_pow, Nat.cast_ofNat]
+    have h_bd : 0 ≤ (2 : ℝ) ^ k *
         (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 f) *
         (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 g) := by
-      refine mul_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)
+      refine mul_nonneg (mul_nonneg (by positivity)
         (Finset.sum_nonneg fun _ _ => apply_nonneg _ _))
         (Finset.sum_nonneg fun _ _ => apply_nonneg _ _)
     refine SchwartzMap.seminorm_le_bound ℂ k 0 (tensorSchwartz f g) h_bd fun x => ?_
@@ -311,6 +311,10 @@ noncomputable def concreteReflectTensorData : ReflectTensorData where
             (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 f) *
             (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 g) := by
           rw [← Finset.sum_mul]; ring
+      _ = (2 : ℝ) ^ k *
+            (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 f) *
+            (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 g) := by
+          rw [h_binom]
   shiftPos := concreteShiftPos
   shiftPos_vac := fun t ht => by
     refine Subtype.ext (DFunLike.ext _ _ fun x => ?_)

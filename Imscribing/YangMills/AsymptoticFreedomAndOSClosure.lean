@@ -140,10 +140,13 @@ def ForwardTube (n : ℕ) : Set (Fin n → Fin 4 → ℂ) :=
 structure ContinuumSchwingerOS where
   S : ∀ n : ℕ, EuclideanSchwartz n →L[ℂ] ℂ
   S_zero : S 0 vacTest0 = (1 : ℂ)
-  /-- OS II linear-growth temperedness bound guaranteeing analytic continuation to local fields. -/
-  linear_growth_E0 : ∃ (C α : ℝ) (k : ℕ), 0 < C ∧ 0 ≤ α ∧
+  /-- OS II linear-growth temperedness bound guaranteeing analytic continuation to local
+      fields, in the volume-uniform 8n-binomial Schwartz shape supplied by the lattice
+      extraction (`canonicalMagneticSchwinger_uniform_schwartz_bound`). -/
+  linear_growth_E0 : ∃ (C : ℝ), 0 < C ∧
     ∀ n (f : EuclideanSchwartz n),
-      ‖S n f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) * (SchwartzMap.seminorm ℂ k 0 f)
+      ‖S n f‖ ≤ C ^ n *
+        ∑ j ∈ Finset.range (8 * n + 1), ((8 * n).choose j : ℝ) * (SchwartzMap.seminorm ℂ j 0 f)
   /-- Exponential time clustering at uniform mass gap Δ > 0. -/
   cluster_rate : ℝ
   cluster_rate_pos : 0 < cluster_rate

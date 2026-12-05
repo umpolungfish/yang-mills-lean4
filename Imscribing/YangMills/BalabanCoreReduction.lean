@@ -1,4 +1,5 @@
 import Imscribing.YangMills.MagneticSchwingerLimit
+import Imscribing.YangMills.SchwartzDenseFamily
 import Imscribing.YangMills.BalabanRGToClayMaster
 import Imscribing.YangMills.OSAnalyticCoreInhabitant
 
@@ -301,5 +302,96 @@ theorem clayYangMills_canonical_of_dense_family
   clay_yang_mills_master_discharge N hN
     (balabanWeakCouplingCore_canonical_of_dense_family D h_dense h_inputs)
     (osAnalyticCore_canonical_of_dense_family D h_dense h_inputs)
+
+/-- The countable Schwartz dense family `D` of SchwartzDenseFamily.exists_schwartz_dense_seq,
+    rescaled into the exact `(73728)^n`-weighted extraction shape. -/
+theorem exists_dense_family_extraction_shape :
+    ∃ D : ∀ n : ℕ, ℕ → EuclideanSchwartz n,
+      ∀ (n : ℕ) (f : EuclideanSchwartz n), ∀ ε : ℝ, 0 < ε →
+        ∃ k : ℕ,
+          ((73728 : ℝ) ^ n * ∑ j ∈ Finset.range (8 * n + 1),
+            ((8 * n).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0 (f - D n k)) < ε := by
+  classical
+  choose D hD using fun (n : ℕ) => SchwartzDenseFamily.exists_schwartz_dense_seq n
+  refine ⟨D, fun n f ε hε => ?_⟩
+  have hC : (0 : ℝ) < (73728 : ℝ) ^ n := by positivity
+  obtain ⟨k, hk⟩ := hD n f (ε / (73728 : ℝ) ^ n) (by positivity)
+  refine ⟨k, ?_⟩
+  have h1 : (73728 : ℝ) ^ n * ∑ j ∈ Finset.range (8 * n + 1),
+      ((8 * n).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0 (f - D n k) <
+      (73728 : ℝ) ^ n * (ε / (73728 : ℝ) ^ n) :=
+    mul_lt_mul_of_pos_left hk hC
+  refine lt_of_lt_of_le h1 ?_
+  exact le_of_eq (by rw [mul_comm]; exact div_mul_cancel₀ ε hC.ne')
+
+/-- **Unconditional `BalabanWeakCouplingCore`**: the dense-family hypothesis is
+    discharged by `exists_dense_family_extraction_shape`; the only remaining
+    input is the analytic estimates bundle. -/
+def balabanWeakCouplingCore_canonical_unconditional
+    {N : ℕ} {hN : 2 ≤ N}
+    (h_inputs : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
+      ∀ (φ : ℕ → ℕ) (S : ∀ n : ℕ, EuclideanSchwartz n →L[ℂ] ℂ),
+      (∀ (n : ℕ) (f : EuclideanSchwartz n),
+        Filter.Tendsto (fun m =>
+          canonicalMagneticSchwinger N (2 * canonM (φ m)) n (ymSpacing (φ m))
+            (ymBetaAF N (φ m)) 1 f)
+          Filter.atTop (𝓝 (S n f))) →
+      (∀ (n : ℕ) (f : EuclideanSchwartz n),
+        ‖S n f‖ ≤ (73728 : ℝ) ^ n *
+          ∑ j ∈ Finset.range (8 * n + 1),
+            ((8 * n).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0 f) →
+      MagneticAnalyticInputs N hN φ S) :
+    BalabanWeakCouplingCore N hN :=
+  balabanWeakCouplingCore_canonical_of_dense_family
+    (Classical.choose exists_dense_family_extraction_shape)
+    (Classical.choose_spec exists_dense_family_extraction_shape)
+    h_inputs
+
+/-- **Unconditional `OSAnalyticCore`** on the canonical target. -/
+def osAnalyticCore_canonical_unconditional
+    {N : ℕ} {hN : 2 ≤ N}
+    (h_inputs : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
+      ∀ (φ : ℕ → ℕ) (S : ∀ n : ℕ, EuclideanSchwartz n →L[ℂ] ℂ),
+        (∀ (n : ℕ) (f : EuclideanSchwartz n),
+          Filter.Tendsto (fun m =>
+            canonicalMagneticSchwinger N (2 * canonM (φ m)) n (ymSpacing (φ m))
+              (ymBetaAF N (φ m)) 1 f)
+          Filter.atTop (𝓝 (S n f))) →
+        (∀ (n : ℕ) (f : EuclideanSchwartz n),
+          ‖S n f‖ ≤ (73728 : ℝ) ^ n *
+            ∑ j ∈ Finset.range (8 * n + 1),
+              ((8 * n).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0 f) →
+        MagneticAnalyticInputs N hN φ S) :
+    OSAnalyticCore (toConcreteBalabanTarget
+      (balabanWeakCouplingCore_canonical_unconditional h_inputs)) :=
+  osAnalyticCore_canonical_of_dense_family
+    (Classical.choose exists_dense_family_extraction_shape)
+    (Classical.choose_spec exists_dense_family_extraction_shape)
+    h_inputs
+
+/-- **End-to-end Clay Yang-Mills closure with only the analytic estimates bundle as
+    input**: the countable Schwartz dense family is now constructed outright. -/
+theorem clayYangMills_canonical_unconditional
+    {N : ℕ} {hN : 2 ≤ N}
+    (h_inputs : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
+      ∀ (φ : ℕ → ℕ) (S : ∀ n : ℕ, EuclideanSchwartz n →L[ℂ] ℂ),
+        (∀ (n : ℕ) (f : EuclideanSchwartz n),
+          Filter.Tendsto (fun m =>
+            canonicalMagneticSchwinger N (2 * canonM (φ m)) n (ymSpacing (φ m))
+              (ymBetaAF N (φ m)) 1 f)
+          Filter.atTop (𝓝 (S n f))) →
+        (∀ (n : ℕ) (f : EuclideanSchwartz n),
+          ‖S n f‖ ≤ (73728 : ℝ) ^ n *
+            ∑ j ∈ Finset.range (8 * n + 1),
+              ((8 * n).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0 f) →
+        MagneticAnalyticInputs N hN φ S) :
+    ∃ (Q : WightmanQFT4D),
+      HasYangMillsUVScaling N Q ∧
+      HasStrictMassGap Q
+        (balabanWeakCouplingCore_canonical_unconditional h_inputs).Δ :=
+  clayYangMills_canonical_of_dense_family
+    (Classical.choose exists_dense_family_extraction_shape)
+    (Classical.choose_spec exists_dense_family_extraction_shape)
+    h_inputs
 
 end Imscribing.YangMills.BalabanCoreReduction

@@ -41,11 +41,10 @@ structure ReflectTensorData where
     tensor m n f (g₁ + g₂) = tensor m n f g₁ + tensor m n f g₂
   tensor_smul_right : ∀ m n (c : ℂ) (f : EuclideanSchwartz m) (g : EuclideanSchwartz n),
     tensor m n f (c • g) = c • tensor m n f g
-  tensor_seminorm_le : ∀ m n k : ℕ, ∃ C_t : ℝ, 0 ≤ C_t ∧
-    ∀ (f : EuclideanSchwartz m) (g : EuclideanSchwartz n),
-      SchwartzMap.seminorm ℂ k 0 (tensor m n f g) ≤
-        C_t * (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 f) *
-              (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 g)
+  tensor_seminorm_le : ∀ m n k : ℕ, ∀ (f : EuclideanSchwartz m) (g : EuclideanSchwartz n),
+    SchwartzMap.seminorm ℂ k 0 (tensor m n f g) ≤
+      ((2 : ℝ) ^ k) * (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 f) *
+        (∑ j ∈ Finset.range (k + 1), SchwartzMap.seminorm ℂ j 0 g)
   shiftPos : ℝ → ∀ n : ℕ, PosSchwartzSubmodule n →ₗ[ℂ] PosSchwartzSubmodule n
   shiftPos_vac : ∀ t : ℝ, 0 ≤ t →
     shiftPos t 0 ⟨vacTest0, Or.inl rfl⟩ = ⟨vacTest0, Or.inl rfl⟩
@@ -300,17 +299,26 @@ theorem borchers_E0_poly_bound (C : ContinuumSchwingerOS) (R : ReflectTensorData
     ∃ C₀ r : ℝ, 0 < C₀ ∧ 0 ≤ r ∧
       ∀ t ≥ 0, (borchersForm C R (borchersShift R t F) (borchersShift R t F)).re ≤
         C₀ ^ 2 * (1 + t) ^ (2 * r) := by
-  obtain ⟨C_E0, α, k, hC_E0, hα, h_E0⟩ := C.linear_growth_E0
-  choose C_s hC_s_nn hC_s_bd using fun n : ℕ => R.shiftPos_seminorm_le n k (F n)
-  choose C_t hC_t_nn hC_t_bd using fun m n : ℕ => R.tensor_seminorm_le m n k
+  obtain ⟨C_E0, hC_E0, h_E0⟩ := C.linear_growth_E0
+  -- maximal degree appearing in the 8n-sums over the finite support of `F`
+  let s : ℕ := F.support.sup id
+  have hs : ∀ m ∈ F.support, m ≤ s := fun m hm => Finset.le_sup (f := id) hm
+  let K : ℕ := 16 * s + 1
+  have hK_big : ∀ m ∈ F.support, ∀ n ∈ F.support, 8 * (m + n) + 1 ≤ K := by
+    intro m hm n hn
+    have h1 := hs m hm
+    have h2 := hs n hn
+    omega
+  choose C_s hC_s_nn hC_s_bd using fun m : ℕ => R.shiftPos_seminorm_le m K (F m)
+  let P : ℝ := (((K + 1 : ℕ) : ℝ) * ((K + 1 : ℕ) : ℝ)) * ((2 : ℝ) ^ K * (2 : ℝ) ^ K)
+  let KK : ℝ := (K : ℝ) * P
+  have hP_nn : 0 ≤ P := by dsimp [P]; positivity
   let M_bd : ℝ := ∑ m ∈ F.support, ∑ n ∈ F.support,
-    C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) * C_t m n *
-      (((k + 1 : ℕ) : ℝ) * C_s m) * (((k + 1 : ℕ) : ℝ) * C_s n)
+    C_E0 ^ (m + n) * KK * C_s m * C_s n
   have hM_nn : 0 ≤ M_bd := by
     refine Finset.sum_nonneg fun m _ => Finset.sum_nonneg fun n _ => ?_
     have h1 : 0 ≤ C_E0 ^ (m + n) := pow_nonneg hC_E0.le _
-    have h2 : 0 ≤ (Nat.factorial (m + n) : ℝ) ^ α := Real.rpow_nonneg (Nat.cast_nonneg _) _
-    have := hC_t_nn m n; have := hC_s_nn m; have := hC_s_nn n
+    have := hC_s_nn m; have := hC_s_nn n
     positivity
   let C₀ : ℝ := Real.sqrt M_bd + 1
   have hC₀_pos : 0 < C₀ := by positivity
@@ -318,13 +326,13 @@ theorem borchers_E0_poly_bound (C : ContinuumSchwingerOS) (R : ReflectTensorData
     dsimp [C₀]
     have hsq : Real.sqrt M_bd ^ 2 = M_bd := Real.sq_sqrt hM_nn
     nlinarith [Real.sqrt_nonneg M_bd]
-  refine ⟨C₀, (k : ℝ), hC₀_pos, Nat.cast_nonneg k, fun t ht => ?_⟩
+  refine ⟨C₀, (K : ℝ), hC₀_pos, Nat.cast_nonneg K, fun t ht => ?_⟩
   have h_re_le : (borchersForm C R (borchersShift R t F) (borchersShift R t F)).re ≤
       ‖borchersForm C R (borchersShift R t F) (borchersShift R t F)‖ :=
     Complex.re_le_norm _
   have h_supp : (borchersShift R t F).support ⊆ F.support := DFinsupp.support_mapRange (hf := fun i => map_zero (R.shiftPos t i))
   have h_norm_le : ‖borchersForm C R (borchersShift R t F) (borchersShift R t F)‖ ≤
-      M_bd * (1 + t) ^ (2 * (k : ℝ)) := by
+      M_bd * (1 + t) ^ (2 * (K : ℝ)) := by
     unfold borchersForm
     simp only [DFinsupp.sum]
     rw [Finset.sum_subset h_supp]
@@ -352,76 +360,147 @@ theorem borchers_E0_poly_bound (C : ContinuumSchwingerOS) (R : ReflectTensorData
       rw [h_sum_eq]
       refine le_trans (norm_sum_le _ _) ?_
       rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun m _ => ?_
+      refine Finset.sum_le_sum fun m hm => ?_
       refine le_trans (norm_sum_le _ _) ?_
       rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun n _ => ?_
+      refine Finset.sum_le_sum fun n hn => ?_
       dsimp [termEval, borchersShift]
       try simp only [DFinsupp.mapRange.linearMap_apply, DFinsupp.mapRange_apply]
+      have hj_le : ∀ j ∈ Finset.range (8 * (m + n) + 1), j ≤ K := by
+        intro j hj
+        have hkb := hK_big m hm n hn
+        have hjlt : j < 8 * (m + n) + 1 := Finset.mem_range.mp hj
+        omega
+      have h_pow_r : (1 + t) ^ K * (1 + t) ^ K = (1 + t) ^ (2 * (K : ℝ)) := by
+        have h1t : 0 ≤ 1 + t := by linarith
+        rw [← pow_add, show K + K = 2 * K by ring, ← Real.rpow_natCast (1 + t) (2 * K)]
+        push_cast; rfl
+      have h_step : ∀ j ∈ Finset.range (8 * (m + n) + 1),
+          ((8 * (m + n)).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0
+            (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
+              (R.shiftPos t n (F n)).1) ≤
+          P * C_s m * C_s n * (1 + t) ^ (2 * (K : ℝ)) := by
+        intro j hj
+        have hjK : j ≤ K := hj_le j hj
+        have hKnn : 0 ≤ (1 + t) ^ K := pow_nonneg (by linarith) K
+        have h2 := R.tensor_seminorm_le m n j
+          (R.reflectConj m (R.shiftPos t m (F m)).1) (R.shiftPos t n (F n)).1
+        have h_2j : ((2 : ℝ) ^ j) ≤ (2 : ℝ) ^ K := pow_le_pow_right₀ (by norm_num) hjK
+        have h_binom_le : ((8 * (m + n)).choose j : ℝ) ≤ (2 : ℝ) ^ K := by
+          have hsum_eq := Nat.sum_range_choose (8 * (m + n))
+          have h_single : ((8 * (m + n)).choose j : ℝ) ≤
+              ∑ l ∈ Finset.range (8 * (m + n) + 1), ((8 * (m + n)).choose l : ℝ) :=
+            Finset.single_le_sum (f := fun l => ((8 * (m + n)).choose l : ℝ))
+              (fun _ _ => Nat.cast_nonneg _) hj
+          calc ((8 * (m + n)).choose j : ℝ)
+              ≤ ∑ l ∈ Finset.range (8 * (m + n) + 1), ((8 * (m + n)).choose l : ℝ) := h_single
+            _ = ((2 ^ (8 * (m + n)) : ℕ) : ℝ) := by exact_mod_cast hsum_eq
+            _ = (2 : ℝ) ^ (8 * (m + n)) := by push_cast; rfl
+            _ ≤ (2 : ℝ) ^ K := by
+                refine pow_le_pow_right₀ (by norm_num) ?_
+                have hkb := hK_big m hm n hn
+                omega
+        have hA : (∑ a ∈ Finset.range (j + 1),
+            SchwartzMap.seminorm ℂ a 0 (R.reflectConj m (R.shiftPos t m (F m)).1)) ≤
+            ((K + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K := by
+          calc (∑ a ∈ Finset.range (j + 1),
+              SchwartzMap.seminorm ℂ a 0 (R.reflectConj m (R.shiftPos t m (F m)).1))
+              ≤ ∑ a ∈ Finset.range (j + 1),
+                  SchwartzMap.seminorm ℂ a 0 (R.shiftPos t m (F m)).1 :=
+                Finset.sum_le_sum fun a _ => R.reflectConj_seminorm_le m a _
+            _ ≤ ∑ _a ∈ Finset.range (j + 1), C_s m * (1 + t) ^ K :=
+                Finset.sum_le_sum fun a ha => hC_s_bd m t ht a
+                  (le_trans (by have := Finset.mem_range.mp ha; omega) hjK)
+            _ = ((j + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K := by
+                simp [Finset.sum_const]; ring
+            _ ≤ ((K + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K := by
+                refine mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_right
+                    (by exact_mod_cast (by omega : j + 1 ≤ K + 1)) (hC_s_nn m)) hKnn
+        have hB : (∑ b ∈ Finset.range (j + 1),
+            SchwartzMap.seminorm ℂ b 0 (R.shiftPos t n (F n)).1) ≤
+            ((K + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K := by
+          calc (∑ b ∈ Finset.range (j + 1),
+              SchwartzMap.seminorm ℂ b 0 (R.shiftPos t n (F n)).1)
+              ≤ ∑ _b ∈ Finset.range (j + 1), C_s n * (1 + t) ^ K :=
+                Finset.sum_le_sum fun b hb => hC_s_bd n t ht b
+                  (le_trans (by have := Finset.mem_range.mp hb; omega) hjK)
+            _ = ((j + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K := by
+                simp [Finset.sum_const]; ring
+            _ ≤ ((K + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K := by
+                refine mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_right
+                    (by exact_mod_cast (by omega : j + 1 ≤ K + 1)) (hC_s_nn n)) hKnn
+        have hAB : (∑ a ∈ Finset.range (j + 1),
+              SchwartzMap.seminorm ℂ a 0 (R.reflectConj m (R.shiftPos t m (F m)).1)) *
+            (∑ b ∈ Finset.range (j + 1),
+              SchwartzMap.seminorm ℂ b 0 (R.shiftPos t n (F n)).1) ≤
+            (((K + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K) *
+            (((K + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K) :=
+          mul_le_mul hA hB
+            (Finset.sum_nonneg fun _ _ => apply_nonneg _ _)
+            (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hC_s_nn m)) hKnn)
+        calc ((8 * (m + n)).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0
+              (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
+                (R.shiftPos t n (F n)).1)
+            ≤ ((8 * (m + n)).choose j : ℝ) * (((2 : ℝ) ^ j) *
+                ((∑ a ∈ Finset.range (j + 1),
+                    SchwartzMap.seminorm ℂ a 0 (R.reflectConj m (R.shiftPos t m (F m)).1)) *
+                  (∑ b ∈ Finset.range (j + 1),
+                    SchwartzMap.seminorm ℂ b 0 (R.shiftPos t n (F n)).1))) :=
+              mul_le_mul_of_nonneg_left
+                (by rw [mul_assoc] at h2; exact h2) (Nat.cast_nonneg _)
+          _ ≤ ((2 : ℝ) ^ K) * (((2 : ℝ) ^ K) *
+                ((((K + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K) *
+                 (((K + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K))) := by
+              refine mul_le_mul h_binom_le
+                (mul_le_mul h_2j hAB (by positivity) (by positivity))
+                (by positivity) (by positivity)
+          _ = P * C_s m * C_s n * (1 + t) ^ (2 * (K : ℝ)) := by
+              dsimp [P]
+              calc ((2 : ℝ) ^ K) * (((2 : ℝ) ^ K) *
+                    ((((K + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ K) *
+                     (((K + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ K)))
+                  = (((K + 1 : ℕ) : ℝ) * ((K + 1 : ℕ) : ℝ)) *
+                    ((2 : ℝ) ^ K * (2 : ℝ) ^ K) * C_s m * C_s n *
+                    ((1 + t) ^ K * (1 + t) ^ K) := by ring
+                _ = (((K + 1 : ℕ) : ℝ) * ((K + 1 : ℕ) : ℝ)) *
+                    ((2 : ℝ) ^ K * (2 : ℝ) ^ K) * C_s m * C_s n *
+                    (1 + t) ^ (2 * (K : ℝ)) := by rw [h_pow_r]
+      have h_count : ((8 * (m + n) + 1 : ℕ) : ℝ) ≤ (K : ℝ) := by
+        have hkb := hK_big m hm n hn
+        exact_mod_cast hkb
       have h1 := h_E0 (m + n) (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
         (R.shiftPos t n (F n)).1)
-      have h2 := hC_t_bd m n (R.reflectConj m (R.shiftPos t m (F m)).1) (R.shiftPos t n (F n)).1
-      have h_sum_refl :
-          (∑ j ∈ Finset.range (k + 1),
-            SchwartzMap.seminorm ℂ j 0 (R.reflectConj m (R.shiftPos t m (F m)).1)) ≤
-          ((k + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ k := by
-        calc (∑ j ∈ Finset.range (k + 1),
-              SchwartzMap.seminorm ℂ j 0 (R.reflectConj m (R.shiftPos t m (F m)).1))
-            ≤ ∑ j ∈ Finset.range (k + 1),
-                SchwartzMap.seminorm ℂ j 0 (R.shiftPos t m (F m)).1 :=
-              Finset.sum_le_sum fun j _ => R.reflectConj_seminorm_le m j _
-          _ ≤ ∑ _j ∈ Finset.range (k + 1), C_s m * (1 + t) ^ k :=
-              Finset.sum_le_sum fun j hj =>
-                hC_s_bd m t ht j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
-          _ = ((k + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ k := by
-              simp [Finset.sum_const]; ring
-      have h_sum_g :
-          (∑ j ∈ Finset.range (k + 1),
-            SchwartzMap.seminorm ℂ j 0 (R.shiftPos t n (F n)).1) ≤
-          ((k + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ k := by
-        calc (∑ j ∈ Finset.range (k + 1),
-              SchwartzMap.seminorm ℂ j 0 (R.shiftPos t n (F n)).1)
-            ≤ ∑ _j ∈ Finset.range (k + 1), C_s n * (1 + t) ^ k :=
-              Finset.sum_le_sum fun j hj =>
-                hC_s_bd n t ht j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
-          _ = ((k + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ k := by
-              simp [Finset.sum_const]; ring
-      have h_pow_r : (1 + t) ^ k * (1 + t) ^ k = (1 + t) ^ (2 * (k : ℝ)) := by
-        have h1t : 0 ≤ 1 + t := by linarith
-        rw [← pow_add, show k + k = 2 * k by ring, ← Real.rpow_natCast (1 + t) (2 * k)]
-        push_cast; rfl
-      have h_fac_nn : 0 ≤ C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) :=
-        mul_nonneg (pow_nonneg hC_E0.le _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
       calc ‖C.S (m + n) (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
               (R.shiftPos t n (F n)).1)‖
-          ≤ C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) *
-              SchwartzMap.seminorm ℂ k 0 (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
-                (R.shiftPos t n (F n)).1) := h1
-        _ ≤ C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) *
-              (C_t m n *
-                (∑ j ∈ Finset.range (k + 1),
-                  SchwartzMap.seminorm ℂ j 0 (R.reflectConj m (R.shiftPos t m (F m)).1)) *
-                (∑ j ∈ Finset.range (k + 1),
-                  SchwartzMap.seminorm ℂ j 0 (R.shiftPos t n (F n)).1)) :=
-            mul_le_mul_of_nonneg_left h2 h_fac_nn
-        _ ≤ C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) *
-              (C_t m n * (((k + 1 : ℕ) : ℝ) * C_s m * (1 + t) ^ k) *
-                (((k + 1 : ℕ) : ℝ) * C_s n * (1 + t) ^ k)) := by
-            refine mul_le_mul_of_nonneg_left ?_ h_fac_nn
-            refine mul_le_mul ?_ h_sum_g
-              (Finset.sum_nonneg fun _ _ => apply_nonneg _ _)
-              (mul_nonneg (hC_t_nn m n) (by (first | positivity | (repeat' (first | exact zero_le_one | exact zero_lt_one | exact apply_nonneg _ _ | exact hC_t_nn _ _ | exact hC_s_nn _ | exact hM_nn | exact hC_E0.le | exact hC₀_pos.le | exact hα | exact ht | exact Nat.cast_nonneg _ | (apply Finset.sum_nonneg; intro _ _) | apply mul_nonneg | apply add_nonneg | apply pow_nonneg | apply Real.rpow_nonneg | positivity)))))
-            exact mul_le_mul_of_nonneg_left h_sum_refl (hC_t_nn m n)
-        _ = (C_E0 ^ (m + n) * ((Nat.factorial (m + n) : ℝ) ^ α) * C_t m n *
-              (((k + 1 : ℕ) : ℝ) * C_s m) * (((k + 1 : ℕ) : ℝ) * C_s n)) *
-              (1 + t) ^ (2 * (k : ℝ)) := by
-            rw [← h_pow_r]; ring
+          ≤ C_E0 ^ (m + n) * ∑ j ∈ Finset.range (8 * (m + n) + 1),
+              ((8 * (m + n)).choose j : ℝ) * SchwartzMap.seminorm ℂ j 0
+                (R.tensor m n (R.reflectConj m (R.shiftPos t m (F m)).1)
+                  (R.shiftPos t n (F n)).1) := h1
+        _ ≤ C_E0 ^ (m + n) * ∑ _j ∈ Finset.range (8 * (m + n) + 1),
+              (P * C_s m * C_s n * (1 + t) ^ (2 * (K : ℝ))) :=
+            mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum fun j hj => h_step j hj) (pow_nonneg hC_E0.le _)
+        _ = C_E0 ^ (m + n) * (((8 * (m + n) + 1 : ℕ) : ℝ) *
+              (P * C_s m * C_s n * (1 + t) ^ (2 * (K : ℝ)))) := by
+            simp [Finset.sum_const]
+        _ ≤ C_E0 ^ (m + n) * ((K : ℝ) *
+              (P * C_s m * C_s n * (1 + t) ^ (2 * (K : ℝ)))) := by
+            refine mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right h_count
+                (mul_nonneg (mul_nonneg (mul_nonneg hP_nn (hC_s_nn m)) (hC_s_nn n))
+                  (Real.rpow_nonneg (by linarith) _)))
+              (pow_nonneg hC_E0.le _)
+        _ = (C_E0 ^ (m + n) * KK * C_s m * C_s n) * (1 + t) ^ (2 * (K : ℝ)) := by
+            dsimp [KK]
+            ring
     · intro m _ hm
       have hm0 : (borchersShift R t F) m = 0 := DFinsupp.notMem_support_iff.mp hm
       rw [hm0]
       refine Finset.sum_eq_zero fun n _ => ?_
       simpa using termEval_smul_left C R m n 0 0 ((borchersShift R t) F n)
-  have h_final : M_bd * (1 + t) ^ (2 * (k : ℝ)) ≤ C₀ ^ 2 * (1 + t) ^ (2 * (k : ℝ)) :=
+  have h_final : M_bd * (1 + t) ^ (2 * (K : ℝ)) ≤ C₀ ^ 2 * (1 + t) ^ (2 * (K : ℝ)) :=
     mul_le_mul_of_nonneg_right hM_le_sq (Real.rpow_nonneg (by linarith) _)
   exact le_trans h_re_le (le_trans h_norm_le h_final)
 
