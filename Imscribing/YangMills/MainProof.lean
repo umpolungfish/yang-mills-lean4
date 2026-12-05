@@ -23,6 +23,9 @@ import Imscribing.YangMills.WeldPhysicalYMSystem
 import Imscribing.YangMills.StrongCouplingInfVol
 import Imscribing.YangMills.CanonicalBalabanSubsequentialBridge
 import Imscribing.YangMills.BalabanRGToClayMaster
+import Imscribing.YangMills.BalabanCoreReduction
+import Imscribing.YangMills.BoostGeneratorBridge
+import Imscribing.YangMills.UnifiedClosure
 
 -- Stage 5: semigroup coercivity, OS analytic core, and the main discharge.
 import Imscribing.YangMills.SemigroupGapBridge
@@ -105,6 +108,26 @@ abbrev generator_gap_of_semigroup_decay := @Imscribing.YangMills.SemigroupGapBri
 
 /-- Stage 5b. Master OS-to-Wightman discharge on the same carried state. -/
 abbrev os_continuation_master_discharge := @Imscribing.YangMills.OSMasterDischarge.os_continuation_master_discharge
+
+/-- Stage 4c. Canonical asymptotic-freedom chain: dense family + analytic
+    estimates bundle ⇒ end-to-end Clay Yang–Mills closure along the canonical
+    magnetic trajectory (`M_vol = canonM ∘ φ`, `Z_ren ≡ 1`, `a_m = ymSpacing`,
+    `β_m = ymBetaAF`). -/
+abbrev canonical_clay_chain :=
+  @Imscribing.YangMills.BalabanCoreReduction.clayYangMills_canonical_unconditional
+
+/-- Stage 5c. Euclidean skew generator ⇒ global Minkowski boost unitary group
+    fixing the vacuum (Wick rotation bridge for the Poincaré generators). -/
+noncomputable abbrev boost_generator_bridge :=
+  @Imscribing.YangMills.BoostGeneratorBridge.boostUnitaryOfEuclideanSkew
+
+/-- Stage 6 Unified Closure: single unconditional theorem welding the TrilatticeYM
+    spectral certificate with the SUClosure strong-coupling Clay route, plus the
+    blocked decay of the perp transfer operator at the welded spectral rate. -/
+abbrev unified_closure := @Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+
+noncomputable abbrev unified_perp_decay :=
+  @Imscribing.YangMills.UnifiedClosure.unified_perp_decay
 
 /-- Stage 5 Headline Theorem: unconditional 4D SU(N) Yang–Mills existence and
     strict mass gap at the smeared Clay specification. The two core arguments are

@@ -147,6 +147,7 @@ globs = [
   "Imscribing.YangMills.GapFillingAttempt",
   "Imscribing.YangMills.SUClosure",
   "Imscribing.YangMills.MainProof",
+  "Imscribing.YangMills.UnifiedClosure",
   "Imscribing.YangMills.ValidationAppendix",
 
   "Imscribing.TrilatticeYM.AssignedModel",

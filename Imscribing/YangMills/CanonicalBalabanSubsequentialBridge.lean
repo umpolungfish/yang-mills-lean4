@@ -107,9 +107,11 @@ structure CanonicalBalabanEstimates {N : ℕ} [NeZero N]
     {L : ℕ → ℕ} [∀ m, NeZero (L m)] {a β Z_ren : ℕ → ℝ}
     (W : CanonicalSchwingerLimitWitness N L a β Z_ren) where
   S_zero : W.S_inf 0 1 = 1
-  linear_growth_E0 : ∃ (C α : ℝ) (k : ℕ), 0 < C ∧ 0 ≤ α ∧
+  linear_growth_E0 : ∃ (C : ℝ), 0 < C ∧
     ∀ n (f : EuclideanSchwartz n),
-      ‖W.S_inf n f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) * (SchwartzMap.seminorm ℂ k 0 f)
+      ‖W.S_inf n f‖ ≤ C ^ n *
+        ∑ j ∈ Finset.range (8 * n + 1), ((8 * n).choose j : ℝ) *
+          (SchwartzMap.seminorm ℂ j 0 f)
   Δ : ℝ
   Δ_pos : 0 < Δ
   nontrivial_separated_2pt :

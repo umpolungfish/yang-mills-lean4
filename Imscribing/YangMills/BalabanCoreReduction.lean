@@ -57,10 +57,12 @@ structure MagneticAnalyticInputs (N : ℕ) (hN : 2 ≤ N) (φ : ℕ → ℕ)
         canonicalMagneticSchwinger N (2 * canonM (φ m)) n (ymSpacing (φ m))
           (ymBetaAF N (φ m)) 1 f)
         Filter.atTop (𝓝 (S n f))
-  /-- Uniform OS-II factorial temperedness of `S` (Balaban multi-scale RG bounds). -/
-  linear_growth_E0 : ∃ (C α : ℝ) (k : ℕ), 0 < C ∧ 0 ≤ α ∧
+  /-- Uniform OS-II 8n-sum temperedness of `S` (Balaban multi-scale RG bounds). -/
+  linear_growth_E0 : ∃ (C : ℝ), 0 < C ∧
     ∀ (n : ℕ) (f : EuclideanSchwartz n),
-      ‖S n f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) * (SchwartzMap.seminorm ℂ k 0 f)
+      ‖S n f‖ ≤ C ^ n *
+        ∑ j ∈ Finset.range (8 * n + 1), ((8 * n).choose j : ℝ) *
+          (SchwartzMap.seminorm ℂ j 0 f)
   /-- Uniform physical infrared mass gap. -/
   Δ : ℝ
   Δ_pos : 0 < Δ

@@ -53,10 +53,12 @@ structure BalabanWeakCouplingCore (N : ℕ) (hN : 2 ≤ N) where
     Filter.Tendsto (fun m =>
       canonicalMagneticSchwinger N (2 * M_vol m) n (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m) f)
       Filter.atTop (𝓝 (S_inf n f))
-  /-- Uniform OS-II factorial temperedness from Balaban multi-scale RG bounds. -/
-  linear_growth_E0 : ∃ (C α : ℝ) (k : ℕ), 0 < C ∧ 0 ≤ α ∧
+  /-- Uniform OS-II 8n-sum temperedness from Balaban multi-scale RG bounds. -/
+  linear_growth_E0 : ∃ (C : ℝ), 0 < C ∧
     ∀ n (f : EuclideanSchwartz n),
-      ‖S_inf n f‖ ≤ C ^ n * ((Nat.factorial n : ℝ) ^ α) * (SchwartzMap.seminorm ℂ k 0 f)
+      ‖S_inf n f‖ ≤ C ^ n *
+        ∑ j ∈ Finset.range (8 * n + 1), ((8 * n).choose j : ℝ) *
+          (SchwartzMap.seminorm ℂ j 0 f)
   /-- Uniform physical infrared mass gap Δ > 0. -/
   Δ : ℝ
   Δ_pos : 0 < Δ
