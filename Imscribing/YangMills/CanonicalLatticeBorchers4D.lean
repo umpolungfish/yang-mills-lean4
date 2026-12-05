@@ -79,7 +79,7 @@ private lemma canonicalSpatialPlaqMeasurable (N L : ℕ) [NeZero N] (x : Lat4 L)
   exact Finset.measurable_sum _ fun k _ =>
     (hEntry k k).comp (canonicalPlaqHolonomyMeasurable N L x i.succ j.succ)
 
-private lemma canonicalWilsonActionMeasurable (N L : ℕ) [NeZero N] [NeZero L] (β : ℝ) :
+lemma canonicalWilsonActionMeasurable (N L : ℕ) [NeZero N] [NeZero L] (β : ℝ) :
     letI := borel (GaugeGroup N)
     Measurable (fun U : LinkConfig N L => wilsonAction N L β U) := by
   letI := borel (GaugeGroup N)

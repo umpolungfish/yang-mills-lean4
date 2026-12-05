@@ -36,6 +36,9 @@ open Imscribing.YangMills.OSMasterDischarge
     the canonical 4D SU(N) Haar trajectory `(ymSpacing, ymBetaAF N)` and the
     unconditional finite-volume `latticeBorchersForm`. -/
 structure BalabanWeakCouplingCore (N : ℕ) (hN : 2 ≤ N) where
+  /-- RG refinement index: the canonical trajectory is sampled at `ymSpacing (φ m)`. -/
+  φ : ℕ → ℕ
+  hφ : Filter.Tendsto φ Filter.atTop Filter.atTop
   M_vol : ℕ → ℕ
   [instM : ∀ m, NeZero (M_vol m)]
   Z_ren : ℕ → ℝ
@@ -43,12 +46,12 @@ structure BalabanWeakCouplingCore (N : ℕ) (hN : 2 ≤ N) where
   hZ_max : 0 ≤ Z_max
   hZ : ∀ m, |Z_ren m| ≤ Z_max
   /-- Continuum `S_inf : ∀ n, EuclideanSchwartz n →L[ℂ] ℂ` extracted as the limit of
-      `canonicalMagneticSchwinger N (2 * M_vol m) n (ymSpacing m) (ymBetaAF N m) (Z_ren m)`. -/
+      `canonicalMagneticSchwinger N (2 * M_vol m) n (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)`. -/
   S_inf : ∀ n : ℕ, EuclideanSchwartz n →L[ℂ] ℂ
   h_lim : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
     ∀ (n : ℕ) (f : EuclideanSchwartz n),
     Filter.Tendsto (fun m =>
-      canonicalMagneticSchwinger N (2 * M_vol m) n (ymSpacing m) (ymBetaAF N m) (Z_ren m) f)
+      canonicalMagneticSchwinger N (2 * M_vol m) n (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m) f)
       Filter.atTop (𝓝 (S_inf n f))
   /-- Uniform OS-II factorial temperedness from Balaban multi-scale RG bounds. -/
   linear_growth_E0 : ∃ (C α : ℝ) (k : ℕ), 0 < C ∧ 0 ≤ α ∧
@@ -67,17 +70,17 @@ structure BalabanWeakCouplingCore (N : ℕ) (hN : 2 ≤ N) where
   h_fv_conv : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
     ∀ F G : BorchersPos,
     Filter.Tendsto (fun m =>
-      @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m) F G)
+      @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m) F G)
       Filter.atTop
       (𝓝 (concreteBorchersForm
         { S := S_inf
           S_zero := by
             have h_ev := h_lim 0 1
             have h_eq : (fun m => canonicalMagneticSchwinger N (2 * M_vol m) 0
-                (ymSpacing m) (ymBetaAF N m) (Z_ren m) 1) = fun _ => (1 : ℂ) := by
+                (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m) 1) = fun _ => (1 : ℂ) := by
               funext m
-              exact canonicalMagneticSchwinger_zero N (2 * M_vol m) (ymSpacing m)
-                (ymBetaAF_pos hN m).le (Z_ren m)
+              exact canonicalMagneticSchwinger_zero N (2 * M_vol m) (ymSpacing (φ m))
+                (ymBetaAF_pos hN (φ m)).le (Z_ren m)
             rw [h_eq] at h_ev
             exact tendsto_nhds_unique h_ev tendsto_const_nhds
           linear_growth_E0 := linear_growth_E0
@@ -86,27 +89,27 @@ structure BalabanWeakCouplingCore (N : ℕ) (hN : 2 ≤ N) where
           nontrivial_separated_2pt := nontrivial_separated_2pt } F G))
   h_fv_symm : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
     ∀ m, ∀ t : ℝ, 0 ≤ t → ∀ F G : BorchersPos,
-    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
       F (concreteBorchersShift t G) =
-    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
       (concreteBorchersShift t F) G
   h_fv_cluster : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
     ∀ m, ∀ t : ℝ, 0 ≤ t → ∀ G : BorchersPos,
-    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+    @latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
       borchersVac G = 0 →
-    (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+    (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
       (concreteBorchersShift t G) (concreteBorchersShift t G)).re ≤
       Real.exp (-2 * Δ * t) *
-        (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+        (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
           G G).re
   v : BorchersPos
   δ : ℝ
   δ_pos : 0 < δ
   h_var_m : letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_two hN)⟩
     ∀ᶠ m in Filter.atTop,
-    ‖@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m)
+    ‖@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m)
       borchersVac v‖ ^ 2 + δ ≤
-    (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing m) (ymBetaAF N m) (Z_ren m) v v).re
+    (@latticeBorchersForm N (M_vol m) _ (instM m) (ymSpacing (φ m)) (ymBetaAF N (φ m)) (Z_ren m) v v).re
 
 attribute [instance] BalabanWeakCouplingCore.instM
 
@@ -121,10 +124,10 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
       S_zero := by
         have h_ev := B.h_lim 0 1
         have h_eq : (fun m => canonicalMagneticSchwinger N (2 * B.M_vol m) 0
-            (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) 1) = fun _ => (1 : ℂ) := by
+            (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) 1) = fun _ => (1 : ℂ) := by
           funext m
-          exact canonicalMagneticSchwinger_zero N (2 * B.M_vol m) (ymSpacing m)
-            (ymBetaAF_pos hN m).le (B.Z_ren m)
+          exact canonicalMagneticSchwinger_zero N (2 * B.M_vol m) (ymSpacing (B.φ m))
+            (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)
         rw [h_eq] at h_ev
         exact tendsto_nhds_unique h_ev tendsto_const_nhds
       linear_growth_E0 := B.linear_growth_E0
@@ -136,26 +139,26 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
       have h1 := B.h_fv_conv G F
       have h2 := (continuous_star.tendsto _).comp (B.h_fv_conv F G)
       have h_eq : (fun m => @latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-          (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) G F) =
+          (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) G F) =
           fun m => star (@latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-            (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) F G) := by
+            (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) F G) := by
         funext m
-        exact latticeBorchersForm_herm N (B.M_vol m) (ymSpacing m)
-          (ymBetaAF_pos hN m).le (B.Z_ren m) F G
+        exact latticeBorchersForm_herm N (B.M_vol m) (ymSpacing (B.φ m))
+          (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m) F G
       rw [h_eq] at h1
       exact tendsto_nhds_unique h1 h2
     h_rp := fun F => by
       have h1 := Complex.continuous_re.continuousAt.tendsto.comp (B.h_fv_conv F F)
       exact ge_of_tendsto h1 (Filter.Eventually.of_forall fun m =>
-        latticeBorchersForm_nonneg N (B.M_vol m) (ymSpacing m)
-          (ymBetaAF_pos hN m).le (B.Z_ren m) F)
+        latticeBorchersForm_nonneg N (B.M_vol m) (ymSpacing (B.φ m))
+          (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m) F)
     h_symm := fun t ht F G => by
       have h1 := B.h_fv_conv F (concreteBorchersShift t G)
       have h2 := B.h_fv_conv (concreteBorchersShift t F) G
       have h_eq : (fun m => @latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-          (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) F (concreteBorchersShift t G)) =
+          (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) F (concreteBorchersShift t G)) =
           fun m => @latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-            (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) (concreteBorchersShift t F) G := by
+            (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) (concreteBorchersShift t F) G := by
         funext m
         exact B.h_fv_symm m t ht F G
       rw [h_eq] at h1
@@ -163,7 +166,7 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
     h_cluster := fun t ht F hF_vac => by
       let Bm := fun m X Y =>
         @latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-          (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) X Y
+          (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) X Y
       let c : ℕ → ℂ := fun m => Bm m borchersVac F
       have hc0 : Filter.Tendsto c Filter.atTop (𝓝 0) := by
         have h0 := B.h_fv_conv borchersVac F
@@ -177,14 +180,14 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
         intro m
         refine B.h_fv_cluster m t ht (F - c m • borchersVac) ?_
         obtain ⟨hadd1, hsmul1, hadd2, hsmul2⟩ :=
-          latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing m)
-            (ymBetaAF_pos hN m).le (B.Z_ren m)
+          latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing (B.φ m))
+            (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)
         have hsub : F - c m • borchersVac = F + (-c m) • borchersVac := by
           rw [neg_smul, sub_eq_add_neg]
         change Bm m borchersVac (F - c m • borchersVac) = 0
         dsimp only [Bm]
-        rw [hsub, hadd2, hsmul2, latticeBorchersForm_vac N (B.M_vol m) (ymSpacing m)
-          (ymBetaAF_pos hN m).le (B.Z_ren m)]
+        rw [hsub, hadd2, hsmul2, latticeBorchersForm_vac N (B.M_vol m) (ymSpacing (B.φ m))
+          (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)]
         change Bm m borchersVac F + (-c m) * 1 = 0
         dsimp [c]; ring
       have h_lhs_lim : Filter.Tendsto (fun m =>
@@ -200,8 +203,8 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
               (star (c m) * c m) * Bm m V0 V0).re := by
           funext m
           obtain ⟨hadd1, hsmul1, hadd2, hsmul2⟩ :=
-            latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing m)
-              (ymBetaAF_pos hN m).le (B.Z_ren m)
+            latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing (B.φ m))
+              (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)
           have hlin : concreteBorchersShift t (F - c m • borchersVac) = G0 + (-c m) • V0 := by
             dsimp only [G0, V0]
             rw [map_sub, map_smul, sub_eq_add_neg, ← neg_smul]
@@ -233,16 +236,16 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
               (star (c m) * c m)).re := by
           funext m
           obtain ⟨hadd1, hsmul1, hadd2, hsmul2⟩ :=
-            latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing m)
-              (ymBetaAF_pos hN m).le (B.Z_ren m)
+            latticeBorchersForm_sesquilinear N (B.M_vol m) (ymSpacing (B.φ m))
+              (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)
           have hsub : F - c m • borchersVac = F + (-c m) • borchersVac := by
             rw [neg_smul, sub_eq_add_neg]
           rw [hsub]
           change (Bm m (F + (-c m) • borchersVac) (F + (-c m) • borchersVac)).re = _
           dsimp only [Bm]
           simp only [hadd1, hadd2, hsmul1, hsmul2, star_neg,
-            latticeBorchersForm_vac N (B.M_vol m) (ymSpacing m)
-              (ymBetaAF_pos hN m).le (B.Z_ren m)]
+            latticeBorchersForm_vac N (B.M_vol m) (ymSpacing (B.φ m))
+              (ymBetaAF_pos hN (B.φ m)).le (B.Z_ren m)]
           congr 1; dsimp only [c, Bm]; ring
         rw [h_eq]
         have hFF := B.h_fv_conv F F
@@ -260,13 +263,13 @@ noncomputable def toConcreteBalabanTarget {N : ℕ} {hN : 2 ≤ N}
     variance_strict := by
       have h_lhs : Filter.Tendsto (fun m =>
           ‖@latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-            (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) borchersVac B.v‖ ^ 2 + B.δ)
+            (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) borchersVac B.v‖ ^ 2 + B.δ)
           Filter.atTop
           (𝓝 (‖concreteBorchersForm C_cont borchersVac B.v‖ ^ 2 + B.δ)) :=
         (((continuous_norm.tendsto _).comp (B.h_fv_conv borchersVac B.v)).pow 2).add tendsto_const_nhds
       have h_rhs : Filter.Tendsto (fun m =>
           (@latticeBorchersForm N (B.M_vol m) _ (B.instM m)
-            (ymSpacing m) (ymBetaAF N m) (B.Z_ren m) B.v B.v).re)
+            (ymSpacing (B.φ m)) (ymBetaAF N (B.φ m)) (B.Z_ren m) B.v B.v).re)
           Filter.atTop
           (𝓝 (concreteBorchersForm C_cont B.v B.v).re) :=
         Complex.continuous_re.continuousAt.tendsto.comp (B.h_fv_conv B.v B.v)

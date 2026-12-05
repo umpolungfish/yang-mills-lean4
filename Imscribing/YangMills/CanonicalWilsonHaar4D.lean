@@ -181,4 +181,44 @@ theorem wilsonHaar_gaugeInvariant (N L : ℕ) [NeZero L] (g : GaugeTransform N L
     rw [← Measure.map_apply hφx_meas (hs x), h_eq_map]
   first | exact h_res | exact h_res.symm
 
+/-- **Translation Invariance of `wilsonHaarLinkMeasure`:** -/
+theorem wilsonHaar_shiftInvariant (N L : ℕ) [NeZero L] (δ : Lat4 L) :
+    letI := borel (GaugeGroup N)
+    Measure.map (shiftConfig (N := N) (L := L) δ) (wilsonHaarLinkMeasure N L) =
+      wilsonHaarLinkMeasure N L := by
+  letI := borel (GaugeGroup N)
+  haveI : BorelSpace (GaugeGroup N) := ⟨rfl⟩
+  haveI : IsProbabilityMeasure (suHaar N) := suHaar_isProbability N
+  haveI : ∀ _ : Lat4 L,
+      IsProbabilityMeasure (Measure.pi (fun _ : Fin 4 => (suHaar N : Measure (GaugeGroup N)))) :=
+    fun _ => inferInstance
+  have h_meas : Measurable (shiftConfig (N := N) (L := L) δ) :=
+    measurable_pi_lambda _ fun x => measurable_pi_lambda _ fun μ =>
+      (measurable_pi_apply μ).comp
+        (measurable_pi_apply (x + δ) : Measurable fun U : LinkConfig N L => U (x + δ))
+  unfold wilsonHaarLinkMeasure
+  symm
+  refine Measure.pi_eq fun s hs => ?_
+  rw [Measure.map_apply h_meas (MeasurableSet.univ_pi hs)]
+  have h_pre :
+      (shiftConfig (N := N) (L := L) δ) ⁻¹' (Set.univ.pi s) =
+        Set.univ.pi (fun y : Lat4 L => s (y - δ)) := by
+    ext U
+    rw [Set.mem_preimage, Set.mem_pi, Set.mem_pi]
+    simp only [Set.mem_univ, forall_true_left, shiftConfig]
+    constructor
+    · intro hU y
+      have hx : U ((y - δ) + δ) ∈ s (y - δ) := hU (y - δ)
+      rwa [sub_add_cancel] at hx
+    · intro hU x
+      have hx : U (x + δ) ∈ s ((x + δ) - δ) := hU (x + δ)
+      rwa [add_sub_cancel_right] at hx
+  rw [h_pre, Measure.pi_pi]
+  let e : Lat4 L ≃ Lat4 L :=
+    { toFun := fun y => y - δ
+      invFun := fun x => x + δ
+      left_inv := fun y => sub_add_cancel y δ
+      right_inv := fun x => add_sub_cancel_right x δ }
+  exact Fintype.prod_equiv e _ _ fun _ => rfl
+
 end Imscribing.YangMills.CanonicalHaar4D

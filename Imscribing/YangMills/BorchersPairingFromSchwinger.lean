@@ -143,6 +143,70 @@ theorem borchersForm_smul_left (C : ContinuumSchwingerOS) (R : ReflectTensorData
     · simp
     · exact absurd hFm0 (DFinsupp.mem_support_iff.mp hmF)
 
+private lemma termEval_zero_left' (C : ContinuumSchwingerOS) (R : ReflectTensorData)
+    (m n : ℕ) (gn : PosSchwartzSubmodule n) : termEval C R m n 0 gn = 0 := by
+  dsimp [termEval]
+  have h1 : R.reflectConj m (0 : EuclideanSchwartz m) = 0 := by
+    have h0 : (0 : EuclideanSchwartz m) = (0 : ℂ) • (0 : EuclideanSchwartz m) := by simp
+    rw [h0, R.reflectConj_smul]
+    simp
+  have h2 : R.tensor m n 0 gn.1 = 0 := by
+    have h0 : (0 : EuclideanSchwartz m) = (0 : ℂ) • (0 : EuclideanSchwartz m) := by simp
+    rw [h0, R.tensor_smul_left]
+    simp
+  simp only [Submodule.coe_zero, h1, h2, map_zero]
+
+private lemma termEval_zero_right' (C : ContinuumSchwingerOS) (R : ReflectTensorData)
+    (m n : ℕ) (fm : PosSchwartzSubmodule m) : termEval C R m n fm 0 = 0 := by
+  dsimp [termEval]
+  have h2 : R.tensor m n (R.reflectConj m fm.1) (0 : EuclideanSchwartz n) = 0 := by
+    have h0 : (0 : EuclideanSchwartz n) = (0 : ℂ) • (0 : EuclideanSchwartz n) := by simp
+    rw [h0, R.tensor_smul_right]
+    simp
+  simp only [Submodule.coe_zero, h2, map_zero]
+
+theorem borchersForm_mapRange_invariant (C : ContinuumSchwingerOS) (R : ReflectTensorData)
+    (φ : ∀ k : ℕ, PosSchwartzSubmodule k →ₗ[ℂ] PosSchwartzSubmodule k)
+    (h_inv : ∀ m n (fm : PosSchwartzSubmodule m) (gn : PosSchwartzSubmodule n),
+      C.S (m + n) (R.tensor m n (R.reflectConj m (φ m fm).1) (φ n gn).1) =
+        C.S (m + n) (R.tensor m n (R.reflectConj m fm.1) gn.1))
+    (F G : BorchersPos) :
+    borchersForm C R (DFinsupp.mapRange.linearMap φ F) (DFinsupp.mapRange.linearMap φ G) =
+      borchersForm C R F G := by
+  unfold borchersForm
+  simp only [DFinsupp.sum]
+  have h_subF : (DFinsupp.mapRange.linearMap φ F).support ⊆ F.support := by
+    intro m hm
+    simp only [DFinsupp.mem_support_iff, DFinsupp.mapRange.linearMap_apply,
+      DFinsupp.mapRange_apply, ne_eq] at hm ⊢
+    intro h0
+    apply hm
+    rw [h0, map_zero]
+  have h_subG : (DFinsupp.mapRange.linearMap φ G).support ⊆ G.support := by
+    intro n hn
+    simp only [DFinsupp.mem_support_iff, DFinsupp.mapRange.linearMap_apply,
+      DFinsupp.mapRange_apply, ne_eq] at hn ⊢
+    intro h0
+    apply hn
+    rw [h0, map_zero]
+  rw [Finset.sum_subset h_subF]
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    rw [Finset.sum_subset h_subG]
+    · refine Finset.sum_congr rfl fun n _ => ?_
+      simp only [DFinsupp.mapRange.linearMap_apply, DFinsupp.mapRange_apply]
+      exact h_inv m n (F m) (G n)
+    · intro n _ hn
+      have hn0 : (DFinsupp.mapRange.linearMap φ G) n = 0 :=
+        DFinsupp.notMem_support_iff.mp hn
+      rw [hn0]
+      exact termEval_zero_right' C R m n ((DFinsupp.mapRange.linearMap φ F) m)
+  · intro m _ hm
+    have hm0 : (DFinsupp.mapRange.linearMap φ F) m = 0 :=
+      DFinsupp.notMem_support_iff.mp hm
+    rw [hm0]
+    refine Finset.sum_eq_zero fun n _ => ?_
+    exact termEval_zero_left' C R m n ((DFinsupp.mapRange.linearMap φ G) n)
+
 theorem borchersForm_add_right (C : ContinuumSchwingerOS) (R : ReflectTensorData)
     (F G₁ G₂ : BorchersPos) :
     borchersForm C R F (G₁ + G₂) = borchersForm C R F G₁ + borchersForm C R F G₂ := by

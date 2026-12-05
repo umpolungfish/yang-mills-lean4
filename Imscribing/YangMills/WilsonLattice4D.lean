@@ -99,4 +99,26 @@ theorem clay_yang_mills_of_wilson_continuum
   refine ⟨ClayReduction.toWightmanQFT4D inData, inData.Δ, ?_⟩
   simpa using ClayReduction.clay_target_from_os_input inData
 
+/-- Torus translation `U ↦ (x, μ) ↦ U (x + δ) μ` on `LinkConfig N L`. -/
+def shiftConfig {N L : ℕ} (δ : Lat4 L) (U : LinkConfig N L) : LinkConfig N L :=
+  fun x μ => U (x + δ) μ
+
+theorem plaquetteHolonomy_shiftConfig {N L : ℕ} (δ : Lat4 L) (U : LinkConfig N L)
+    (x : Lat4 L) (μ ν : Fin 4) :
+    plaquetteHolonomy (shiftConfig δ U) x μ ν = plaquetteHolonomy U (x + δ) μ ν := by
+  simp only [plaquetteHolonomy, shiftConfig, add_right_comm]
+
+theorem wilsonAction_shiftConfig {N L : ℕ} [NeZero N] [NeZero L] (β : ℝ) (δ : Lat4 L)
+    (U : LinkConfig N L) :
+    wilsonAction N L β (shiftConfig δ U) = wilsonAction N L β U := by
+  unfold wilsonAction
+  refine congrArg (β * ·) ?_
+  refine Fintype.sum_equiv
+    { toFun := fun x => x + δ
+      invFun := fun x => x - δ
+      left_inv := fun x => add_sub_cancel_right x δ
+      right_inv := fun x => sub_add_cancel x δ } _ _ fun x => ?_
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  simp only [Equiv.coe_fn_mk, plaquetteHolonomy_shiftConfig]
+
 end Imscribing.YangMills.WilsonLattice4D
