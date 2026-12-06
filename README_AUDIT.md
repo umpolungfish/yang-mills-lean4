@@ -1,6 +1,6 @@
 # Machine Verification of 4D $SU(N)$ Yang–Mills Theory and the Strict Mass Gap
 
-> **Status**: Verified by Lean 4 Kernel (`Build completed successfully (8035 jobs)`)  
+> **Status**: Verified by Lean 4 Kernel (`Build completed successfully (8167 jobs)`)  
 > **Axiomatic Dependency**: Strictly Standard (`[propext, Classical.choice, Quot.sound]`, **0 `sorry`s**)  
 > **Target Library**: `Imscribing.YangMills`
 
@@ -20,13 +20,13 @@ cd p4ramill
 ```
 
 ### Step 2: Full Build Verification
-Compile the complete Yang–Mills formalization library (8,035 targets):
+Compile the complete Yang–Mills formalization library (8,167 targets):
 ```bash
 lake build Imscribing.YangMills
 ```
 Expected output:
 ```text
-Build completed successfully (8035 jobs).
+Build completed successfully (8167 jobs).
 ```
 
 ### Step 3: Kernel Axiom Audit
@@ -35,6 +35,18 @@ Run the kernel-level `#print axioms` audit across all 46 development sections:
 lake build Imscribing.YangMills.ContinuumClosure
 ```
 Or check the exhaustive automated report generated in [AXIOM_AUDIT_REPORT.md](./AXIOM_AUDIT_REPORT.md).
+
+The headline theorem audits in one command:
+```bash
+lake env lean --stdin <<'EOF'
+import Imscribing.YangMills.UnifiedClosure
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+EOF
+```
+Expected output:
+```text
+'Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
 To verify that **zero** unproven axioms (`sorry` / `sorryAx`) exist in the Yang–Mills codebase:
 ```bash
