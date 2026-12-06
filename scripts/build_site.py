@@ -118,10 +118,10 @@ html_content = """<!DOCTYPE html>
         <span class="font-bold tracking-tight text-white whitespace-nowrap">Yang–Mills 4D Formalization</span>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
+        <a href="#architecture" class="hover:text-emerald-400 transition whitespace-nowrap">Architecture</a>
         <a href="#derivation" class="text-emerald-300 font-semibold hover:text-emerald-200 transition whitespace-nowrap">Proof Spine</a>
         <a href="contention_defense.html" class="text-rose-300 font-semibold hover:text-rose-200 transition whitespace-nowrap">Contention Defense</a>
         <a href="elegant_proofs.html" class="text-amber-300 font-semibold hover:text-amber-200 transition whitespace-nowrap">Slickest Proofs</a>
-        <a href="#architecture" class="hover:text-emerald-400 transition whitespace-nowrap">Architecture</a>
         <a href="#theorems" class="hover:text-emerald-400 transition whitespace-nowrap">Theorems</a>
         <a href="#audit" class="hover:text-emerald-400 transition whitespace-nowrap">Axiom Audit</a>
         <a href="explorer/index.html" class="hover:text-emerald-400 transition whitespace-nowrap">Corpus Explorer</a>
@@ -219,6 +219,92 @@ html_content = """<!DOCTYPE html>
         <div class="text-2xl sm:text-4xl font-extrabold text-indigo-400">Standard</div>
         <div class="text-xs uppercase tracking-wider text-slate-400 font-medium mt-1">Standard Lean 4 Foundations</div>
       </div>
+    </div>
+  </section>
+
+  <!-- Architecture Flowchart: one linear proof spine -->
+  <section class="py-20 scroll-mt-20" id="architecture">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold tracking-tight text-white mb-4">The Single Five-Stage Derivation Graph</h2>
+        <p class="text-slate-400 max-w-3xl mx-auto">
+          One top-to-bottom dependency chain terminating in <code class="text-emerald-300">ClaySpec.WightmanQFT4D</code>. The algebraic realizations and auxiliary closures are shown separately below the chain; none of them is a stage or a competing proof.
+        </p>
+      </div>
+
+      <div class="p-4 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800 glow overflow-x-auto flex justify-center">
+        <pre class="mermaid text-center w-full flex justify-center">
+---
+config:
+  layout: elk
+  theme: dark
+---
+flowchart TB
+    S1["`**Stage 1<br>4D SU(N) Lattice Foundation**`"] --> C1_1["cubicTorus4"] & C1_2["sunHaar"] & C1_3["wilsonMeasure"] & C1_4["cubic4Schwinger"] & C1_5["wilson4D_reflection_positivity"] & C1_6["Core"] & C1_7["SUNHaar"] & C1_8["CubicHaar4D"] & C1_9["FeynmanKac"]
+    C1_1 --> S2["`**Stage 2<br>Spectral Gap Engine**`"]
+    C1_2 --> S2
+    C1_3 --> S2
+    C1_4 --> S2
+    C1_5 --> S2
+    C1_6 --> S2
+    C1_7 --> S2
+    C1_8 --> S2
+    C1_9 --> S2
+    S2 --> C2_1["three_param_gap"] & C2_2["feshbach_posSemidef_iff"] & C2_3["blocked_transfer_gap_bound"] & C2_4["wilsonExactGap_spec"] & C2_5["fullRankCubicNonAbelianWilsonSetup_exact_gap"] & C2_6["Dobrushin rate Δ &gt; 0"] & C2_7["Z_N slice symmetry"]
+    C2_1 --> S3["`**Stage 3<br>Temporal Coarse-Graining**`"]
+    C2_2 --> S3
+    C2_3 --> S3
+    C2_4 --> S3
+    C2_5 --> S3
+    C2_6 --> S3
+    C2_7 --> S3
+    S3 --> C3_1["spectralBlockSteps<br>n₀ = ⌈κ/Δ⌉ + 1"] & C3_2["volume_independent_spectral_weld"] & C3_3["q4D = (27/52)²"] & C3_4["1/(1+2Δ/κ) &lt; Δ_weld/Δ &lt; 1"]
+    C3_1 --> S4["`**Stage 4<br>Smeared Continuum Limit**`"]
+    C3_2 --> S4
+    C3_3 --> S4
+    C3_4 --> S4
+    S4 --> C4_1["strongCoupling_infinite_volume_lattice_os"] & C4_2["canonical_schwinger_clm_subseq"] & C4_3["BalabanWeakCouplingCore"] & C4_4["ConcreteBalabanTarget"]
+    C4_1 --> S5["`**Stage 5<br>OS Completion &amp; Main Theorem**`"]
+    C4_2 --> S5
+    C4_3 --> S5 & C4_4
+    C4_4 --> S5
+    S5 --> C5_1["generator_gap_of_semigroup_decay"] & C5_2["OSAnalyticCore"] & C5_3["clay_yang_mills_master_discharge"]
+    C5_1 --> TARGET["`**MAIN THEOREM<br>ClaySpec.WightmanQFT4D<br>HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ<br>IsNonTrivialSeparatedQFT · smeared TestFn4D**`"]
+    C5_2 --> TARGET
+    C5_3 --> TARGET
+        </pre>
+      </div>
+
+      <details class="mt-6 min-w-0 rounded-2xl border border-slate-700 bg-slate-900/50 p-5 sm:p-6">
+        <summary class="cursor-pointer text-base font-semibold text-slate-200">Appendix witnesses</summary>
+        <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.1 · Exact realization</div>
+            <div class="mt-1 font-mono text-sm text-white">G6 · phiD = 1/7</div>
+            <p class="mt-2 text-xs text-slate-300">Finite algebraic carrier for q_4D = (27/52)².</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.2 · Benchmark</div>
+            <div class="mt-1 font-mono text-sm text-white">iidOS4DStrict · rank 1</div>
+            <p class="mt-2 text-xs text-slate-300">Non-Gaussian equality-class check; vanishes on disjoint supports.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.3 · Auxiliary closure</div>
+            <div class="mt-1 font-mono text-sm text-white">SUClosure · ClayYangMillsMassGap4D</div>
+            <p class="mt-2 text-xs text-slate-300">Alternate weak-coupling witness; its lemmas feed Stage 2.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.4 · Sanity witness</div>
+            <div class="mt-1 font-mono text-sm text-white">two_level_gauge_gap · Δ = 2</div>
+            <p class="mt-2 text-xs text-slate-300">Finite GappedGaugeSystem non-vacuity.</p>
+          </div>
+          <div class="rounded-xl border border-rose-900/60 bg-rose-950/15 p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-rose-300">A.5 · Counterexample</div>
+            <div class="mt-1 font-mono text-sm text-white">isingSchwinger</div>
+            <p class="mt-2 text-xs text-slate-300">Radial translation-invariance failure.</p>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -446,92 +532,6 @@ html_content = """<!DOCTYPE html>
       </div>
 
       __ELEGANT_SUMMARY_HTML__
-    </div>
-  </section>
-
-  <!-- Architecture Flowchart: one linear proof spine -->
-  <section class="py-20 scroll-mt-20" id="architecture">
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold tracking-tight text-white mb-4">The Single Five-Stage Derivation Graph</h2>
-        <p class="text-slate-400 max-w-3xl mx-auto">
-          One top-to-bottom dependency chain terminating in <code class="text-emerald-300">ClaySpec.WightmanQFT4D</code>. The algebraic realizations and auxiliary closures are shown separately below the chain; none of them is a stage or a competing proof.
-        </p>
-      </div>
-
-      <div class="p-4 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800 glow overflow-x-auto flex justify-center">
-        <pre class="mermaid text-center w-full flex justify-center">
----
-config:
-  layout: elk
-  theme: dark
----
-flowchart TB
-    S1["`**Stage 1<br>4D SU(N) Lattice Foundation**`"] --> C1_1["cubicTorus4"] & C1_2["sunHaar"] & C1_3["wilsonMeasure"] & C1_4["cubic4Schwinger"] & C1_5["wilson4D_reflection_positivity"] & C1_6["Core"] & C1_7["SUNHaar"] & C1_8["CubicHaar4D"] & C1_9["FeynmanKac"]
-    C1_1 --> S2["`**Stage 2<br>Spectral Gap Engine**`"]
-    C1_2 --> S2
-    C1_3 --> S2
-    C1_4 --> S2
-    C1_5 --> S2
-    C1_6 --> S2
-    C1_7 --> S2
-    C1_8 --> S2
-    C1_9 --> S2
-    S2 --> C2_1["three_param_gap"] & C2_2["feshbach_posSemidef_iff"] & C2_3["blocked_transfer_gap_bound"] & C2_4["wilsonExactGap_spec"] & C2_5["fullRankCubicNonAbelianWilsonSetup_exact_gap"] & C2_6["Dobrushin rate Δ &gt; 0"] & C2_7["Z_N slice symmetry"]
-    C2_1 --> S3["`**Stage 3<br>Temporal Coarse-Graining**`"]
-    C2_2 --> S3
-    C2_3 --> S3
-    C2_4 --> S3
-    C2_5 --> S3
-    C2_6 --> S3
-    C2_7 --> S3
-    S3 --> C3_1["spectralBlockSteps<br>n₀ = ⌈κ/Δ⌉ + 1"] & C3_2["volume_independent_spectral_weld"] & C3_3["q4D = (27/52)²"] & C3_4["1/(1+2Δ/κ) &lt; Δ_weld/Δ &lt; 1"]
-    C3_1 --> S4["`**Stage 4<br>Smeared Continuum Limit**`"]
-    C3_2 --> S4
-    C3_3 --> S4
-    C3_4 --> S4
-    S4 --> C4_1["strongCoupling_infinite_volume_lattice_os"] & C4_2["canonical_schwinger_clm_subseq"] & C4_3["BalabanWeakCouplingCore"] & C4_4["ConcreteBalabanTarget"]
-    C4_1 --> S5["`**Stage 5<br>OS Completion &amp; Main Theorem**`"]
-    C4_2 --> S5
-    C4_3 --> S5 & C4_4
-    C4_4 --> S5
-    S5 --> C5_1["generator_gap_of_semigroup_decay"] & C5_2["OSAnalyticCore"] & C5_3["clay_yang_mills_master_discharge"]
-    C5_1 --> TARGET["`**MAIN THEOREM<br>ClaySpec.WightmanQFT4D<br>HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ<br>IsNonTrivialSeparatedQFT · smeared TestFn4D**`"]
-    C5_2 --> TARGET
-    C5_3 --> TARGET
-        </pre>
-      </div>
-
-      <details class="mt-6 min-w-0 rounded-2xl border border-slate-700 bg-slate-900/50 p-5 sm:p-6">
-        <summary class="cursor-pointer text-base font-semibold text-slate-200">Appendix witnesses</summary>
-        <div class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.1 · Exact realization</div>
-            <div class="mt-1 font-mono text-sm text-white">G6 · phiD = 1/7</div>
-            <p class="mt-2 text-xs text-slate-300">Finite algebraic carrier for q_4D = (27/52)².</p>
-          </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.2 · Benchmark</div>
-            <div class="mt-1 font-mono text-sm text-white">iidOS4DStrict · rank 1</div>
-            <p class="mt-2 text-xs text-slate-300">Non-Gaussian equality-class check; vanishes on disjoint supports.</p>
-          </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.3 · Auxiliary closure</div>
-            <div class="mt-1 font-mono text-sm text-white">SUClosure · ClayYangMillsMassGap4D</div>
-            <p class="mt-2 text-xs text-slate-300">Alternate weak-coupling witness; its lemmas feed Stage 2.</p>
-          </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-slate-400">A.4 · Sanity witness</div>
-            <div class="mt-1 font-mono text-sm text-white">two_level_gauge_gap · Δ = 2</div>
-            <p class="mt-2 text-xs text-slate-300">Finite GappedGaugeSystem non-vacuity.</p>
-          </div>
-          <div class="rounded-xl border border-rose-900/60 bg-rose-950/15 p-4">
-            <div class="font-mono text-[11px] uppercase tracking-wider text-rose-300">A.5 · Counterexample</div>
-            <div class="mt-1 font-mono text-sm text-white">isingSchwinger</div>
-            <p class="mt-2 text-xs text-slate-300">Radial translation-invariance failure.</p>
-          </div>
-        </div>
-      </details>
     </div>
   </section>
 
