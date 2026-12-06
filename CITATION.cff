@@ -5,7 +5,7 @@ authors:
     affiliation: "Independent researchers"
 title: "Four-Dimensional Yang–Mills Constructions and Mass-Gap Interfaces: A Lean 4 Formalization"
 version: v1.0.0
-doi: "10.5281/zenodo.XXXXXXX"
+doi: "10.5281/zenodo.24907764"
 date-released: 2026-11-24
 url: "https://github.com/umpolungfish/yang-mills-lean4"
 license: "Apache-2.0"

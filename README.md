@@ -7,7 +7,7 @@
 [![Sorries](https://img.shields.io/badge/Sorries-0-brightgreen.svg)](#axiomatic-audit)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 
-**Conventional write-up:** [PDF](./paper/yang-mills-formalization.pdf) · [LaTeX source](./paper/yang-mills-formalization.tex)
+**Zenodo Archive:** [doi:10.5281/zenodo.24907764](https://doi.org/10.5281/zenodo.24907764)
 
 ## The main theorem
 
