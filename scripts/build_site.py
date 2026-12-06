@@ -463,15 +463,73 @@ html_content = """<!DOCTYPE html>
         <pre class="mermaid text-center w-full flex justify-center">
 ---
 config:
+  theme: dark
+  look: classic
   layout: elk
 ---
 flowchart TB
-    S1["Stage 1 · 4D SU(N) Lattice Foundation<br>cubicTorus4 · sunHaar · wilsonMeasure<br>cubic4Schwinger · wilson4D_reflection_positivity<br>(Core · SUNHaar · CubicHaar4D · FeynmanKac)"] --> S2
-    S2["Stage 2 · Spectral Gap Engine<br>three_param_gap · feshbach_posSemidef_iff<br>blocked_transfer_gap_bound · wilsonExactGap_spec<br>fullRankCubicNonAbelianWilsonSetup_exact_gap<br>Dobrushin rate Δ &gt; 0 · Z_N slice symmetry"] --> S3
-    S3["Stage 3 · Temporal Coarse-Graining<br>spectralBlockSteps n₀ = ⌈κ/Δ⌉ + 1<br>q4D = (27/52)² · volume_independent_spectral_weld<br>1/(1+2Δ/κ) &lt; Δ_weld/Δ &lt; 1"] --> S4
-    S4["Stage 4 · Smeared Continuum Limit<br>strongCoupling_infinite_volume_lattice_os<br>canonical_schwinger_clm_subseq<br>BalabanWeakCouplingCore → ConcreteBalabanTarget"] --> S5
-    S5["Stage 5 · OS Completion &amp; Main Theorem<br>generator_gap_of_semigroup_decay · OSAnalyticCore<br>clay_yang_mills_master_discharge"] --> TARGET
-    TARGET["MAIN THEOREM · ClaySpec.WightmanQFT4D<br>HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ<br>IsNonTrivialSeparatedQFT · smeared TestFn4"]
+  subgraph S1["Stage 1 · 4D SU(N) Lattice Foundation"]
+    direction TB
+    S1_cubicTorus4["cubicTorus4"]
+    S1_sunHaar["sunHaar"]
+    S1_wilsonMeasure["wilsonMeasure"]
+    S1_cubic4Schwinger["cubic4Schwinger"]
+    S1_wilson4D_reflection_positivity["wilson4D_reflection_positivity"]
+    S1_Core["Core"]
+    S1_SUNHaar["SUNHaar"]
+    S1_CubicHaar4D["CubicHaar4D"]
+    S1_FeynmanKac["FeynmanKac"]
+  end
+
+  subgraph S2["Stage 2 · Spectral Gap Engine"]
+    direction TB
+    S2_three_param_gap["three_param_gap"]
+    S2_feshbach_posSemidef_iff["feshbach_posSemidef_iff"]
+    S2_blocked_transfer_gap_bound["blocked_transfer_gap_bound"]
+    S2_wilsonExactGap_spec["wilsonExactGap_spec"]
+    S2_fullRankCubicNonAbelianWilsonSetup_exact_gap["fullRankCubicNonAbelianWilsonSetup_exact_gap"]
+    S2_Dobrushin["Dobrushin rate Δ > 0"]
+    S2_ZN["Z_N slice symmetry"]
+  end
+
+  subgraph S3["Stage 3 · Temporal Coarse-Graining"]
+    direction TB
+    S3_spectralBlockSteps["spectralBlockSteps<br>n₀ = ⌈κ/Δ⌉ + 1"]
+    S3_volume_independent_spectral_weld["volume_independent_spectral_weld"]
+    S3_q4D["q4D = (27/52)²"]
+    S3_weld_ineq["1/(1+2Δ/κ) < Δ_weld/Δ < 1"]
+  end
+
+  subgraph S4["Stage 4 · Smeared Continuum Limit"]
+    direction TB
+    S4_strongCoupling_infinite_volume_lattice_os["strongCoupling_infinite_volume_lattice_os"]
+    S4_canonical_schwinger_clm_subseq["canonical_schwinger_clm_subseq"]
+    S4_BalabanWeakCouplingCore["BalabanWeakCouplingCore"]
+    S4_ConcreteBalabanTarget["ConcreteBalabanTarget"]
+    S4_BalabanWeakCouplingCore --> S4_ConcreteBalabanTarget
+  end
+
+  subgraph S5["Stage 5 · OS Completion and Main Theorem"]
+    direction TB
+    S5_generator_gap_of_semigroup_decay["generator_gap_of_semigroup_decay"]
+    S5_OSAnalyticCore["OSAnalyticCore"]
+    S5_clay_yang_mills_master_discharge["clay_yang_mills_master_discharge"]
+  end
+
+  subgraph TARGET["MAIN THEOREM · ClaySpec.WightmanQFT4D"]
+    direction TB
+    T_ClaySpec["ClaySpec.WightmanQFT4D"]
+    T_HasYM["HasYangMillsUVScaling N Q"]
+    T_HasGap["HasStrictMassGap Q Δ"]
+    T_NonTrivial["IsNonTrivialSeparatedQFT"]
+    T_TestFn4D["smeared TestFn4D"]
+  end
+
+  S1 --> S2
+  S2 --> S3
+  S3 --> S4
+  S4 --> S5
+  S5 --> TARGET
         </pre>
       </div>
 
