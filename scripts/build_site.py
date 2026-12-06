@@ -463,73 +463,42 @@ html_content = """<!DOCTYPE html>
         <pre class="mermaid text-center w-full flex justify-center">
 ---
 config:
-  theme: dark
-  look: classic
   layout: elk
+  theme: dark
 ---
 flowchart TB
-  subgraph S1["Stage 1 · 4D SU(N) Lattice Foundation"]
-    direction TB
-    S1_cubicTorus4["cubicTorus4"]
-    S1_sunHaar["sunHaar"]
-    S1_wilsonMeasure["wilsonMeasure"]
-    S1_cubic4Schwinger["cubic4Schwinger"]
-    S1_wilson4D_reflection_positivity["wilson4D_reflection_positivity"]
-    S1_Core["Core"]
-    S1_SUNHaar["SUNHaar"]
-    S1_CubicHaar4D["CubicHaar4D"]
-    S1_FeynmanKac["FeynmanKac"]
-  end
-
-  subgraph S2["Stage 2 · Spectral Gap Engine"]
-    direction TB
-    S2_three_param_gap["three_param_gap"]
-    S2_feshbach_posSemidef_iff["feshbach_posSemidef_iff"]
-    S2_blocked_transfer_gap_bound["blocked_transfer_gap_bound"]
-    S2_wilsonExactGap_spec["wilsonExactGap_spec"]
-    S2_fullRankCubicNonAbelianWilsonSetup_exact_gap["fullRankCubicNonAbelianWilsonSetup_exact_gap"]
-    S2_Dobrushin["Dobrushin rate Δ > 0"]
-    S2_ZN["Z_N slice symmetry"]
-  end
-
-  subgraph S3["Stage 3 · Temporal Coarse-Graining"]
-    direction TB
-    S3_spectralBlockSteps["spectralBlockSteps<br>n₀ = ⌈κ/Δ⌉ + 1"]
-    S3_volume_independent_spectral_weld["volume_independent_spectral_weld"]
-    S3_q4D["q4D = (27/52)²"]
-    S3_weld_ineq["1/(1+2Δ/κ) < Δ_weld/Δ < 1"]
-  end
-
-  subgraph S4["Stage 4 · Smeared Continuum Limit"]
-    direction TB
-    S4_strongCoupling_infinite_volume_lattice_os["strongCoupling_infinite_volume_lattice_os"]
-    S4_canonical_schwinger_clm_subseq["canonical_schwinger_clm_subseq"]
-    S4_BalabanWeakCouplingCore["BalabanWeakCouplingCore"]
-    S4_ConcreteBalabanTarget["ConcreteBalabanTarget"]
-    S4_BalabanWeakCouplingCore --> S4_ConcreteBalabanTarget
-  end
-
-  subgraph S5["Stage 5 · OS Completion and Main Theorem"]
-    direction TB
-    S5_generator_gap_of_semigroup_decay["generator_gap_of_semigroup_decay"]
-    S5_OSAnalyticCore["OSAnalyticCore"]
-    S5_clay_yang_mills_master_discharge["clay_yang_mills_master_discharge"]
-  end
-
-  subgraph TARGET["MAIN THEOREM · ClaySpec.WightmanQFT4D"]
-    direction TB
-    T_ClaySpec["ClaySpec.WightmanQFT4D"]
-    T_HasYM["HasYangMillsUVScaling N Q"]
-    T_HasGap["HasStrictMassGap Q Δ"]
-    T_NonTrivial["IsNonTrivialSeparatedQFT"]
-    T_TestFn4D["smeared TestFn4D"]
-  end
-
-  S1 --> S2
-  S2 --> S3
-  S3 --> S4
-  S4 --> S5
-  S5 --> TARGET
+    S1["`**Stage 1<br>4D SU(N) Lattice Foundation**`"] --> C1_1["cubicTorus4"] & C1_2["sunHaar"] & C1_3["wilsonMeasure"] & C1_4["cubic4Schwinger"] & C1_5["wilson4D_reflection_positivity"] & C1_6["Core"] & C1_7["SUNHaar"] & C1_8["CubicHaar4D"] & C1_9["FeynmanKac"]
+    C1_1 --> S2["`**Stage 2<br>Spectral Gap Engine**`"]
+    C1_2 --> S2
+    C1_3 --> S2
+    C1_4 --> S2
+    C1_5 --> S2
+    C1_6 --> S2
+    C1_7 --> S2
+    C1_8 --> S2
+    C1_9 --> S2
+    S2 --> C2_1["three_param_gap"] & C2_2["feshbach_posSemidef_iff"] & C2_3["blocked_transfer_gap_bound"] & C2_4["wilsonExactGap_spec"] & C2_5["fullRankCubicNonAbelianWilsonSetup_exact_gap"] & C2_6["Dobrushin rate Δ &gt; 0"] & C2_7["Z_N slice symmetry"]
+    C2_1 --> S3["`**Stage 3<br>Temporal Coarse-Graining**`"]
+    C2_2 --> S3
+    C2_3 --> S3
+    C2_4 --> S3
+    C2_5 --> S3
+    C2_6 --> S3
+    C2_7 --> S3
+    S3 --> C3_1["spectralBlockSteps<br>n₀ = ⌈κ/Δ⌉ + 1"] & C3_2["volume_independent_spectral_weld"] & C3_3["q4D = (27/52)²"] & C3_4["1/(1+2Δ/κ) &lt; Δ_weld/Δ &lt; 1"]
+    C3_1 --> S4["`**Stage 4<br>Smeared Continuum Limit**`"]
+    C3_2 --> S4
+    C3_3 --> S4
+    C3_4 --> S4
+    S4 --> C4_1["strongCoupling_infinite_volume_lattice_os"] & C4_2["canonical_schwinger_clm_subseq"] & C4_3["BalabanWeakCouplingCore"] & C4_4["ConcreteBalabanTarget"]
+    C4_1 --> S5["`**Stage 5<br>OS Completion &amp; Main Theorem**`"]
+    C4_2 --> S5
+    C4_3 --> S5 & C4_4
+    C4_4 --> S5
+    S5 --> C5_1["generator_gap_of_semigroup_decay"] & C5_2["OSAnalyticCore"] & C5_3["clay_yang_mills_master_discharge"]
+    C5_1 --> TARGET["`**MAIN THEOREM<br>ClaySpec.WightmanQFT4D<br>HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ<br>IsNonTrivialSeparatedQFT · smeared TestFn4D**`"]
+    C5_2 --> TARGET
+    C5_3 --> TARGET
         </pre>
       </div>
 
