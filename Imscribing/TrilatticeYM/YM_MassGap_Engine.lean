@@ -174,3 +174,11 @@ theorem ym_mass_gap_exists (p : LatticeParams) (alpha : ℝ) (h_alpha : alpha > 
 end YMMassGap
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.YMMassGap.q_local_dyadic_strictly_contractive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.q_transfer_strictly_contractive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.mass_coeff_pos
+#print axioms Imscribing.TrilatticeYM.YMMassGap.feshbach_coercive
+#print axioms Imscribing.TrilatticeYM.YMMassGap.pow_le_one_of_unit_interval
+#print axioms Imscribing.TrilatticeYM.YMMassGap.blocked_transfer_exponential_decay
+#print axioms Imscribing.TrilatticeYM.YMMassGap.ym_mass_gap_exists

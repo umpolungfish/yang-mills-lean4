@@ -230,3 +230,16 @@ theorem incidence_ker_exact :
   first | decide | norm_num | ring
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.G6_mul_inv
+#print axioms Imscribing.TrilatticeYM.G6_inv_mul
+#print axioms Imscribing.TrilatticeYM.G6_trace
+#print axioms Imscribing.TrilatticeYM.G6_LDL
+#print axioms Imscribing.TrilatticeYM.G6_det
+#print axioms Imscribing.TrilatticeYM.R12_R23_relations
+#print axioms Imscribing.TrilatticeYM.S3_projectors_complete
+#print axioms Imscribing.TrilatticeYM.uChannel_norm_one
+#print axioms Imscribing.TrilatticeYM.T32_idem
+#print axioms Imscribing.TrilatticeYM.Tlocal_spectrum_action
+#print axioms Imscribing.TrilatticeYM.card_cube_edges_faces
+#print axioms Imscribing.TrilatticeYM.incidence_ker_exact

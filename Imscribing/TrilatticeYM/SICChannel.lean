@@ -640,3 +640,35 @@ theorem phiTensor_uniform_dirichlet_gap (N : ℕ) (X : MatN N) :
   (phiList_bounds N (List.finRange N) (List.nodup_finRange N) X).2.2
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.pauli0_eq_one
+#print axioms Imscribing.TrilatticeYM.pauli_hermitian
+#print axioms Imscribing.TrilatticeYM.pauli_sq_one
+#print axioms Imscribing.TrilatticeYM.pauli_completeness
+#print axioms Imscribing.TrilatticeYM.sqrt_rat_sq_complex
+#print axioms Imscribing.TrilatticeYM.phiD_bistochastic
+#print axioms Imscribing.TrilatticeYM.phiD_depolarizing
+#print axioms Imscribing.TrilatticeYM.phiD_eigenvalues
+#print axioms Imscribing.TrilatticeYM.phiD_unitary_covariant
+#print axioms Imscribing.TrilatticeYM.phiD_dirichlet_identity
+#print axioms Imscribing.TrilatticeYM.omega3_props
+#print axioms Imscribing.TrilatticeYM.overlapSIC_diag
+#print axioms Imscribing.TrilatticeYM.overlapSIC_normSq_offdiag
+#print axioms Imscribing.TrilatticeYM.hsInner_self_nonneg
+#print axioms Imscribing.TrilatticeYM.hsInner_zero_right
+#print axioms Imscribing.TrilatticeYM.hsInner_add_left
+#print axioms Imscribing.TrilatticeYM.hsInner_add_right
+#print axioms Imscribing.TrilatticeYM.hsInner_sub_right
+#print axioms Imscribing.TrilatticeYM.hsInner_smul_real_right
+#print axioms Imscribing.TrilatticeYM.hsInner_comm
+#print axioms Imscribing.TrilatticeYM.hsInner_eq_trace_re
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_idem
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_comm
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_conjTranspose
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_selfAdjoint
+#print axioms Imscribing.TrilatticeYM.phiSite_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.phiList_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.projList_comm_partialTrace
+#print axioms Imscribing.TrilatticeYM.partialTraceProj_pythag
+#print axioms Imscribing.TrilatticeYM.phiList_bounds
+#print axioms Imscribing.TrilatticeYM.phiTensor_uniform_dirichlet_gap

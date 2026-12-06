@@ -100,3 +100,6 @@ theorem unified_perp_decay (N : ℕ) (hN : 2 ≤ N) (L : ℕ) [NeZero L] (β : �
   exact perpOp_blocked_decay _ _ _ _ hΔpos hgap_eq k x
 
 end Imscribing.YangMills.UnifiedClosure
+
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_perp_decay

@@ -157,3 +157,11 @@ structure ContinuumSchwingerOS where
       ∃ F : EuclideanSchwartz 2, S 2 F ≠ 0
 
 end Imscribing.YangMills.ContinuumInterfaces
+
+#print axioms Imscribing.YangMills.ContinuumInterfaces.suNOneLoopBeta0_pos
+#print axioms Imscribing.YangMills.ContinuumInterfaces.ymSpacing_pos
+#print axioms Imscribing.YangMills.ContinuumInterfaces.ymSpacing_tendsto_zero
+#print axioms Imscribing.YangMills.ContinuumInterfaces.ymBetaAF_pos
+#print axioms Imscribing.YangMills.ContinuumInterfaces.ymBetaAF_tendsto_atTop
+#print axioms Imscribing.YangMills.ContinuumInterfaces.ymCouplingSqAF_tendsto_zero
+#print axioms Imscribing.YangMills.ContinuumInterfaces.euclideanSchwartz_zero_one_apply

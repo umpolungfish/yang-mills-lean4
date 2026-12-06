@@ -84,3 +84,10 @@ theorem concreteBorchersForm_space_inv
   exact h_S_space (m + n) v _
 
 end Imscribing.YangMills.SpaceShiftBridge
+
+#print axioms Imscribing.YangMills.SpaceShiftBridge.euclidTimeReflect_spaceShiftVec
+#print axioms Imscribing.YangMills.SpaceShiftBridge.reflectConjSchwartz_shiftSpace
+#print axioms Imscribing.YangMills.SpaceShiftBridge.projLeft_spaceShiftVec
+#print axioms Imscribing.YangMills.SpaceShiftBridge.projRight_spaceShiftVec
+#print axioms Imscribing.YangMills.SpaceShiftBridge.tensorSchwartz_shiftSpace
+#print axioms Imscribing.YangMills.SpaceShiftBridge.concreteBorchersForm_space_inv

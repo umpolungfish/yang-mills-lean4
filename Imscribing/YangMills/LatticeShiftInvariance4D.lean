@@ -98,3 +98,7 @@ theorem canonicalMagneticSchwinger_lat_shift (N L n : ℕ) [NeZero N] [NeZero L]
   rfl
 
 end Imscribing.YangMills.LatticeShift4D
+
+#print axioms Imscribing.YangMills.LatticeShift4D.spatialPlaqDensity_shiftConfig
+#print axioms Imscribing.YangMills.LatticeShift4D.wilsonExpectation_shiftInvariant
+#print axioms Imscribing.YangMills.LatticeShift4D.canonicalMagneticSchwinger_lat_shift

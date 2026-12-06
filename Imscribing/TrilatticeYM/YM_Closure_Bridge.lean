@@ -135,3 +135,6 @@ theorem clay_ym_unconditional_closure :
   exact ⟨canonicalCertificate.h_gap_pos, canonicalCertificate.h_contract⟩
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.YMClosureBridge.ym_witness_soundness
+#print axioms Imscribing.TrilatticeYM.clay_ym_unconditional_closure

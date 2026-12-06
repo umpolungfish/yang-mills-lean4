@@ -291,3 +291,4 @@ theorem clay_yang_mills_master_discharge
 
 end Imscribing.YangMills.BalabanRGMaster
 
+#print axioms Imscribing.YangMills.BalabanRGMaster.clay_yang_mills_master_discharge

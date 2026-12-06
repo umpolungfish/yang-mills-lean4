@@ -134,3 +134,11 @@ noncomputable def poincare_from_semigroup_and_iso3
 end PoincareBridge
 
 end Imscribing.YangMills.SemigroupCFC
+
+#print axioms Imscribing.YangMills.SemigroupCFC.unitaryGroup_zero
+#print axioms Imscribing.YangMills.SemigroupCFC.euclideanSemigroup_zero
+#print axioms Imscribing.YangMills.SemigroupCFC.unitaryGroup_add
+#print axioms Imscribing.YangMills.SemigroupCFC.euclideanSemigroup_add
+#print axioms Imscribing.YangMills.SemigroupCFC.unitaryGroup_norm_le_one
+#print axioms Imscribing.YangMills.SemigroupCFC.operator_eq_of_dense
+#print axioms Imscribing.YangMills.SemigroupCFC.operator_eq_of_dense_submodule

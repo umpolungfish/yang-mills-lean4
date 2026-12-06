@@ -244,3 +244,15 @@ theorem clay_yang_mills_strict :
 
 end
 end MassGapInstances
+
+#print axioms MassGapInstances.comm_X_Y
+#print axioms MassGapInstances.matConj_invol
+#print axioms MassGapInstances.normTrace_one
+#print axioms MassGapInstances.normTrace_conj_mul
+#print axioms MassGapInstances.twoLevel_nontrivial
+#print axioms MassGapInstances.no_exact_ccr_finrank
+#print axioms MassGapInstances.semigroup_bound
+#print axioms MassGapInstances.clustering_from_gap
+#print axioms MassGapInstances.unconditional_mass_gap_realization
+#print axioms MassGapInstances.unconditional_gauge_system
+#print axioms MassGapInstances.clay_yang_mills_strict

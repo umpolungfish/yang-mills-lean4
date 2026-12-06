@@ -214,3 +214,7 @@ lemma haar_null_of_slice_null {G : Type*} [MeasurableSpace G] [Group G] [Measura
 end Helpers
 
 end YangMills
+
+#print axioms YangMills.volume_trig_zero_set_eq_zero
+#print axioms YangMills.volume_exp_two_eq_zero
+#print axioms YangMills.haar_null_of_slice_null

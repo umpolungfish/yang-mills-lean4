@@ -155,3 +155,9 @@ theorem microcausality_from_weak_expectation
   exact sub_eq_zero.mp hd0
 
 end Imscribing.YangMills.DimTransAndBoundary
+
+#print axioms Imscribing.YangMills.DimTransAndBoundary.ymDimensionalTransmutation_const
+#print axioms Imscribing.YangMills.DimTransAndBoundary.linearBeta_collapses_to_zero
+#print axioms Imscribing.YangMills.DimTransAndBoundary.boundary_tube_limit
+#print axioms Imscribing.YangMills.DimTransAndBoundary.spacelikeDisjoint_implies_disjoint_supports
+#print axioms Imscribing.YangMills.DimTransAndBoundary.microcausality_from_weak_expectation

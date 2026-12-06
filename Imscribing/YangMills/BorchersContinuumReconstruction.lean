@@ -305,3 +305,6 @@ theorem borchers_to_clay_target {N : ℕ} (D : BorchersOSData N) :
   exact lift_os_input_universe inData0
 
 end Imscribing.YangMills.BorchersReconstruction
+
+#print axioms Imscribing.YangMills.BorchersReconstruction.lift_os_input_universe
+#print axioms Imscribing.YangMills.BorchersReconstruction.borchers_to_clay_target

@@ -150,3 +150,12 @@ theorem promotion_is_coherent (N Ls M : ℕ) [NeZero Ls] [NeZero M] (hN : 2 ≤ 
       hmeas C hC hbd hpos
   · intro e
     exact YangMills.ks_electric_link_noncommute Ls N hN e
+
+#print axioms UnifiedGaugeTheory.pathHol_append
+#print axioms UnifiedGaugeTheory.pathHol_rev
+#print axioms UnifiedGaugeTheory.wilsonLoop_rev
+#print axioms QuantumGaugeSystem.ccr_diag
+#print axioms Z_pos
+#print axioms correlator_le
+#print axioms PromotedMassGap.is_exceptional
+#print axioms promotion_is_coherent

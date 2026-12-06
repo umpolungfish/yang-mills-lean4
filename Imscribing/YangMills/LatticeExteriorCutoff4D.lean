@@ -209,3 +209,6 @@ theorem centered_exterior_tail_bound (L n : ℕ) [NeZero L] (hL : 8 ≤ L)
     _ = (8 / (a * (L : ℝ))) * (4096 : ℝ) ^ n * S_semi := by ring
 
 end Imscribing.YangMills.LatticeExteriorCutoff4D
+
+#print axioms Imscribing.YangMills.LatticeExteriorCutoff4D.interior_box_shift_exact
+#print axioms Imscribing.YangMills.LatticeExteriorCutoff4D.centered_exterior_tail_bound

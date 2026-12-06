@@ -97,3 +97,7 @@ theorem conditional_ym_mass_gap (D : ConditionalYMTheoremData) :
      D.intertwined_blocked_contraction c).1⟩
 
 end TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.blocked_transfer_gap_bound
+#print axioms Imscribing.TrilatticeYM.uniform_feshbach_ym_bridge
+#print axioms Imscribing.TrilatticeYM.conditional_ym_mass_gap

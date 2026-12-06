@@ -205,3 +205,12 @@ theorem smeared_magnetic_wilson_rp_nonneg
   exact h_rp
 
 end Imscribing.YangMills.LatticeSchwingerRP4D
+
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_gaugeInvariant
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_bounds
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.glueConfig_pos_spatial_eq
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.linkReflect_glueConfig_pos_spatial_eq
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatial_shift_zero_val
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_glue_pos
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_reflect_glue_pos
+#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.smeared_magnetic_wilson_rp_nonneg

@@ -1873,3 +1873,41 @@ noncomputable def wilson4DNonAbelianSetup (L N : ℕ) [NeZero L] (hN : 2 ≤ N)
 end Wilson4DPositivityAndGap
 
 end YangMills
+
+#print axioms YangMills.gaugeGrpHaarMeasure_prob
+#print axioms YangMills.gaugeGrpHaarMeasure_inv
+#print axioms YangMills.gaugeGrpHaarMeasure_mul_left_right
+#print axioms YangMills.temporalPlaqFactor_bounds
+#print axioms YangMills.continuous_temporalPlaqProd
+#print axioms YangMills.continuous_temporalPlaqProd_fixed
+#print axioms YangMills.continuous_temporalPlaqProd_in_g
+#print axioms YangMills.continuous_wilson4DKernel
+#print axioms YangMills.wilson4DKernel_bounds
+#print axioms YangMills.wilson4DKernel_symm
+#print axioms YangMills.wilson4DKernel_gauge_inv_two_sided
+#print axioms YangMills.wilson4DTransferOp_sa
+#print axioms YangMills.wilson4DTransferOp_compact
+#print axioms YangMills.wilson4DTransferOp_gauge_proj
+#print axioms YangMills.bernoulli_one_sub
+#print axioms YangMills.one_add_pow_le_two
+#print axioms YangMills.pow_sub_pow_eq
+#print axioms YangMills.exp_approx_one_add_div
+#print axioms YangMills.evalSepList_nonneg
+#print axioms YangMills.continuous_evalSepList
+#print axioms YangMills.evalSepList_append
+#print axioms YangMills.validSepList_append
+#print axioms YangMills.evalSepList_mul_singleton
+#print axioms YangMills.evalSepList_mul
+#print axioms YangMills.validSepList_mul
+#print axioms YangMills.evalSepList_scale
+#print axioms YangMills.validSepList_scale
+#print axioms YangMills.evalSepList_pow
+#print axioms YangMills.validSepList_pow
+#print axioms YangMills.evalSepList_prod
+#print axioms YangMills.validSepList_prod
+#print axioms YangMills.validSepList_gaugeAvg
+#print axioms YangMills.evalSepList_gaugeAvg
+#print axioms YangMills.sepList_wilson_inner_nonneg
+#print axioms YangMills.validSepList_suEntry
+#print axioms YangMills.evalSepList_suEntry
+#print axioms YangMills.wilson4DTransferOp_pos

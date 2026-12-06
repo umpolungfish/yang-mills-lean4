@@ -90,3 +90,6 @@ theorem unitary_fixes_vacuum_of_generator_zero
 end VacuumInvariance
 
 end Imscribing.YangMills.PoincareNelson
+
+#print axioms Imscribing.YangMills.PoincareNelson.euclidean_skew_to_minkowski_boost_symm
+#print axioms Imscribing.YangMills.PoincareNelson.minkowski_poincare_commutators

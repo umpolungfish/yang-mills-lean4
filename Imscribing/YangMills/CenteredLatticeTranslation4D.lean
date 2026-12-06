@@ -218,3 +218,11 @@ theorem centered_1d_riemann_le_eight (L : ℕ) [NeZero L] {a : ℝ} (ha0 : 0 < a
   linarith
 
 end Imscribing.YangMills.CenteredTranslation4D
+
+#print axioms Imscribing.YangMills.CenteredLattice4D.centeredCoord_abs_le
+#print axioms Imscribing.YangMills.CenteredLattice4D.centeredCoord_sub_exact
+#print axioms Imscribing.YangMills.CenteredLattice4D.centeredLatSite_sub_exact
+#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredLatSite_sub_exact
+#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredCoord_coe
+#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredCoord_eq_zero_iff
+#print axioms Imscribing.YangMills.CenteredTranslation4D.centered_1d_riemann_le_eight

@@ -277,3 +277,11 @@ theorem canonicalWilsonSchwinger_subsequential_limit
     S_lim h_lim π f f_π hf
 
 end Imscribing.YangMills.CanonicalWilsonBridge
+
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalGaugeEntryMeasurable
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonActionMeasurable
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalLocalPlaqProdMeasurable
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonPartitionFn_bounds
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonExpectation_loop_gaugeInvariant
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonSchwinger_uniform_schwartz_bound
+#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonSchwinger_subsequential_limit

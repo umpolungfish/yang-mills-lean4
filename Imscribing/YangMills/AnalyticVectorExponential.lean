@@ -326,3 +326,11 @@ theorem expSeries_inner_eq
 end NelsonExp
 
 end Imscribing.YangMills.AnalyticVectorExp
+
+#print axioms Imscribing.YangMills.AnalyticVectorExp.iterA_zero
+#print axioms Imscribing.YangMills.AnalyticVectorExp.iterA_succ
+#print axioms Imscribing.YangMills.AnalyticVectorExp.iterA_add
+#print axioms Imscribing.YangMills.AnalyticVectorExp.iterA_symm
+#print axioms Imscribing.YangMills.AnalyticVectorExp.expSeries_summable_norm
+#print axioms Imscribing.YangMills.AnalyticVectorExp.expSeries_summable
+#print axioms Imscribing.YangMills.AnalyticVectorExp.expSeries_inner_eq

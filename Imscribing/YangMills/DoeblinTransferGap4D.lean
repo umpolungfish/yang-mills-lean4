@@ -222,3 +222,6 @@ theorem doeblin_markov_l2_contraction
           rw [integral_const_mul]; ring
 
 end Imscribing.YangMills.DoeblinGap
+
+#print axioms Imscribing.YangMills.DoeblinGap.unnormalized_jensen_sq_le
+#print axioms Imscribing.YangMills.DoeblinGap.doeblin_markov_l2_contraction

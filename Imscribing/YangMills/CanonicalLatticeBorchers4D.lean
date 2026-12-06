@@ -322,3 +322,13 @@ theorem canonical_magnetic_half_torus_rp
   canonical_smeared_magnetic_rp_nonneg N M hβ s c n xs hpos
 
 end Imscribing.YangMills.CanonicalLatticeBorchers
+
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.clb_gaugeGroup_coe_inv_star
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalPlaqHolonomyMeasurable
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalSpatialPlaqMeasurable
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalWilsonActionMeasurable
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalSpatialPlaqProdMeasurable
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_zero
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_uniform_schwartz_bound
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_perm_symm
+#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonical_magnetic_half_torus_rp

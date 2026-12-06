@@ -232,3 +232,5 @@ theorem clay_yang_mills_from_continuum_schwinger {N : ℕ}
   exact borchers_to_clay_target BData
 
 end Imscribing.YangMills.SchwingerClayMaster
+
+#print axioms Imscribing.YangMills.SchwingerClayMaster.clay_yang_mills_from_continuum_schwinger

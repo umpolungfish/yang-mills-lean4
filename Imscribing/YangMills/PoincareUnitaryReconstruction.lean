@@ -585,3 +585,11 @@ noncomputable def nelson_global_unitary_group
 end NelsonGroup
 
 end Imscribing.YangMills.PoincareUnitary
+
+#print axioms Imscribing.YangMills.PoincareUnitary.iterA_add_vec
+#print axioms Imscribing.YangMills.PoincareUnitary.iterA_smul_vec
+#print axioms Imscribing.YangMills.PoincareUnitary.expSeries_add
+#print axioms Imscribing.YangMills.PoincareUnitary.expSeries_smul
+#print axioms Imscribing.YangMills.PoincareUnitary.expSeries_zero
+#print axioms Imscribing.YangMills.PoincareUnitary.choose_le_two_pow
+#print axioms Imscribing.YangMills.PoincareUnitary.expSeries_group_law_small

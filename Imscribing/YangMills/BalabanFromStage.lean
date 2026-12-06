@@ -332,3 +332,9 @@ noncomputable def strictClayBasicFromStage (N : ℕ) (hN : 2 ≤ N) :
     (iidBalabanHypothesis N hN) iidOSPoincareContinuation
 
 end YangMills
+
+#print axioms YangMills.submersion_1d_absolutely_continuous
+#print axioms YangMills.stageSpacing_pos'
+#print axioms YangMills.stagePeriodicSide_ge_two
+#print axioms YangMills.stagePeriodicSide_tendsto_atTop
+#print axioms YangMills.stageFrequency_succ_pos

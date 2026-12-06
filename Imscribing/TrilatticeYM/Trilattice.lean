@@ -287,3 +287,22 @@ theorem metric_compat_iff
 end LinearSplit
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.card_belnap4
+#print axioms Imscribing.TrilatticeYM.card_sixteen3
+#print axioms Imscribing.TrilatticeYM.imp_eq_of
+#print axioms Imscribing.TrilatticeYM.generalized_values_distinct
+#print axioms Imscribing.TrilatticeYM.le_i_refl
+#print axioms Imscribing.TrilatticeYM.le_i_antisymm
+#print axioms Imscribing.TrilatticeYM.le_i_trans
+#print axioms Imscribing.TrilatticeYM.le_t_refl
+#print axioms Imscribing.TrilatticeYM.le_f_refl
+#print axioms Imscribing.TrilatticeYM.orders_mutually_distinct
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_iter_le
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_step_monotone
+#print axioms Imscribing.TrilatticeYM.ReentrantTrilattice.walk_fixed_at_top
+#print axioms Imscribing.TrilatticeYM.canonicalWalk_mono_all
+#print axioms Imscribing.TrilatticeYM.canonicalWalk_fixed_top
+#print axioms Imscribing.TrilatticeYM.split_proj_idempotent
+#print axioms Imscribing.TrilatticeYM.split_direct_decomp
+#print axioms Imscribing.TrilatticeYM.metric_compat_iff

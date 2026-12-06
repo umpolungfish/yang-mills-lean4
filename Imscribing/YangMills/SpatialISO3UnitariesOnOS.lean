@@ -315,3 +315,13 @@ theorem spatialTranslation_commutes_with_os_semigroup
 end
 
 end Imscribing.YangMills.SpatialISO3Unitaries
+
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.spaceShiftVec_zero
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.spaceShiftVec_add
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.iteratedFDeriv_comp_sub_space
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.shiftSpaceSchwartz_apply
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.shiftSpaceSchwartz_mem_pos
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.borchersSpaceShift_zero
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.borchersSpaceShift_add
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.borchersSpaceShift_vac
+#print axioms Imscribing.YangMills.SpatialISO3Unitaries.spatialTranslation_commutes_with_os_semigroup

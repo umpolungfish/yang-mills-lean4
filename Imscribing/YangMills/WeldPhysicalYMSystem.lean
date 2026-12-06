@@ -604,3 +604,17 @@ theorem dobrushinAlpha_lt_one {β : ℝ} (hβ : β < Real.log (18 / 17) / 12) :
 end SpectralSwap
 
 end Imscribing.YangMills.Weld
+
+#print axioms Imscribing.YangMills.Weld.weldStepsSpectral_pos
+#print axioms Imscribing.YangMills.Weld.weldStepsSpectral_contraction
+#print axioms Imscribing.YangMills.Weld.q4D_bridge
+#print axioms Imscribing.YangMills.Weld.weldStepsSpectral_contraction_q
+#print axioms Imscribing.YangMills.Weld.doobKernel_pos
+#print axioms Imscribing.YangMills.Weld.doobKernel_symm
+#print axioms Imscribing.YangMills.Weld.doobKernel_meas
+#print axioms Imscribing.YangMills.Weld.doobKernel_bound_hi
+#print axioms Imscribing.YangMills.Weld.weld_mass_gap_spectral
+#print axioms Imscribing.YangMills.Weld.weld_mass_gap_spectral_uniform
+#print axioms Imscribing.YangMills.Weld.weld_blocked_decay_spectral
+#print axioms Imscribing.YangMills.Weld.perpOp_blocked_decay
+#print axioms Imscribing.YangMills.Weld.dobrushinAlpha_lt_one

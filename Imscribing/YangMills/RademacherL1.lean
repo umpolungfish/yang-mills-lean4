@@ -519,4 +519,19 @@ lemma rademacher_annihilate_continuous (q : ℝ → ℝ) (hq : Continuous q) :
 
 end YangMills
 
-
+#print axioms YangMills.rademacher_abs
+#print axioms YangMills.rademacher_const_on_cell
+#print axioms YangMills.rademacher_measurable
+#print axioms YangMills.rbound
+#print axioms YangMills.rademacher_intervalIntegrable
+#print axioms YangMills.integral_rademacher_cell
+#print axioms YangMills.integral_rademacher_parent_zero
+#print axioms YangMills.rademacher_integral_Ico_zero
+#print axioms YangMills.rademacher_const_parent
+#print axioms YangMills.rademacher_orthogonal
+#print axioms YangMills.dyadic_cell_disjoint
+#print axioms YangMills.dyadicStep_on_cell
+#print axioms YangMills.integral_dyadicStep_rademacher_zero
+#print axioms YangMills.point_in_cell
+#print axioms YangMills.integrable_mul_rademacher
+#print axioms YangMills.rademacher_annihilate_continuous

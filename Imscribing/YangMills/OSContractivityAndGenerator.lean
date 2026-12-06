@@ -454,3 +454,13 @@ theorem semigroupGenerator_gap_and_nonneg
 end Generator
 
 end Imscribing.YangMills.OSGenerator
+
+#print axioms Imscribing.YangMills.OSGenerator.norm_sq_le_of_symm_semigroup
+#print axioms Imscribing.YangMills.OSGenerator.norm_pow_two_pow_le
+#print axioms Imscribing.YangMills.OSGenerator.not_exp_le_poly_two_pow
+#print axioms Imscribing.YangMills.OSGenerator.os_repeated_squaring_contraction
+#print axioms Imscribing.YangMills.OSGenerator.semigroupGenerator_tendsto
+#print axioms Imscribing.YangMills.OSGenerator.vacuum_mem_semigroupGeneratorDomain
+#print axioms Imscribing.YangMills.OSGenerator.semigroupGenerator_vacuum
+#print axioms Imscribing.YangMills.OSGenerator.semigroupGenerator_symm
+#print axioms Imscribing.YangMills.OSGenerator.semigroupGenerator_gap_and_nonneg

@@ -1057,3 +1057,14 @@ theorem os_h_space_inv_from_lattice
   exact concreteBorchersForm_space_inv (toConcreteBalabanTarget B).C hS
 
 end Imscribing.YangMills.SpaceShiftLimit
+
+#print axioms Imscribing.YangMills.SpaceShiftLimit.centeredCoord_intCast
+#print axioms Imscribing.YangMills.SpaceShiftLimit.two_zdiv_eight_le_zdiv_four
+#print axioms Imscribing.YangMills.SpaceShiftLimit.centeredCoord_add_exact
+#print axioms Imscribing.YangMills.SpaceShiftLimit.not_inHalfInteriorBox_sub
+#print axioms Imscribing.YangMills.SpaceShiftLimit.centered_half_exterior_tail_bound
+#print axioms Imscribing.YangMills.SpaceShiftLimit.approxSpaceLat_centered_lt
+#print axioms Imscribing.YangMills.SpaceShiftLimit.approxSpaceLat_diff_norm
+#print axioms Imscribing.YangMills.SpaceShiftLimit.canonicalMagneticSchwinger_space_shift_diff_le
+#print axioms Imscribing.YangMills.SpaceShiftLimit.canonicalMagneticSchwinger_space_shift_tendsto
+#print axioms Imscribing.YangMills.SpaceShiftLimit.os_h_space_inv_from_lattice

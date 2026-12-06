@@ -123,3 +123,6 @@ theorem high_spin_diag_gap (g0 a J : ℝ) (hg0 : 0 < g0) (ha : 0 < a)
   linarith
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.multi_link_vacuum_subtraction
+#print axioms Imscribing.TrilatticeYM.high_spin_diag_gap

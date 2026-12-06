@@ -480,3 +480,14 @@ theorem exp_real_posDefKernel_double_integral_nonneg
   linarith
 
 end Imscribing.YangMills.PosDefKernels
+
+#print axioms Imscribing.YangMills.PosDefKernels.isBoundedPosDefKernel_sum
+#print axioms Imscribing.YangMills.PosDefKernels.isBoundedPosDefKernel_smul_nonneg
+#print axioms Imscribing.YangMills.PosDefKernels.realTrace_inv_eq_self
+#print axioms Imscribing.YangMills.PosDefKernels.complex_re_rank1_psd
+#print axioms Imscribing.YangMills.PosDefKernels.realTrace_unitary_kernel_isPosDef
+#print axioms Imscribing.YangMills.PosDefKernels.real_psd_of_complex_psd
+#print axioms Imscribing.YangMills.PosDefKernels.complex_psd_of_real_psd
+#print axioms Imscribing.YangMills.PosDefKernels.real_hadamard_psd
+#print axioms Imscribing.YangMills.PosDefKernels.exp_real_kernel_finite_psd
+#print axioms Imscribing.YangMills.PosDefKernels.exp_real_posDefKernel_double_integral_nonneg

@@ -259,3 +259,12 @@ theorem iidSchwinger_from_wilson
     exact iidSchwinger_non_gaussian
 
 end YangMills
+
+#print axioms YangMills.iidProbe_prod
+#print axioms YangMills.iidProbeFamily_prod
+#print axioms YangMills.iidProbeFamilyAt_prod
+#print axioms YangMills.cubic4Schwinger_of_const_prod
+#print axioms YangMills.iidProbe_wilson_exact
+#print axioms YangMills.wilsonProbeLimit_eq_iid
+#print axioms YangMills.wilson_limit_glut
+#print axioms YangMills.iidSchwinger_from_wilson

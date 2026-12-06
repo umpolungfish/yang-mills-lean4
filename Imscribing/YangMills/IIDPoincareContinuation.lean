@@ -186,3 +186,7 @@ noncomputable def iidOSPoincareContinuation :
     exact htop (Set.mem_univ v)
 
 end YangMills
+
+#print axioms YangMills.iid_osConfigKernel_factor
+#print axioms YangMills.iid_osConfigVector_eq
+#print axioms YangMills.iid_osCompletionMap_rank_one

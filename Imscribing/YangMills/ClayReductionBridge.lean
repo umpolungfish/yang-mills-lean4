@@ -122,3 +122,5 @@ theorem clay_target_from_os_input {N : ℕ} (inData : OSReconstructedInput N) :
   · exact ⟨inData.Δ_pos, hSpec.2.2, hSpec.1⟩
 
 end Imscribing.YangMills.ClayReduction
+
+#print axioms Imscribing.YangMills.ClayReduction.clay_target_from_os_input

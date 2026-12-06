@@ -114,3 +114,5 @@ theorem clay_yang_mills_from_minimal_targets
   exact clay_yang_mills_from_continuum_schwinger D
 
 end Imscribing.YangMills.MinimalReduction
+
+#print axioms Imscribing.YangMills.MinimalReduction.clay_yang_mills_from_minimal_targets

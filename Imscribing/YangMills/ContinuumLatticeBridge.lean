@@ -266,3 +266,15 @@ theorem choose_stage_frequency_double_limit
     _ = ε := add_halves _
 
 end Imscribing.Millennium.ContinuumLatticeBridge
+
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.natMod_injective_of_abs_sub_lt
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.eventually_ne_of_ne
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.eventually_injective_on_tuple
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.grid_err_bound
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.hypercubic_eventually_injective_on_tuple
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.exists_uniform_frequency
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.uniformFrequency_spec
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.stageSchedule_strictMono
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.stageSchedule_ge_threshold
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.choose_stage_schedule_with_inj
+#print axioms Imscribing.Millennium.ContinuumLatticeBridge.choose_stage_frequency_double_limit

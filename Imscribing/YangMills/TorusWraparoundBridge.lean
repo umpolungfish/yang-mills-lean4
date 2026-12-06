@@ -263,3 +263,10 @@ theorem torus_eventually_injective_fundamental_domain
     linarith
 
 end Imscribing.YangMills.TorusWraparoundBridge
+
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torusCoord_eq_iff
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torusCoord_ne_of_sep
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torusCoord_ne_of_torus_sep
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torus_eventually_injective_infinite_volume
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torus_eventually_injective_fixed_torus
+#print axioms Imscribing.YangMills.TorusWraparoundBridge.torus_eventually_injective_fundamental_domain

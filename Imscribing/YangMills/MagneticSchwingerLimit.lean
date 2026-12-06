@@ -443,3 +443,11 @@ theorem canon_zbox_tendsto (n : ℕ) :
   simpa [one_pow, inv_mul_eq_div] using h3
 
 end Imscribing.YangMills.MagneticLimit
+
+#print axioms Imscribing.YangMills.MagneticLimit.canonicalMagneticSchwinger_norm_le
+#print axioms Imscribing.YangMills.MagneticLimit.canonicalMagneticSchwinger_uniform_schwartz_bound
+#print axioms Imscribing.YangMills.MagneticLimit.magnetic_all_degrees_subsequential_limit
+#print axioms Imscribing.YangMills.MagneticLimit.canonM_pos
+#print axioms Imscribing.YangMills.MagneticLimit.canon_box_tendsto_atTop
+#print axioms Imscribing.YangMills.MagneticLimit.canon_za_tendsto
+#print axioms Imscribing.YangMills.MagneticLimit.canon_zbox_tendsto

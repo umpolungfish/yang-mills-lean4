@@ -285,3 +285,19 @@ theorem poincare_preserves_spacelike_diff (g : Poincare4) (x y : Spacetime4) :
   exact g.lorentz.preserves_metric (x - y) (x - y)
 
 end Imscribing.YangMills.LorentzFields
+
+#print axioms Imscribing.YangMills.LorentzFields.minkowskiEta_sq
+#print axioms Imscribing.YangMills.LorentzFields.minkowskiEta_det
+#print axioms Imscribing.YangMills.LorentzFields.minkowskiEta_transpose
+#print axioms Imscribing.YangMills.LorentzFields.minkowskiInner_eq_dot
+#print axioms Imscribing.YangMills.LorentzFields.mat_transpose_eta_mul
+#print axioms Imscribing.YangMills.LorentzFields.lorentzInvMat_mul
+#print axioms Imscribing.YangMills.LorentzFields.mul_lorentzInvMat
+#print axioms Imscribing.YangMills.LorentzFields.lorentz_inv_mul_mat
+#print axioms Imscribing.YangMills.LorentzFields.lorentz_mul_inv_mat
+#print axioms Imscribing.YangMills.LorentzFields.lorentzCLM_apply_coe
+#print axioms Imscribing.YangMills.LorentzFields.lorentzCLM_mul
+#print axioms Imscribing.YangMills.LorentzFields.lorentzCLM_one
+#print axioms Imscribing.YangMills.LorentzFields.lorentzCLM_inv_cancel
+#print axioms Imscribing.YangMills.LorentzFields.lorentzCLM_cancel_inv
+#print axioms Imscribing.YangMills.LorentzFields.poincare_preserves_spacelike_diff

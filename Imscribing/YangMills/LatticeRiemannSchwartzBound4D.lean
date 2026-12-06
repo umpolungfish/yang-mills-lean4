@@ -229,3 +229,7 @@ theorem smearedPlaqSchwinger_uniform_schwartz_bound
         ring
 
 end Imscribing.YangMills.LatticeRiemannBound4D
+
+#print axioms Imscribing.YangMills.LatticeRiemann4D.oneD_lattice_riemann_inv_sq_le_four
+#print axioms Imscribing.YangMills.LatticeRiemannBound4D.zmod_1d_riemann_le_four
+#print axioms Imscribing.YangMills.LatticeRiemannBound4D.smearedPlaqSchwinger_uniform_schwartz_bound

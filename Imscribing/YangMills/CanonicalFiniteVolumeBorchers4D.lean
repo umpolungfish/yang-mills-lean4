@@ -811,3 +811,26 @@ theorem latticeBorchersForm_cauchy_schwarz (N M : ℕ) [NeZero N] [NeZero M]
 
 end Imscribing.YangMills.CanonicalFVBorchers4D
 
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.fvb_gaugeGroup_coe_inv_star
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.reflectSite_sub_step0_cutMid
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.reflectSite_sub_step0_cutTop
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.reflectSite_sub_step0_val
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.reflectSite_zero_val'
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.glueConfig_swap
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.wilsonAction_glueConfig_symm
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.glueConfig_measurable
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.glueConfig_action_measurable
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.gluePartitionFn_pos
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosLat_vac
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosBorchers_vac
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosBorchers_add
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosBorchers_smul
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosBorchers_measurable
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosLat_norm_le
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.evalPosBorchers_bounded
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchers_integrable
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchersForm_nonneg
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchersForm_vac
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchersForm_sesquilinear
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchersForm_herm
+#print axioms Imscribing.YangMills.CanonicalFVBorchers4D.latticeBorchersForm_cauchy_schwarz

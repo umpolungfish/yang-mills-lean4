@@ -173,3 +173,5 @@ theorem all_degrees_subsequential_schwinger_limit
       (S_inf n) h_lim_n π f f_π hf
 
 end Imscribing.YangMills.AllDegreesLimit
+
+#print axioms Imscribing.YangMills.AllDegreesLimit.all_degrees_subsequential_schwinger_limit

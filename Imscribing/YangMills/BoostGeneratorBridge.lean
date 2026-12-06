@@ -78,3 +78,6 @@ noncomputable def boostUnitaryOfEuclideanSkew
   exact nelson_unitary_fixes_vacuum D h_dense K hK_mem hK_symm hr hK_unif Ω hKΩ
 
 end Imscribing.YangMills.BoostGeneratorBridge
+
+#print axioms Imscribing.YangMills.BoostGeneratorBridge.iterA_smul_I
+#print axioms Imscribing.YangMills.BoostGeneratorBridge.isAnalyticVector_smul_I

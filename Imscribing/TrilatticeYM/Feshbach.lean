@@ -316,3 +316,12 @@ theorem three_param_gap
 end ThreeParameterGap
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.blockOp_isHermitian
+#print axioms Imscribing.TrilatticeYM.feshbach_completion_of_squares
+#print axioms Imscribing.TrilatticeYM.feshbach_posSemidef_iff
+#print axioms Imscribing.TrilatticeYM.real_smul_one_isHermitian
+#print axioms Imscribing.TrilatticeYM.complex_dot_self_re
+#print axioms Imscribing.TrilatticeYM.complex_dot_self_nonneg
+#print axioms Imscribing.TrilatticeYM.complex_dot_re_sq_le
+#print axioms Imscribing.TrilatticeYM.three_param_gap

@@ -1389,3 +1389,33 @@ theorem wilson4D_reflection_positivity
   exact mul_nonneg hc0 h_inf_nonneg
 
 end Imscribing.YangMills.LatticeOSRP4D
+
+#print axioms Imscribing.YangMills.LatticeOSRP4D.gaugeGroup_coe_inv
+#print axioms Imscribing.YangMills.LatticeOSRP4D.realTrace_mul_comm
+#print axioms Imscribing.YangMills.LatticeOSRP4D.realTrace_inv
+#print axioms Imscribing.YangMills.LatticeOSRP4D.realTrace_mul_inv_eq
+#print axioms Imscribing.YangMills.LatticeOSRP4D.zmod_2m_neZero
+#print axioms Imscribing.YangMills.LatticeOSRP4D.zmod_2m_self
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_zero_val
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_sub_step0_zero_val
+#print axioms Imscribing.YangMills.LatticeOSRP4D.spatial_step_zero_eq
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_add_step0_cutMid
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_cutTop
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_invol
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_sub_step0_invol
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_add_step_spatial
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_add_step0_sub
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectPlaq_invol
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectSite_sub_step0_cutTop_val
+#print axioms Imscribing.YangMills.LatticeOSRP4D.reflectPlaq_neg_iff_pos
+#print axioms Imscribing.YangMills.LatticeOSRP4D.realTrace_plaquette_linkReflect
+#print axioms Imscribing.YangMills.LatticeOSRP4D.glueConfig_posPlaq_eq
+#print axioms Imscribing.YangMills.LatticeOSRP4D.glueConfig_negPlaq_eq
+#print axioms Imscribing.YangMills.LatticeOSRP4D.glueConfig_cutPlaq_eq
+#print axioms Imscribing.YangMills.LatticeOSRP4D.posAction_nonneg
+#print axioms Imscribing.YangMills.LatticeOSRP4D.wilsonAction_glue_split
+#print axioms Imscribing.YangMills.LatticeOSRP4D.sum_range_hasDerivAt
+#print axioms Imscribing.YangMills.LatticeOSRP4D.exp_rem_nonneg
+#print axioms Imscribing.YangMills.LatticeOSRP4D.exp_taylor_remainder_bound
+#print axioms Imscribing.YangMills.LatticeOSRP4D.tendsto_const_pow_div_factorial
+#print axioms Imscribing.YangMills.LatticeOSRP4D.wilson4D_reflection_positivity

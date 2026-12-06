@@ -153,3 +153,10 @@ noncomputable def iidOS4DStrict : OsterwalderSchrader4DStrict (1 : ℝ) where
     exact_mod_cast (ne_of_gt hp)
   non_gaussian := iidSchwinger_non_gaussian
   trans_inv := by intro n a xs; exact iidSchwinger_trans a xs
+
+#print axioms YangMills.euclidTimeReflect_injective
+#print axioms YangMills.euclidTimeReflect_involutive
+#print axioms YangMills.iidSchwinger_timeReflect
+#print axioms YangMills.iidMom_conj
+#print axioms YangMills.iidSchwinger_conj
+#print axioms YangMills.iidSchwinger_refl_pos_n

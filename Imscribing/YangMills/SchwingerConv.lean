@@ -1771,3 +1771,56 @@ noncomputable def stageObservable_latticeSinglePointObs
     exact hneq (Complex.ofReal_injective heq)
 
 end YangMills
+
+#print axioms YangMills.wilsonMeasure_abs_cont_haar
+#print axioms YangMills.haar_abs_cont_wilsonMeasure
+#print axioms YangMills.map_absolutelyContinuous_of_absolutelyContinuous
+#print axioms YangMills.pi_absolutelyContinuous_fin
+#print axioms YangMills.wilsonMeasure_isProbability
+#print axioms YangMills.cubic4Schwinger_eq_wilsonMeasure_integral
+#print axioms YangMills.cubic4Schwinger_eq_real_wilsonExpectation
+#print axioms YangMills.plaquetteDefect_bounds
+#print axioms YangMills.measurable_plaquetteDefect
+#print axioms YangMills.plaquetteDefect_eq_abstract_plaquette
+#print axioms YangMills.wilson_plaquette_absolutelyContinuous
+#print axioms YangMills.wilson_plaquette_joint_absolutelyContinuous
+#print axioms YangMills.measurable_cdfI01
+#print axioms YangMills.cdfI01_map_eq_volume
+#print axioms YangMills.coordinateMarginal_pi
+#print axioms YangMills.wilson_joint_dominated_by_marginals_of_haar_independent
+#print axioms YangMills.wilson_plaquette_joint_dominated_by_marginals
+#print axioms YangMills.measurable_cdfCubeMap
+#print axioms YangMills.cdfCubeMap_absolutelyContinuous
+#print axioms YangMills.cdfCubeMap_rademacher_tendsto_zero
+#print axioms YangMills.measurable_fourierOrientation
+#print axioms YangMills.cdfCubeMap_product_moment_tendsto
+#print axioms YangMills.cdfCubeMap_pullback_product_moment_tendsto
+#print axioms YangMills.plaquetteWilson_pushforward_isProbability
+#print axioms YangMills.fourierOrientation_range
+#print axioms YangMills.plaquetteCDF_bounds
+#print axioms YangMills.noAtoms_of_absolutelyContinuous_real
+#print axioms YangMills.plaquetteCDF_map_eq_uniform
+#print axioms YangMills.stateWrap_finVal
+#print axioms YangMills.stageSiteMap_stageSitePoint
+#print axioms YangMills.stagePeriodicSide_pos
+#print axioms YangMills.stageSpacing_pos
+#print axioms YangMills.stageSpacing_tendsto_zero
+#print axioms YangMills.stagePeriodicVolume_tendsto_atTop
+#print axioms YangMills.stageSiteCoords_injective
+#print axioms YangMills.stateWrap_eq_torusCoord
+#print axioms YangMills.stageSiteCoords_eq_torusSite
+#print axioms YangMills.stageSiteMap_eventually_injective
+#print axioms YangMills.stageObservable_eq_of_siteMap_eq
+#print axioms YangMills.stageObservable_distinctSite_moments_tendsto
+#print axioms YangMills.stageObservable_distinctSite_moments_tendsto_of_haar_independent
+#print axioms YangMills.stageObservable_distinctSite_moments_tendsto_of_lattice_maps
+#print axioms YangMills.stageMomentValue_tendsto
+#print axioms YangMills.stageFrequency_spec
+#print axioms YangMills.stageObservableSchwinger_tendsto_iid
+#print axioms YangMills.stageObservable_range
+#print axioms YangMills.measurable_stageObservable
+#print axioms YangMills.stageObservable_pushforward_eq_uniform_orientation
+#print axioms YangMills.stageObservable_moment
+#print axioms YangMills.stageObservable_nonconstant
+#print axioms YangMills.stageObservable_not_ae_constant
+#print axioms YangMills.stageObservable_gauge_inv

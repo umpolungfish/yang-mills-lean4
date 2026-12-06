@@ -397,3 +397,7 @@ theorem clayYangMills_canonical_unconditional
     h_inputs
 
 end Imscribing.YangMills.BalabanCoreReduction
+
+#print axioms Imscribing.YangMills.BalabanCoreReduction.clayYangMills_canonical_of_dense_family
+#print axioms Imscribing.YangMills.BalabanCoreReduction.exists_dense_family_extraction_shape
+#print axioms Imscribing.YangMills.BalabanCoreReduction.clayYangMills_canonical_unconditional

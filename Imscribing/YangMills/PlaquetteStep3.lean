@@ -927,3 +927,18 @@ lemma max_torder_site (lat : LatticeSetup d L_t) (tStar : Fin L_t)
   obtain ⟨i0, hi0mem, hi0⟩ := Finset.exists_max_image Finset.univ fOrd Finset.univ_nonempty
   exact ⟨i0, fun i => hi0 i (Finset.mem_univ _)⟩
 end YangMills
+
+#print axioms YangMills.plaquetteObs_measurable
+#print axioms YangMills.splitLinkEquiv_measurePreserving
+#print axioms YangMills.tOrder_step0_lt
+#print axioms YangMills.plaquette_single_absolutelyContinuous
+#print axioms YangMills.plaquetteObs_update_eq_of_ne
+#print axioms YangMills.haarConfigMeasure_preimage_Ubase
+#print axioms YangMills.measurable_f0_two_sided
+#print axioms YangMills.measurable_Y_Ubase
+#print axioms YangMills.ac_of_map_ac_equiv
+#print axioms YangMills.ac_map_measurePreserving
+#print axioms YangMills.measurePreserving_parametricHaarMul
+#print axioms YangMills.plaquette_joint_absolutelyContinuous
+#print axioms YangMills.exists_unused_tslice
+#print axioms YangMills.max_torder_site

@@ -160,3 +160,9 @@ theorem wilsonExpectation_gaugeInvariant
   rw [h_eq]
 
 end Imscribing.YangMills.WilsonMeasure4D
+
+#print axioms Imscribing.YangMills.WilsonMeasure4D.isCompact_specialUnitaryGroup
+#print axioms Imscribing.YangMills.WilsonMeasure4D.compactSpace_gaugeGroup
+#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonPartitionFn_bounds
+#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonExpectation_norm_le
+#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonExpectation_gaugeInvariant

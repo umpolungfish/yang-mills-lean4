@@ -327,3 +327,27 @@ theorem volume_independent_spectral_weld
 end OperatorWeld
 
 end Imscribing.YangMills.SpectralWeld
+
+#print axioms Imscribing.YangMills.SpectralWeld.q4D_eq
+#print axioms Imscribing.YangMills.SpectralWeld.q4D_pos
+#print axioms Imscribing.YangMills.SpectralWeld.q4D_lt_one
+#print axioms Imscribing.YangMills.SpectralWeld.kappa_pos
+#print axioms Imscribing.YangMills.SpectralWeld.exp_neg_kappa_eq_q4D
+#print axioms Imscribing.YangMills.SpectralWeld.spectralBlockSteps_pos
+#print axioms Imscribing.YangMills.SpectralWeld.spectralBlockSteps_mul_gt_kappa
+#print axioms Imscribing.YangMills.SpectralWeld.spectral_block_contraction
+#print axioms Imscribing.YangMills.SpectralWeld.weldedSpectralGap_pos
+#print axioms Imscribing.YangMills.SpectralWeld.weldedSpectralGap_lt
+#print axioms Imscribing.YangMills.SpectralWeld.weldedSpectralGap_uniform_lower
+#print axioms Imscribing.YangMills.SpectralWeld.dobrushinAlpha_lt_one_of_bound
+#print axioms Imscribing.YangMills.SpectralWeld.blocked_iterate_decay
+#print axioms Imscribing.YangMills.SpectralWeld.feed_gap_ratio
+#print axioms Imscribing.YangMills.SpectralWeld.blocked_transfer_gap_feed
+#print axioms Imscribing.YangMills.SpectralWeld.spectralBlockSteps_ge_two
+#print axioms Imscribing.YangMills.SpectralWeld.spectralBlockSteps_lt_kappa_div_add_two
+#print axioms Imscribing.YangMills.SpectralWeld.weldedSpectralGap_sharp_lower
+#print axioms Imscribing.YangMills.SpectralWeld.mem_vacuumPerp_map_of_adjoint_fix
+#print axioms Imscribing.YangMills.SpectralWeld.mem_inv_pow
+#print axioms Imscribing.YangMills.SpectralWeld.coe_restrictOp
+#print axioms Imscribing.YangMills.SpectralWeld.pow_norm_le
+#print axioms Imscribing.YangMills.SpectralWeld.volume_independent_spectral_weld

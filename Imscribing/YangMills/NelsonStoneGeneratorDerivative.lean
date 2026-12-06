@@ -187,3 +187,7 @@ theorem nelson_unitary_fixes_vacuum
 end StoneDeriv
 
 end Imscribing.YangMills.NelsonStoneDeriv
+
+#print axioms Imscribing.YangMills.NelsonStoneDeriv.expSeries_hasDerivAt_zero
+#print axioms Imscribing.YangMills.NelsonStoneDeriv.nelson_unitary_hasDerivAt_all
+#print axioms Imscribing.YangMills.NelsonStoneDeriv.nelson_unitary_fixes_vacuum

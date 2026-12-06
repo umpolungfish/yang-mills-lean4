@@ -118,3 +118,6 @@ theorem clay_yang_mills_from_concrete_targets
   exact clay_yang_mills_from_minimal_targets N hN B_min C_min
 
 end Imscribing.YangMills.ConcreteMinimalReduction
+
+#print axioms Imscribing.YangMills.ConcreteMinimalReduction.concreteBorchersShift_zero
+#print axioms Imscribing.YangMills.ConcreteMinimalReduction.clay_yang_mills_from_concrete_targets

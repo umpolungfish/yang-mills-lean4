@@ -324,3 +324,11 @@ theorem exists_schwartz_dense_seq (n : ℕ) :
 end
 
 end Imscribing.YangMills.SchwartzDenseFamily
+
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.norm_radInv
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.radInv_smul_inv
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.continuous_weightedSlice
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.cmap_dist_ge_pointwise
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.pi_dist_ge_component
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.seminorm_le_dist_transform
+#print axioms Imscribing.YangMills.SchwartzDenseFamily.exists_schwartz_dense_seq

@@ -226,3 +226,12 @@ theorem smearedPlaqSchwinger_norm_le (N L n : ℕ) [NeZero N] [NeZero L]
           ∑ xs : Fin n → Lat4 L, ‖f (fun k => latSiteToSpacetime L a (xs k))‖ := h_fac
 
 end Imscribing.YangMills.WilsonFrobenius4D
+
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.frobeniusNormSq_nonneg
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.wilson_plaquette_eq_frobenius_sq
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.wilsonAction_eq_frobenius_sum
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.large_field_gibbs_suppression
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.localPlaqDensity_gaugeInvariant
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.localPlaqDensity_bounds
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.smearedPlaq_observable_gaugeInvariant
+#print axioms Imscribing.YangMills.WilsonFrobenius4D.smearedPlaqSchwinger_norm_le

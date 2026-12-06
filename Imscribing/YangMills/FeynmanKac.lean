@@ -2112,4 +2112,42 @@ theorem cubic4Schwinger_two_slice_eq_wilson4D (Ls Lt N : ℕ) [NeZero Ls] [NeZer
 
 end Wilson4DFeynmanKacTheorem
 
-end YangMills 
+end YangMills
+
+#print axioms YangMills.polyakovLoop3_isPath
+#print axioms YangMills.polyakovObs3_gauge_inv
+#print axioms YangMills.polyakovObs3_nonconst
+#print axioms YangMills.osSpaceShiftPre_zero
+#print axioms YangMills.osSpaceShiftPre_add
+#print axioms YangMills.osSpaceShiftPre_unitary
+#print axioms YangMills.osSpaceTransOp_comm_time
+#print axioms YangMills.exp_finset_sum
+#print axioms YangMills.prod_mul_distrib_local
+#print axioms YangMills.pi_reindex_mp
+#print axioms YangMills.pi_unit_mp
+#print axioms YangMills.integral_pi_fin_prod
+#print axioms YangMills.integral_pi_fin_head
+#print axioms YangMills.spacetimeHaarMeasure_slice_mp
+#print axioms YangMills.wilsonAction_cubic3_eq_sum
+#print axioms YangMills.cubic4WilsonWeight_slice_factor
+#print axioms YangMills.continuous_wilson4DSliceKernel
+#print axioms YangMills.wilson4DSliceKernel_bounds
+#print axioms YangMills.pi_fin_prod_const_helper
+#print axioms YangMills.measurable_sliceTWeight
+#print axioms YangMills.abs_sliceTWeight_le_one
+#print axioms YangMills.integral_sliceTWeight
+#print axioms YangMills.cubic4Schwinger_eq_slice_integral
+#print axioms YangMills.measurable_integral_prod_right_aux
+#print axioms YangMills.wilson4DChainKernel_eq_abs
+#print axioms YangMills.absChainKernel_meta
+#print axioms YangMills.wilson4DChainKernel_meta
+#print axioms YangMills.absChainKernel_append
+#print axioms YangMills.wilson4DChainKernel_append
+#print axioms YangMills.wilson4DTransferOp_pow_apply_ae
+#print axioms YangMills.absSlice_open_chain
+#print axioms YangMills.wilson4DSlice_open_chain
+#print axioms YangMills.absSlice_closed_chain
+#print axioms YangMills.slice_closed_chain_succ
+#print axioms YangMills.slice_closed_chain_eq_chainTrace
+#print axioms YangMills.cubic4PartitionFn_eq_chainTrace
+#print axioms YangMills.cubic4Schwinger_two_slice_eq_wilson4D

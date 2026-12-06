@@ -159,3 +159,14 @@ theorem ym_kernel_soundness_unconditional :
 end
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.q_4D_pos
+#print axioms Imscribing.TrilatticeYM.q_4D_lt_one
+#print axioms Imscribing.TrilatticeYM.kappa_pos
+#print axioms Imscribing.TrilatticeYM.feshbach_coupling_bound_unconditional
+#print axioms Imscribing.TrilatticeYM.c0_canonical_pos
+#print axioms Imscribing.TrilatticeYM.physical_spectral_gap_pos
+#print axioms Imscribing.TrilatticeYM.clay_yang_mills_unconditional
+#print axioms Imscribing.TrilatticeYM.yang_mills_mass_gap_universal
+#print axioms Imscribing.TrilatticeYM.yang_mills_operator_gap_unconditional
+#print axioms Imscribing.TrilatticeYM.ym_kernel_soundness_unconditional

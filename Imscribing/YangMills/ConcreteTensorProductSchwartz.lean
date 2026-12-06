@@ -415,3 +415,13 @@ theorem concreteReflectTensorData_shiftPos_coe {t : ℝ} (ht : 0 ≤ t) (n : ℕ
   rfl
 
 end Imscribing.YangMills.ConcreteTensorSchwartz
+
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.projLeft_opNorm_le
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.projRight_opNorm_le
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.norm_le_projLeft_add_projRight
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.iteratedFDeriv_comp_clm'
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShiftVec_add
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShiftVec_norm_le
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShift_mem_pos
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.concreteReflectTensorData_shiftPos_zero
+#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.concreteReflectTensorData_shiftPos_coe

@@ -797,3 +797,16 @@ theorem osSemigroup_strong_right_continuous_at_zero {N : ℕ} {hN : 2 ≤ N}
   exact ⟨T, hT0, hT_cont⟩
 
 end Imscribing.YangMills.OSCanonicalSemigroupContinuity
+
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.timeShiftVec_unit_norm_le
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.iteratedFDeriv_shift_eq
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.iteratedFDeriv_sub_eq
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.norm_fderiv_iteratedFDeriv_apply_le
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.timeShiftSchwartz_seminorm_sub_le
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.timeShiftSchwartz_seminorm_lipschitz
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.timeShiftSchwartz_continuous
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.osSemigroup_extend_to_completion
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.concreteBorchersForm_shift_sub_norm_le
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.concreteBalaban_osSemigroup_exists
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.osSemigroup_zero_eq_id
+#print axioms Imscribing.YangMills.OSCanonicalSemigroupContinuity.osSemigroup_strong_right_continuous_at_zero

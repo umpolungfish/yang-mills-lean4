@@ -95,3 +95,8 @@ theorem gSIC_inv_mul : gSICInv * gSIC = 1 := by
     simp [Matrix.mul_apply, Fin.sum_univ_four, gSIC, gSICInv] <;> norm_num
 
 end TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.FrobeniusAlg.snake_left
+#print axioms Imscribing.TrilatticeYM.FrobeniusAlg.snake_right
+#print axioms Imscribing.TrilatticeYM.gSIC_mul_inv
+#print axioms Imscribing.TrilatticeYM.gSIC_inv_mul

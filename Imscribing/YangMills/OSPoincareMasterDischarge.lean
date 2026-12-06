@@ -127,3 +127,4 @@ theorem os_continuation_master_discharge
 
 end Imscribing.YangMills.OSMasterDischarge
 
+#print axioms Imscribing.YangMills.OSMasterDischarge.os_continuation_master_discharge

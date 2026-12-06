@@ -2336,3 +2336,41 @@ theorem cubic4Schwinger_strong_coupling_clustering (Ls Lt N : ℕ) [NeZero Ls] [
 end StrongCouplingDobrushin
 
 end YangMills
+
+#print axioms YangMills.cubicShift4_inv_cancel
+#print axioms YangMills.sharesPlaq4_symm
+#print axioms YangMills.plaquette_mem_cubic4_characterize
+#print axioms YangMills.plaqsTouching_length_le
+#print axioms YangMills.sharesPlaq4_card_le
+#print axioms YangMills.plaqWalk_trans
+#print axioms YangMills.plaqDist4_mem
+#print axioms YangMills.plaqDist4_adj_le
+#print axioms YangMills.linkOsc_nonneg
+#print axioms YangMills.norm_sub_le_linkOsc
+#print axioms YangMills.linkOsc_le_two_mul
+#print axioms YangMills.condDensity_tv_bound
+#print axioms YangMills.localPlaqSum_bounds
+#print axioms YangMills.condGibbsExp_tower
+#print axioms YangMills.dobrushinCoeff_row_sum_le
+#print axioms YangMills.measurable_condGibbsWeight_pair
+#print axioms YangMills.measurable_condGibbsWeight_right
+#print axioms YangMills.condGibbsWeight_bounds
+#print axioms YangMills.condGibbsZ_bounds
+#print axioms YangMills.measurable_condGibbsExp
+#print axioms YangMills.condGibbsExp_bound
+#print axioms YangMills.condGibbsExp_osc_bound
+#print axioms YangMills.norm_sub_le_sum_linkOsc
+#print axioms YangMills.condGibbsExp_mul_left_of_osc_zero
+#print axioms YangMills.cubic4Schwinger_two_eq_one_mul
+#print axioms YangMills.condGibbsExp_cov_invariant
+#print axioms YangMills.setOsc_nonneg
+#print axioms YangMills.setOsc_le_two_mul
+#print axioms YangMills.norm_sub_le_setOsc
+#print axioms YangMills.setOsc_zero_of_disjoint
+#print axioms YangMills.condGibbsExp_setOsc_bound
+#print axioms YangMills.plaqDist4_eq_zero_iff
+#print axioms YangMills.plaqDist4_eq_one_of_adj
+#print axioms YangMills.dobrushin_lyapunov_step
+#print axioms YangMills.dobrushin_greedy_elim
+#print axioms YangMills.dobrushin_cov_bound_of_osc
+#print axioms YangMills.cubic4Schwinger_strong_coupling_clustering

@@ -319,3 +319,11 @@ theorem wilsonTransferKernel_pos_semidef
   exact h_pos
 
 end Imscribing.YangMills.LatticeTransfer4D
+
+#print axioms Imscribing.YangMills.LatticeTransfer4D.spatAction_bounds
+#print axioms Imscribing.YangMills.LatticeTransfer4D.bondTraceSum_abs_le
+#print axioms Imscribing.YangMills.LatticeTransfer4D.realTrace_inv
+#print axioms Imscribing.YangMills.LatticeTransfer4D.bondTraceSum_inv
+#print axioms Imscribing.YangMills.LatticeTransfer4D.wilsonTransferKernel_symm
+#print axioms Imscribing.YangMills.LatticeTransfer4D.wilsonTransferKernel_bounds
+#print axioms Imscribing.YangMills.LatticeTransfer4D.wilsonTransferKernel_pos_semidef

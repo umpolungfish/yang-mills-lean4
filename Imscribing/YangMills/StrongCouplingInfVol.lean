@@ -861,3 +861,31 @@ end StrongCouplingInfiniteVolume
 
 
 end YangMills
+
+#print axioms YangMills.fin_val_sub_of_le
+#print axioms YangMills.torusDist1_self
+#print axioms YangMills.torusDist1_symm
+#print axioms YangMills.torusDist1_succ_le
+#print axioms YangMills.torusDist1_pred_le
+#print axioms YangMills.torusDist1_triangle
+#print axioms YangMills.sharesPlaq4_axes
+#print axioms YangMills.plaqWalk_trans_local
+#print axioms YangMills.cubic4_plaqWalk_connected
+#print axioms YangMills.sharesPlaq4_time_dist
+#print axioms YangMills.plaqDist4_time_le
+#print axioms YangMills.strongCouplingClusterRate_pos
+#print axioms YangMills.strongCoupling_time_slice_clustering
+#print axioms YangMills.stepZ4_add
+#print axioms YangMills.foldl_stepZ4_add
+#print axioms YangMills.projSite4_step_fwd
+#print axioms YangMills.projSite4_step_bwd
+#print axioms YangMills.embedFromZ4_isPath
+#print axioms YangMills.embedLoop4DZ_isPath
+#print axioms YangMills.splitTwo_spec
+#print axioms YangMills.unpairNat_surj
+#print axioms YangMills.decInt_surj
+#print axioms YangMills.decList_surj
+#print axioms YangMills.decFinTuple_surj
+#print axioms YangMills.decLoop4DZ_surj
+#print axioms YangMills.decQuery_surj
+#print axioms YangMills.strongCoupling_infinite_volume_lattice_os

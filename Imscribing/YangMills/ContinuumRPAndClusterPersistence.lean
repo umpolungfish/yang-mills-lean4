@@ -183,3 +183,6 @@ theorem variance_strict_of_lattice_limit
   linarith
 
 end Imscribing.YangMills.ContinuumPersistence
+
+#print axioms Imscribing.YangMills.ContinuumPersistence.borchers_axioms_of_lattice_limit
+#print axioms Imscribing.YangMills.ContinuumPersistence.variance_strict_of_lattice_limit

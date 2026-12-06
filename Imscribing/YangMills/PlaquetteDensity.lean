@@ -644,3 +644,22 @@ theorem suHaar_v00_add_conj_v11_eq_zero (hN : 2 ≤ N) :
 
 end Step1
 end YangMills
+
+#print axioms YangMills.rot2_mem_unitary
+#print axioms YangMills.rot2_det
+#print axioms YangMills.reindex_mul_local
+#print axioms YangMills.reindex_one_local
+#print axioms YangMills.rot0m_entry_idx0
+#print axioms YangMills.rot0m_entry_idxm
+#print axioms YangMills.rot0m_entry_other
+#print axioms YangMills.rot0m_mul_idx0
+#print axioms YangMills.rot0m_mul_idxm
+#print axioms YangMills.rot0m_mul_other
+#print axioms YangMills.rot0m_continuous
+#print axioms YangMills.AmSet_measurable
+#print axioms YangMills.KmSet_top_eq_empty
+#print axioms YangMills.rot0m_mem_AmSet_iff
+#print axioms YangMills.exp_I_mul_conj
+#print axioms YangMills.psiDiag_continuous
+#print axioms YangMills.suHaar_v00_eq_zero
+#print axioms YangMills.suHaar_v00_add_conj_v11_eq_zero

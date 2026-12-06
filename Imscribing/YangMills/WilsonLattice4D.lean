@@ -122,3 +122,10 @@ theorem wilsonAction_shiftConfig {N L : ℕ} [NeZero N] [NeZero L] (β : ℝ) (�
   simp only [Equiv.coe_fn_mk, plaquetteHolonomy_shiftConfig]
 
 end Imscribing.YangMills.WilsonLattice4D
+
+#print axioms Imscribing.YangMills.WilsonLattice4D.plaquetteHolonomy_applyGauge
+#print axioms Imscribing.YangMills.WilsonLattice4D.realTrace_conj
+#print axioms Imscribing.YangMills.WilsonLattice4D.wilsonAction_gaugeInvariant
+#print axioms Imscribing.YangMills.WilsonLattice4D.clay_yang_mills_of_wilson_continuum
+#print axioms Imscribing.YangMills.WilsonLattice4D.plaquetteHolonomy_shiftConfig
+#print axioms Imscribing.YangMills.WilsonLattice4D.wilsonAction_shiftConfig

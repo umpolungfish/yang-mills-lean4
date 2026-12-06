@@ -136,3 +136,5 @@ theorem exp_regularization_boundary (c : ℝ) (hc : 0 < c) (L : TestFn4 →ₗ[�
     simpa using h_tend.mul_const (L g)
 
 end Imscribing.YangMills.BoundarySpectralBridge
+
+#print axioms Imscribing.YangMills.BoundarySpectralBridge.exp_regularization_boundary

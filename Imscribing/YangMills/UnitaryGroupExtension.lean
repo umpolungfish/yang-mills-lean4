@@ -300,3 +300,8 @@ noncomputable def globalUnitaryGroupFromLocal
 end LocalToGlobal
 
 end Imscribing.YangMills.UnitaryExtension
+
+#print axioms Imscribing.YangMills.UnitaryExtension.iterIso_apply
+#print axioms  Imscribing.YangMills.UnitaryExtension.iterIso_add
+#print axioms  Imscribing.YangMills.UnitaryExtension.iterIso_mul
+#print axioms  Imscribing.YangMills.UnitaryExtension.iterIso_comm_comp

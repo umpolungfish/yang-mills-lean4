@@ -140,3 +140,8 @@ theorem canonical_smeared_magnetic_rp_nonneg
     (halfVarHaarMeasure N M) s c n xs hpos
 
 end Imscribing.YangMills.CanonicalHalfRP4D
+
+#print axioms Imscribing.YangMills.CanonicalHalfRP4D.gaugeGroup_coe_inv_star'
+#print axioms Imscribing.YangMills.CanonicalHalfRP4D.halfVarHaarMeasure_isProbability
+#print axioms Imscribing.YangMills.CanonicalHalfRP4D.haar_inv_mul_lintegral
+#print axioms Imscribing.YangMills.CanonicalHalfRP4D.canonical_smeared_magnetic_rp_nonneg

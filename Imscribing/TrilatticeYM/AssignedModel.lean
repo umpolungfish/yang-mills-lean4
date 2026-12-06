@@ -165,3 +165,15 @@ theorem assigned_sector_dominance (b_F b_L : ℝ)
   simp [max_eq_left, h1, h2]
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.assigned_eigenvalues_exact
+#print axioms Imscribing.TrilatticeYM.assigned_gap_pos
+#print axioms Imscribing.TrilatticeYM.sin_phiTransverse
+#print axioms Imscribing.TrilatticeYM.cos_phiTransverse
+#print axioms Imscribing.TrilatticeYM.tMult_one
+#print axioms Imscribing.TrilatticeYM.tMult_two_abs
+#print axioms Imscribing.TrilatticeYM.tMult_all_spin_bound
+#print axioms Imscribing.TrilatticeYM.girth4_flux_bound
+#print axioms Imscribing.TrilatticeYM.bessel1Term_nonneg
+#print axioms Imscribing.TrilatticeYM.bessel_face_termwise_lt_assigned
+#print axioms Imscribing.TrilatticeYM.assigned_sector_dominance

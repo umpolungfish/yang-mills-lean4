@@ -201,3 +201,7 @@ theorem lattice_transfer_to_continuum_generator_gap
   exact semigroupGenerator_gap_and_nonneg (fun t => (T t).toLinearMap) Ω hΩ Δ hΔ hT_vac_lim hT_symm_lim hT_decay
 
 end Imscribing.YangMills.LatticeChessboardTransfer
+
+#print axioms Imscribing.YangMills.LatticeChessboardTransfer.wilson4D_normalized_rp_nonneg
+#print axioms Imscribing.YangMills.LatticeChessboardTransfer.wilson4D_os_cauchy_schwarz
+#print axioms Imscribing.YangMills.LatticeChessboardTransfer.lattice_transfer_to_continuum_generator_gap

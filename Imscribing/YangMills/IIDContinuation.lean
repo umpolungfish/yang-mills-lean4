@@ -127,3 +127,9 @@ lemma iid_osConfigKernel_kern (t : ℝ) (ht : 0 ≤ t) (x y : PosTimeConfig) :
   rw [hshift₁, hshift₂]
 
 end YangMills
+
+#print axioms YangMills.iidSchwinger_S0
+#print axioms YangMills.iidClasses_sum_card
+#print axioms YangMills.iidSchwinger_growth
+#print axioms YangMills.iid_osConfigKernel_herm
+#print axioms YangMills.iid_osConfigKernel_kern

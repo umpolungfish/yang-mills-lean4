@@ -41,3 +41,6 @@ theorem strictClayOnOSCompletionFromIID (N : ℕ) (hN : 2 ≤ N) :
     (iidPoincareContinuation)
 
 end GapFillingAttempt
+
+#print axioms GapFillingAttempt.strictClayFromIID
+#print axioms GapFillingAttempt.strictClayOnOSCompletionFromIID

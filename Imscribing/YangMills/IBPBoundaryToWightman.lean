@@ -311,3 +311,8 @@ theorem os_ibp_polynomial_to_boundary
   exact ⟨fun f => qM (D_ibp f), W₀, fun f => hqM_nn (D_ibp f), h_tend, h_bd⟩
 
 end Imscribing.YangMills.OSIBPBoundary
+
+#print axioms Imscribing.YangMills.OSIBPBoundary.ftc_rpow_step
+#print axioms Imscribing.YangMills.OSIBPBoundary.ibp_blowup_reduction
+#print axioms Imscribing.YangMills.OSIBPBoundary.boundary_value_of_half_blowup
+#print axioms Imscribing.YangMills.OSIBPBoundary.os_ibp_polynomial_to_boundary

@@ -450,3 +450,17 @@ theorem radI_multidim_integrable (r : ℕ) (q : (Fin r → I01) → ℝ)
     _ < eps := by dsimp [eps']; linarith
 
 end YangMills
+
+#print axioms YangMills.continuous_insertNth
+#print axioms YangMills.radI_annihilate
+#print axioms YangMills.coordProj_separates
+#print axioms YangMills.tensorSubalg_dense
+#print axioms YangMills.radI_measurable
+#print axioms YangMills.integrable_radProd
+#print axioms YangMills.product_annihilate
+#print axioms YangMills.prodSpan_annihilates
+#print axioms YangMills.prodCM_mul
+#print axioms YangMills.prodSpan_mul_mem
+#print axioms YangMills.tensorSubalg_le_prodSpan
+#print axioms YangMills.radI_multidim
+#print axioms YangMills.radI_multidim_integrable

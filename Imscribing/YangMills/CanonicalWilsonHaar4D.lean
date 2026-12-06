@@ -222,3 +222,10 @@ theorem wilsonHaar_shiftInvariant (N L : ℕ) [NeZero L] (δ : Lat4 L) :
   exact Fintype.prod_equiv e _ _ fun _ => rfl
 
 end Imscribing.YangMills.CanonicalHaar4D
+
+#print axioms Imscribing.YangMills.CanonicalHaar4D.gaugeGroup_coe_inv_star
+#print axioms Imscribing.YangMills.CanonicalHaar4D.suHaar_isProbability
+#print axioms Imscribing.YangMills.CanonicalHaar4D.wilsonHaarLinkMeasure_isProbability
+#print axioms Imscribing.YangMills.CanonicalHaar4D.suHaar_left_right_mul_eq
+#print axioms Imscribing.YangMills.CanonicalHaar4D.wilsonHaar_gaugeInvariant
+#print axioms Imscribing.YangMills.CanonicalHaar4D.wilsonHaar_shiftInvariant

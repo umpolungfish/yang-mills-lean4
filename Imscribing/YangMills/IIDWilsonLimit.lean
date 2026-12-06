@@ -95,3 +95,9 @@ lemma iidSchwinger_eq_fiberProd {n : ℕ} (xs : Fin n → Space4) :
   exact Finset.prod_image (iidFiber_injective xs)
 
 end YangMills
+
+#print axioms YangMills.plaquetteDensity_gauge_inv
+#print axioms YangMills.prod_regroup
+#print axioms YangMills.iidClasses_eq_fibers
+#print axioms YangMills.iidFiber_injective
+#print axioms YangMills.iidSchwinger_eq_fiberProd

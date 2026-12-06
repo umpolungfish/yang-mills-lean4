@@ -119,3 +119,7 @@ theorem gns_hamiltonian_gap_strictly_positive (ell : ℝ) (h_ell : ell > 0) :
 end GNSReconstruction
 
 end Imscribing.TrilatticeYM
+
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.crystal_cardinality_factorization
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.gns_spectral_mass_gap_positive
+#print axioms Imscribing.TrilatticeYM.GNSReconstruction.gns_hamiltonian_gap_strictly_positive

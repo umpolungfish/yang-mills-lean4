@@ -97,3 +97,6 @@ theorem submersion_map_has_L1_density {n : ℕ} (f : (Fin n → ℝ) → (Fin n 
       _ < ⊤ := hsfin
 
 end YangMills
+
+#print axioms YangMills.restrict_ac_jacWeight
+#print axioms YangMills.submersion_map_has_L1_density

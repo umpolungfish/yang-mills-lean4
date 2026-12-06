@@ -233,3 +233,9 @@ def reflectConjSchwartz (n : ℕ) (f : EuclideanSchwartz n) : EuclideanSchwartz 
           SchwartzMap.le_seminorm ℂ k l (timeReflect f) x
 
 end Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
+
+#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.stdBasis4_apply
+#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.timeReflectCLM_norm_eq
+#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.timeReflectCLM_opNorm_le
+#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.iteratedFDeriv_comp_clm
+#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.iteratedFDeriv_conj_left

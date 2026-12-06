@@ -276,3 +276,18 @@ theorem osAnalyticCore_from_lattice
   osAnalyticCore_of_space_inv _ (Imscribing.YangMills.SpaceShiftLimit.os_h_space_inv_from_lattice B ha_lim h_box_lim hZa_lim hZbox_lim)
 
 end Imscribing.YangMills.OSAnalyticCoreInhabitant
+
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.hasCompactSupport_bumpComplex
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.contDiff_bumpComplex
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.bumpTestFn_apply
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.bumpTestFn_one
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.bumpTestFn_zero
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.bumpTestFn_support
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.norm_pointShift
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.dist_pointShift_zero
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.dist_zero_pointShift
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.evalTwo_apply
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.scalarField_apply
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.twoPoint_rankOne
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.osAnalyticCore_of_space_inv
+#print axioms Imscribing.YangMills.OSAnalyticCoreInhabitant.osAnalyticCore_from_lattice
