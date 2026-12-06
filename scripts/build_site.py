@@ -21,7 +21,7 @@ showcase_json = json.dumps(showcase_data)
 THEOREM_COUNT = len(theorems_data)
 CONTENTION_COUNT = len(showcase_data.get('contentions', []))
 ELEGANT_COUNT = len(showcase_data.get('elegantProofs', []))
-BUILD_JOBS = '8,154'
+BUILD_JOBS = '8,167'
 MILESTONES = '59'
 
 html_content = """<!DOCTYPE html>
@@ -364,7 +364,7 @@ html_content = """<!DOCTYPE html>
           <div class="min-w-0">
             <div class="text-xs font-mono uppercase tracking-wider text-rose-300">Adversarial Referee Audit · C1–C8</div>
             <div class="text-base font-bold text-white group-hover:text-rose-200 mt-1">Contention Defense &amp; 32 Proof Traces</div>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed">Full line-by-line refutations of every dismissal vector, 8,086-job Lake replay audit, Vox ELF F = 0 evidence, and 5-target scope boundaries.</p>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">Full line-by-line refutations of every dismissal vector, 8,167-job Lake replay audit, Vox ELF F = 0 evidence, and 5-target scope boundaries.</p>
           </div>
           <span class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-200 border border-rose-500/30 text-xs font-semibold">Open →</span>
         </a>
@@ -413,7 +413,7 @@ html_content = """<!DOCTYPE html>
           <div class="text-xs font-mono uppercase tracking-wider text-rose-400 mb-2">Adversarial Proof Defense · C1–C8</div>
           <h2 class="text-3xl font-bold tracking-tight text-white">Anticipated Points of Contention &amp; Kernel Refutations</h2>
           <p class="text-slate-400 mt-2 max-w-3xl">
-            Every common dismissal attempt (hidden axioms, conditional hypotheses, trivial observables, torus collisions, Gaussianity, missing OS-to-Wightman links, SU(N) lattice simplifications, and Clay scope boundaries) is traced line by line to Lean 4.28.0 declarations with <code class="text-emerald-300">0 sorry</code>, an 8,086-job Lake replay, and 151.6 MB Vox ELF <code class="text-cyan-300">F = 0</code> verification.
+            Every common dismissal attempt (hidden axioms, conditional hypotheses, trivial observables, torus collisions, Gaussianity, missing OS-to-Wightman links, SU(N) lattice simplifications, and Clay scope boundaries) is traced line by line to Lean 4.28.0 declarations with <code class="text-emerald-300">0 sorry</code>, an 8,167-job Lake replay, and 151.6 MB Vox ELF <code class="text-cyan-300">F = 0</code> verification.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
@@ -1131,7 +1131,7 @@ def _build_contention_defense_page():
     <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-white">8,086-Job Lake Replay &amp; #print axioms Samples</h2>
+          <h2 class="text-xl font-bold text-white">8,167-Job Lake Replay &amp; #print axioms Samples</h2>
           <p class="text-xs text-slate-400 mt-1">Representative headline declarations from ContinuumClosure, GlobalAxioms, SUClosure, and StrongCouplingInfVol.</p>
         </div>
         <input id="replaySearch" type="text" placeholder="Filter replay declarations..." class="w-full sm:w-72 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white">

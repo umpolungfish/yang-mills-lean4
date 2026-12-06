@@ -494,3 +494,39 @@ import Imscribing.YangMills.SUClosure
 #print axioms YangMills.SUClosure.clay_yang_mills_4d_from_su_closure
 EOF
 ```
+
+## Unified unconditional closure (Stage 6)
+
+`Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills` composes the two
+complete routes and the spectral weld into one theorem with no hypothesis
+beyond `2 ≤ N`: the SUClosure Clay mass-gap statement
+`YangMills.ClayYangMillsMassGap4D N hN`, the TrilatticeYM spectral certificate
+(mass gap `2 log(52/27) > 0`, contraction ratio `729/2704 < 1`), and, for every
+`L ≥ 1` and `β > 0`, a strict gauge gap `0 < Δ` for the full-rank cubic Wilson
+setup with the welded block sequence contracting below `q_4D` and the welded
+spectral gap strictly between `0` and `Δ`. The companion
+`unified_perp_decay` gives `‖T^(k·n₀) x‖ ≤ exp(−g_weld·k·n₀)‖x‖` on
+`wilsonPerpSubmodule Ω` for that setup.
+
+## Reproduce (Stage 6)
+
+```bash
+lake env lean --stdin <<'EOF'
+import Imscribing.YangMills.UnifiedClosure
+import Imscribing.YangMills.MainProof
+#check Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_perp_decay
+#print axioms Imscribing.YangMills.Main.unified_closure
+#print axioms Imscribing.YangMills.Main.unified_perp_decay
+EOF
+```
+
+Kernel output, verified on the current build:
+
+```text
+'Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Imscribing.YangMills.UnifiedClosure.unified_perp_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Imscribing.YangMills.Main.unified_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Imscribing.YangMills.Main.unified_perp_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+```

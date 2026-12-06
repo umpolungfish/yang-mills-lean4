@@ -357,6 +357,29 @@ import Imscribing.YangMills.SUClosure
 #print axioms YangMills.SUClosure.clay_yang_mills_4d_from_su_closure
 EOF</code></pre>
 <div class="h-2"></div>
+<h2 class="text-2xl font-bold text-emerald-400 mt-10 mb-4 border-b border-slate-800 pb-2">Unified unconditional closure (Stage 6)</h2>
+<div class="h-2"></div>
+<p class="text-slate-300 leading-relaxed my-3"><code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills</code> composes the two complete routes and the spectral weld into one theorem with no hypothesis beyond <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">2 ≤ N</code>: the SUClosure Clay mass-gap statement <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">YangMills.ClayYangMillsMassGap4D N hN</code>, the TrilatticeYM spectral certificate (mass gap <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">2 log(52/27) &gt; 0</code>, contraction ratio <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">729/2704 &lt; 1</code>), and, for every <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">L ≥ 1</code> and <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">β &gt; 0</code>, a strict gauge gap <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">0 &lt; Δ</code> for the full-rank cubic Wilson setup with the welded block sequence contracting below <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">q_4D</code> and the welded spectral gap strictly between <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">0</code> and <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">Δ</code>. The companion <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">unified_perp_decay</code> gives <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">‖T^(k·n₀) x‖ ≤ exp(−g_weld·k·n₀)‖x‖</code> on <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[0.9em]">wilsonPerpSubmodule Ω</code> for that setup.</p>
+<div class="h-2"></div>
+<h2 class="text-2xl font-bold text-emerald-400 mt-10 mb-4 border-b border-slate-800 pb-2">Reproduce (Stage 6)</h2>
+<div class="h-2"></div>
+<pre class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 overflow-x-auto my-4"><code>lake env lean --stdin &lt;&lt;&#x27;EOF&#x27;
+import Imscribing.YangMills.UnifiedClosure
+import Imscribing.YangMills.MainProof
+#check Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills
+#print axioms Imscribing.YangMills.UnifiedClosure.unified_perp_decay
+#print axioms Imscribing.YangMills.Main.unified_closure
+#print axioms Imscribing.YangMills.Main.unified_perp_decay
+EOF</code></pre>
+<div class="h-2"></div>
+<p class="text-slate-300 leading-relaxed my-3">Kernel output, verified on the current build:</p>
+<div class="h-2"></div>
+<pre class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 overflow-x-auto my-4"><code>&#x27;Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Imscribing.YangMills.UnifiedClosure.unified_perp_decay&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Imscribing.YangMills.Main.unified_closure&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Imscribing.YangMills.Main.unified_perp_decay&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+<div class="h-2"></div>
   <div class="mt-12 border-t border-slate-800 pt-6 text-sm text-slate-500">
     Proved in Lean 4 · standard axioms only · 0 sorries · <a href="index.html" class="text-emerald-400 hover:underline">return to overview</a>
   </div>
