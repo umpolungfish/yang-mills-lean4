@@ -151,4 +151,4 @@ globs = [
 [[lean_lib]]
 name = "Judge"
 globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges",
-  "Judge.DeepMindMomentum", "Judge.DeepMindSpectral", "Judge.DeepMindSemigroup"]
+  "Judge.DeepMindMomentum", "Judge.DeepMindSpectral", "Judge.DeepMindSemigroup", "Judge.DeepMindPoincare"]
