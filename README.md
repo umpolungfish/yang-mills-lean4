@@ -162,6 +162,28 @@ The site's declaration table and corpus explorer are generated from `scripts/the
 
 For step-by-step instructions on reproducing this verification, see [README_AUDIT.md](./README_AUDIT.md).
 
+## Independent kernel validation with comparator
+
+The audit above can be challenged and re-challenged with [leanprover/comparator](https://github.com/leanprover/comparator), a trustworthy judge that does not trust the Lean elaborator's output. Comparator exports the raw proof terms of two files with `lean4export`, confirms both state the identical theorem, checks every axiom and primitive the solution's proof term depends on against a whitelist, and then hands the term to an independent invocation of the Lean kernel, which re-verifies it from the axioms up. `sorry` becomes `sorryAx` and is rejected by the whitelist; `native_decide` and any quietly assumed hypothesis are rejected the same way.
+
+The judging targets are declared in `lakefile.toml` as the `Judge` library (`Judge.Challenge`, `Judge.Solution`, `Judge.DeepMindYangMills`, `Judge.LieGroupPresentation`, `Judge.DeepMindBridges`), which is not part of the default build. The judged contract is the officially recognized formalization of the Clay Millennium Yang-Mills problem from [DeepMind's formal conjectures](https://github.com/google-deepmind/formal-conjectures) repository, PR #7636: `yang_mills_existence_and_mass_gap` (existence of a Wightman theory with strictly positive mass gap for every compact simple gauge group) and its canonical specialization `yang_mills_sun_mass_gap` for every `SU(N)`, `N ≥ 2`. The framework definitions and both statements are ported verbatim to this toolchain in `Judge/DeepMindYangMills.lean` (with `Judge/LieGroupPresentation.lean` for `AdmitsLieGroupStructure`); only module-system syntax and `@[category]` metadata attributes differ from upstream, no statement text. `Judge/Challenge.lean` restates both conjectures with `sorry`, and `Judge/Solution.lean` currently holds the same statements with `sorry` because they are open.
+
+To validate any claimed proof:
+
+1. Replace the `sorry` proofs in `Judge/Solution.lean` with the proposed proof. Do not touch the statements: they are verbatim copies of the DeepMind contract restated in `Judge/Challenge.lean`.
+2. From this directory, run `lake env comparator judge.json`.
+
+`judge.json` names both theorems and sets `permitted_axioms` to `["propext", "Quot.sound", "Classical.choice"]`. Exit code 0 together with the line `Lean default kernel accepts the solution` means the claim is kernel-verified against DeepMind's statement: this exact proof term, re-checked by the Lean kernel from the three standard axioms and nothing else. A solution that is unfinished, or that quietly assumes anything, is rejected; the current run of the unmodified files fails with `Illegal axiom detected: 'sorryAx'`, which is the correct verdict for an open conjecture. Comparator validates kernel correctness; the statement text is DeepMind's, so the contract is the community's, not a self-written paraphrase. The comparator build is pinned to tag `v4.28.0` to match this project's toolchain, with `lean4export` and `Lean4Checker` at their own `v4.28.0` tags.
+
+### Bridges from the reconstructed theory to the DeepMind contract
+
+`Judge/DeepMindBridges.lean` connects the internal reconstructed theory (`YangMills.WightmanQFT4DStrict`) to the DeepMind framework's `HasMassGap`, so the distance between our work and the community contract is explicit and machine-checked rather than asserted in prose. All ten declarations depend only on `propext`, `Classical.choice`, `Quot.sound` (checked with `#print axioms`).
+
+- **Bridge 1 (quadratic to operator-norm form).** `normGap_of_quadGap` shows that for any symmetric `ℂ`-linear operator on a domain, the quadratic-form gap `Δ‖ψ‖² ≤ Re⟪ψ, Hψ⟫` on vectors orthogonal to the vacuum implies DeepMind's norm-form gap `Δ‖ψ‖ ≤ ‖Hψ‖` (the first conjunct of `HasMassGap`). `normGap_of_hasStrictMassGap` specializes this to our `YangMills.HasStrictMassGap`.
+- **Bridge 2 (Hamiltonian extraction and conclusion [6] of PR #7636).** From the reconstructed Wightman theory, `hamiltonianMap` constructs the Hamiltonian as a `ℂ`-linear map on the derivative domain `hamDomainOf` (uniqueness of the strong derivative via `isHamiltonianPair_unique`, linearity via `isHamiltonianPair_add`/`isHamiltonianPair_smul`, symmetry via `hamiltonianMap_symm` from self-adjointness of the time translations). `dmNormGap` then discharges the reconstruction conclusion [6] of PR #7636 for the reconstructed theory: every domain state orthogonal to the vacuum satisfies `Δ‖ψ‖ ≤ ‖hamiltonianMap W ψ‖`, exactly the shape of DeepMind's norm-form gap with `hamiltonianMap W` as the Hamiltonian.
+
+The remaining distance to a full discharge of `yang_mills_existence_and_mass_gap` is the unconditional construction of a `WightmanQFT4DStrict` satisfying DeepMind's framework axioms, which is the open problem both we and PR #7636 carry as `sorry`.
+
 ## Directory structure
 
 ```text
@@ -171,6 +193,13 @@ yang-mills-lean4/
 ├── README_AUDIT.md                # Independent reviewer replication guide
 ├── lakefile.toml                  # Lake package specification
 ├── lean-toolchain                 # Pinned Lean 4 toolchain (v4.28.0)
+├── judge.json                     # Comparator judging configuration
+├── Judge/
+│   ├── Challenge.lean             # Statement under test (with sorry)
+│   ├── Solution.lean              # Candidate proof judged against the statement
+│   ├── DeepMindYangMills.lean     # Verbatim port of DeepMind PR #7636 framework
+│   ├── LieGroupPresentation.lean  # AdmitsLieGroupStructure port
+│   └── DeepMindBridges.lean       # Bridges from our reconstruction to DeepMind's HasMassGap
 ├── index.html                     # GitHub Pages React entry
 ├── docs/                          # GitHub Pages static site
 │   ├── index.html                 # Single five-stage proof spine

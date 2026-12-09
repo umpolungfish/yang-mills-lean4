@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.3)  5 DEC 2026 00:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.2.3)  6 DEC 2026 13:34
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -615,17 +615,17 @@ Underfull \hbox (badness 10000) in paragraph at lines 408--409
 []|\T1/cmr/m/n/10.95 (+20) Packaged Hamil-to-nian, phase-
  []
 
-[10] [11] (./yang-mills-formalization.aux)
+[10] [11] [12] (./yang-mills-formalization.aux)
 Package rerunfilecheck Info: File `yang-mills-formalization.out' has not change
 d.
 (rerunfilecheck)             Checksum: 385BD495E0E98484666C0F78A5C353C4;5384.
  ) 
 Here is how much of TeX's memory you used:
- 14984 strings out of 478287
- 232676 string characters out of 5849290
+ 14998 strings out of 478287
+ 232776 string characters out of 5849290
  633359 words of memory out of 5000000
  32707 multiletter control sequences out of 15000+600000
- 495680 words of font info for 191 fonts, out of 8000000 for 9000
+ 495801 words of font info for 192 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  63i,9n,71p,2052b,1083s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}</usr/share/texliv
@@ -651,10 +651,10 @@ texmf/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/fonts/type1/pu
 blic/cm-super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti10
 95.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1000.pfb></usr/share/t
 exmf/fonts/type1/public/cm-super/sftt1095.pfb>
-Output written on yang-mills-formalization.pdf (11 pages, 476526 bytes).
+Output written on yang-mills-formalization.pdf (12 pages, 489526 bytes).
 PDF statistics:
- 432 PDF objects out of 1000 (max. 8388607)
- 363 compressed objects within 4 object streams
- 52 named destinations out of 1000 (max. 500000)
+ 449 PDF objects out of 1000 (max. 8388607)
+ 379 compressed objects within 4 object streams
+ 64 named destinations out of 1000 (max. 500000)
  42657 words of extra memory for PDF output out of 42996 (max. 10000000)
 

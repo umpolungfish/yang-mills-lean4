@@ -143,3 +143,11 @@ globs = [
   "Imscribing.TrilatticeYM.YM_Closure_Bridge",
   "Imscribing.TrilatticeYM.YM_MassGap_Engine",
 ]
+
+# Comparator judging targets (leanprover/comparator). Not built by default.
+# Put the sorry'd challenge in Judge.Challenge.lean and the claimed proof in
+# Judge.Solution.lean, then run from this directory:
+#   lake env comparator judge.json
+[[lean_lib]]
+name = "Judge"
+globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges"]

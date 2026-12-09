@@ -1,0 +1,7 @@
+{
+    "challenge_module": "Judge.Challenge",
+    "solution_module": "Judge.Solution",
+    "theorem_names": ["yang_mills_existence_and_mass_gap", "yang_mills_sun_mass_gap"],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "enable_nanoda": false
+}
