@@ -150,4 +150,5 @@ globs = [
 #   lake env comparator judge.json
 [[lean_lib]]
 name = "Judge"
-globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges"]
+globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges",
+  "Judge.DeepMindMomentum"]
