@@ -170,6 +170,59 @@ theorem dmNormGap (ψ : hamDomainOf W) (horth : ⟪W.Ω_phys, (ψ : W.H)⟫_ℂ 
         (by rw [← inner_conj_symm, horth', map_zero]))
     ψ horth
 
+/-- The Hamiltonian does not annihilate any nonzero vacuum-orthogonal domain
+state: if `Hψ = 0` the quadratic-form gap forces `ψ = 0`. -/
+theorem hamiltonianMap_ne_zero_of_orth (ψ : hamDomainOf W)
+    (horth : ⟪W.Ω_phys, (ψ : W.H)⟫_ℂ = (0 : ℂ)) (hne : (ψ : W.H) ≠ 0) :
+    hamiltonianMap W ψ ≠ 0 := by
+  intro h0
+  have hgap := W.hamiltonian_gap_pair (isHamiltonianPair_hamiltonianMap W ψ)
+    (by rw [← inner_conj_symm, horth, map_zero])
+  rw [h0, inner_zero_right] at hgap
+  have hpos : (0 : ℝ) < Δ * ‖(ψ : W.H)‖ ^ 2 := by
+    have hΔ : (0 : ℝ) < Δ := W.Δ_pos
+    have hsq : 0 < ‖(ψ : W.H)‖ ^ 2 := by
+      have hnp := norm_pos_iff.mpr hne
+      positivity
+    nlinarith
+  have hle : Δ * ‖(ψ : W.H)‖ ^ 2 ≤ 0 := by simpa using hgap
+  exact absurd hle (not_le.mpr hpos)
+
+/-- **Bridge 2b (DeepMind `HasMassGap` second conjunct).** Every nonzero
+vacuum-orthogonal state of the derivative domain supplies the finite-energy
+excitation demanded by the second conjunct of `YangMills.HasMassGap`
+(PR #7636): with `M = ‖Hψ₀‖ / ‖ψ₀‖`, the excitation is nonzero, orthogonal,
+and has `‖Hψ₀‖ ≤ M·‖ψ₀‖`. -/
+theorem dmFiniteness (ψ₀ : hamDomainOf W)
+    (horth : ⟪W.Ω_phys, (ψ₀ : W.H)⟫_ℂ = (0 : ℂ)) (hne : (ψ₀ : W.H) ≠ 0) :
+    ∃ M : ℝ, 0 < M ∧ ‖hamiltonianMap W ψ₀‖ ≤ M * ‖(ψ₀ : W.H)‖ := by
+  refine ⟨‖hamiltonianMap W ψ₀‖ / ‖(ψ₀ : W.H)‖, ?_, ?_⟩
+  · have hnum : (0 : ℝ) < ‖hamiltonianMap W ψ₀‖ := by
+      apply norm_pos_iff.mpr
+      simpa using hamiltonianMap_ne_zero_of_orth W ψ₀ horth hne
+    have hden : (0 : ℝ) < ‖(ψ₀ : W.H)‖ := norm_pos_iff.mpr hne
+    positivity
+  · field_simp
+    exact le_rfl
+
+/-- **Bridge 2 packaged.** Under the single excitation-inhabitance hypothesis
+that the derivative domain contains a nonzero vacuum-orthogonal state, the
+pair `(hamDomainOf W, hamiltonianMap W)` satisfies both conjuncts of
+`YangMills.HasMassGap` (PR #7636) with `Δ = W.Δ_phys`: the norm gap on all
+vacuum-orthogonal domain states, and a finite-energy excitation `ψ₀` with
+`‖Hψ₀‖ ≤ M·‖ψ₀‖`. The remaining distance to the full DeepMind theorem is the
+unconditional inhabitance of that excitation inside the reconstruction. -/
+theorem dmHasMassGapConjuncts (ψ₀ : hamDomainOf W)
+    (horth₀ : ⟪W.Ω_phys, (ψ₀ : W.H)⟫_ℂ = (0 : ℂ)) (hne₀ : (ψ₀ : W.H) ≠ 0) :
+    ∃ Δ M : ℝ, 0 < Δ ∧ 0 < M ∧
+      (∀ ψ : hamDomainOf W, ⟪W.Ω_phys, (ψ : W.H)⟫_ℂ = (0 : ℂ) →
+        Δ * ‖(ψ : W.H)‖ ≤ ‖hamiltonianMap W ψ‖) ∧
+      (⟪W.Ω_phys, (ψ₀ : W.H)⟫_ℂ = (0 : ℂ) ∧ (ψ₀ : W.H) ≠ 0 ∧
+        ‖hamiltonianMap W ψ₀‖ ≤ M * ‖(ψ₀ : W.H)‖) := by
+  obtain ⟨M, hMpos, hfin⟩ := dmFiniteness W ψ₀ horth₀ hne₀
+  exact ⟨Δ, M, W.Δ_pos, hMpos, dmNormGap W,
+    ⟨horth₀, hne₀, hfin⟩⟩
+
 end Bridge2
 
 end Judge.DeepMindBridges
