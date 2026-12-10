@@ -438,6 +438,330 @@ theorem fieldOpRaw_tempered (g : SchwartzMap Space4 ℂ) (ψ χ : W.H) :
           + SchwartzMap.seminorm ℝ 5 0 g) * (∫ y : Space4, (1 + ‖y‖) ^ (-(5 : ℝ)))) :=
           mul_le_mul_of_nonneg_left hint (by positivity)
 
+/-! ### Covariance and locality
+
+Translation covariance: pulling the test function back by a translation
+conjugates the smeared operator by the translation unitaries. Locality: smeared
+fields with spacelike separated supports commute, by Fubini over the double
+integral and the pointwise local commutation `W.local_comm`. -/
+
+/-- Joint strong-operator continuity of the pointwise field: `(x, u) ↦ W.φ x u`
+is continuous on `Space4 × W.H`. -/
+theorem phi_apply_jointCont :
+    Continuous (fun p : Space4 × W.H => W.φ p.1 p.2) := by
+  refine continuous_iff_continuousAt.mpr (fun p₀ => ?_)
+  obtain ⟨x₀, u₀⟩ := p₀
+  have key : ∀ p : Space4 × W.H,
+      dist (W.φ p.1 p.2) (W.φ x₀ u₀)
+        ≤ ‖W.φ 0‖ * ‖p.2 - u₀‖ + ‖W.φ p.1 u₀ - W.φ x₀ u₀‖ := by
+    intro p
+    calc dist (W.φ p.1 p.2) (W.φ x₀ u₀) = ‖W.φ p.1 p.2 - W.φ x₀ u₀‖ := dist_eq_norm _ _
+      _ = ‖W.φ p.1 (p.2 - u₀) + (W.φ p.1 u₀ - W.φ x₀ u₀)‖ := by
+            congr 1
+            rw [map_sub]
+            abel
+      _ ≤ ‖W.φ p.1 (p.2 - u₀)‖ + ‖W.φ p.1 u₀ - W.φ x₀ u₀‖ := norm_add_le _ _
+      _ ≤ ‖W.φ 0‖ * ‖p.2 - u₀‖ + ‖W.φ p.1 u₀ - W.φ x₀ u₀‖ :=
+            add_le_add ((ContinuousLinearMap.le_opNorm _ _).trans_eq (by rw [phi_norm])) le_rfl
+  have hA : Continuous (fun p : Space4 × W.H => ‖W.φ 0‖ * ‖p.2 - u₀‖) :=
+    continuous_const.mul ((continuous_snd.sub continuous_const).norm)
+  have hB : Continuous (fun p : Space4 × W.H => ‖W.φ p.1 u₀ - W.φ x₀ u₀‖) :=
+    Continuous.norm (((phi_apply_cont W u₀).comp continuous_fst).sub continuous_const)
+  have hz1 : Filter.Tendsto (fun p : Space4 × W.H => ‖W.φ 0‖ * ‖p.2 - u₀‖)
+      (nhds (x₀, u₀)) (nhds 0) := by
+    have h : Filter.Tendsto (fun p : Space4 × W.H => ‖W.φ 0‖ * ‖p.2 - u₀‖)
+        (nhds (x₀, u₀)) (nhds (‖W.φ 0‖ * ‖u₀ - u₀‖)) := by
+      simpa using hA.tendsto (x₀, u₀)
+    rwa [show (‖W.φ 0‖ * ‖u₀ - u₀‖ : ℝ) = 0 from by simp] at h
+  have hz2 : Filter.Tendsto (fun p : Space4 × W.H => ‖W.φ p.1 u₀ - W.φ x₀ u₀‖)
+      (nhds (x₀, u₀)) (nhds 0) := by
+    have h : Filter.Tendsto (fun p : Space4 × W.H => ‖W.φ p.1 u₀ - W.φ x₀ u₀‖)
+        (nhds (x₀, u₀)) (nhds (‖W.φ x₀ u₀ - W.φ x₀ u₀‖)) := by
+      simpa using hB.tendsto (x₀, u₀)
+    rwa [show (‖W.φ x₀ u₀ - W.φ x₀ u₀‖ : ℝ) = 0 from by rw [sub_self, norm_zero]] at h
+  have h1 : Filter.Tendsto (fun p : Space4 × W.H => dist (W.φ p.1 p.2) (W.φ x₀ u₀))
+      (nhds (x₀, u₀)) (nhds 0) :=
+    squeeze_zero (fun _ => dist_nonneg) (fun p => key p) (by simpa using hz1.add hz2)
+  exact tendsto_iff_dist_tendsto_zero.mpr h1
+
+/-- Joint continuity of the double matrix element
+`(x, y) ↦ ⟪χ, W.φ x (W.φ y ψ)⟫`. -/
+theorem phi_matrix2_cont (χ ψ : W.H) :
+    Continuous (fun p : Space4 × Space4 => ⟪χ, W.φ p.1 (W.φ p.2 ψ)⟫_ℂ) := by
+  have h1 : Continuous (fun p : Space4 × Space4 => W.φ p.2 ψ) :=
+    (phi_apply_cont W ψ).comp continuous_snd
+  have h2 : Continuous (fun p : Space4 × Space4 => W.φ p.1 (W.φ p.2 ψ)) :=
+    (phi_apply_jointCont W).comp (continuous_fst.prodMk h1)
+  exact continuous_const.inner h2
+
+/-- Pointwise local commutation of matrix elements at spacelike separation. -/
+theorem phi_matrix_local (χ ψ : W.H) (x y : Space4) (hs : minkowskiSq (x - y) < 0) :
+    ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ = ⟪χ, W.φ y (W.φ x ψ)⟫_ℂ := by
+  rw [show W.φ x (W.φ y ψ) = ((W.φ x).comp (W.φ y)) ψ from rfl,
+    show W.φ y (W.φ x ψ) = ((W.φ y).comp (W.φ x)) ψ from rfl,
+    W.local_comm x y hs]
+
+/-- Pointwise vanishing of the commutator integrand: at every pair `(x, y)` the
+coefficient `g x * h y` kills the commutator matrix element. -/
+theorem phi_matrix_local_mul (g h : SchwartzMap Space4 ℂ) (χ ψ : W.H)
+    (hsep : ∀ x y : Space4, g x ≠ 0 → h y ≠ 0 → minkowskiSq (x - y) < 0)
+    (x y : Space4) :
+    g x * h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ = g x * h y * ⟪χ, W.φ y (W.φ x ψ)⟫_ℂ := by
+  by_cases hs : minkowskiSq (x - y) < 0
+  · rw [phi_matrix_local W χ ψ x y hs]
+  · by_cases hg : g x = 0
+    · simp [hg]
+    · by_cases hh : h y = 0
+      · simp [hh]
+      · exact absurd (hsep x y hg hh) hs
+
+/-- Integrability of the smeared integrand against an auxiliary operator. -/
+theorem fieldOpIntegrand_clm_integrable (g : SchwartzMap Space4 ℂ) (ψ : W.H)
+    (A : W.H →L[ℂ] W.H) :
+    Integrable (fun x : Space4 => g x • A (W.φ x ψ)) := by
+  have haes : AEStronglyMeasurable (fun x : Space4 => g x • A (W.φ x ψ)) :=
+    (g.continuous.smul (A.cont.comp (phi_apply_cont W ψ))).aestronglyMeasurable
+  refine ⟨haes, ?_⟩
+  have hbound : ∀ x : Space4, ‖g x • A (W.φ x ψ)‖ ≤ (‖A‖ * (‖W.φ 0‖ * ‖ψ‖)) * ‖g x‖ := by
+    intro x
+    calc ‖g x • A (W.φ x ψ)‖ = ‖g x‖ * ‖A (W.φ x ψ)‖ := norm_smul _ _
+      _ ≤ ‖g x‖ * (‖A‖ * ‖W.φ x ψ‖) := mul_le_mul_of_nonneg_left
+            (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+      _ ≤ ‖g x‖ * (‖A‖ * (‖W.φ 0‖ * ‖ψ‖)) := mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left
+              ((ContinuousLinearMap.le_opNorm _ _).trans_eq (by rw [phi_norm]))
+              (norm_nonneg _)) (norm_nonneg _)
+      _ = (‖A‖ * (‖W.φ 0‖ * ‖ψ‖)) * ‖g x‖ := by ring
+  have hg : Integrable (fun x : Space4 => ‖g x‖) := SchwartzMap.integrable g |>.norm
+  exact HasFiniteIntegral.mono' (hg.const_mul _).hasFiniteIntegral
+    (Eventually.of_forall hbound)
+
+/-- A continuous linear map pulls through the smeared field in matrix
+elements. -/
+theorem phi_apply_fieldOpRaw (g : SchwartzMap Space4 ℂ) (ψ χ : W.H)
+    (A : W.H →L[ℂ] W.H) :
+    ⟪χ, A (fieldOpRaw W g ψ)⟫_ℂ = ∫ x : Space4, g x * ⟪χ, A (W.φ x ψ)⟫_ℂ := by
+  have hint := fieldOpIntegrand_integrable W g ψ
+  have hstep : A (fieldOpRaw W g ψ) = ∫ x : Space4, g x • A (W.φ x ψ) := by
+    calc A (fieldOpRaw W g ψ) = A (∫ x : Space4, g x • W.φ x ψ) := by rw [fieldOpRaw_apply]
+      _ = ∫ x : Space4, A (g x • W.φ x ψ) :=
+            (ContinuousLinearMap.integral_comp_comm A hint).symm
+      _ = ∫ x : Space4, g x • A (W.φ x ψ) := by
+            refine integral_congr_ae (Eventually.of_forall ?_)
+            intro x
+            show A (g x • W.φ x ψ) = g x • A (W.φ x ψ)
+            rw [map_smul]
+  rw [hstep, ← integral_inner (fieldOpIntegrand_clm_integrable W g ψ A) χ]
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  simp only [inner_smul_right]
+
+/-- Matrix element of a composition of smeared fields as a double integral. -/
+theorem fieldOpRaw_comp_apply (g h : SchwartzMap Space4 ℂ) (ψ χ : W.H) :
+    ⟪χ, fieldOpRaw W g (fieldOpRaw W h ψ)⟫_ℂ
+      = ∫ x : Space4, g x * (∫ y : Space4, h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ) := by
+  rw [fieldOpRaw_apply']
+  refine integral_congr_ae (Eventually.of_forall ?_)
+  intro x
+  show g x * ⟪χ, W.φ x (fieldOpRaw W h ψ)⟫_ℂ
+      = g x * (∫ y : Space4, h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+  rw [phi_apply_fieldOpRaw W h ψ χ (W.φ x)]
+
+/-- Integrability of the double commutator integrand on the product space. -/
+theorem fieldOpDouble_integrable (g h : SchwartzMap Space4 ℂ) (ψ χ : W.H) :
+    Integrable
+      (fun z : Space4 × Space4 =>
+        g z.1 * h z.2 * ⟪χ, W.φ z.1 (W.φ z.2 ψ)⟫_ℂ) (volume.prod volume) := by
+  have hmeas : AEStronglyMeasurable
+      (fun z : Space4 × Space4 =>
+        g z.1 * h z.2 * ⟪χ, W.φ z.1 (W.φ z.2 ψ)⟫_ℂ) (volume.prod volume) :=
+    (Continuous.mul (Continuous.mul (g.continuous.comp continuous_fst)
+      (h.continuous.comp continuous_snd)) (phi_matrix2_cont W χ ψ)).aestronglyMeasurable
+  refine ⟨hmeas, ?_⟩
+  have hg : Integrable (fun x : Space4 => ‖g x‖) := SchwartzMap.integrable g |>.norm
+  have hh : Integrable (fun y : Space4 => ‖h y‖) := SchwartzMap.integrable h |>.norm
+  have hD : Integrable
+      (fun z : Space4 × Space4 =>
+        (‖χ‖ * (‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖))) * (‖g z.1‖ * ‖h z.2‖))
+      (volume.prod volume) := (hg.mul_prod hh).const_mul _
+  have hV : ∀ z : Space4 × Space4,
+      ‖W.φ z.1 (W.φ z.2 ψ)‖ ≤ ‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖) := by
+    intro z
+    calc ‖W.φ z.1 (W.φ z.2 ψ)‖ ≤ ‖W.φ z.1‖ * ‖W.φ z.2 ψ‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+      _ = ‖W.φ 0‖ * ‖W.φ z.2 ψ‖ := by rw [phi_norm]
+      _ ≤ ‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖) := mul_le_mul_of_nonneg_left
+            ((ContinuousLinearMap.le_opNorm _ _).trans_eq (by rw [phi_norm]))
+            (norm_nonneg _)
+  have hbound : ∀ z : Space4 × Space4,
+      ‖g z.1 * h z.2 * ⟪χ, W.φ z.1 (W.φ z.2 ψ)⟫_ℂ‖
+        ≤ (‖χ‖ * (‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖))) * (‖g z.1‖ * ‖h z.2‖) := by
+    intro z
+    calc ‖g z.1 * h z.2 * ⟪χ, W.φ z.1 (W.φ z.2 ψ)⟫_ℂ‖
+        = ‖g z.1‖ * ‖h z.2‖ * ‖⟪χ, W.φ z.1 (W.φ z.2 ψ)⟫_ℂ‖ := by
+          rw [norm_mul, norm_mul]
+      _ ≤ ‖g z.1‖ * ‖h z.2‖ * (‖χ‖ * ‖W.φ z.1 (W.φ z.2 ψ)‖) :=
+          mul_le_mul_of_nonneg_left
+            (norm_inner_le_norm χ (W.φ z.1 (W.φ z.2 ψ)))
+            (mul_nonneg (norm_nonneg (g z.1)) (norm_nonneg (h z.2)))
+      _ ≤ ‖g z.1‖ * ‖h z.2‖ * (‖χ‖ * (‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖))) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (hV z) (norm_nonneg χ))
+            (mul_nonneg (norm_nonneg (g z.1)) (norm_nonneg (h z.2)))
+      _ = (‖χ‖ * (‖W.φ 0‖ * (‖W.φ 0‖ * ‖ψ‖))) * (‖g z.1‖ * ‖h z.2‖) := by ring
+  exact HasFiniteIntegral.mono' hD.hasFiniteIntegral (Eventually.of_forall hbound)
+
+/-- Fubini with a pointwise transposed identification. -/
+theorem doubleIntegralSwapCongr {F G : Space4 → Space4 → ℂ}
+    (hF : Integrable (fun z : Space4 × Space4 => F z.1 z.2) (volume.prod volume))
+    (h : ∀ x y : Space4, F y x = G x y) :
+    ∫ x : Space4, ∫ y : Space4, F x y = ∫ x : Space4, ∫ y : Space4, G x y := by
+  rw [integral_integral_swap hF]
+  exact integral_congr_ae
+    (Eventually.of_forall fun x => integral_congr_ae (Eventually.of_forall fun y => h x y))
+
+/-- The two compositions of smeared fields have equal matrix elements: the
+double integrand is pointwise symmetric wherever its coefficient survives. -/
+theorem fieldOpRaw_comp_swap (g h : SchwartzMap Space4 ℂ) (ψ χ : W.H)
+    (hsep : ∀ x y : Space4, g x ≠ 0 → h y ≠ 0 → minkowskiSq (x - y) < 0) :
+    ∫ x : Space4, g x * (∫ y : Space4, h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+      = ∫ x : Space4, h x * (∫ y : Space4, g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ) := by
+  have eA : ∫ x : Space4, g x * (∫ y : Space4, h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+      = ∫ x : Space4, ∫ y : Space4, g x * h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ := by
+    refine integral_congr_ae (Eventually.of_forall ?_)
+    intro x
+    show g x * (∫ y : Space4, h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+        = ∫ y : Space4, g x * h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ
+    rw [← integral_const_mul]
+    refine integral_congr_ae (Eventually.of_forall fun y : Space4 => ?_)
+    exact (mul_assoc (g x) (h y) (⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)).symm
+  have eB : ∫ x : Space4, h x * (∫ y : Space4, g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+      = ∫ x : Space4, ∫ y : Space4, h x * g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ := by
+    refine integral_congr_ae (Eventually.of_forall ?_)
+    intro x
+    show h x * (∫ y : Space4, g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+        = ∫ y : Space4, h x * g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ
+    rw [← integral_const_mul]
+    refine integral_congr_ae (Eventually.of_forall fun y : Space4 => ?_)
+    exact (mul_assoc (h x) (g y) (⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)).symm
+  have hpt : ∀ x y : Space4,
+      g y * h x * ⟪χ, W.φ y (W.φ x ψ)⟫_ℂ = h x * g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ := by
+    intro x y
+    rw [phi_matrix_local_mul W g h χ ψ hsep y x]
+    ring
+  exact eA.trans ((doubleIntegralSwapCongr
+    (F := fun x y => g x * h y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+    (G := fun x y => h x * g y * ⟪χ, W.φ x (W.φ y ψ)⟫_ℂ)
+    (fieldOpDouble_integrable W g h ψ χ) hpt).trans eB.symm)
+
+/-- Integrability of the shifted smeared integrand. -/
+theorem fieldOpIntegrand_shift_integrable (a : Space4) (g : SchwartzMap Space4 ℂ)
+    (ψ : W.H) :
+    Integrable (fun y : Space4 => g y • W.φ (y - a) ψ) := by
+  have haes : AEStronglyMeasurable (fun y : Space4 => g y • W.φ (y - a) ψ) :=
+    (g.continuous.smul
+      ((phi_apply_cont W ψ).comp (continuous_id.sub continuous_const))).aestronglyMeasurable
+  refine ⟨haes, ?_⟩
+  have hbound : ∀ y : Space4, ‖g y • W.φ (y - a) ψ‖ ≤ (‖W.φ 0‖ * ‖ψ‖) * ‖g y‖ := by
+    intro y
+    calc ‖g y • W.φ (y - a) ψ‖ = ‖g y‖ * ‖W.φ (y - a) ψ‖ := norm_smul _ _
+      _ ≤ ‖g y‖ * (‖W.φ (y - a)‖ * ‖ψ‖) := mul_le_mul_of_nonneg_left
+            (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+      _ = ‖g y‖ * (‖W.φ 0‖ * ‖ψ‖) := by rw [phi_norm]
+      _ = (‖W.φ 0‖ * ‖ψ‖) * ‖g y‖ := mul_comm _ _
+  have hg : Integrable (fun y : Space4 => ‖g y‖) := SchwartzMap.integrable g |>.norm
+  exact HasFiniteIntegral.mono' (hg.const_mul _).hasFiniteIntegral
+    (Eventually.of_forall hbound)
+
+/-- Translation covariance of the smeared field:
+`O(g ∘ (· + a)) = U⟨-a, 1⟩ O(g) U⟨a, 1⟩`. -/
+theorem fieldOpRaw_covariant (a : Space4) (g : SchwartzMap Space4 ℂ) :
+    fieldOpRaw W (shiftTest (-a) g)
+      = ((W.U ⟨-a, 1⟩ : W.H →ₗ[ℂ] W.H).comp
+          ((fieldOpRaw W g).comp (W.U ⟨a, 1⟩ : W.H →ₗ[ℂ] W.H))) := by
+  ext ψ
+  have hR : (W.U ⟨-a, 1⟩) (fieldOpRaw W g ((W.U ⟨a, 1⟩) ψ))
+      = ∫ y : Space4, g y • W.φ (y - a) ψ := by
+    rw [fieldOpRaw_apply, ← ContinuousLinearMap.integral_comp_comm
+      (W.U ⟨-a, 1⟩) (fieldOpIntegrand_integrable W g ((W.U ⟨a, 1⟩) ψ))]
+    refine integral_congr_ae (Eventually.of_forall ?_)
+    intro y
+    show (W.U ⟨-a, 1⟩) (g y • W.φ y ((W.U ⟨a, 1⟩) ψ)) = g y • W.φ (y - a) ψ
+    rw [map_smul]
+    have hcov := W.covariant ⟨-a, 1⟩ y
+    have hact : YangMills.poincareAct ⟨-a, 1⟩ y = y - a := by
+      show -a + Matrix.mulVec (1 : Matrix (Fin 4) (Fin 4) ℝ) y = y - a
+      rw [Matrix.one_mulVec]
+      abel
+    rw [hact] at hcov
+    have e : ((W.U ⟨-a, 1⟩).comp (W.φ y)) ((W.U ⟨a, 1⟩) ψ) = W.φ (y - a) ψ := by
+      rw [hcov, ContinuousLinearMap.comp_apply]
+      congr 1
+      rw [← ContinuousLinearMap.comp_apply, ← W.U_mul, (poincareTransInv a).2.2,
+        W.U_one, ContinuousLinearMap.id_apply]
+    exact congrArg (fun v => g y • v) e
+  have hmp : MeasurePreserving (fun x : Space4 => x + a) volume volume :=
+    measurePreserving_add_right volume a
+  have hemb : MeasurableEmbedding (fun x : Space4 => x + a) :=
+    (Homeomorph.addRight a).measurableEmbedding
+  calc fieldOpRaw W (shiftTest (-a) g) ψ
+      = ∫ x : Space4, shiftTest (-a) g x • W.φ x ψ := rfl
+    _ = ∫ x : Space4, g (x + a) • W.φ x ψ := by
+          refine integral_congr_ae (Eventually.of_forall ?_)
+          intro x
+          show shiftTest (-a) g x • W.φ x ψ = g (x + a) • W.φ x ψ
+          simp only [shiftTest_apply, sub_eq_add_neg, neg_neg]
+    _ = ∫ x : Space4, (fun y : Space4 => g y • W.φ (y - a) ψ) (x + a) := by
+          refine integral_congr_ae (Eventually.of_forall ?_)
+          intro x
+          show g (x + a) • W.φ x ψ = g (x + a) • W.φ (x + a - a) ψ
+          rw [add_sub_cancel_right]
+    _ = ∫ y : Space4, g y • W.φ (y - a) ψ :=
+          hmp.integral_comp hemb (fun y : Space4 => g y • W.φ (y - a) ψ)
+    _ = (W.U ⟨-a, 1⟩) (fieldOpRaw W g ((W.U ⟨a, 1⟩) ψ)) := hR.symm
+
+/-- Microcausality: smeared fields with spacelike separated supports commute. -/
+theorem fieldOpRaw_local (g h : SchwartzMap Space4 ℂ)
+    (hsep : ∀ x y : Space4, g x ≠ 0 → h y ≠ 0 → minkowskiSq (x - y) < 0) :
+    (fieldOpRaw W g).comp (fieldOpRaw W h) = (fieldOpRaw W h).comp (fieldOpRaw W g) := by
+  ext ψ
+  rw [LinearMap.comp_apply, LinearMap.comp_apply]
+  have hgen : ∀ χ : W.H,
+      ⟪χ, fieldOpRaw W g (fieldOpRaw W h ψ)⟫_ℂ
+        = ⟪χ, fieldOpRaw W h (fieldOpRaw W g ψ)⟫_ℂ := by
+    intro χ
+    rw [fieldOpRaw_comp_apply, fieldOpRaw_comp_apply, fieldOpRaw_comp_swap W g h ψ χ hsep]
+  have hzero : ⟪fieldOpRaw W g (fieldOpRaw W h ψ) - fieldOpRaw W h (fieldOpRaw W g ψ),
+      fieldOpRaw W g (fieldOpRaw W h ψ) - fieldOpRaw W h (fieldOpRaw W g ψ)⟫_ℂ = 0 := by
+    rw [inner_sub_right,
+      hgen (fieldOpRaw W g (fieldOpRaw W h ψ) - fieldOpRaw W h (fieldOpRaw W g ψ)),
+      sub_self]
+  exact sub_eq_zero.mp (inner_self_eq_zero.mp hzero)
+
+/-- The DeepMind-shape smeared-field package: a polynomial-free scalar test
+function index `op`, with temperedness, translation covariance, and
+microcausality, all unconditionally. -/
+structure SmearedFieldPackage (W : YangMills.WightmanQFT4DStrict Δ) where
+  op : SchwartzMap Space4 ℂ → W.H →ₗ[ℂ] W.H
+  tempered : ∀ (g : SchwartzMap Space4 ℂ) (ψ χ : W.H),
+    ‖⟪χ, op g ψ⟫_ℂ‖ ≤ ‖W.φ 0‖ * ‖ψ‖ * ‖χ‖ *
+      (2 ^ 5 * (SchwartzMap.seminorm ℝ 0 0 g + SchwartzMap.seminorm ℝ 5 0 g) *
+        (∫ y : Space4, (1 + ‖y‖) ^ (-(5 : ℝ))))
+  covariant : ∀ (a : Space4) (g : SchwartzMap Space4 ℂ),
+    op (shiftTest (-a) g)
+      = ((W.U ⟨-a, 1⟩ : W.H →ₗ[ℂ] W.H).comp
+          ((op g).comp (W.U ⟨a, 1⟩ : W.H →ₗ[ℂ] W.H)))
+  local_comm : ∀ (g h : SchwartzMap Space4 ℂ),
+    (∀ x y : Space4, g x ≠ 0 → h y ≠ 0 → minkowskiSq (x - y) < 0) →
+    (op g).comp (op h) = (op h).comp (op g)
+
+/-- DeepMind's smeared-field requirements, discharged for the reconstructed
+theory: the smeared field is an operator-valued tempered distribution with
+translation covariance and microcausality. -/
+noncomputable def dmSmearedFields (W : YangMills.WightmanQFT4DStrict Δ) :
+    SmearedFieldPackage W :=
+  ⟨fieldOpRaw W, fun g => fieldOpRaw_tempered W g, fun a g => fieldOpRaw_covariant W a g,
+    fun g h hsep => fieldOpRaw_local W g h hsep⟩
+
 end Smeared
 
 end Judge.DeepMindFields
