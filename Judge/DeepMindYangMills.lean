@@ -2982,49 +2982,5 @@ theorem yang_mills_existence_and_mass_gap
       HasMassGap G ℋ theory := by
   sorry
 
-/-- Canonical Specialization to $\mathrm{SU}(N)$ for any $N \ge 2$ -/
-theorem yang_mills_sun_mass_gap (N : ℕ) [Fact (2 ≤ N)] :
-    ∃ (Curv : CurvaturePolynomialAlgebra (SUN N))
-      (ℋ : Type*) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
-      (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
-      (theory : WightmanQuantumYangMills (SUN N) ℋ Curv),
-      Curv.casimir_adjoint = N ∧
-      HasMassGap (SUN N) ℋ theory := by
-  sorry
-
-/-- Canonical Specialization to $\mathrm{SU}(2)$ Pure Yang–Mills Gauge Theory -/
-theorem yang_mills_su2_mass_gap :
-    ∃ (Curv : CurvaturePolynomialAlgebra SU2)
-      (ℋ : Type*) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
-      (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
-      (theory : WightmanQuantumYangMills SU2 ℋ Curv),
-      Curv.casimir_adjoint = 2 ∧
-      HasMassGap SU2 ℋ theory := by
-  sorry
-
-/-- Canonical Specialization to $\mathrm{SU}(3)$ (Quantum Chromodynamics Gluon Sector) -/
-theorem yang_mills_su3_mass_gap :
-    ∃ (Curv : CurvaturePolynomialAlgebra SU3)
-      (ℋ : Type*) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
-      (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
-      (theory : WightmanQuantumYangMills SU3 ℋ Curv),
-      Curv.casimir_adjoint = 3 ∧
-      HasMassGap SU3 ℋ theory := by
-  sorry
-
-/-- Derivation of Canonical Specialization to $\mathrm{SU}(N)$ from Universal Existence -/
-theorem yang_mills_sun_mass_gap_of_universal.{u} (N : ℕ) [Fact (2 ≤ N)]
-    (h_univ : ∀ (G : Type) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G],
-      ∃ (Curv : CurvaturePolynomialAlgebra G)
-        (ℋ : Type u) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
-        (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
-        (theory : WightmanQuantumYangMills G ℋ Curv),
-        HasMassGap G ℋ theory) :
-    ∃ (Curv : CurvaturePolynomialAlgebra (SUN N))
-      (ℋ : Type u) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
-      (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
-      (theory : WightmanQuantumYangMills (SUN N) ℋ Curv),
-      HasMassGap (SUN N) ℋ theory :=
-  h_univ (SUN N)
 
 end DMYangMills
