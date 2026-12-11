@@ -1523,4 +1523,85 @@ theorem expSU_continuous (N : ℕ) :
       continuous_subtype_val)
     (fun X => exp_skewHerm_trace_zero_mem_specialUnitary X.2.1 X.2.2)
 
+/-! ### The adjoint conjugation and derivative of the `su(N)` exponential
+
+This realizes the remaining exponential conjuncts of the Lie bundle concretely:
+conjugation covariance `exp (g X g⁻¹) = g (exp X) g⁻¹` and the derivative of
+`t ↦ Ad (exp (t • X)) Y` at `0` being the bracket `⁅X, Y⁆`. -/
+
+/-! #### Normed structure on the carrier
+
+The restriction of the ambient operator norm to `su(N)`; needed for the
+`HasDerivAt` statement of the bundle. -/
+
+noncomputable instance (N : ℕ) : NormedAddCommGroup (suN N) :=
+  inferInstanceAs (NormedAddCommGroup ↥(suNRealSubmodule N))
+
+noncomputable instance (N : ℕ) : NormedSpace ℝ (suN N) :=
+  inferInstanceAs (NormedSpace ℝ ↥(suNRealSubmodule N))
+
+/-! #### Conjugation covariance -/
+
+/-- Star of the exponential of a real multiple of a skew-Hermitian matrix is the
+exponential of the negated multiple. -/
+theorem exp_star_skewHerm_smul {X : Matrix (Fin N) (Fin N) ℂ} (hX : IsSkewHerm X) (t : ℝ) :
+    star (NormedSpace.exp (t • X)) = NormedSpace.exp (-(t • X)) := by
+  rw [NormedSpace.star_exp]
+  congr 1
+  rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_smul, hX, smul_neg,
+    star_id_of_comm]
+
+/-- ConjTranspose form of `exp_star_skewHerm_smul`. -/
+theorem exp_conjT_skewHerm_smul {X : Matrix (Fin N) (Fin N) ℂ} (hX : IsSkewHerm X) (t : ℝ) :
+    (NormedSpace.exp (t • X))ᴴ = NormedSpace.exp (-(t • X)) :=
+  exp_star_skewHerm_smul hX t
+
+set_option maxHeartbeats 4000000 in
+/-- The derivative of the conjugation curve in the ambient matrix space:
+`d/dt exp (t•X) Y exp (-t•X) = X Y - Y X` at `t = 0`. -/
+theorem hasDerivAt_exp_conj_mul (X Y : Matrix (Fin N) (Fin N) ℂ) :
+    HasDerivAt (fun t : ℝ => NormedSpace.exp (t • X) * Y * NormedSpace.exp (-(t • X)))
+      (X * Y - Y * X) 0 := by
+  have hA : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • X) * Y) (X * Y) 0 := by
+    simpa using (hasDerivAt_exp_smul_const X (0:ℝ)).mul_const Y
+  have hC : HasDerivAt (fun t : ℝ => NormedSpace.exp (-(t • X))) (-X) 0 := by
+    simpa [smul_neg, NormedSpace.exp_zero] using hasDerivAt_exp_smul_const (-X) (0:ℝ)
+  refine (HasDerivAt.mul hA hC).congr_deriv ?_
+  simp only [zero_smul, neg_zero, NormedSpace.exp_zero, one_mul, mul_one, mul_neg,
+    sub_eq_add_neg]
+  all_goals ring
+
+/-- The derivative of the conjugation curve, coerced to the ambient matrix space. -/
+theorem hasDerivAt_expSU_conj_matrix (X Y : suN N) :
+    HasDerivAt (fun t : ℝ => (suNconjMap N (expSU (t • X)) Y : Matrix (Fin N) (Fin N) ℂ))
+      (X.1 * Y.1 - Y.1 * X.1) 0 := by
+  have hcurve : (fun t : ℝ => (suNconjMap N (expSU (t • X)) Y : Matrix (Fin N) (Fin N) ℂ))
+      = fun t : ℝ => NormedSpace.exp (t • X.1) * Y.1 * NormedSpace.exp (-(t • X.1)) := by
+    funext t
+    simp only [suNconjMap_coe, expSU_apply, Submodule.coe_smul,
+      exp_conjT_skewHerm_smul X.2.1 t]
+  rw [hcurve]
+  exact hasDerivAt_exp_conj_mul X.1 Y.1
+
+/-- The Lie-bundle derivative conjunct: `d/dt Ad (exp (t • X)) Y = ⁅X, Y⁆` at `0`,
+where the asymptotics are measured in the restricted carrier norm (the carrier
+coe into the matrix space is an isometry). -/
+theorem hasDerivAt_expSU_conj (X Y : suN N) :
+    HasDerivAt (fun t : ℝ => suNconjMap N (expSU (t • X)) Y) ⁅X, Y⁆ 0 := by
+  have hm := hasDerivAt_expSU_conj_matrix X Y
+  rw [hasDerivAt_iff_tendsto] at hm ⊢
+  refine Filter.Tendsto.congr'
+    (Filter.Eventually.of_forall fun t => ?_) hm
+  congr 1
+
+/-- The Lie-bundle conjugation conjunct: `exp (Ad g X) = g * exp X * g⁻¹`. -/
+theorem expSU_adjoint_conj (g : SU N) (X : suN N) :
+    expSU (suNconjMap N g X) = g * expSU X * g⁻¹ := by
+  refine Subtype.ext ?_
+  show NormedSpace.exp (g.1 * X.1 * (g.1)ᴴ) = g.1 * NormedSpace.exp X.1 * (g.1)ᴴ
+  have hg1 : g.1 * (g.1)ᴴ = 1 := g.prop.1.2
+  have hg2 : (g.1)ᴴ * g.1 = 1 := suNconj_herm N g
+  exact Matrix.exp_units_conj
+    (⟨g.1, (g.1)ᴴ, hg1, hg2⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) X.1
+
 end Judge.DeepMindSUNLie
