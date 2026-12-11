@@ -1388,10 +1388,9 @@ theorem exp_skewHerm_unitary {X : Matrix (Fin N) (Fin N) ℂ} (hX : IsSkewHerm X
       rw [skewAdjoint.mem_iff, Matrix.star_eq_conjTranspose]; exact hX))).1
 
 /-- Jacobi-type determinant identity on the skew-Hermitian locus:
-`det (exp X) = 1` whenever `X` is skew-Hermitian and traceless. -/
-theorem det_exp_skewHerm_trace_zero {X : Matrix (Fin N) (Fin N) ℂ}
-    (hX : IsSkewHerm X) (htX : Matrix.trace X = 0) :
-    Matrix.det (NormedSpace.exp X) = 1 := by
+`det (exp X) = ℂ.exp (trace X)` for skew-Hermitian `X`. -/
+theorem det_exp_skewHerm {X : Matrix (Fin N) (Fin N) ℂ} (hX : IsSkewHerm X) :
+    Matrix.det (NormedSpace.exp X) = Complex.exp (Matrix.trace X) := by
   set H : Matrix (Fin N) (Fin N) ℂ := Complex.I • X with hHdef
   have hI : (Complex.I • X)ᴴ = Complex.I • X := by
     rw [Matrix.conjTranspose_smul, hX]
@@ -1464,7 +1463,14 @@ theorem det_exp_skewHerm_trace_zero {X : Matrix (Fin N) (Fin N) ℂ}
     rw [hspec', Matrix.trace_mul_cycle, hUstar, Matrix.one_mul, Matrix.trace_diagonal]
   have htrX : Matrix.trace X = (-Complex.I) * ∑ i, d i := by
     rw [hXH, Matrix.trace_smul, htrH, smul_eq_mul]
-  rw [← Finset.mul_sum, hd', ← htrX, htX, Complex.exp_zero]
+  rw [← Finset.mul_sum, hd', ← htrX]
+
+/-- Jacobi-type determinant identity on the skew-Hermitian locus:
+`det (exp X) = 1` whenever `X` is skew-Hermitian and traceless. -/
+theorem det_exp_skewHerm_trace_zero {X : Matrix (Fin N) (Fin N) ℂ}
+    (hX : IsSkewHerm X) (htX : Matrix.trace X = 0) :
+    Matrix.det (NormedSpace.exp X) = 1 := by
+  rw [det_exp_skewHerm hX, htX, Complex.exp_zero]
 
 /-! ### The exponential map `su(N) → SU(N)`
 
@@ -1603,5 +1609,332 @@ theorem expSU_adjoint_conj (g : SU N) (X : suN N) :
   have hg2 : (g.1)ᴴ * g.1 = 1 := suNconj_herm N g
   exact Matrix.exp_units_conj
     (⟨g.1, (g.1)ᴴ, hg1, hg2⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) X.1
+
+/-! ### The local homeomorphism block for `expSU`
+
+The inverse function theorem applied to the ambient matrix exponential at `0`
+gives a chart on which the exponential is bijective with continuous inverse.
+Intersecting the chart source with its star-symmetric, negation-symmetric and
+small-trace parts cuts out exactly the preimage of `SU(N)`: on that
+neighborhood the exponential restricts to a homeomorphism from a neighborhood
+`U` of `0` in `su(N)` onto a neighborhood `V` of `1` in `SU(N)`, with log and
+exp inverse to each other. This realizes the final conjuncts of the Lie
+bundle for `G = SU(N)`, `carrier = su(N)`. -/
+
+section LocalHomeo
+
+variable (N : ℕ)
+
+/-- Star-compatibility of the ambient matrix exponential. -/
+theorem exp_star_matrix {X : Matrix (Fin N) (Fin N) ℂ} :
+    star (NormedSpace.exp X) = NormedSpace.exp (star X) :=
+  NormedSpace.star_exp X
+
+set_option maxHeartbeats 1000000 in
+/-- `exp (-X) = (exp X)⁻¹` in the ambient normed ring. Mathlib's general
+`exp_neg` requires a division ring or a commutative ring, so it is derived
+here from the semigroup law and two-sided inverse uniqueness. -/
+theorem exp_neg_matrix (X : Matrix (Fin N) (Fin N) ℂ) :
+    NormedSpace.exp (-X) = (NormedSpace.exp X)⁻¹ := by
+  have h1 : NormedSpace.exp X * NormedSpace.exp (-X) = 1 := by
+    rw [← NormedSpace.exp_add_of_commute (Commute.neg_right (Commute.refl X)),
+      add_neg_cancel, NormedSpace.exp_zero]
+  have h2 : NormedSpace.exp (-X) * NormedSpace.exp X = 1 := by
+    rw [← NormedSpace.exp_add_of_commute (Commute.neg_left (Commute.refl X)),
+      neg_add_cancel, NormedSpace.exp_zero]
+  have hu : IsUnit (NormedSpace.exp X) := Matrix.isUnit_exp X
+  have hd : IsUnit (NormedSpace.exp X).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp hu
+  have key : (NormedSpace.exp X)⁻¹ = NormedSpace.exp (-X) := by
+    calc (NormedSpace.exp X)⁻¹
+        = (NormedSpace.exp X)⁻¹ * (NormedSpace.exp X * NormedSpace.exp (-X)) := by
+          rw [h1, mul_one]
+      _ = ((NormedSpace.exp X)⁻¹ * NormedSpace.exp X) * NormedSpace.exp (-X) :=
+          (Matrix.mul_assoc _ _ _).symm
+      _ = NormedSpace.exp (-X) := by rw [Matrix.nonsing_inv_mul _ hd, one_mul]
+  exact key.symm
+
+/-- The strict derivative of the ambient exponential at `0` is the identity map,
+packaged as a continuous linear equivalence for the inverse function theorem. -/
+theorem hasStrictFDerivAt_exp_refl :
+    HasStrictFDerivAt (fun X : Matrix (Fin N) (Fin N) ℂ => NormedSpace.exp X)
+      ((ContinuousLinearEquiv.refl ℝ (Matrix (Fin N) (Fin N) ℂ) :
+          Matrix (Fin N) (Fin N) ℂ ≃L[ℝ] Matrix (Fin N) (Fin N) ℂ) :
+        Matrix (Fin N) (Fin N) ℂ →L[ℝ] Matrix (Fin N) (Fin N) ℂ) 0 := by
+  haveI : CompleteSpace (Matrix (Fin N) (Fin N) ℂ) :=
+    inferInstanceAs (CompleteSpace (Fin N → Fin N → ℂ))
+  have h := hasStrictFDerivAt_exp_zero (𝕂 := ℝ) (𝔸 := Matrix (Fin N) (Fin N) ℂ)
+  refine h.congr_fderiv ?_
+  rw [ContinuousLinearEquiv.coe_refl]
+  rfl
+
+/-- The inverse-function-theorem chart of the ambient exponential at `0`. -/
+noncomputable def expChart :
+    OpenPartialHomeomorph (Matrix (Fin N) (Fin N) ℂ) (Matrix (Fin N) (Fin N) ℂ) :=
+  (hasStrictFDerivAt_exp_refl N).toOpenPartialHomeomorph
+    (fun X : Matrix (Fin N) (Fin N) ℂ => NormedSpace.exp X)
+
+theorem continuous_star_matrix :
+    Continuous (fun X : Matrix (Fin N) (Fin N) ℂ => star X) :=
+  Continuous.matrix_conjTranspose
+    (continuous_id : Continuous (id : Matrix (Fin N) (Fin N) ℂ → Matrix (Fin N) (Fin N) ℂ))
+
+theorem continuous_trace_matrix :
+    Continuous (fun X : Matrix (Fin N) (Fin N) ℂ => Matrix.trace X) := by
+  simp only [Matrix.trace, Matrix.diag_apply]
+  exact continuous_finset_sum _ fun i _ => (continuous_apply i).comp (continuous_apply i)
+
+/-- The good ambient neighborhood of `0`: the part of the chart source that is
+star-symmetric, negation-symmetric, and has trace of norm below `2π`. -/
+def expSUNbhd : Set (Matrix (Fin N) (Fin N) ℂ) :=
+  (expChart N).source
+    ∩ (fun X : Matrix (Fin N) (Fin N) ℂ => star X) ⁻¹' (expChart N).source
+    ∩ (fun X : Matrix (Fin N) (Fin N) ℂ => -X) ⁻¹' (expChart N).source
+    ∩ (fun X : Matrix (Fin N) (Fin N) ℂ => Matrix.trace X) ⁻¹'
+        Metric.ball 0 (2 * Real.pi)
+
+theorem expSUNbhd_open : IsOpen (expSUNbhd N) := by
+  unfold expSUNbhd
+  exact IsOpen.inter (IsOpen.inter (IsOpen.inter (expChart N).open_source
+    (IsOpen.preimage (continuous_star_matrix N) (expChart N).open_source))
+    (IsOpen.preimage continuous_neg (expChart N).open_source))
+    (IsOpen.preimage (continuous_trace_matrix N) Metric.isOpen_ball)
+
+theorem zero_mem_expSUNbhd :
+    (0 : Matrix (Fin N) (Fin N) ℂ) ∈ expSUNbhd N := by
+  refine ⟨⟨⟨(hasStrictFDerivAt_exp_refl N).mem_toOpenPartialHomeomorph_source, ?_⟩, ?_⟩, ?_⟩
+  · show star (0 : Matrix (Fin N) (Fin N) ℂ) ∈ (expChart N).source
+    rw [star_zero]
+    exact (hasStrictFDerivAt_exp_refl N).mem_toOpenPartialHomeomorph_source
+  · show -(0 : Matrix (Fin N) (Fin N) ℂ) ∈ (expChart N).source
+    rw [neg_zero]
+    exact (hasStrictFDerivAt_exp_refl N).mem_toOpenPartialHomeomorph_source
+  · show Matrix.trace (0 : Matrix (Fin N) (Fin N) ℂ) ∈ Metric.ball 0 (2 * Real.pi)
+    rw [Matrix.trace_zero]
+    exact Metric.mem_ball_self (by linarith [Real.pi_pos])
+
+/-- The image of the good neighborhood under the ambient exponential: an open
+set containing `1`. -/
+def expSUV : Set (Matrix (Fin N) (Fin N) ℂ) := (expChart N) '' expSUNbhd N
+
+theorem expSUV_open : IsOpen (expSUV N) :=
+  (expChart N).isOpen_image_of_subset_source (expSUNbhd_open N) (fun _X hX => hX.1.1.1)
+
+theorem expSUV_subset_target : expSUV N ⊆ (expChart N).target := by
+  rintro Y ⟨X, hX, rfl⟩
+  exact (expChart N).map_source hX.1.1.1
+
+theorem one_mem_expSUV :
+    (1 : Matrix (Fin N) (Fin N) ℂ) ∈ expSUV N := by
+  refine ⟨0, zero_mem_expSUNbhd N, ?_⟩
+  show (expChart N) 0 = 1
+  rw [show (expChart N) 0 = NormedSpace.exp (0 : Matrix (Fin N) (Fin N) ℂ) from rfl,
+    NormedSpace.exp_zero]
+
+/-- The carrier-side chart neighborhood: the preimage of the good ambient
+neighborhood under the inclusion `su(N) → Mat(N)`. -/
+def expSUchartU : Set (suN N) :=
+  (fun X : suN N => (X : Matrix (Fin N) (Fin N) ℂ)) ⁻¹' expSUNbhd N
+
+/-- The group-side chart neighborhood: the preimage of the chart image of the
+good ambient neighborhood under the inclusion `SU(N) → Mat(N)`. -/
+def expSUchartV : Set (SU N) :=
+  (fun g : SU N => (g : Matrix (Fin N) (Fin N) ℂ)) ⁻¹' expSUV N
+
+/-- A point of the good neighborhood whose exponential is unitary is
+skew-Hermitian: unitary forces `star (exp X) = (exp X)⁻¹ = exp (-X)`, and the
+exponential is injective on the chart source. -/
+theorem isSkewHerm_of_mem_expSUNbhd {X : Matrix (Fin N) (Fin N) ℂ}
+    (hX : X ∈ expSUNbhd N) (hg : NormedSpace.exp X ∈ Matrix.unitaryGroup (Fin N) ℂ) :
+    IsSkewHerm X := by
+  obtain ⟨hg1, hg2⟩ := Unitary.mem_iff.mp hg
+  have hstarinv : star (NormedSpace.exp X) = (NormedSpace.exp X)⁻¹ :=
+    (inv_eq_right_inv hg2).symm
+  have hkey : NormedSpace.exp (star X) = NormedSpace.exp (-X) := by
+    rw [← exp_star_matrix, hstarinv, exp_neg_matrix]
+  have h1 : star X ∈ (expChart N).source := hX.1.1.2
+  have h2 : -X ∈ (expChart N).source := hX.1.2
+  have hstareq : star X = -X := (expChart N).injOn h1 h2 hkey
+  show Xᴴ = -X
+  rw [← Matrix.star_eq_conjTranspose]
+  exact hstareq
+
+/-- A point of the good neighborhood whose exponential lies in `SU(N)` is
+traceless: `det (exp X) = ℂ.exp (trace X) = 1`, and `trace X` has norm below
+`2π`, forcing the integer multiple of `2π i` in `Complex.exp_eq_one_iff` to
+vanish. -/
+theorem trace_zero_of_mem_expSUNbhd {X : Matrix (Fin N) (Fin N) ℂ}
+    (hX : X ∈ expSUNbhd N) (hg : NormedSpace.exp X ∈ Matrix.specialUnitaryGroup (Fin N) ℂ) :
+    Matrix.trace X = 0 := by
+  obtain ⟨hgu, hdet1⟩ := Matrix.mem_specialUnitaryGroup_iff.mp hg
+  have hsk : IsSkewHerm X := isSkewHerm_of_mem_expSUNbhd N hX hgu
+  have hexp1 : Complex.exp (Matrix.trace X) = 1 := by
+    rw [← det_exp_skewHerm hsk]; exact hdet1
+  obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.mp hexp1
+  have hball : Matrix.trace X ∈ Metric.ball (0 : ℂ) (2 * Real.pi) := hX.2
+  have hlt : ‖(Matrix.trace X : ℂ)‖ < 2 * Real.pi := by
+    have h := Metric.mem_ball.mp hball
+    rwa [dist_eq_norm, sub_zero] at h
+  have hnormI : ‖(2 * Real.pi * Complex.I : ℂ)‖ = 2 * Real.pi := by
+    rw [norm_mul, norm_mul, Complex.norm_I, mul_one]
+    norm_num [Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+  have hnorm : ‖(Matrix.trace X : ℂ)‖ = |(n : ℝ)| * (2 * Real.pi) := by
+    rw [hn, norm_mul, Complex.norm_intCast, hnormI]
+  by_cases hn0 : n = 0
+  · rw [hn0] at hn
+    simpa using hn
+  · exfalso
+    have h1 : (1 : ℤ) ≤ |n| := Int.one_le_abs hn0
+    have h1r : (1 : ℝ) ≤ |(n : ℝ)| := by
+      have h2 : ((|n| : ℤ) : ℝ) ≤ |(n : ℝ)| := by rw [Int.cast_abs]
+      have h3 : ((1 : ℤ) : ℝ) ≤ ((|n| : ℤ) : ℝ) := Int.cast_le.mpr h1
+      rw [Int.cast_one] at h3
+      exact h3.trans h2
+    have h4 : (2 * Real.pi) ≤ |(n : ℝ)| * (2 * Real.pi) := by
+      have h5 := mul_le_mul_of_nonneg_right h1r
+        (show (0 : ℝ) ≤ 2 * Real.pi by linarith [Real.pi_pos])
+      rwa [one_mul] at h5
+    rw [← hnorm] at h4
+    linarith
+
+/-- The chart inverse of a point of `SU(N)` lying in the chart image of the
+good neighborhood is skew-Hermitian and traceless, i.e. an element of `su(N)`. -/
+theorem suNLog_val_mem (g : SU N) (hg : (g : Matrix (Fin N) (Fin N) ℂ) ∈ expSUV N) :
+    (expChart N).symm g ∈ suNRealSubmodule N := by
+  obtain ⟨X, hX, hY⟩ := hg
+  have hval : NormedSpace.exp X = (g : Matrix (Fin N) (Fin N) ℂ) := hY
+  have hsk : IsSkewHerm X := by
+    refine isSkewHerm_of_mem_expSUNbhd N hX ?_
+    rw [hval]; exact g.prop.1
+  have htr : Matrix.trace X = 0 := by
+    refine trace_zero_of_mem_expSUNbhd N hX ?_
+    rw [hval]; exact g.prop
+  have hsymm : (expChart N).symm g = X := by
+    rw [← hY, (expChart N).left_inv hX.1.1.1]
+  rw [hsymm]
+  exact ⟨hsk, htr⟩
+
+open Classical in
+/-- The total logarithm on `SU(N)`: the chart inverse on the chart image of
+the good neighborhood, extended by `0` outside. -/
+noncomputable def suNLog (g : SU N) : suN N :=
+  ⟨if h : (g : Matrix (Fin N) (Fin N) ℂ) ∈ expSUV N then (expChart N).symm g else 0,
+    by
+      by_cases h : (g : Matrix (Fin N) (Fin N) ℂ) ∈ expSUV N
+      · rw [dif_pos h]; exact suNLog_val_mem N g h
+      · rw [dif_neg h]; exact ⟨isSkewHerm_zero, by simp⟩⟩
+
+/-- On the chart image, the logarithm is the chart inverse. -/
+theorem suNLog_eq (g : SU N) (hg : (g : Matrix (Fin N) (Fin N) ℂ) ∈ expSUV N) :
+    suNLog N g = ⟨(expChart N).symm g, suNLog_val_mem N g hg⟩ :=
+  Subtype.ext (dif_pos hg)
+
+/-- Continuity into the carrier `su(N)` lifts from the representative map into
+the ambient matrix space (the carrier carries the induced topology). -/
+theorem continuousOn_subtype_of_coe {F : SU N → suN N} {s : Set (SU N)}
+    (h : ContinuousOn (fun g => ((F g : suN N) : Matrix (Fin N) (Fin N) ℂ)) s) :
+    ContinuousOn F s := by
+  intro x hx
+  have hnx : nhds (F x) = Filter.comap ((↑) : suN N → Matrix (Fin N) (Fin N) ℂ)
+      (nhds ((F x : suN N) : Matrix (Fin N) (Fin N) ℂ)) := nhds_subtype _ _
+  show Filter.Tendsto F (nhdsWithin x s) (nhds (F x))
+  rw [hnx]
+  exact (Filter.tendsto_comap_iff).2 (h x hx)
+
+/-- The local homeomorphism block: the concrete realization of the final Lie
+bundle conjuncts for `G = SU(N)`, `carrier = su(N)`. -/
+theorem expSU_local_homeo_data :
+    ∃ (U : Set (suN N)) (V : Set (SU N)),
+      IsOpen U ∧ (0 : suN N) ∈ U ∧ IsOpen V ∧ (1 : SU N) ∈ V ∧
+      Set.BijOn expSU U V ∧ ContinuousOn (suNLog N) V ∧
+      (∀ x ∈ U, suNLog N (expSU x) = x) ∧ (∀ g ∈ V, expSU (suNLog N g) = g) ∧
+      ∀ ⦃x⦄, x ∈ U → ∀ ⦃O : Set (suN N)⦄, IsOpen O → x ∈ O →
+        expSU '' (U ∩ O) ∈ nhds (expSU x) := by
+  refine ⟨expSUchartU N, expSUchartV N,
+    IsOpen.preimage continuous_subtype_val (expSUNbhd_open N),
+    zero_mem_expSUNbhd N,
+    IsOpen.preimage continuous_subtype_val (expSUV_open N),
+    one_mem_expSUV N, ?_, ?_, ?_, ?_, ?_⟩
+  · -- BijOn
+    refine ⟨?_, ?_, ?_⟩
+    · -- MapsTo
+      intro X hX
+      exact Set.mem_image_of_mem (expChart N) hX
+    · -- InjOn
+      intro X hX Y hY hXY
+      have hX' : (X : Matrix (Fin N) (Fin N) ℂ) ∈ expSUNbhd N := hX
+      have hY' : (Y : Matrix (Fin N) (Fin N) ℂ) ∈ expSUNbhd N := hY
+      have h2 : NormedSpace.exp X.1 = NormedSpace.exp Y.1 :=
+        congrArg Subtype.val hXY
+      exact Subtype.ext ((expChart N).injOn hX'.1.1.1 hY'.1.1.1 h2)
+    · -- SurjOn
+      rintro g hg
+      obtain ⟨X, hX, hY⟩ := hg
+      have hval : NormedSpace.exp X = (g : Matrix (Fin N) (Fin N) ℂ) := hY
+      have hsk : IsSkewHerm X := by
+        refine isSkewHerm_of_mem_expSUNbhd N hX ?_
+        rw [hval]; exact g.prop.1
+      have htr : Matrix.trace X = 0 := by
+        refine trace_zero_of_mem_expSUNbhd N hX ?_
+        rw [hval]; exact g.prop
+      exact ⟨⟨X, ⟨hsk, htr⟩⟩, hX, Subtype.ext hY⟩
+  · -- ContinuousOn log
+    have hsymm : ContinuousOn (fun g : SU N => (expChart N).symm g) (expSUchartV N) :=
+      (expChart N).continuousOn_symm.comp' continuous_subtype_val.continuousOn
+        (fun y hy => expSUV_subset_target N hy)
+    have heq : ∀ g' ∈ (expSUchartV N),
+        (((suNLog N g' : suN N) : Matrix (Fin N) (Fin N) ℂ)) = (expChart N).symm g' := by
+      intro g' hg'
+      rw [suNLog_eq N g' hg']
+    exact continuousOn_subtype_of_coe N (hsymm.congr heq)
+  · -- log (exp x) = x
+    intro x hx
+    have hx' : (x : Matrix (Fin N) (Fin N) ℂ) ∈ expSUNbhd N := hx
+    have hV : ((expSU x : Matrix (Fin N) (Fin N) ℂ)) ∈ expSUV N :=
+      Set.mem_image_of_mem (expChart N) hx'
+    have hli : (expChart N).symm ((expChart N) x.1) = x.1 :=
+      (expChart N).left_inv hx'.1.1.1
+    exact (suNLog_eq N (expSU x) hV).trans (Subtype.ext hli)
+  · -- exp (log g) = g
+    intro g hg
+    have hri : (expChart N) ((expChart N).symm (g : Matrix (Fin N) (Fin N) ℂ))
+        = (g : Matrix (Fin N) (Fin N) ℂ) :=
+      (expChart N).right_inv (expSUV_subset_target N hg)
+    refine Subtype.ext ?_
+    show NormedSpace.exp ((suNLog N g : suN N) : Matrix (Fin N) (Fin N) ℂ)
+        = (g : Matrix (Fin N) (Fin N) ℂ)
+    rw [congrArg Subtype.val (suNLog_eq N g hg)]
+    show NormedSpace.exp ((expChart N).symm (g : Matrix (Fin N) (Fin N) ℂ))
+        = (g : Matrix (Fin N) (Fin N) ℂ)
+    rw [show NormedSpace.exp ((expChart N).symm (g : Matrix (Fin N) (Fin N) ℂ))
+        = (expChart N) ((expChart N).symm (g : Matrix (Fin N) (Fin N) ℂ)) from rfl, hri]
+  · -- nhds condition
+    intro x hx O hO hxO
+    obtain ⟨O', hO'open, hxO', hO'sub⟩ :
+        ∃ O' : Set (Matrix (Fin N) (Fin N) ℂ), IsOpen O' ∧
+          ((x : Matrix (Fin N) (Fin N) ℂ) ∈ O') ∧
+          ((fun X : suN N => (X : Matrix (Fin N) (Fin N) ℂ)) ⁻¹' O') ⊆ O := by
+      have hmem : O ∈ nhds x := hO.mem_nhds hxO
+      obtain ⟨u, hu, husub⟩ := (mem_nhds_subtype _ _ _).mp hmem
+      obtain ⟨O', hO'sub, hO'open, hxO'⟩ := mem_nhds_iff.mp hu
+      exact ⟨O', hO'open, hxO', fun y hy => husub (hO'sub hy)⟩
+    refine mem_nhds_subtype _ _ _ |>.2
+      ⟨(expChart N) '' (expSUNbhd N ∩ O'), ?_, ?_⟩
+    · have hopen : IsOpen ((expChart N) '' (expSUNbhd N ∩ O')) :=
+        (expChart N).isOpen_image_of_subset_source
+          (IsOpen.inter (expSUNbhd_open N) hO'open) (fun Y hY => hY.1.1.1.1)
+      exact hopen.mem_nhds (Set.mem_image_of_mem (expChart N) ⟨hx, hxO'⟩)
+    · intro g hg
+      obtain ⟨X, hXmem, hXeq⟩ := hg
+      have hval : NormedSpace.exp X = (g : Matrix (Fin N) (Fin N) ℂ) := hXeq
+      have hsk : IsSkewHerm X := by
+        refine isSkewHerm_of_mem_expSUNbhd N hXmem.1 ?_
+        rw [hval]; exact g.prop.1
+      have htr : Matrix.trace X = 0 := by
+        refine trace_zero_of_mem_expSUNbhd N hXmem.1 ?_
+        rw [hval]; exact g.prop
+      exact ⟨⟨X, ⟨hsk, htr⟩⟩, ⟨hXmem.1, hO'sub hXmem.2⟩, Subtype.ext hXeq⟩
+
+end LocalHomeo
 
 end Judge.DeepMindSUNLie
