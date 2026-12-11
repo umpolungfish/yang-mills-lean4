@@ -228,6 +228,252 @@ instance (priority := high) sun_isTopologicalGroup (N : ℕ) :
   continuous_inv :=
     continuous_induced_rng.mpr (continuous_star.comp continuous_subtype_val)
 
+/-! ### Entry lemma for permutation matrices -/
+
+private theorem sunPermMatrix_apply (σ : Equiv.Perm (Fin N)) (a b : Fin N) :
+    σ.permMatrix ℂ a b = if σ a = b then (1 : ℂ) else 0 := by
+  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply]
+  by_cases h : σ a = b
+  · rw [h]; simp
+  · simp [h]
+
+/-! ### The diagonal sign-pair matrix -/
+
+/-- The diagonal matrix with entry `i` at `(i, i)`, entry `-i` at `(j, j)`, and `1`
+elsewhere; for `i ≠ j` it lies in `SU(N)` and its `(i, i)`, `(j, j)` entries differ. -/
+noncomputable def sunSignDiagPair (i j : Fin N) : Matrix (Fin N) (Fin N) ℂ :=
+  Matrix.diagonal fun k : Fin N =>
+    if k = i then (Complex.I : ℂ) else if k = j then -Complex.I else 1
+
+theorem prod_sunSignDiagPair (i j : Fin N) (hij : i ≠ j) :
+    ∏ k : Fin N,
+        (if k = i then (Complex.I : ℂ) else if k = j then -Complex.I else 1)
+      = 1 := by
+  classical
+  rw [← Finset.mul_prod_erase (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ i),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
+  rw [Finset.prod_eq_one (fun k hk => by
+    have hk1 := Finset.mem_erase.mp hk
+    have hkj : k ≠ j := hk1.1
+    have hki : k ≠ i := (Finset.mem_erase.mp hk1.2).1
+    rw [if_neg hki, if_neg hkj])]
+  simp [Ne.symm hij, Complex.I_mul_I]
+
+theorem sunSignDiagPair_mem (i j : Fin N) (hij : i ≠ j) :
+    sunSignDiagPair i j ∈ Matrix.specialUnitaryGroup (Fin N) ℂ := by
+  rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
+  refine ⟨?_, ?_⟩
+  · rw [sunSignDiagPair, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+      Matrix.diagonal_mul_diagonal]
+    ext a b
+    by_cases hab : a = b
+    · subst hab
+      rw [Matrix.diagonal_apply, Matrix.one_apply, if_pos rfl, if_pos rfl, Pi.star_apply]
+      by_cases hca : a = i
+      · rw [if_pos hca]
+        simp [Complex.conj_I, Complex.I_mul_I]
+      by_cases hcb : a = j
+      · rw [if_neg hca, if_pos hcb]
+        simp [Complex.conj_I, Complex.I_mul_I]
+      · rw [if_neg hca, if_neg hcb]
+        simp
+    · rw [Matrix.diagonal_apply, Matrix.one_apply, if_neg hab, if_neg hab]
+  · rw [sunSignDiagPair, Matrix.det_diagonal]
+    exact prod_sunSignDiagPair i j hij
+
+/-! ### The signed transposition matrix -/
+
+/-- The signed transposition: the `[[0, -1], [1, 0]]` block on the `(i, j)` plane,
+identity elsewhere; for `i ≠ j` it lies in `SU(N)`. -/
+noncomputable def sunSignedSwap (i j : Fin N) : Matrix (Fin N) (Fin N) ℂ :=
+  Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1)
+    * (Equiv.swap i j).permMatrix ℂ
+
+private theorem sunSignedSwap_apply_ij (i j : Fin N) :
+    sunSignedSwap i j i j = -(1 : ℂ) := by
+  rw [sunSignedSwap, Matrix.diagonal_mul, if_pos rfl,
+    sunPermMatrix_apply, Equiv.swap_apply_left, if_pos rfl, mul_one]
+
+theorem sunSignedSwap_mem (i j : Fin N) (hij : i ≠ j) :
+    sunSignedSwap i j ∈ Matrix.specialUnitaryGroup (Fin N) ℂ := by
+  rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
+  refine ⟨?_, ?_⟩
+  · rw [sunSignedSwap, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_permMatrix, mul_assoc]
+    have hDD : Matrix.conjTranspose
+          (Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1))
+        * Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1) = 1 := by
+      ext a b
+      by_cases hab : a = b
+      · subst hab
+        rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul, Pi.star_apply,
+          Matrix.diagonal_apply, Matrix.one_apply, if_pos rfl, if_pos rfl]
+        by_cases hk : a = i
+        · rw [if_pos hk]; simp
+        · rw [if_neg hk]; simp
+      · rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul, Pi.star_apply,
+          Matrix.diagonal_apply, Matrix.one_apply, if_neg hab, if_neg hab]
+        exact mul_zero _
+    have hPP : ((Equiv.swap i j)⁻¹).permMatrix ℂ * (Equiv.swap i j).permMatrix ℂ = 1 := by
+      rw [← Matrix.permMatrix_mul, mul_inv_cancel, Matrix.permMatrix_one]
+    rw [← mul_assoc
+      (Matrix.conjTranspose (Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1)))
+      (Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1))
+      ((Equiv.swap i j).permMatrix ℂ), hDD, one_mul, hPP]
+  · rw [sunSignedSwap, Matrix.det_mul, Matrix.det_diagonal]
+    have hD : ∏ k : Fin N, (if k = i then -(1 : ℂ) else 1) = -1 := by
+      rw [← Finset.mul_prod_erase (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ i),
+        Finset.prod_eq_one (fun k hk => by
+          have hki : k ≠ i := (Finset.mem_erase.mp hk).1
+          rw [if_neg hki]),
+        if_pos rfl]
+      ring
+    rw [hD, Matrix.det_permutation, Equiv.Perm.sign_swap hij]
+    norm_num
+
+/-! ### Central elements are scalar -/
+
+/-- A central element of `SU(N)` has vanishing off-diagonal entries. -/
+theorem sun_central_offdiag (_hN : 2 ≤ N) (g : Subgroup.center (SUN N)) {i j : Fin N}
+    (hij : i ≠ j) : ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) i j = 0 := by
+  have hcomm := Subgroup.mem_center_iff.mp g.2
+    (⟨sunSignDiagPair i j, sunSignDiagPair_mem i j hij⟩ : SUN N)
+  have hM : sunSignDiagPair i j * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      = ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) * sunSignDiagPair i j := by
+    simpa using congrArg Subtype.val hcomm
+  set z : ℂ := ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) i j with hzdef
+  have hL : (sunSignDiagPair i j * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)) i j
+      = Complex.I * z := by
+    rw [sunSignDiagPair, Matrix.diagonal_mul, if_pos rfl]
+  have hR : (((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) * sunSignDiagPair i j) i j
+      = z * (-Complex.I) := by
+    rw [sunSignDiagPair, Matrix.mul_diagonal, if_neg (show (j : Fin N) ≠ i from fun hc => hij hc.symm),
+      if_pos rfl]
+  have hentry := congrArg (fun A : Matrix (Fin N) (Fin N) ℂ => A i j) hM
+  simp only [] at hentry
+  rw [hL, hR] at hentry
+  have hentry' : (Complex.I : ℂ) * z = -(z * Complex.I) := by
+    rw [hentry, mul_neg]
+  have hsum : (Complex.I : ℂ) * z + z * Complex.I = 0 := by
+    rw [hentry', neg_add_cancel]
+  rw [mul_comm z (Complex.I : ℂ)] at hsum
+  have hfac : (2 : ℂ) * (Complex.I * z) = 0 := by
+    have h2e : (2 : ℂ) * (Complex.I * z) = Complex.I * z + Complex.I * z := by ring
+    rw [h2e]
+    exact hsum
+  rcases mul_eq_zero.mp hfac with hc | hc
+  · exact absurd hc (by norm_num)
+  · exact mul_left_cancel₀ Complex.I_ne_zero (hc.trans (mul_zero _).symm)
+
+/-- A central element of `SU(N)` has constant diagonal entries. -/
+theorem sun_central_diag_eq (hN : 2 ≤ N) (g : Subgroup.center (SUN N)) (i j : Fin N) :
+    ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) i i
+      = ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) j j := by
+  rcases eq_or_ne i j with rfl | hij
+  · rfl
+  · have hcomm := Subgroup.mem_center_iff.mp g.2
+      (⟨sunSignedSwap i j, sunSignedSwap_mem i j hij⟩ : SUN N)
+    have hM : sunSignedSwap i j * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+        = ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) * sunSignedSwap i j := by
+      simpa using congrArg Subtype.val hcomm
+    set z₁ : ℂ := ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) i i with hz1
+    set z₂ : ℂ := ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) j j with hz2
+    have hRM : (sunSignedSwap i j * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)) i j
+        = -(1 : ℂ) * z₂ := by
+      have h1 : (sunSignedSwap i j * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)) i j
+          = (Matrix.diagonal (fun k : Fin N => if k = i then -(1 : ℂ) else 1)
+              * ((Equiv.swap i j).permMatrix ℂ
+                  * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ))) i j := by
+        rw [sunSignedSwap, mul_assoc]
+      rw [h1, Matrix.diagonal_mul, if_pos rfl]
+      have hPM : ((Equiv.swap i j).permMatrix ℂ
+            * ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)) i j = z₂ := by
+        rw [Matrix.mul_apply, Finset.sum_eq_single j]
+        · rw [sunPermMatrix_apply, Equiv.swap_apply_left, if_pos rfl]
+          ring
+        · intro k _ hk
+          rw [sunPermMatrix_apply, Equiv.swap_apply_left,
+            if_neg (fun hc : (j : Fin N) = k => hk hc.symm), zero_mul]
+        · simp
+      rw [hPM]
+    have hMR : (((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) * sunSignedSwap i j) i j
+        = z₁ * -(1 : ℂ) := by
+      rw [Matrix.mul_apply, Finset.sum_eq_single i]
+      · rw [sunSignedSwap_apply_ij]
+      · intro k _ hk
+        rw [sun_central_offdiag hN g (Ne.symm hk), zero_mul]
+      · simp
+    have hentry := congrArg (fun A : Matrix (Fin N) (Fin N) ℂ => A i j) hM
+    simp only [] at hentry
+    rw [hRM, hMR] at hentry
+    have h2 : -(z₂ : ℂ) = -z₁ := by simpa using hentry
+    exact (neg_injective h2).symm
+
+/-- A central element of `SU(N)` is a scalar matrix. -/
+theorem sun_central_scalar (hN : 2 ≤ N) (g : Subgroup.center (SUN N)) :
+    ∃ ζ : ℂ, ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) = ζ • (1 : Matrix (Fin N) (Fin N) ℂ) := by
+  refine ⟨((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) (⟨0, by omega⟩ : Fin N)
+    (⟨0, by omega⟩ : Fin N), ?_⟩
+  ext a b
+  by_cases hab : a = b
+  · subst hab
+    rw [Matrix.smul_apply, Matrix.one_apply, if_pos rfl, smul_eq_mul, mul_one]
+    exact sun_central_diag_eq hN g a (⟨0, by omega⟩ : Fin N)
+  · rw [Matrix.smul_apply, Matrix.one_apply, if_neg hab, smul_zero]
+    exact sun_central_offdiag hN g hab
+
+/-- The `((0, 0))` entry of a central element of `SU(N)` is an `N`-th root of unity. -/
+theorem sun_central_det (hN : 2 ≤ N) (g : Subgroup.center (SUN N)) :
+    (((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) (⟨0, by omega⟩ : Fin N)
+      (⟨0, by omega⟩ : Fin N)) ^ N = 1 := by
+  obtain ⟨ζ, hζ⟩ := sun_central_scalar hN g
+  have h00 : ζ = ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      (⟨0, by omega⟩ : Fin N) (⟨0, by omega⟩ : Fin N) := by
+    rw [hζ]; simp
+  have hdet : ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ).det = 1 :=
+    Matrix.mem_specialUnitaryGroup_iff.mp (g : SUN N).prop |>.2
+  rw [hζ, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hdet
+  rw [← h00]
+  exact hdet
+
+/-- The center of `SU(N)` is finite (it is the group of `N`-th roots of unity). -/
+theorem sun_finite_center (hN : 2 ≤ N) : Finite (Subgroup.center (SUN N)) := by
+  classical
+  have hroots : {z : ℂ | z ^ N = 1}.Finite := by
+    have hp : (Polynomial.X ^ N - 1 : Polynomial ℂ) ≠ 0 := by
+      intro hzero
+      have hcoeff := congrArg (fun p : Polynomial ℂ => Polynomial.coeff p N) hzero
+      simp only [] at hcoeff
+      rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_one,
+        if_pos rfl, if_neg (show ¬(N = 0) from by omega)] at hcoeff
+      norm_num at hcoeff
+    have hset : {z : ℂ | z ^ N = 1}
+        = {z : ℂ | Polynomial.IsRoot (Polynomial.X ^ N - 1 : Polynomial ℂ) z} := by
+      ext z
+      simp [Polynomial.IsRoot, sub_eq_zero]
+    rw [hset]
+    exact Polynomial.finite_setOf_isRoot hp
+  haveI : Finite (↥{z : ℂ | z ^ N = 1}) := hroots.to_subtype
+  refine Finite.of_injective (β := {z : ℂ | z ^ N = 1})
+    (fun g : Subgroup.center (SUN N) =>
+      ⟨((g : SUN N) : Matrix (Fin N) (Fin N) ℂ) (⟨0, by omega⟩ : Fin N)
+        (⟨0, by omega⟩ : Fin N), sun_central_det hN g⟩) ?_
+  intro a b hab
+  simp only [Subtype.mk.injEq] at hab
+  obtain ⟨ζa, ha⟩ := sun_central_scalar hN a
+  obtain ⟨ζb, hb⟩ := sun_central_scalar hN b
+  have hza : ζa = ((a : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      (⟨0, by omega⟩ : Fin N) (⟨0, by omega⟩ : Fin N) := by
+    rw [ha]; simp
+  have hzb : ζb = ((b : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      (⟨0, by omega⟩ : Fin N) (⟨0, by omega⟩ : Fin N) := by
+    rw [hb]; simp
+  have hzab : ζa = ζb := by rw [hza, hzb, hab]
+  have hMeq : ((a : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      = ((b : SUN N) : Matrix (Fin N) (Fin N) ℂ) := by
+    rw [ha, hb, hzab]
+  exact Subtype.ext (Subtype.ext hMeq)
+
 /-- Standard Lie-theoretic theorem: For every $N \ge 2$, the special unitary group $\mathrm{SU}(N)$
 is a compact, connected, non-abelian simple Lie group with finite center $\mathbb{Z}/N\mathbb{Z}$,
 Lie algebra $\mathfrak{su}(N)$, and trace character of dimension $N \ge 2$. -/
