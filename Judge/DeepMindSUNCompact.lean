@@ -473,6 +473,202 @@ theorem unitary_diagonalizable {N : ℕ} [DecidableEq (Fin N)] (k : Matrix (Fin 
     · simp [hWdef, Matrix.diagonal_apply, Matrix.smul_apply, smul_eq_mul, hij]
 
 
+/-! ### Chunk 6k part 2: supporting algebra for `normal_subgroups_central` -/
+
+open scoped ComplexConjugate
+
+/-- Complex exponential converts multiplication by a natural to a power. -/
+private theorem cexp_pow_nat (x : ℂ) : ∀ n : ℕ, (Complex.exp x) ^ n = Complex.exp ((n : ℝ) * x)
+  | 0 => by simp
+  | n + 1 => by
+      rw [pow_succ, cexp_pow_nat x n]
+      push_cast
+      rw [add_mul, one_mul, Complex.exp_add]
+
+/-- Every nonzero complex number has an `n`-th root for `n > 0`. -/
+private theorem exists_croot (n : ℕ) (hn : 0 < n) {z : ℂ} (hz : z ≠ 0) :
+    ∃ w : ℂ, w ^ n = z := by
+  refine ⟨Complex.exp (Complex.log z / (n : ℝ)), ?_⟩
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hn
+  have hn0c : ((n : ℝ) : ℂ) ≠ 0 := by
+    intro h
+    exact hn0 (Complex.ofReal_eq_zero.mp h)
+  have hmid : Complex.exp ((n : ℝ) * (Complex.log z / (n : ℝ))) = Complex.exp (Complex.log z) := by
+    congr 1
+    field_simp [hn0c]
+  rw [cexp_pow_nat, hmid, Complex.exp_log hz]
+
+/-- A two-point support sum over `Fin N`. -/
+private theorem sum_two_if {N : ℕ} (i j : Fin N) (hij : i ≠ j) (A B : ℂ) :
+    ∑ r : Fin N, (if r = i then A else if r = j then B else 0) = A + B := by
+  classical
+  rw [← Finset.add_sum_erase (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ i),
+    ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
+  rw [Finset.sum_eq_zero (fun r hr => by
+    obtain ⟨hj, hin⟩ := Finset.mem_erase.mp hr
+    obtain ⟨hi, _⟩ := Finset.mem_erase.mp hin
+    simp [hj, hi])]
+  simp [hij, Ne.symm hij]
+
+/-- Pointwise product of two 2-point supported families, one with a tail. -/
+private theorem mul_if2tail {N : ℕ} {i j : Fin N} (hij : i ≠ j) {r : Fin N}
+    (X1 X2 Y1 Y2 T : ℂ) :
+    ((if r = i then X1 else if r = j then X2 else (0 : ℂ)) *
+      (if r = i then Y1 else if r = j then Y2 else T))
+      = (if r = i then X1 * Y1 else if r = j then X2 * Y2 else (0 : ℂ)) := by
+  by_cases h : r = i
+  · subst h; simp [hij]
+  · by_cases h2 : r = j
+    · subst h2; simp [Ne.symm hij]
+    · simp [h, h2]
+
+/-- Pointwise product killing a two-point family against a vanishing one. -/
+private theorem mul_if2_zero {N : ℕ} {i j : Fin N} {r : Fin N} (X1 X2 T : ℂ) :
+    ((if r = i then X1 else if r = j then X2 else (0 : ℂ)) *
+      (if r = i then (0 : ℂ) else if r = j then 0 else T)) = 0 := by
+  by_cases h : r = i
+  · subst h; simp
+  · by_cases h2 : r = j
+    · subst h2; simp
+    · simp [h, h2]
+
+/-- The embedded blocks multiply inside the block family. -/
+private theorem block_mul {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b a' b' : ℂ) :
+    blockMatrix i j a b * blockMatrix i j a' b'
+      = blockMatrix i j (a * a' - conj b * b') (conj a * b' + b * a') := by
+  ext p q
+  rw [blockMatrix_mul_apply hij a b _ p q]
+  by_cases hp : p = i
+  · rw [hp, if_pos rfl]
+    by_cases hq : q = i
+    · rw [hq, blockMatrix_diag_row_i a' b', blockMatrix_off_row_j hij a' b',
+        blockMatrix_diag_row_i]
+      ring
+    · by_cases hq2 : q = j
+      · rw [hq2, blockMatrix_off_row_i hij a' b', blockMatrix_diag_row_j hij a' b',
+          blockMatrix_off_row_i hij]
+        simp
+        ring
+      · rw [blockMatrix_row_i_zero a' b' hq hq2, blockMatrix_row_j_zero hij a' b' hq hq2,
+          blockMatrix_row_i_zero (a * a' - conj b * b') (conj a * b' + b * a') hq hq2]
+        ring
+  · by_cases hp2 : p = j
+    · rw [if_neg hp, hp2, if_pos rfl]
+      by_cases hq : q = i
+      · rw [hq, blockMatrix_diag_row_i a' b', blockMatrix_off_row_j hij a' b',
+          blockMatrix_off_row_j hij]
+        ring
+      · by_cases hq2 : q = j
+        · rw [hq2, blockMatrix_off_row_i hij a' b', blockMatrix_diag_row_j hij a' b',
+            blockMatrix_diag_row_j hij]
+          simp
+          ring
+        · rw [blockMatrix_row_i_zero a' b' hq hq2, blockMatrix_row_j_zero hij a' b' hq hq2,
+            blockMatrix_row_j_zero hij (a * a' - conj b * b') (conj a * b' + b * a') hq hq2]
+          ring
+    · rw [if_neg hp, if_neg hp2]
+      by_cases hpq : p = q
+      · rw [blockMatrix_apply_row_out a' b' hp hp2 q, if_pos hpq,
+          blockMatrix_apply_row_out (a * a' - conj b * b') (conj a * b' + b * a') hp hp2 q,
+          if_pos hpq]
+      · rw [blockMatrix_apply_row_out a' b' hp hp2 q, if_neg hpq,
+          blockMatrix_apply_row_out (a * a' - conj b * b') (conj a * b' + b * a') hp hp2 q,
+          if_neg hpq]
+
+/-- Powers of the diagonal torus block stay torus blocks. -/
+private theorem block_pow_torus {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a : ℂ) :
+    ∀ k : ℕ, (blockMatrix i j a 0) ^ k = blockMatrix i j (a ^ k) 0
+  | 0 => by rw [pow_zero, pow_zero, blockMatrix_one_zero hij]
+  | k + 1 => by
+      rw [pow_succ, block_pow_torus hij a k, block_mul hij (a ^ k) 0 a 0, pow_succ]
+      simp
+
+/-- A unitary 2x2 matrix with determinant 1 is an embedded block. -/
+private theorem su2_block_form (V : Matrix (Fin 2) (Fin 2) ℂ)
+    (hV : star V * V = 1) (hdet : V.det = 1) :
+    ∃ x y : ℂ, x * conj x + y * conj y = 1 ∧
+      V = blockMatrix (0 : Fin 2) (1 : Fin 2) x y := by
+  classical
+  have hd0 : V.det ≠ 0 := by simp [hdet]
+  have hdU : IsUnit V.det := isUnit_iff_ne_zero.mpr hd0
+  have hVinv : V⁻¹ = star V := by
+    rw [← mul_one (star V), ← Matrix.mul_nonsing_inv V hdU, ← mul_assoc, hV, one_mul]
+  have hVs : V * star V = 1 := by
+    rw [← hVinv, Matrix.mul_nonsing_inv V hdU]
+  have e00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) hVs
+  have e01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 1) hVs
+  have e10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 1 0) hVs
+  have e11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 1 1) hVs
+  simp [Matrix.mul_apply, Matrix.star_apply, RCLike.star_def, Fin.sum_univ_two] at e00 e01 e10 e11
+  have hdet2 : V 0 0 * V 1 1 - V 0 1 * V 1 0 = 1 := by
+    simpa [Matrix.det_fin_two] using hdet
+  have key1 : V 0 0 = conj (V 1 1) := by
+    linear_combination conj (V 1 1) * hdet2 + (V 1 0 : ℂ) * e01 - (V 0 0 : ℂ) * e11
+  have key2 : V 0 1 = -conj (V 1 0) := by
+    by_cases h11 : V 1 1 = 0
+    · have h00 : V 0 0 = 0 := by rw [key1, h11]; simp
+      have hv01 : V 0 1 * conj (V 0 1) = 1 := by rw [← e00, h00]; simp
+      have hv01n : V 0 1 ≠ 0 := by
+        intro h0
+        rw [h0] at hv01
+        simp at hv01
+      have hprod : V 0 1 * V 1 0 = -1 := by
+        have h2 := hdet2
+        rw [h00, h11, zero_mul, zero_sub] at h2
+        linear_combination -h2
+      have hcj : conj (V 0 1) * conj (V 1 0) = -1 := by
+        have h := congrArg conj hprod
+        simpa [star_neg] using h
+      have h5 : (V 0 1 : ℂ) * (conj (V 0 1) * conj (V 1 0)) = (V 0 1 : ℂ) * (-1) :=
+        congrArg (fun z : ℂ => (V 0 1 : ℂ) * z) hcj
+      rw [← mul_assoc, hv01, one_mul, mul_neg] at h5
+      linear_combination h5
+    · have h10 := e10
+      rw [key1, Complex.conj_conj] at h10
+      have hsplit : V 1 1 * (V 1 0 + conj (V 0 1)) = 0 := by
+        linear_combination h10
+      have hsum : V 1 0 + conj (V 0 1) = 0 := by
+        rcases mul_eq_zero.mp hsplit with h | h
+        · exact absurd h h11
+        · exact h
+      have hb : conj (V 1 0) + V 0 1 = 0 := by
+        have h0 : star (V 1 0 + conj (V 0 1)) = star (0 : ℂ) := congrArg star hsum
+        rw [star_add, star_zero] at h0
+        rwa [RCLike.star_def, Complex.conj_conj] at h0
+      linear_combination hb
+  refine ⟨V 0 0, V 1 0, ?_, ?_⟩
+  · have hN0 : V 0 1 * conj (V 0 1) = V 1 0 * conj (V 1 0) := by
+      rw [key2]
+      simp
+      ring
+    linear_combination e00 - hN0
+  · ext p q
+    by_cases hp0 : p = 0
+    · subst hp0
+      by_cases hq0 : q = 0
+      · subst hq0
+        simp [blockMatrix_apply, key1]
+      · have hq1 : q = 1 := by
+          have hqv0 : (q : ℕ) ≠ 0 := fun h => hq0 (Fin.val_injective h)
+          have := q.isLt
+          omega
+        subst hq1
+        simp [blockMatrix_apply, key2]
+    · have hp1 : p = 1 := by
+        have hpv0 : (p : ℕ) ≠ 0 := fun h => hp0 (Fin.val_injective h)
+        have := p.isLt
+        omega
+      subst hp1
+      by_cases hq0 : q = 0
+      · subst hq0
+        simp [blockMatrix_apply]
+      · have hq1 : q = 1 := by
+          have hqv0 : (q : ℕ) ≠ 0 := fun h => hq0 (Fin.val_injective h)
+          have := q.isLt
+          omega
+        subst hq1
+        simp [blockMatrix_apply, key1, Complex.conj_conj]
+
 /-- Canonical Specialization to $\mathrm{SU}(N)$ for any $N \ge 2$ -/
 theorem yang_mills_sun_mass_gap (N : ℕ) [Fact (2 ≤ N)] :
     ∃ (Curv : CurvaturePolynomialAlgebra (SUN N))
