@@ -1682,15 +1682,6 @@ theorem sun_has_fundamental_character (N : ℕ) (hN : 2 ≤ N) :
 end
 
 
-/-- Standard Lie-theoretic theorem: For every $N \ge 2$, the special unitary group $\mathrm{SU}(N)$
-is a compact, connected, non-abelian simple Lie group with finite center $\mathbb{Z}/N\mathbb{Z}$,
-Lie algebra $\mathfrak{su}(N)$, and trace character of dimension $N \ge 2$. -/
-theorem sun_compactSimpleLieGroup (N : ℕ) [Fact (2 ≤ N)] :
-    CompactSimpleLieGroup (SUN N) := by
-  sorry
-
-attribute [instance] sun_compactSimpleLieGroup
-
 /- ### 2. Spacetime Geometry, WithLp Coercions, and the Poincaré Group -/
 
 /-- Four-dimensional Euclidean / Minkowski coordinate space wrapped in Mathlib's `EuclideanSpace`. -/

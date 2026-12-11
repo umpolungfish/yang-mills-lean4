@@ -1,4 +1,5 @@
 import Judge.DeepMindYangMills
+import Judge.DeepMindSUNCompact
 
 open scoped Real InnerProductSpace Topology Matrix BigOperators
 open scoped SchwartzMap
