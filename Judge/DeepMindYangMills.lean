@@ -474,6 +474,1101 @@ theorem sun_finite_center (hN : 2 ≤ N) : Finite (Subgroup.center (SUN N)) := b
     rw [ha, hb, hzab]
   exact Subtype.ext (Subtype.ext hMeq)
 
+section
+open scoped ComplexConjugate
+
+/-! ### SU(N): embedded blocks, generation by blocks, and connectedness -/
+
+/-- The embedded `SU(2)` block acting on coordinates `i`, `j`: identity outside the
+`2 x 2` principal block, inside it `![a, -conj b; b, conj a]`. -/
+noncomputable def blockMatrix {N : ℕ} (i j : Fin N) (a b : ℂ) :
+    Matrix (Fin N) (Fin N) ℂ :=
+  Matrix.of fun p q =>
+    if p = i then
+      (if q = i then a else if q = j then -conj b else 0)
+    else if p = j then
+      (if q = i then b else if q = j then conj a else 0)
+    else if p = q then (1 : ℂ) else 0
+
+theorem blockMatrix_apply {N : ℕ} (i j : Fin N) (a b : ℂ) (p q : Fin N) :
+    blockMatrix i j a b p q =
+      if p = i then
+        (if q = i then a else if q = j then -conj b else 0)
+      else if p = j then
+        (if q = i then b else if q = j then conj a else 0)
+      else if p = q then (1 : ℂ) else 0 := rfl
+
+/-- Off-block rows are standard basis rows. -/
+theorem blockMatrix_apply_row_out {N : ℕ} {i j : Fin N} (a b : ℂ) {p : Fin N}
+    (hp : p ≠ i) (hpj : p ≠ j) (q : Fin N) :
+    blockMatrix i j a b p q = if p = q then (1 : ℂ) else 0 := by
+  rw [blockMatrix_apply, if_neg hp, if_neg hpj]
+
+/-- Off-block columns are standard basis columns. -/
+theorem blockMatrix_apply_col_out {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) {q : Fin N}
+    (hqi : q ≠ i) (hqj : q ≠ j) (p : Fin N) :
+    blockMatrix i j a b p q = if p = q then (1 : ℂ) else 0 := by
+  by_cases hp : p = i
+  · rw [hp, blockMatrix_apply, if_pos rfl, if_neg hqi, if_neg hqj,
+      if_neg (show (i : Fin N) ≠ q from fun h => hqi h.symm)]
+  · by_cases hpj : p = j
+    · rw [hpj, blockMatrix_apply, if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm),
+        if_pos rfl, if_neg hqi, if_neg hqj,
+        if_neg (show (j : Fin N) ≠ q from fun h => hqj h.symm)]
+    · rw [blockMatrix_apply, if_neg hp, if_neg hpj]
+
+theorem blockMatrix_diag_row_i {N : ℕ} {i j : Fin N} (a b : ℂ) :
+    blockMatrix i j a b i i = a := by
+  rw [blockMatrix_apply, if_pos rfl, if_pos rfl]
+
+theorem blockMatrix_off_row_i {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) :
+    blockMatrix i j a b i j = -conj b := by
+  rw [blockMatrix_apply, if_pos rfl, if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm),
+    if_pos rfl]
+
+theorem blockMatrix_off_row_j {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) :
+    blockMatrix i j a b j i = b := by
+  rw [blockMatrix_apply, if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm), if_pos rfl,
+    if_pos rfl]
+
+theorem blockMatrix_diag_row_j {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) :
+    blockMatrix i j a b j j = conj a := by
+  rw [blockMatrix_apply, if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm), if_pos rfl,
+    if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm), if_pos rfl]
+
+theorem blockMatrix_row_i_zero {N : ℕ} {i j : Fin N} (a b : ℂ) {q : Fin N}
+    (hqi : q ≠ i) (hqj : q ≠ j) :
+    blockMatrix i j a b i q = 0 := by
+  rw [blockMatrix_apply, if_pos rfl, if_neg hqi, if_neg hqj]
+
+theorem blockMatrix_row_j_zero {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) {q : Fin N}
+    (hqi : q ≠ i) (hqj : q ≠ j) :
+    blockMatrix i j a b j q = 0 := by
+  rw [blockMatrix_apply, if_neg (show (j : Fin N) ≠ i from fun h => hij h.symm), if_pos rfl,
+    if_neg hqi, if_neg hqj]
+
+/-- Sum over the whole index type collapses to the two special points. -/
+theorem sum_two {N : ℕ} {i j : Fin N} (hij : i ≠ j) (f : Fin N → ℂ)
+    (h0 : ∀ l, l ≠ i → l ≠ j → f l = 0) : ∑ l : Fin N, f l = f i + f j := by
+  classical
+  rw [← Finset.add_sum_erase (Finset.univ : Finset (Fin N)) f (Finset.mem_univ i),
+    ← Finset.add_sum_erase _ f (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
+  rw [Finset.sum_eq_zero (fun l hl => by
+    exact h0 l (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).1 (Finset.mem_erase.mp hl).1)]
+  ring
+
+/-- Sum over the whole index type collapses to the single special point. -/
+theorem sum_one {N : ℕ} (p : Fin N) (f : Fin N → ℂ)
+    (h0 : ∀ l, l ≠ p → f l = 0) : ∑ l : Fin N, f l = f p := by
+  rw [Finset.sum_eq_single p (fun l _ hl => h0 l hl) (fun h => absurd (Finset.mem_univ p) h)]
+
+/-- Unitarity of the embedded block: `star M * M = 1`. -/
+theorem blockMatrix_star_mul_self {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ)
+    (hnorm : a * conj a + b * conj b = 1) :
+    star (blockMatrix i j a b) * blockMatrix i j a b
+      = (1 : Matrix (Fin N) (Fin N) ℂ) := by
+  ext p q
+  rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.one_apply]
+  simp only [Matrix.conjTranspose_apply, Complex.star_def]
+  by_cases hpi : p = i
+  · rw [hpi]
+    by_cases hqi : q = i
+    · rw [hqi]
+      have h0 : ∀ l, l ≠ i → l ≠ j →
+          conj (blockMatrix i j a b l i) * blockMatrix i j a b l i = 0 := by
+        intro l hl hlj
+        rw [blockMatrix_apply_row_out a b hl hlj, if_neg hl,
+          map_zero (starRingEnd ℂ), zero_mul]
+      rw [sum_two hij _ h0, if_pos rfl, blockMatrix_diag_row_i, blockMatrix_off_row_j hij,
+        mul_comm (conj a) a, mul_comm (conj b) b, hnorm]
+    · by_cases hqj : q = j
+      · rw [hqj]
+        have h0 : ∀ l, l ≠ i → l ≠ j →
+            conj (blockMatrix i j a b l i) * blockMatrix i j a b l j = 0 := by
+          intro l hl hlj
+          rw [blockMatrix_apply_row_out a b hl hlj, if_neg hl,
+            map_zero (starRingEnd ℂ), zero_mul]
+        rw [sum_two hij _ h0, if_neg (show (i : Fin N) ≠ j from hij),
+          blockMatrix_diag_row_i, blockMatrix_off_row_i hij, blockMatrix_off_row_j hij,
+          blockMatrix_diag_row_j hij]
+        ring
+      · have h0 : ∀ l, l ≠ i → l ≠ j →
+            conj (blockMatrix i j a b l i) * blockMatrix i j a b l q = 0 := by
+          intro l hl hlj
+          rw [blockMatrix_apply_row_out a b hl hlj, if_neg hl,
+            map_zero (starRingEnd ℂ), zero_mul]
+        rw [sum_two hij _ h0, if_neg (show (i : Fin N) ≠ q from fun h => hqi h.symm),
+          blockMatrix_diag_row_i, blockMatrix_row_i_zero a b hqi hqj,
+          blockMatrix_off_row_j hij, blockMatrix_row_j_zero hij a b hqi hqj]
+        simp
+  · by_cases hpj : p = j
+    · rw [hpj]
+      by_cases hqi : q = i
+      · rw [hqi]
+        have h0 : ∀ l, l ≠ j → l ≠ i →
+            conj (blockMatrix i j a b l j) * blockMatrix i j a b l i = 0 := by
+          intro l hlj hl
+          rw [blockMatrix_apply_row_out a b hl hlj, if_neg hlj,
+            map_zero (starRingEnd ℂ), zero_mul]
+        rw [sum_two (Ne.symm hij) _ h0, if_neg (show (j : Fin N) ≠ i from Ne.symm hij),
+          blockMatrix_off_row_i hij, blockMatrix_diag_row_i, blockMatrix_off_row_j hij,
+          blockMatrix_diag_row_j hij]
+        simp only [map_neg (starRingEnd ℂ), Complex.conj_conj]
+        ring
+      · by_cases hqj : q = j
+        · rw [hqj]
+          have h0 : ∀ l, l ≠ j → l ≠ i →
+              conj (blockMatrix i j a b l j) * blockMatrix i j a b l j = 0 := by
+            intro l hlj hl
+            rw [blockMatrix_apply_row_out a b hl hlj, if_neg hlj,
+              map_zero (starRingEnd ℂ), zero_mul]
+          rw [sum_two (Ne.symm hij) _ h0, if_pos rfl, blockMatrix_diag_row_j hij,
+            blockMatrix_off_row_i hij]
+          simp only [map_neg (starRingEnd ℂ), Complex.conj_conj, neg_mul, mul_neg,
+            neg_neg]
+          exact hnorm
+        · have h0 : ∀ l, l ≠ j → l ≠ i →
+              conj (blockMatrix i j a b l j) * blockMatrix i j a b l q = 0 := by
+            intro l hlj hl
+            rw [blockMatrix_apply_row_out a b hl hlj, if_neg hlj,
+              map_zero (starRingEnd ℂ), zero_mul]
+          rw [sum_two (Ne.symm hij) _ h0,
+            if_neg (show (j : Fin N) ≠ q from fun h => hqj h.symm),
+            blockMatrix_off_row_i hij, blockMatrix_row_i_zero a b hqi hqj,
+            blockMatrix_diag_row_j hij, blockMatrix_row_j_zero hij a b hqi hqj]
+          simp
+    · -- p off the block: column p is a standard basis column
+      have h0 : ∀ l, l ≠ p →
+          conj (blockMatrix i j a b l p) * blockMatrix i j a b l q = 0 := by
+        intro l hl
+        rw [blockMatrix_apply_col_out hij a b hpi hpj, if_neg hl,
+          map_zero (starRingEnd ℂ), zero_mul]
+      have hpq : blockMatrix i j a b p q = if p = q then 1 else 0 :=
+        blockMatrix_apply_row_out a b hpi hpj q
+      have hpp : blockMatrix i j a b p p = 1 := by
+        rw [blockMatrix_apply_row_out a b hpi hpj p, if_pos rfl]
+      rw [sum_one p _ h0, hpp, map_one (starRingEnd ℂ), one_mul, hpq]
+
+/-- Determinant of the embedded block. -/
+theorem blockMatrix_det {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) :
+    (blockMatrix i j a b).det = a * conj a + b * conj b := by
+  classical
+  rw [Matrix.det_apply']
+  have hid : (((Equiv.Perm.sign (Equiv.refl (Fin N)) : ℤ) : ℂ)) *
+      ∏ p, blockMatrix i j a b ((Equiv.refl (Fin N)) p) p = a * conj a := by
+    rw [Equiv.Perm.sign_refl, Units.val_one, Int.cast_one, one_mul]
+    rw [← Finset.prod_erase_mul (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ i)]
+    rw [← Finset.prod_erase_mul _ _ (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
+    rw [Finset.prod_eq_one (fun p hp => by
+      have hp1 := (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).1
+      have hp2 := (Finset.mem_erase.mp hp).1
+      rw [show Equiv.refl (Fin N) p = p from rfl,
+        blockMatrix_apply_row_out a b hp1 hp2, if_pos rfl])]
+    simp only [Equiv.refl_apply, blockMatrix_diag_row_i, blockMatrix_diag_row_j hij]
+    ring
+  have hswap : (((Equiv.Perm.sign (Equiv.swap i j) : ℤ) : ℂ)) *
+      ∏ p, blockMatrix i j a b ((Equiv.swap i j) p) p = b * conj b := by
+    rw [Equiv.Perm.sign_swap hij, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one]
+    rw [← Finset.prod_erase_mul (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ i)]
+    rw [← Finset.prod_erase_mul _ _ (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩)]
+    rw [Finset.prod_eq_one (fun p hp => by
+      have hp1 := (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).1
+      have hp2 := (Finset.mem_erase.mp hp).1
+      rw [Equiv.swap_apply_of_ne_of_ne hp1 hp2,
+        blockMatrix_apply_row_out a b hp1 hp2, if_pos rfl])]
+    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right, blockMatrix_off_row_j hij,
+      blockMatrix_off_row_i hij]
+    ring
+  have hns : Equiv.swap i j ≠ Equiv.refl (Fin N) := by
+    intro h
+    apply hij
+    have h1 : (Equiv.swap i j) i = (Equiv.refl (Fin N)) i := by rw [h]
+    have hji : j = i := by simpa using h1
+    exact hji.symm
+  have hrest : ∑ σ ∈ (Finset.univ.erase (Equiv.refl (Fin N))).erase (Equiv.swap i j),
+      (((Equiv.Perm.sign σ : ℤ) : ℂ)) * ∏ p, blockMatrix i j a b (σ p) p = 0 := by
+    refine Finset.sum_eq_zero (fun σ hσ => ?_)
+    have h1 : σ ≠ Equiv.refl (Fin N) := fun h =>
+      (Finset.mem_erase.mp (Finset.mem_erase.mp hσ).2).1 h
+    have h2 : σ ≠ Equiv.swap i j := fun h => (Finset.mem_erase.mp hσ).1 h
+    obtain ⟨p, hp1, hp2, hp3⟩ : ∃ p, p ≠ i ∧ p ≠ j ∧ σ p ≠ p := by
+      by_contra hcon
+      push_neg at hcon
+      have hsb : ∀ p ∈ ({i, j} : Finset (Fin N)), σ p ∈ ({i, j} : Finset (Fin N)) := by
+        intro p hp
+        by_contra hout
+        have hni : σ p ≠ i := fun h =>
+          hout (by rw [h]; exact Finset.mem_insert_self i ({j} : Finset (Fin N)))
+        have hnj : σ p ≠ j := fun h =>
+          hout (by rw [h]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self j))
+        have hfx : σ (σ p) = σ p := hcon (σ p) hni hnj
+        have hEq : σ p = p := Equiv.injective σ hfx
+        exact hout (by rw [hEq]; exact hp)
+      rcases Finset.mem_insert.mp (hsb i (Finset.mem_insert_self i ({j} : Finset (Fin N)))) with
+        hii | hii
+      · -- σ i = i
+        have hsj : σ j = j := by
+          have hmem := hsb j (Finset.mem_insert_of_mem (Finset.mem_singleton_self j))
+          rw [Finset.mem_insert, Finset.mem_singleton] at hmem
+          rcases hmem with h' | h'
+          · exact absurd (Equiv.injective σ (by rw [h', hii])) hij
+          · exact h'
+        have hEq : σ = Equiv.refl (Fin N) := by
+          refine Equiv.ext (fun p => ?_)
+          by_cases hp : p = i
+          · rw [hp, hii, Equiv.refl_apply]
+          · by_cases hp2 : p = j
+            · rw [hp2, hsj, Equiv.refl_apply]
+            · exact hcon p hp hp2
+        exact h1 hEq
+      · -- σ i = j
+        have hsi : σ i = j := Finset.mem_singleton.mp hii
+        have hsji : σ j = i := by
+          have hmem := hsb j (Finset.mem_insert_of_mem (Finset.mem_singleton_self j))
+          rw [Finset.mem_insert, Finset.mem_singleton] at hmem
+          rcases hmem with h' | h'
+          · exact h'
+          · exact absurd (Equiv.injective σ (by rw [h', hsi])) hij
+        have hEq : σ = Equiv.swap i j := by
+          refine Equiv.ext (fun p => ?_)
+          by_cases hp : p = i
+          · rw [hp, hsi, Equiv.swap_apply_left]
+          · by_cases hp2 : p = j
+            · rw [hp2, hsji, Equiv.swap_apply_right]
+            · rw [Equiv.swap_apply_of_ne_of_ne hp hp2]
+              exact hcon p hp hp2
+        exact h2 hEq
+    have hp0 : blockMatrix i j a b (σ p) p = 0 := by
+      rw [blockMatrix_apply_col_out hij a b hp1 hp2, if_neg hp3]
+    have hprod : (∏ q : Fin N, blockMatrix i j a b (σ q) q) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ p) hp0
+    rw [hprod, mul_zero]
+  rw [← Finset.add_sum_erase (Finset.univ : Finset (Equiv.Perm (Fin N))) _
+    (Finset.mem_univ (Equiv.refl (Fin N)))]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hns, Finset.mem_univ _⟩)]
+  rw [hrest, hid, hswap]
+  ring
+
+theorem blockMatrix_mem {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ)
+    (hnorm : a * conj a + b * conj b = 1) :
+    blockMatrix i j a b ∈ Matrix.specialUnitaryGroup (Fin N) ℂ := by
+  rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
+  refine ⟨blockMatrix_star_mul_self hij a b hnorm, ?_⟩
+  rw [blockMatrix_det hij a b]
+  exact hnorm
+/-- Characterization of SU(2): every element is the embedded 2x2 block. -/
+theorem su2_eq_blockMatrix (g : Matrix (Fin 2) (Fin 2) ℂ)
+    (hg : g ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) :
+    ∃ a b : ℂ, a * conj a + b * conj b = 1 ∧ g = blockMatrix 0 1 a b := by
+  rw [Matrix.mem_specialUnitaryGroup_iff] at hg
+  obtain ⟨hu, hdet⟩ := hg
+  rw [Matrix.mem_unitaryGroup_iff'] at hu
+  -- hu : star g * g = 1, hdet : g.det = 1
+  have h1 : g * Matrix.adjugate g = 1 := by
+    rw [Matrix.mul_adjugate, hdet]
+    simp
+  have hadj : star g = Matrix.adjugate g := by
+    calc star g = star g * (g * Matrix.adjugate g) := by rw [h1, mul_one]
+      _ = (star g * g) * Matrix.adjugate g := by rw [← Matrix.mul_assoc]
+      _ = Matrix.adjugate g := by rw [hu, one_mul]
+  have e00 : conj (g 0 0) = g 1 1 := by
+    have h := congrFun (congrFun hadj 0) 0
+    rw [Matrix.star_apply, Matrix.adjugate_fin_two, Matrix.of_apply] at h
+    rw [Complex.star_def] at h
+    exact h
+  have e01 : conj (g 1 0) = -g 0 1 := by
+    have h := congrFun (congrFun hadj 0) 1
+    rw [Matrix.star_apply, Matrix.adjugate_fin_two, Matrix.of_apply] at h
+    rw [Complex.star_def] at h
+    exact h
+  have e11 : conj (g 1 1) = g 0 0 := by
+    have h := congrFun (congrFun hadj 1) 1
+    rw [Matrix.star_apply, Matrix.adjugate_fin_two, Matrix.of_apply] at h
+    rw [Complex.star_def] at h
+    exact h
+  refine ⟨g 0 0, g 1 0, ?_, ?_⟩
+  · have h : (star g * g) 0 0 = 1 := by rw [hu]; simp
+    rw [Matrix.mul_apply] at h
+    simp only [Fin.sum_univ_two, Matrix.star_apply, Complex.star_def] at h
+    rw [mul_comm (conj (g 0 0)) (g 0 0), mul_comm (conj (g 1 0)) (g 1 0)] at h
+    exact h
+  · refine Matrix.ext fun p q => ?_
+    have h01 : (0 : Fin 2) ≠ 1 := by decide
+    fin_cases p <;> fin_cases q
+    · rfl
+    · show g 0 1 = blockMatrix 0 1 (g 0 0) (g 1 0) 0 1
+      rw [blockMatrix_off_row_i h01, e01]
+      ring
+    · rfl
+    · show g 1 1 = blockMatrix 0 1 (g 0 0) (g 1 0) 1 1
+      rw [blockMatrix_diag_row_j h01, e00]
+/-! ### Part C: every block is joined to the identity -/
+
+/-- Left multiplication by the block, entrywise. -/
+theorem blockMatrix_mul_apply {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ)
+    (M : Matrix (Fin N) (Fin N) ℂ) (p q : Fin N) :
+    (blockMatrix i j a b * M) p q =
+      if p = i then a * M i q + -conj b * M j q
+      else if p = j then b * M i q + conj a * M j q
+      else M p q := by
+  rw [Matrix.mul_apply]
+  by_cases hp : p = i
+  · rw [hp, if_pos rfl]
+    have h0 : ∀ l, l ≠ i → l ≠ j → blockMatrix i j a b i l * M l q = 0 := by
+      intro l hl hlj
+      rw [blockMatrix_row_i_zero a b hl hlj, zero_mul]
+    rw [sum_two hij _ h0, blockMatrix_diag_row_i, blockMatrix_off_row_i hij]
+  · by_cases hpj : p = j
+    · rw [if_neg hp, hpj, if_pos rfl]
+      have h0 : ∀ l, l ≠ i → l ≠ j → blockMatrix i j a b j l * M l q = 0 := by
+        intro l hl hlj
+        rw [blockMatrix_row_j_zero hij a b hl hlj, zero_mul]
+      rw [sum_two hij _ h0, blockMatrix_off_row_j hij, blockMatrix_diag_row_j hij]
+    · rw [if_neg hp, if_neg hpj]
+      have h0 : ∀ l, l ≠ p → blockMatrix i j a b p l * M l q = 0 := by
+        intro l hl
+        rw [blockMatrix_apply_row_out a b hp hpj,
+          if_neg (show p ≠ l from fun h => hl h.symm), zero_mul]
+      rw [sum_one p _ h0, blockMatrix_apply_row_out a b hp hpj, if_pos rfl, one_mul]
+
+/-- The block with parameters `(1, 0)` is the identity matrix. -/
+theorem blockMatrix_one_zero {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
+    blockMatrix i j 1 0 = (1 : Matrix (Fin N) (Fin N) ℂ) := by
+  ext p q
+  rw [blockMatrix_apply, Matrix.one_apply]
+  split_ifs <;> simp_all [map_zero, map_one]
+
+/-- The point of the unit sphere in `ℂ²` with coordinates `a`, `b`. -/
+private def sphPt (a b : ℂ) : EuclideanSpace ℂ (Fin 2) :=
+  WithLp.toLp 2 fun k : Fin 2 => if k = 0 then a else b
+
+private theorem sphPt_apply_zero (a b : ℂ) : sphPt a b 0 = a := by
+  simp [sphPt]
+
+private theorem sphPt_apply_one (a b : ℂ) : sphPt a b 1 = b := by
+  simp [sphPt]
+
+/-- Squared complex modulus as a complex number. -/
+theorem complex_conj_mul_norm (z : ℂ) : conj z * z = (‖z‖ ^ 2 : ℂ) := by
+  have h1 : (conj z * z).re = ‖z‖ ^ 2 := by
+    rw [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.sq_norm,
+      Complex.normSq_apply]
+    ring
+  have him : (conj z * z).im = 0 := by
+    rw [Complex.mul_im, Complex.conj_im, Complex.conj_re]
+    ring
+  rw [← Complex.re_add_im (conj z * z), him]
+  simp only [Complex.ofReal_zero, zero_mul, add_zero]
+  rw [h1, Complex.ofReal_pow]
+
+private theorem sphPt_mem_sphere (a b : ℂ) :
+    sphPt a b ∈ Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 ↔
+      conj a * a + conj b * b = 1 := by
+  rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
+  have hnn := norm_nonneg (sphPt a b)
+  constructor
+  · intro hnorm
+    have h2 : ‖sphPt a b‖ ^ 2 = 1 := by rw [hnorm, one_pow]
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, sphPt_apply_zero, sphPt_apply_one] at h2
+    have h2c : ((‖a‖ ^ 2 : ℂ) + (‖b‖ ^ 2 : ℂ)) = 1 := by exact_mod_cast h2
+    rw [← complex_conj_mul_norm a, ← complex_conj_mul_norm b] at h2c
+    exact h2c
+  · intro hsum
+    have h2c : ((‖a‖ ^ 2 : ℂ) + (‖b‖ ^ 2 : ℂ)) = 1 := by
+      rw [← complex_conj_mul_norm a, ← complex_conj_mul_norm b]
+      exact hsum
+    have h2 : ‖a‖ ^ 2 + ‖b‖ ^ 2 = (1 : ℝ) := by exact_mod_cast h2c
+    have h2' : ‖sphPt a b‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, sphPt_apply_zero, sphPt_apply_one]
+      exact h2
+    rw [← Real.sqrt_sq hnn, h2', Real.sqrt_one]
+
+private theorem one_lt_rank_euclidean_complex :
+    1 < Module.rank ℝ (EuclideanSpace ℂ (Fin 2)) := by
+  rw [← Module.finrank_eq_rank]
+  have h4 : Module.finrank ℝ (EuclideanSpace ℂ (Fin 2)) = 4 := by
+    rw [(WithLp.linearEquiv 2 ℝ (Fin 2 → ℂ)).finrank_eq, Module.finrank_pi_fintype]
+    simp [Complex.finrank_real_complex]
+  rw [h4]
+  norm_num
+
+private theorem continuous_applyLp (i : Fin 2) :
+    Continuous (fun z : EuclideanSpace ℂ (Fin 2) => z i) :=
+  PiLp.continuous_apply (p := 2) (β := fun _ => ℂ) i
+
+private theorem continuous_blockMatrix (i j : Fin N) :
+    Continuous (fun z : EuclideanSpace ℂ (Fin 2) =>
+      blockMatrix i j (z 0) (z 1)) := by
+  refine continuous_matrix fun p q => ?_
+  simp only [blockMatrix_apply]
+  split_ifs with h1 h2 h3 h4
+  · exact continuous_applyLp 0
+  · exact (Complex.continuous_conj.comp (continuous_applyLp 1)).neg
+  · exact continuous_const
+  · exact continuous_applyLp 1
+  · exact Complex.continuous_conj.comp (continuous_applyLp 0)
+  · exact continuous_const
+  · exact continuous_const
+  · exact continuous_const
+
+/-! ### Part D: SU(N) is generated by the embedded blocks -/
+
+/-- A finite product of embedded blocks. -/
+def IsBlockProduct {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : Prop :=
+  ∃ L : List (Matrix (Fin N) (Fin N) ℂ),
+    (∀ B ∈ L, ∃ (i j : Fin N) (a b : ℂ), i ≠ j ∧ a * conj a + b * conj b = 1 ∧
+      B = blockMatrix i j a b) ∧
+    A = L.prod
+
+theorem isBlockProduct_one {N : ℕ} : IsBlockProduct (1 : Matrix (Fin N) (Fin N) ℂ) :=
+  ⟨[], by simp, rfl⟩
+
+theorem isBlockProduct_mul {N : ℕ} {A B : Matrix (Fin N) (Fin N) ℂ}
+    (hA : IsBlockProduct A) (hB : IsBlockProduct B) : IsBlockProduct (A * B) := by
+  obtain ⟨L₁, h₁, rfl⟩ := hA
+  obtain ⟨L₂, h₂, rfl⟩ := hB
+  refine ⟨L₁ ++ L₂, ?_, by simp⟩
+  intro C hC
+  rcases List.mem_append.mp hC with hC | hC
+  · obtain ⟨i, j, a, b, hij, hn, rfl⟩ := h₁ C hC
+    exact ⟨i, j, a, b, hij, hn, rfl⟩
+  · obtain ⟨i, j, a, b, hij, hn, rfl⟩ := h₂ C hC
+    exact ⟨i, j, a, b, hij, hn, rfl⟩
+
+theorem isBlockProduct_block {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ)
+    (hnorm : a * conj a + b * conj b = 1) :
+    IsBlockProduct (blockMatrix i j a b) :=
+  ⟨[blockMatrix i j a b], by
+    intro B hB
+    simp only [List.mem_singleton] at hB
+    subst hB
+    exact ⟨i, j, a, b, hij, hnorm, rfl⟩,
+    by simp⟩
+
+private theorem fin_zero_ne_succ {N : ℕ} (q' : Fin N) : (0 : Fin (N+1)) ≠ Fin.succ q' := by
+  intro h
+  have := congrArg Fin.val h
+  simp only [Fin.val_zero, Fin.val_succ] at this
+  omega
+
+private theorem fin_zero_ne_one {n : ℕ} [NeZero n] (hn : 1 < n) : (0 : Fin n) ≠ 1 := by
+  intro h
+  have h0 : ((0 : Fin n) : ℕ) = 0 := Fin.val_zero n
+  have h1 : ((1 : Fin n) : ℕ) = 1 % n := Fin.val_one' n
+  have h2 : (1 : ℕ) % n = 1 := Nat.mod_eq_of_lt hn
+  have := congrArg Fin.val h
+  omega
+
+private theorem fin_val_ne_zero {n : ℕ} {x : Fin (n+1)} (h : x.val ≠ 0) : x ≠ 0 :=
+  fun hc => h (congrArg Fin.val hc)
+
+private theorem fin_succ_split {N : ℕ} (q : Fin (N+1)) (hq : q.val ≠ 0) :
+    ∃ q' : Fin N, q = Fin.succ q' :=
+  ⟨⟨q.val - 1, by have := q.isLt; omega⟩,
+    Fin.ext (by show q.val = q.val - 1 + 1; omega)⟩
+
+/-- The star (conjugate transpose) of a block is again a block. -/
+theorem blockMatrix_star_eq {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ) :
+    star (blockMatrix i j a b) = blockMatrix i j (conj a) (-b) := by
+  ext p q
+  rw [Matrix.star_apply, Complex.star_def]
+  by_cases hpi : p = i
+  · rw [hpi]
+    by_cases hqi : q = i
+    · rw [hqi, blockMatrix_diag_row_i, blockMatrix_diag_row_i]
+    · by_cases hqj : q = j
+      · rw [hqj, blockMatrix_off_row_j hij, blockMatrix_off_row_i hij]
+        simp
+      · rw [blockMatrix_apply_row_out a b hqi hqj i, if_neg hqi,
+          blockMatrix_row_i_zero (conj a) (-b) hqi hqj]
+        simp
+  · by_cases hpj : p = j
+    · rw [hpj]
+      by_cases hqi : q = i
+      · rw [hqi, blockMatrix_off_row_i hij, blockMatrix_off_row_j hij]
+        simp
+      · by_cases hqj : q = j
+        · rw [hqj, blockMatrix_diag_row_j hij, blockMatrix_diag_row_j hij]
+        · rw [blockMatrix_apply_row_out a b hqi hqj j, if_neg hqj,
+            blockMatrix_row_j_zero hij (conj a) (-b) hqi hqj]
+          simp
+    · rw [blockMatrix_apply_col_out hij a b hpi hpj q,
+        blockMatrix_apply_row_out (conj a) (-b) hpi hpj q]
+      by_cases hqp : q = p
+      · rw [if_pos hqp, if_pos (show p = q from hqp.symm), map_one (starRingEnd ℂ)]
+      · rw [if_neg hqp, if_neg (show p ≠ q from fun h => hqp h.symm),
+          map_zero (starRingEnd ℂ)]
+
+theorem isBlockProduct_star {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA : IsBlockProduct A) :
+    IsBlockProduct (star A) := by
+  obtain ⟨L, hL, rfl⟩ := hA
+  induction L with
+  | nil => simpa only [List.prod_nil, star_one] using isBlockProduct_one
+  | cons B L ih =>
+    have hB := hL B (by simp)
+    obtain ⟨i, j, a, b, hij, hn, rfl⟩ := hB
+    rw [List.prod_cons, star_mul, blockMatrix_star_eq hij]
+    refine isBlockProduct_mul (ih (fun C hC => hL C (List.mem_cons_of_mem _ hC))) ?_
+    refine isBlockProduct_block hij (conj a) (-b) ?_
+    rw [Complex.conj_conj, map_neg (starRingEnd ℂ), mul_comm (conj a) a, neg_mul_neg]
+    exact hn
+
+theorem isBlockProduct_props {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA : IsBlockProduct A) :
+    star A * A = 1 ∧ A.det = 1 := by
+  obtain ⟨L, hL, rfl⟩ := hA
+  induction L with
+  | nil => simp
+  | cons B L ih =>
+    have hB := hL B (by simp)
+    obtain ⟨i, j, a, b, hij, hn, rfl⟩ := hB
+    obtain ⟨hu, hd⟩ := ih (fun C hC => hL C (List.mem_cons_of_mem _ hC))
+    have hBu := blockMatrix_star_mul_self hij a b hn
+    have hBd : (blockMatrix i j a b).det = 1 := by
+      rw [blockMatrix_det hij a b]; exact hn
+    rw [List.prod_cons]
+    refine ⟨?_, ?_⟩
+    · calc star (blockMatrix i j a b * L.prod) * (blockMatrix i j a b * L.prod)
+        = star L.prod * star (blockMatrix i j a b) *
+            (blockMatrix i j a b * L.prod) := by rw [star_mul]
+      _ = star L.prod * ((star (blockMatrix i j a b) * blockMatrix i j a b) * L.prod) := by
+          rw [Matrix.mul_assoc,
+            ← Matrix.mul_assoc (star (blockMatrix i j a b)) (blockMatrix i j a b) L.prod]
+      _ = star L.prod * L.prod := by rw [hBu, Matrix.one_mul]
+      _ = 1 := hu
+    · rw [Matrix.det_mul, hBd, hd, mul_one]
+
+/-- The embedded blocks as a subset of `SUN N`. -/
+def S (N : ℕ) : Set (Matrix.specialUnitaryGroup (Fin N) ℂ) :=
+  {g | ∃ (i j : Fin N) (a b : ℂ), i ≠ j ∧ a * conj a + b * conj b = 1 ∧
+    (g : Matrix (Fin N) (Fin N) ℂ) = blockMatrix i j a b}
+
+theorem isBlockProduct_mem_closure {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
+    (hA : IsBlockProduct A) :
+    ∃ g : Matrix.specialUnitaryGroup (Fin N) ℂ, g.val = A ∧
+      g ∈ Subgroup.closure (S N) := by
+  obtain ⟨L, hL, rfl⟩ := hA
+  induction L with
+  | nil => exact ⟨1, rfl, Subgroup.one_mem _⟩
+  | cons B L ih =>
+    have hB := hL B (by simp)
+    obtain ⟨i, j, a, b, hij, hn, rfl⟩ := hB
+    obtain ⟨gP, hgPval, hgPmem⟩ := ih (fun C hC => hL C (List.mem_cons_of_mem _ hC))
+    refine ⟨⟨blockMatrix i j a b, blockMatrix_mem hij a b hn⟩ * gP, ?_, ?_⟩
+    · show (⟨blockMatrix i j a b, blockMatrix_mem hij a b hn⟩ * gP).val =
+        blockMatrix i j a b * L.prod
+      rw [show (⟨blockMatrix i j a b, blockMatrix_mem hij a b hn⟩ * gP).val =
+        blockMatrix i j a b * gP.val from rfl, hgPval]
+    · exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i, j, a, b, hij, hn, rfl⟩) hgPmem
+
+/-- Embed an `N x N` matrix in the lower right corner of an `(N+1) x (N+1)` matrix. -/
+def embedMat {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=
+  Matrix.of fun p q =>
+    if hp : p.val = 0 then (if q.val = 0 then (1 : ℂ) else 0)
+    else if hq : q.val = 0 then 0
+    else M ⟨p.val - 1, by have := p.isLt; omega⟩ ⟨q.val - 1, by have := q.isLt; omega⟩
+
+private theorem embedMat_zero_zero {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) :
+    embedMat M 0 0 = 1 := rfl
+
+private theorem embedMat_zero_succ {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) (q : Fin N) :
+    embedMat M 0 (Fin.succ q) = 0 := rfl
+
+private theorem embedMat_succ_zero {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) (p : Fin N) :
+    embedMat M (Fin.succ p) 0 = 0 := rfl
+
+private theorem embedMat_succ_succ {N : ℕ} (M : Matrix (Fin N) (Fin N) ℂ) (p q : Fin N) :
+    embedMat M (Fin.succ p) (Fin.succ q) = M p q := rfl
+
+theorem embedMat_one {N : ℕ} : embedMat (1 : Matrix (Fin N) (Fin N) ℂ) = 1 := by
+  ext p q
+  rcases Nat.eq_zero_or_pos p.val with hp0 | hp0
+  · have hp : p = 0 := Fin.ext hp0
+    subst hp
+    rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+    · have hq : q = 0 := Fin.ext hq0
+      subst hq
+      rfl
+    · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+      subst hq'
+      rfl
+  · obtain ⟨p', hp'⟩ := fin_succ_split p (by omega)
+    subst hp'
+    rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+    · have hq : q = 0 := Fin.ext hq0
+      subst hq
+      rfl
+    · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+      subst hq'
+      rw [embedMat_succ_succ, Matrix.one_apply, Matrix.one_apply]
+      simp only [Fin.succ_inj]
+
+theorem embedMat_mul {N : ℕ} (P Q : Matrix (Fin N) (Fin N) ℂ) :
+    embedMat (P * Q) = embedMat P * embedMat Q := by
+  ext p q
+  rcases Nat.eq_zero_or_pos p.val with hp0 | hp0
+  · have hp : p = 0 := Fin.ext hp0
+    subst hp
+    rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+    · have hq : q = 0 := Fin.ext hq0
+      subst hq
+      rw [Matrix.mul_apply, Fin.sum_univ_succ]
+      simp only [embedMat_zero_zero, embedMat_zero_succ, embedMat_succ_zero, zero_mul,
+        Finset.sum_const_zero, one_mul, mul_one, add_zero]
+    · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+      subst hq'
+      rw [Matrix.mul_apply, Fin.sum_univ_succ]
+      simp only [embedMat_zero_zero, embedMat_zero_succ, zero_mul,
+        Finset.sum_const_zero, one_mul, mul_zero, add_zero]
+  · obtain ⟨p', hp'⟩ := fin_succ_split p (by omega)
+    subst hp'
+    rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+    · have hq : q = 0 := Fin.ext hq0
+      subst hq
+      rw [Matrix.mul_apply, Fin.sum_univ_succ]
+      simp only [embedMat_succ_zero, embedMat_zero_zero, embedMat_zero_succ, zero_mul,
+        Finset.sum_const_zero, mul_zero, add_zero]
+    · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+      subst hq'
+      rw [Matrix.mul_apply, Fin.sum_univ_succ]
+      simp only [embedMat_succ_zero, embedMat_zero_succ, zero_mul,
+        Finset.sum_const_zero, zero_add, add_zero, embedMat_succ_succ]
+      rw [Matrix.mul_apply]
+
+theorem isBlockProduct_embed {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ} (hA : IsBlockProduct A) :
+    IsBlockProduct (embedMat A) := by
+  obtain ⟨L, hL, rfl⟩ := hA
+  induction L with
+  | nil => rw [List.prod_nil, embedMat_one]; exact isBlockProduct_one
+  | cons B L ih =>
+    have hB := hL B (by simp)
+    obtain ⟨i, j, a, b, hij, hn, rfl⟩ := hB
+    have hEB : embedMat (blockMatrix i j a b) = blockMatrix (Fin.succ i) (Fin.succ j) a b := by
+      ext p q
+      rcases Nat.eq_zero_or_pos p.val with hp0 | hp0
+      · have hp : p = 0 := Fin.ext hp0
+        subst hp
+        rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+        · have hq : q = 0 := Fin.ext hq0
+          subst hq
+          rw [embedMat_zero_zero, blockMatrix_apply, if_neg (fin_zero_ne_succ i),
+            if_neg (fin_zero_ne_succ j), if_pos rfl]
+        · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+          subst hq'
+          rw [embedMat_zero_succ, blockMatrix_apply, if_neg (fin_zero_ne_succ i),
+            if_neg (fin_zero_ne_succ j), if_neg (fin_zero_ne_succ q')]
+      · obtain ⟨p', hp'⟩ := fin_succ_split p (by omega)
+        subst hp'
+        rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+        · have hq : q = 0 := Fin.ext hq0
+          subst hq
+          rw [embedMat_succ_zero,
+            blockMatrix_apply_col_out (fun h => hij (Fin.succ_inj.mp h)) a b
+              (fin_zero_ne_succ i) (fin_zero_ne_succ j) (Fin.succ p'),
+            if_neg (Fin.succ_ne_zero p')]
+        · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+          subst hq'
+          rw [embedMat_succ_succ, blockMatrix_apply, blockMatrix_apply]
+          simp only [Fin.succ_inj]
+    rw [List.prod_cons, embedMat_mul, hEB]
+    exact isBlockProduct_mul (isBlockProduct_block (fun h => hij (Fin.succ_inj.mp h)) a b hn)
+      (ih (fun C hC => hL C (List.mem_cons_of_mem _ hC)))
+
+theorem star_mul_unitary {N : ℕ} {C X : Matrix (Fin N) (Fin N) ℂ}
+    (hC : star C * C = 1) (hX : star X * X = 1) : star (C * X) * (C * X) = 1 := by
+  calc star (C * X) * (C * X)
+      = (star X * star C) * (C * X) := by rw [star_mul]
+    _ = star X * ((star C * C) * X) := by
+        rw [Matrix.mul_assoc, ← Matrix.mul_assoc (star C) C X]
+    _ = star X * X := by rw [hC, Matrix.one_mul]
+    _ = 1 := hX
+
+/-! ### Part D (continued): the sweep and generation -/
+
+/-- Row sweep: multiplying on the left by a block product clears the first column
+in rows `1 .. m`. -/
+private theorem sweep {N : ℕ} [NeZero N] :
+    ∀ (m : ℕ) (g : Matrix (Fin N) (Fin N) ℂ), star g * g = 1 → g.det = 1 → m ≤ N →
+      ∃ A : Matrix (Fin N) (Fin N) ℂ, IsBlockProduct A ∧
+        (∀ l : Fin N, 1 ≤ l.val → l.val ≤ m → (A * g) l 0 = 0) ∧
+        star (A * g) * (A * g) = 1 ∧ (A * g).det = 1 := by
+  intro m
+  induction m with
+  | zero =>
+    intro g hg1 hgd _
+    refine ⟨1, isBlockProduct_one, ?_, ?_, ?_⟩
+    · intro l hl1 hl2
+      exact absurd hl1 (by omega)
+    · rw [Matrix.one_mul]; exact hg1
+    · rw [Matrix.one_mul]; exact hgd
+  | succ m ih =>
+    intro g hg1 hgd hm
+    obtain ⟨A, hA, hcol, hu, hd⟩ := ih g hg1 hgd (by omega)
+    by_cases hmk : m + 1 < N
+    case neg =>
+      refine ⟨A, hA, ?_, hu, hd⟩
+      intro l hl1 hl2
+      exact hcol l hl1 (by have := l.isLt; omega)
+    case pos =>
+    have hk : m + 1 < N := hmk
+    set k : Fin N := ⟨m + 1, hk⟩ with hkdef
+    have hkval : k.val = m + 1 := rfl
+    have hz0 : ((0 : Fin N) : ℕ) = 0 := Fin.val_zero N
+    have hk0 : k ≠ 0 := by
+      intro hc
+      have h1 := congrArg Fin.val hc
+      rw [hkval] at h1
+      omega
+    have hijC : (0 : Fin N) ≠ k := by
+      intro hc
+      have h1 := congrArg Fin.val hc
+      rw [hz0, hkval] at h1
+      omega
+    by_cases hy : (A * g) k 0 = 0
+    · refine ⟨A, hA, ?_, hu, hd⟩
+      intro l hl1 hl2
+      by_cases hlk : l = k
+      · rw [hlk]; exact hy
+      · have hne : l.val ≠ k.val := fun hc => hlk (Fin.ext hc)
+        rw [hkval] at hne
+        exact hcol l (by have := l.isLt; omega) (by have := l.isLt; omega)
+    · set r : ℝ := Real.sqrt (‖(A * g) 0 0‖ ^ 2 + ‖(A * g) k 0‖ ^ 2) with hrdef
+      have hny : (0 : ℝ) < ‖(A * g) k 0‖ := norm_pos_iff.mpr hy
+      have hS : (0 : ℝ) < ‖(A * g) 0 0‖ ^ 2 + ‖(A * g) k 0‖ ^ 2 :=
+        lt_of_lt_of_le (by rw [pow_two]; exact mul_pos hny hny)
+          (le_add_of_nonneg_left (sq_nonneg _))
+      have hr2 : r ^ 2 = ‖(A * g) 0 0‖ ^ 2 + ‖(A * g) k 0‖ ^ 2 := by
+        rw [hrdef]; exact Real.sq_sqrt hS.le
+      have hr0 : r ≠ 0 := by
+        rw [hrdef]; exact ne_of_gt (Real.sqrt_pos.mpr hS)
+      have hsr0 : ((r : ℝ) : ℂ) ≠ 0 := by
+        rw [hrdef]
+        exact Complex.ofReal_ne_zero.mpr (ne_of_gt (Real.sqrt_pos.mpr hS))
+      have hsrc : conj ((r : ℝ) : ℂ) = ((r : ℝ) : ℂ) := by
+        rw [hrdef]; exact Complex.conj_ofReal _
+      have hss : ((r : ℝ) : ℂ) * ((r : ℝ) : ℂ) =
+          conj ((A * g) 0 0) * (A * g) 0 0 + conj ((A * g) k 0) * (A * g) k 0 := by
+        rw [complex_conj_mul_norm ((A * g) 0 0), complex_conj_mul_norm ((A * g) k 0),
+          ← pow_two, ← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_pow,
+          ← Complex.ofReal_add, hr2]
+      have hca : conj (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) =
+          -((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹ := by
+        rw [map_mul, map_neg, Complex.conj_conj, map_inv₀ (starRingEnd ℂ), hsrc]
+      have hcb : conj ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) =
+          conj ((A * g) k 0) * ((r : ℝ) : ℂ)⁻¹ := by
+        rw [map_mul, map_inv₀ (starRingEnd ℂ), hsrc]
+      have hnorm : (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) *
+            conj (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) +
+          ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) * conj ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) = 1 := by
+        have e1 : (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) *
+            (-((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) =
+            (conj ((A * g) 0 0) * (A * g) 0 0) *
+              (((r : ℝ) : ℂ)⁻¹ * ((r : ℝ) : ℂ)⁻¹) := by ring
+        have e2 : ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) *
+            (conj ((A * g) k 0) * ((r : ℝ) : ℂ)⁻¹) =
+            (conj ((A * g) k 0) * (A * g) k 0) *
+              (((r : ℝ) : ℂ)⁻¹ * ((r : ℝ) : ℂ)⁻¹) := by ring
+        have hinv : (((r : ℝ) : ℂ) * ((r : ℝ) : ℂ))⁻¹ =
+            ((r : ℝ) : ℂ)⁻¹ * ((r : ℝ) : ℂ)⁻¹ := by rw [mul_inv_rev]
+        rw [hca, hcb, e1, e2, ← hinv, hss, ← add_mul]
+        exact mul_inv_cancel₀ (by rw [← hss]; exact mul_ne_zero hsr0 hsr0)
+      have hCu := blockMatrix_star_mul_self hijC
+        (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) hnorm
+      have hCd : (blockMatrix (0 : Fin N) k
+          (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹)).det = 1 := by
+        rw [blockMatrix_det hijC (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹)
+          ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹)]
+        exact hnorm
+      refine ⟨blockMatrix (0 : Fin N) k
+        (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) * A,
+        isBlockProduct_mul (isBlockProduct_block hijC
+          (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) hnorm) hA,
+        ?_, ?_, ?_⟩
+      · intro l hl1 hl2
+        rw [Matrix.mul_assoc, blockMatrix_mul_apply hijC
+          (-conj ((A * g) 0 0) * ((r : ℝ) : ℂ)⁻¹) ((A * g) k 0 * ((r : ℝ) : ℂ)⁻¹) (A * g) l 0]
+        by_cases hlk : l = k
+        · rw [hlk, if_neg hk0, if_pos rfl, hca]
+          ring
+        · have hne : l.val ≠ k.val := fun hc => hlk (Fin.ext hc)
+          rw [hkval] at hne
+          have hl0 : l ≠ (0 : Fin N) := by
+            intro hc
+            have h2 := congrArg Fin.val hc
+            rw [hz0] at h2
+            omega
+          rw [if_neg hl0, if_neg hlk]
+          exact hcol l hl1 (by have := l.isLt; omega)
+      · rw [Matrix.mul_assoc]
+        exact star_mul_unitary hCu hu
+      · rw [Matrix.mul_assoc, Matrix.det_mul, hCd, hd, mul_one]
+
+theorem sun_generated_mat : ∀ (N : ℕ), 2 ≤ N → ∀ g : Matrix (Fin N) (Fin N) ℂ,
+    star g * g = 1 → g.det = 1 → IsBlockProduct g := by
+  intro N
+  induction N with
+  | zero =>
+    intro hN
+    exfalso
+    omega
+  | succ N ih =>
+    intro hN g hg1 hgd
+    by_cases hN2 : N < 2
+    · have hN1 : N = 1 := by omega
+      subst hN1
+      have hmem : g ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+        rw [Matrix.mem_specialUnitaryGroup_iff]
+        exact ⟨Matrix.mem_unitaryGroup_iff'.mpr hg1, hgd⟩
+      obtain ⟨a, b, hnorm, hg'⟩ := su2_eq_blockMatrix g hmem
+      rw [hg']
+      exact isBlockProduct_block (by decide : (0 : Fin 2) ≠ 1) a b hnorm
+    · have hN2' : 2 ≤ N := by omega
+      haveI : NeZero N := ⟨by omega⟩
+      obtain ⟨A, hA, hcol, hu, hd⟩ := sweep N g hg1 hgd (by omega)
+      have hz0 : ((0 : Fin (N+1)) : ℕ) = 0 := Fin.val_zero (N+1)
+      have hcol' : ∀ l : Fin (N+1), l ≠ 0 → (A * g) l 0 = 0 := by
+        intro l hl
+        have hne : l.val ≠ (0 : Fin (N+1)).val := fun hc => hl (Fin.ext hc)
+        rw [hz0] at hne
+        exact hcol l (by omega) (by have := l.isLt; omega)
+      have hww : conj ((A * g) 0 0) * (A * g) 0 0 = 1 := by
+        have h1 : (star (A * g) * (A * g)) 0 0
+            = ∑ l : Fin (N+1), conj ((A * g) l 0) * (A * g) l 0 := by
+          rw [Matrix.mul_apply]
+          simp only [Matrix.star_apply, Complex.star_def]
+        have h2 : (star (A * g) * (A * g)) 0 0 = 1 := by
+          rw [hu, Matrix.one_apply, if_pos rfl]
+        rw [h1, sum_one (0 : Fin (N+1)) (fun l => conj ((A * g) l 0) * (A * g) l 0) ?_] at h2
+        · exact h2
+        · intro l hl
+          show conj ((A * g) l 0) * (A * g) l 0 = 0
+          rw [hcol' l hl, map_zero (starRingEnd ℂ), zero_mul]
+      have hw0 : (A * g) 0 0 ≠ 0 := by
+        intro hc
+        rw [hc] at hww
+        simpa using hww
+      have h01 : (0 : Fin (N+1)) ≠ 1 := fin_zero_ne_one (by omega)
+      have h1v : ((1 : Fin (N+1)) : ℕ) = 1 := by
+        rw [Fin.val_one' (N+1)]
+        exact Nat.mod_eq_of_lt (by omega)
+      have hnormB : conj ((A * g) 0 0) * conj (conj ((A * g) 0 0)) +
+          (0 : ℂ) * conj (0 : ℂ) = 1 := by
+        rw [Complex.conj_conj, map_zero (starRingEnd ℂ), zero_mul, add_zero]
+        exact hww
+      have hBu := blockMatrix_star_mul_self h01 (conj ((A * g) 0 0)) (0 : ℂ) hnormB
+      have hBd : (blockMatrix (0 : Fin (N+1)) 1 (conj ((A * g) 0 0)) (0 : ℂ)).det = 1 := by
+        rw [blockMatrix_det h01 (conj ((A * g) 0 0)) (0 : ℂ)]
+        exact hnormB
+      set Y : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=
+        blockMatrix (0 : Fin (N+1)) 1 (conj ((A * g) 0 0)) (0 : ℂ) * (A * g) with hYdef
+      have hYu : star Y * Y = 1 := by
+        rw [hYdef]; exact star_mul_unitary hBu hu
+      have hYd : Y.det = 1 := by
+        rw [hYdef, Matrix.det_mul, hBd, hd, mul_one]
+      have hAg0q : ∀ q : Fin (N+1), q ≠ 0 → conj ((A * g) 0 0) * (A * g) 0 q = 0 := by
+        intro q hq
+        have h1 : (star (A * g) * (A * g)) 0 q
+            = ∑ l : Fin (N+1), conj ((A * g) l 0) * (A * g) l q := by
+          rw [Matrix.mul_apply]
+          simp only [Matrix.star_apply, Complex.star_def]
+        have h2 : (star (A * g) * (A * g)) 0 q = 0 := by
+          rw [hu, Matrix.one_apply, if_neg (Ne.symm hq)]
+        rw [h1, sum_one (0 : Fin (N+1)) (fun l => conj ((A * g) l 0) * (A * g) l q) ?_] at h2
+        · exact h2
+        · intro l hl
+          show conj ((A * g) l 0) * (A * g) l q = 0
+          rw [hcol' l hl, map_zero (starRingEnd ℂ), zero_mul]
+      have hY00 : Y 0 0 = 1 := by
+        rw [hYdef, blockMatrix_mul_apply h01 (conj ((A * g) 0 0)) (0 : ℂ) (A * g) 0 0,
+          if_pos rfl, map_zero (starRingEnd ℂ), neg_zero, zero_mul, add_zero]
+        exact hww
+      have hY0q : ∀ q : Fin (N+1), q ≠ 0 → Y 0 q = 0 := by
+        intro q hq
+        rw [hYdef, blockMatrix_mul_apply h01 (conj ((A * g) 0 0)) (0 : ℂ) (A * g) 0 q,
+          if_pos rfl, map_zero (starRingEnd ℂ), neg_zero, zero_mul, add_zero]
+        exact mul_left_cancel₀ hw0 (by rw [hAg0q q hq, mul_zero])
+      have hYl0 : ∀ l : Fin (N+1), l ≠ 0 → Y l 0 = 0 := by
+        intro l hl
+        by_cases h1l : l = 1
+        · subst h1l
+          rw [hYdef, blockMatrix_mul_apply h01 (conj ((A * g) 0 0)) (0 : ℂ) (A * g) 1 0,
+            if_neg (show (1 : Fin (N+1)) ≠ 0 from by omega), if_pos rfl, zero_mul,
+            Complex.conj_conj, hcol' 1 (by omega), mul_zero, add_zero]
+        · rw [hYdef, blockMatrix_mul_apply h01 (conj ((A * g) 0 0)) (0 : ℂ) (A * g) l 0,
+            if_neg hl, if_neg h1l]
+          exact hcol' l hl
+      have key : ∀ (p q : Fin N), (star Y * Y) (Fin.succ p) (Fin.succ q)
+          = ∑ l : Fin N, conj ((Y.submatrix Fin.succ Fin.succ) l p) *
+              (Y.submatrix Fin.succ Fin.succ) l q := by
+        intro p q
+        rw [Matrix.mul_apply, Fin.sum_univ_succ]
+        simp only [Matrix.star_apply, Complex.star_def]
+        rw [hY0q (Fin.succ p) (Fin.succ_ne_zero p), hY0q (Fin.succ q) (Fin.succ_ne_zero q),
+          map_zero (starRingEnd ℂ), zero_mul, zero_add]
+        rfl
+      have hKu : star (Y.submatrix Fin.succ Fin.succ) * Y.submatrix Fin.succ Fin.succ = 1 := by
+        ext p q
+        rw [Matrix.mul_apply, Matrix.one_apply]
+        simp only [Matrix.star_apply, Complex.star_def]
+        rw [← key p q, hYu, Matrix.one_apply]
+        simp only [Fin.succ_inj]
+      have hKd : (Y.submatrix Fin.succ Fin.succ).det = 1 := by
+        have h1 : Y.det = ∑ j : Fin (N+1), (-1 : ℂ) ^ (j : ℕ) * Y 0 j *
+            (Y.submatrix Fin.succ j.succAbove).det := Matrix.det_succ_row_zero Y
+        rw [Finset.sum_eq_single (0 : Fin (N+1))] at h1
+        · rw [hz0, pow_zero, hY00, one_mul, one_mul, Fin.succAbove_zero] at h1
+          exact h1.symm.trans hYd
+        · intro j _ hj
+          rw [hY0q j hj, mul_zero, zero_mul]
+        · intro h
+          exact absurd (Finset.mem_univ (0 : Fin (N+1))) h
+      have hK := ih hN2' (Y.submatrix Fin.succ Fin.succ) hKu hKd
+      have hYemb : Y = embedMat (Y.submatrix Fin.succ Fin.succ) := by
+        ext p q
+        rcases Nat.eq_zero_or_pos p.val with hp0 | hp0
+        · have hp : p = 0 := Fin.ext hp0
+          subst hp
+          rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+          · have hq : q = 0 := Fin.ext hq0
+            subst hq
+            rw [hY00, embedMat_zero_zero]
+          · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+            subst hq'
+            rw [hY0q (Fin.succ q') (Fin.succ_ne_zero q'), embedMat_zero_succ]
+        · obtain ⟨p', hp'⟩ := fin_succ_split p (by omega)
+          subst hp'
+          rcases Nat.eq_zero_or_pos q.val with hq0 | hq0
+          · have hq : q = 0 := Fin.ext hq0
+            subst hq
+            rw [hYl0 (Fin.succ p') (Fin.succ_ne_zero p'), embedMat_succ_zero]
+          · obtain ⟨q', hq'⟩ := fin_succ_split q (by omega)
+            subst hq'
+            rfl
+      have hBA := isBlockProduct_mul
+        (isBlockProduct_block h01 (conj ((A * g) 0 0)) (0 : ℂ) hnormB) hA
+      have hBAinv := isBlockProduct_star hBA
+      have hCinv := (isBlockProduct_props hBA).1
+      have hBAg : blockMatrix (0 : Fin (N+1)) 1 (conj ((A * g) 0 0)) (0 : ℂ) * A * g = Y := by
+        rw [Matrix.mul_assoc, ← hYdef]
+      have hg' : g = star (blockMatrix (0 : Fin (N+1)) 1 (conj ((A * g) 0 0)) (0 : ℂ) * A) * Y := by
+        rw [← hBAg, ← Matrix.mul_assoc, hCinv, Matrix.one_mul]
+      rw [hg', hYemb]
+      exact isBlockProduct_mul hBAinv (isBlockProduct_embed hK)
+
+theorem sun_generated (N : ℕ) (hN : 2 ≤ N) : Subgroup.closure (S N) = ⊤ := by
+  rw [Subgroup.eq_top_iff']
+  intro g
+  obtain ⟨g', hg'val, hg'mem⟩ := isBlockProduct_mem_closure
+    (sun_generated_mat N hN g.val
+      (Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialUnitaryGroup_iff.mp g.prop).1)
+      (Matrix.mem_specialUnitaryGroup_iff.mp g.prop).2)
+  have hgg : g = g' := Subtype.ext hg'val.symm
+  rw [hgg]
+  exact hg'mem
+
+
+/-! ### Part E: SU(N) is path-connected -/
+/-- Every embedded block is joined to the identity inside `SU(N)`: the path is the image of a
+sphere path in `ℂ²` under the block map. -/
+private theorem block_joined {N : ℕ} {i j : Fin N} (hij : i ≠ j) (a b : ℂ)
+    (hnorm : a * conj a + b * conj b = 1) :
+    JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1
+      (⟨blockMatrix i j a b, blockMatrix_mem hij a b hnorm⟩ :
+        Matrix.specialUnitaryGroup (Fin N) ℂ) := by
+  classical
+  have hs0 : sphPt 1 0 ∈ Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 := by
+    rw [sphPt_mem_sphere]
+    simp
+  have hs1 : sphPt a b ∈ Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 :=
+    (sphPt_mem_sphere a b).mpr (by rw [mul_comm (conj a) a, mul_comm (conj b) b]; exact hnorm)
+  obtain ⟨γ, hγ⟩ := (isPathConnected_sphere one_lt_rank_euclidean_complex
+    (0 : EuclideanSpace ℂ (Fin 2)) zero_le_one).joinedIn (sphPt 1 0) hs0 (sphPt a b) hs1
+  have hfe : blockMatrix i j (sphPt 1 0 0) (sphPt 1 0 1)
+      = (1 : Matrix (Fin N) (Fin N) ℂ) := by
+    rw [sphPt_apply_zero, sphPt_apply_one, blockMatrix_one_zero hij]
+  have hft : blockMatrix i j (sphPt a b 0) (sphPt a b 1) = blockMatrix i j a b := by
+    rw [sphPt_apply_zero, sphPt_apply_one]
+  have hsub : (fun z : EuclideanSpace ℂ (Fin 2) => blockMatrix i j (z 0) (z 1)) ''
+      Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 ⊆
+      Set.range (Subtype.val : Matrix.specialUnitaryGroup (Fin N) ℂ →
+        Matrix (Fin N) (Fin N) ℂ) := by
+    rintro A ⟨z, hz, rfl⟩
+    refine ⟨⟨blockMatrix i j (z 0) (z 1), blockMatrix_mem hij (z 0) (z 1) ?_⟩, rfl⟩
+    have hmem : ‖z‖ = (1 : ℝ) := by
+      rw [Metric.mem_sphere, dist_eq_norm, sub_zero] at hz
+      exact hz
+    have hsum : (‖z‖ : ℝ) ^ 2 = ‖z 0‖ ^ 2 + ‖z 1‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq z, Fin.sum_univ_two]
+    have hz2 : ‖z 0‖ ^ 2 + ‖z 1‖ ^ 2 = (1 : ℝ) := by
+      rw [← hsum, hmem, one_pow]
+    rw [mul_comm (z 0) (conj (z 0)), mul_comm (z 1) (conj (z 1)),
+      complex_conj_mul_norm (z 0), complex_conj_mul_norm (z 1)]
+    exact_mod_cast hz2
+  have hJ : JoinedIn ((fun z : EuclideanSpace ℂ (Fin 2) => blockMatrix i j (z 0) (z 1)) ''
+      Metric.sphere (0 : EuclideanSpace ℂ (Fin 2)) 1)
+      (1 : Matrix (Fin N) (Fin N) ℂ) (blockMatrix i j a b) :=
+    ⟨{ toFun := fun t => blockMatrix i j (γ t 0) (γ t 1)
+       continuous_toFun := (continuous_blockMatrix i j).comp γ.continuous
+       source' := by rw [γ.source]; exact hfe
+       target' := by rw [γ.target]; exact hft },
+      fun t => Set.mem_image_of_mem
+        (fun z : EuclideanSpace ℂ (Fin 2) => blockMatrix i j (z 0) (z 1)) (hγ t)⟩
+  have hJ2 := hJ.mono hsub
+  rw [← Set.image_univ] at hJ2
+  exact (Topology.IsInducing.subtypeVal.joinedIn_image
+    (x := (1 : Matrix.specialUnitaryGroup (Fin N) ℂ))
+    (y := (⟨blockMatrix i j a b, blockMatrix_mem hij a b hnorm⟩ :
+      Matrix.specialUnitaryGroup (Fin N) ℂ))
+    (Set.mem_univ _) (Set.mem_univ _)).mp hJ2
+
+/-- The path component of the identity in `SU(N)`, as a subgroup. -/
+def pathSubgroup (N : ℕ) : Subgroup (Matrix.specialUnitaryGroup (Fin N) ℂ) where
+  carrier := fun g => JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1 g
+  mul_mem' := by
+    intro a b ha hb
+    have ha' : JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1 a := ha
+    have hb' : JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1 b := hb
+    have h := (JoinedIn.mul (s := Set.univ) (t := Set.univ) ha' hb').mono (Set.subset_univ _)
+    rwa [mul_one] at h
+  one_mem' := ⟨Path.refl 1, fun t => Set.mem_univ _⟩
+  inv_mem' := by
+    intro a ha
+    have ha' : JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1 a := ha
+    obtain ⟨γ, hγ⟩ := ha'
+    have h1 : JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1
+        ((1 : Matrix.specialUnitaryGroup (Fin N) ℂ)⁻¹) := by
+      rw [inv_one]
+      exact ⟨Path.refl 1, fun t => Set.mem_univ _⟩
+    exact h1.trans ⟨γ.map continuous_inv, fun t => Set.mem_univ _⟩
+
+/-- Every element of `SU(N)` is joined to the identity inside `SU(N)`. -/
+theorem sun_joined_to_one (N : ℕ) (hN : 2 ≤ N) (g : Matrix.specialUnitaryGroup (Fin N) ℂ) :
+    JoinedIn (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) 1 g := by
+  have hSsub : S N ⊆ (pathSubgroup N : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) := by
+    rintro x ⟨i, j, a, b, hij, hnorm, hxe⟩
+    have hxeq : x = ⟨blockMatrix i j a b, blockMatrix_mem hij a b hnorm⟩ := Subtype.ext hxe
+    rw [hxeq]
+    exact block_joined hij a b hnorm
+  have hle : Subgroup.closure (S N) ≤ pathSubgroup N :=
+    (Subgroup.closure_le (pathSubgroup N)).mpr hSsub
+  rw [sun_generated N hN] at hle
+  exact hle (Subgroup.mem_top g)
+
+/-- `SU(N)` is path-connected. -/
+theorem sun_isPathConnected (N : ℕ) (hN : 2 ≤ N) :
+    IsPathConnected (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) :=
+  ⟨1, Set.mem_univ _, fun y _ => sun_joined_to_one N hN y⟩
+
+/-- `SU(N)` is connected. -/
+theorem sun_isConnected (N : ℕ) (hN : 2 ≤ N) :
+    IsConnected (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) :=
+  (sun_isPathConnected N hN).isConnected
+
+#print axioms DMYangMills.sun_generated
+#print axioms DMYangMills.sun_joined_to_one
+#print axioms DMYangMills.sun_isConnected
+end
+
+
 /-- Standard Lie-theoretic theorem: For every $N \ge 2$, the special unitary group $\mathrm{SU}(N)$
 is a compact, connected, non-abelian simple Lie group with finite center $\mathbb{Z}/N\mathbb{Z}$,
 Lie algebra $\mathfrak{su}(N)$, and trace character of dimension $N \ge 2$. -/
