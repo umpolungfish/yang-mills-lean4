@@ -1563,9 +1563,122 @@ theorem sun_isConnected (N : ℕ) (hN : 2 ≤ N) :
     IsConnected (Set.univ : Set (Matrix.specialUnitaryGroup (Fin N) ℂ)) :=
   (sun_isPathConnected N hN).isConnected
 
+/-! ### Part F: non-abelianity and the fundamental character -/
+
+private theorem trace_blockRotation {N : ℕ} [NeZero N] (h01 : (0 : Fin N) ≠ (1 : Fin N)) :
+    Matrix.trace (blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1)
+      = ((N - 2 : ℕ) : ℂ) := by
+  classical
+  rw [Matrix.trace, ← Finset.add_sum_erase (Finset.univ : Finset (Fin N)) _ (Finset.mem_univ 0),
+    ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm h01, Finset.mem_univ 1⟩)]
+  simp only [Matrix.diag_apply]
+  rw [blockMatrix_diag_row_i (0 : ℂ) 1]
+  rw [blockMatrix_diag_row_j h01 (0 : ℂ) 1, map_zero]
+  have hpoint : ∀ p ∈ (Finset.univ.erase 0).erase 1,
+      blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 p p = (1 : ℂ) := by
+    intro p hp
+    have h1 : p ≠ (1 : Fin N) := (Finset.mem_erase.mp hp).left
+    have h0 : p ≠ (0 : Fin N) :=
+      (Finset.mem_erase.mp (Finset.mem_erase.mp hp).right).left
+    rw [blockMatrix_apply_row_out (0 : ℂ) 1 h0 h1, if_pos rfl]
+  rw [Finset.sum_congr rfl hpoint, Finset.sum_const,
+    Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨Ne.symm h01, Finset.mem_univ 1⟩),
+    Finset.card_erase_of_mem (Finset.mem_univ (0 : Fin N)), Finset.card_univ,
+    Fintype.card_fin]
+  simp
+  omega
+
+theorem sun_non_abelian (N : ℕ) (hN : 2 ≤ N) :
+    ∃ g h : SUN N, g * h ≠ h * g := by
+  haveI : NeZero N := ⟨by omega⟩
+  have h01 : (0 : Fin N) ≠ (1 : Fin N) := fin_zero_ne_one (by omega)
+  have hB : blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 ∈ Matrix.specialUnitaryGroup (Fin N) ℂ :=
+    blockMatrix_mem h01 (0 : ℂ) 1 (by simp)
+  have hD : sunSignDiagPair (0 : Fin N) (1 : Fin N) ∈ Matrix.specialUnitaryGroup (Fin N) ℂ :=
+    sunSignDiagPair_mem 0 1 h01
+  refine ⟨⟨sunSignDiagPair (0 : Fin N) (1 : Fin N), hD⟩, ⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, hB⟩, ?_⟩
+  intro hEq
+  have h1 : ((⟨sunSignDiagPair (0 : Fin N) (1 : Fin N), hD⟩ * ⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, hB⟩ : SUN N) :
+      Matrix (Fin N) (Fin N) ℂ)
+      = ((⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, hB⟩ * ⟨sunSignDiagPair (0 : Fin N) (1 : Fin N), hD⟩ : SUN N) :
+        Matrix (Fin N) (Fin N) ℂ) := congrArg Subtype.val hEq
+  have hsubD : ((⟨sunSignDiagPair (0 : Fin N) (1 : Fin N), hD⟩ * ⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, hB⟩ : SUN N) :
+      Matrix (Fin N) (Fin N) ℂ) = sunSignDiagPair (0 : Fin N) (1 : Fin N) * blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 := rfl
+  have hsubB : ((⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, hB⟩ * ⟨sunSignDiagPair (0 : Fin N) (1 : Fin N), hD⟩ : SUN N) :
+      Matrix (Fin N) (Fin N) ℂ) = blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 * sunSignDiagPair (0 : Fin N) (1 : Fin N) := rfl
+  rw [hsubD, hsubB] at h1
+  have h01entry : (sunSignDiagPair (0 : Fin N) (1 : Fin N) * blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1) 0 1
+      = (blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 * sunSignDiagPair (0 : Fin N) (1 : Fin N)) 0 1 :=
+    congrArg (fun M : Matrix (Fin N) (Fin N) ℂ => M 0 1) h1
+  have hD00 : sunSignDiagPair (0 : Fin N) (1 : Fin N) (0 : Fin N) (0 : Fin N) = Complex.I := by
+    rw [sunSignDiagPair, Matrix.diagonal_apply, if_pos rfl]
+    rfl
+  have hD11 : sunSignDiagPair (0 : Fin N) (1 : Fin N) (1 : Fin N) (1 : Fin N) = -Complex.I := by
+    rw [sunSignDiagPair, Matrix.diagonal_apply, if_pos rfl, if_neg (Ne.symm h01), if_pos rfl]
+  have hB01 : blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1 (0 : Fin N) (1 : Fin N)
+      = -(1 : ℂ) := by
+    rw [blockMatrix_apply, if_pos rfl, if_neg (Ne.symm h01), if_pos rfl,
+      map_one (starRingEnd ℂ)]
+  have hDB : (sunSignDiagPair (0 : Fin N) (1 : Fin N)
+        * blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1) (0 : Fin N) (1 : Fin N)
+      = -Complex.I := by
+    rw [Matrix.mul_apply, Finset.sum_eq_single (0 : Fin N)]
+    · rw [hD00, hB01]
+      ring
+    · intro k _ hk
+      rw [sunSignDiagPair, Matrix.diagonal_apply, if_neg (Ne.symm hk), zero_mul]
+    · intro hcon
+      exact absurd (Finset.mem_univ (0 : Fin N)) hcon
+  have hBD : (blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1
+        * sunSignDiagPair (0 : Fin N) (1 : Fin N)) (0 : Fin N) (1 : Fin N)
+      = Complex.I := by
+    rw [Matrix.mul_apply, Finset.sum_eq_single (1 : Fin N)]
+    · rw [hB01, hD11]
+      ring
+    · intro k _ hk
+      rw [sunSignDiagPair, Matrix.diagonal_apply, if_neg hk, mul_zero]
+    · intro hcon
+      exact absurd (Finset.mem_univ (1 : Fin N)) hcon
+  rw [hDB, hBD] at h01entry
+  have him : Complex.im (-(Complex.I : ℂ)) = Complex.im (Complex.I : ℂ) :=
+    congrArg Complex.im h01entry
+  rw [Complex.neg_im, Complex.I_im] at him
+  linarith
+
+theorem sun_has_fundamental_character (N : ℕ) (hN : 2 ≤ N) :
+    ∃ χ : ClassFunction (SUN N), 2 ≤ (χ.toFun 1).re ∧ ∃ g : SUN N, χ.toFun g ≠ χ.toFun 1 := by
+  haveI : NeZero N := ⟨by omega⟩
+  have h01 : (0 : Fin N) ≠ (1 : Fin N) := fin_zero_ne_one (by omega)
+  have h1c : Matrix.trace ((1 : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+      = ((Fintype.card (Fin N) : ℕ) : ℂ) := by
+    rw [show ((1 : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+        = (1 : Matrix (Fin N) (Fin N) ℂ) from rfl, Matrix.trace_one]
+  refine ⟨⟨fun g => Matrix.trace ((g : SUN N) : Matrix (Fin N) (Fin N) ℂ), ?_⟩, ?_, ?_⟩
+  · intro g h
+    obtain ⟨hu, -⟩ := Matrix.mem_specialUnitaryGroup_iff.mp g.prop
+    rw [Matrix.mem_unitaryGroup_iff'] at hu
+    show Matrix.trace ((g * h * g⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+        = Matrix.trace ((h : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+    rw [show ((g * h * g⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)
+        = ((g : Matrix (Fin N) (Fin N) ℂ) * (h : Matrix (Fin N) (Fin N) ℂ)
+          * star (g : Matrix (Fin N) (Fin N) ℂ)) from rfl,
+      Matrix.trace_mul_comm, ← Matrix.mul_assoc, hu, Matrix.one_mul]
+  · show 2 ≤ (Matrix.trace ((1 : SUN N) : Matrix (Fin N) (Fin N) ℂ)).re
+    rw [h1c, Fintype.card_fin, Complex.natCast_re]
+    exact Nat.cast_le.mpr hN
+  · refine ⟨⟨blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1, blockMatrix_mem h01 (0 : ℂ) 1 (by simp)⟩, ?_⟩
+    intro hcon
+    have hcon' : Matrix.trace (blockMatrix (0 : Fin N) (1 : Fin N) (0 : ℂ) 1)
+        = Matrix.trace ((1 : SUN N) : Matrix (Fin N) (Fin N) ℂ) := hcon
+    rw [trace_blockRotation h01, h1c, Fintype.card_fin] at hcon'
+    exact absurd (Nat.cast_injective (R := ℂ) hcon') (by omega)
+
+
 #print axioms DMYangMills.sun_generated
 #print axioms DMYangMills.sun_joined_to_one
 #print axioms DMYangMills.sun_isConnected
+#print axioms DMYangMills.sun_non_abelian
+#print axioms DMYangMills.sun_has_fundamental_character
 end
 
 
