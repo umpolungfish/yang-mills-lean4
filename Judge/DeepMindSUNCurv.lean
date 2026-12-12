@@ -1715,6 +1715,230 @@ theorem suNDim_F_le (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) :
 
 end DimLeLayer
 
+
+/-! ### Bridge 13, part 8d-ii: exact curvature dimension and coefficient extraction -/
+
+section F0Layer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-! ### Coefficient extraction for the connection coordinates -/
+
+theorem exists_repr_ne_zero (X : suN N) (hX : X ≠ 0) :
+    ∃ a : Fin (suNGaugeRank N), ((suNBasis N).repr X a : ℝ) ≠ 0 := by
+  by_contra hall
+  push_neg at hall
+  apply hX
+  have h0 : (suNBasis N).repr X = 0 := by
+    ext a
+    simp [hall a]
+  exact (suNBasis N).repr.map_eq_zero_iff.mp h0
+
+/-- Ne-ness of distinct single-exponent generators. -/
+theorem single_jet_ne {α β γ : Type*} [DecidableEq α] [DecidableEq β]
+    [DecidableEq γ] {w w' : α × β × γ} (h : w ≠ w') :
+    Finsupp.single w 1 ≠ Finsupp.single w' 1 := by
+  intro heq
+  have h1 : (1 : ℕ) = 0 := by
+    have h2 := congrArg (fun s : α × β × γ →₀ ℕ => s w) heq
+    simpa [Finsupp.single_apply, h] using h2
+  omega
+
+/-- The coefficient of the `μ`-raised jet variable in `∂_μ A_ν`. -/
+theorem coeff_coordDeriv_Acoord (μ ν : Fin 4) (Y : suN N)
+    (a : Fin (suNGaugeRank N)) :
+    MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      (coordDeriv μ (AcoordL N ν Y)) = (((suNBasis N).repr Y a : ℝ) : ℂ) := by
+  classical
+  have key : ∀ b : Fin (suNGaugeRank N),
+      MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+        ((MvPolynomial.X (ν, b, shiftJet μ 0) : CoordPoly (suNGaugeRank N)))
+        = if b = a then 1 else 0 := by
+    intro b
+    by_cases hb : b = a
+    · subst hb
+      simp
+    · rw [show MvPolynomial.X (ν, b, shiftJet μ 0)
+          = MvPolynomial.monomial (Finsupp.single (ν, b, shiftJet μ 0) 1) (1 : ℂ)
+          from rfl,
+        MvPolynomial.coeff_monomial,
+        if_neg (single_jet_ne fun hh => hb (congrArg (·.2.1) hh)),
+      if_neg hb]
+  rw [AcoordL_apply, map_sum, coeff_sum' (suNGaugeRank N) _]
+  simp only [map_smul, MvPolynomial.coeff_smul, smul_eq_mul, coordDeriv_jet, key]
+  rw [Finset.sum_eq_single a]
+  · rw [if_pos rfl, mul_one]
+  · intro b _ hb
+    rw [if_neg hb, mul_zero]
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- The coefficient of the `μ`-raised jet variable vanishes in `∂_ν A_μ`. -/
+theorem coeff_coordDeriv_Acoord_zero (μ ν : Fin 4) (hμν : μ ≠ ν) (Y : suN N)
+    (a : Fin (suNGaugeRank N)) :
+    MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      (coordDeriv ν (AcoordL N μ Y)) = 0 := by
+  classical
+  rw [AcoordL_apply, map_sum, coeff_sum' (suNGaugeRank N) _]
+  refine Finset.sum_eq_zero fun b _ => ?_
+  rw [map_smul, MvPolynomial.coeff_smul, smul_eq_mul, coordDeriv_jet,
+    show MvPolynomial.X (μ, b, shiftJet ν 0)
+      = MvPolynomial.monomial (Finsupp.single (μ, b, shiftJet ν 0) 1) (1 : ℂ)
+      from rfl,
+    MvPolynomial.coeff_monomial,
+    if_neg (single_jet_ne fun hh => hμν (congrArg (·.1) hh))]
+  exact mul_zero _
+
+/-- The shifted zero jet is not the zero function. -/
+theorem shiftJet_zero_ne (μ : Fin 4) : (shiftJet μ 0 : Fin 4 → ℕ) ≠ 0 := by
+  intro h
+  have h1 := congrArg (fun f : Fin 4 → ℕ => f μ) h
+  simp [shiftJet] at h1
+
+/-- Coefficient of a product of two variables. -/
+theorem coeff_X_mul_X (γ : Jet (suNGaugeRank N) →₀ ℕ)
+    (u v : Jet (suNGaugeRank N)) :
+    MvPolynomial.coeff γ
+        ((MvPolynomial.X u * MvPolynomial.X v : CoordPoly (suNGaugeRank N)))
+      = if Finsupp.single u 1 + Finsupp.single v 1 = γ then (1 : ℂ) else 0 := by
+  have h1 : (MvPolynomial.X u * MvPolynomial.X v : CoordPoly (suNGaugeRank N))
+      = MvPolynomial.monomial (Finsupp.single u 1 + Finsupp.single v 1) (1 : ℂ) := by
+    rw [show MvPolynomial.X u = MvPolynomial.monomial (Finsupp.single u 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X v = MvPolynomial.monomial (Finsupp.single v 1) (1 : ℂ) from rfl,
+        MvPolynomial.monomial_mul, mul_one]
+  rw [h1, MvPolynomial.coeff_monomial]
+
+/-- The bracket of two connection coordinate fields has no `μ`-raised jet
+variable of the form `(ν, a, shiftJet μ 0)`. -/
+theorem coeff_brk_A_zero (μ ν : Fin 4) (k a : Fin (suNGaugeRank N)) :
+    MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      ((suNBrk N (AcoordL N μ) (AcoordL N ν)) (suNE N k)) = 0 := by
+  classical
+  have hne : ∀ b c : Fin (suNGaugeRank N),
+      Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1
+          + Finsupp.single (ν, c, (0 : Fin 4 → ℕ)) 1
+        ≠ Finsupp.single (ν, a, shiftJet μ 0) 1 := by
+    intro b c heq
+    have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ => s (ν, a, shiftJet μ 0)) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply, if_true] at h1
+    rw [if_neg (fun hh : (μ, b, (0 : Fin 4 → ℕ)) = (ν, a, shiftJet μ 0) =>
+        shiftJet_zero_ne μ (congrArg (·.2.2) hh).symm),
+      if_neg (fun hh : (ν, c, (0 : Fin 4 → ℕ)) = (ν, a, shiftJet μ 0) =>
+        shiftJet_zero_ne μ (congrArg (·.2.2) hh).symm)] at h1
+    norm_num at h1
+  rw [suNBrk_apply]
+  simp only [coeff_sum' (suNGaugeRank N)]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  refine Finset.sum_eq_zero fun j _ => ?_
+  by_cases hc0 : ((suNInner N (suNE N k) ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) = 0
+  · rw [hc0]
+    simp
+  · rw [MvPolynomial.coeff_smul, smul_eq_mul, mul_eq_zero]
+    refine Or.inr ?_
+    rw [AcoordL_apply, AcoordL_apply,
+      Finset.sum_mul_sum (Finset.univ : Finset (Fin (suNGaugeRank N))) Finset.univ
+        (fun b => ((((suNBasis N).repr (suNE N i) b : ℝ) : ℂ) •
+          (MvPolynomial.X (μ, b, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N))))
+        (fun c => ((((suNBasis N).repr (suNE N j) c : ℝ) : ℂ) •
+          (MvPolynomial.X (ν, c, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N)))),
+      coeff_sum' (suNGaugeRank N) (Finsupp.single (ν, a, shiftJet μ 0) 1)]
+    refine Finset.sum_eq_zero fun b _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) (Finsupp.single (ν, a, shiftJet μ 0) 1)]
+    refine Finset.sum_eq_zero fun c _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X,
+      if_neg (hne b c)]
+    ring
+
+/-- Basis vectors are nonzero. -/
+theorem suNE_ne_zero (i : Fin (suNGaugeRank N)) : suNE N i ≠ 0 := by
+  intro h
+  have h1 := suNInner_delta N i i
+  rw [if_pos rfl, h] at h1
+  simp at h1
+
+/-- Weight of the raised jet variable. -/
+theorem wtE_shift_single (μ ν : Fin 4) (a : Fin (suNGaugeRank N)) :
+    wtE (Finsupp.single (ν, a, shiftJet μ 0) 1) = 2 := by
+  rw [wtE_single, one_mul]
+  show 1 + ∑ ρ, shiftJet μ 0 ρ = 2
+  rw [shiftJet_sum μ 0]
+  simp
+
+/-- Every component of the curvature field has classical dimension at
+least two (for distinct directions). -/
+theorem classicalDim_F0_ge (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) (hμν : μ ≠ ν)
+    (i : Fin (suNGaugeRank N)) :
+    2 ≤ classicalDim (suNGaugeRank N) ((suNF0 N (AcoordL N) μ ν) (suNE N i)) := by
+  classical
+  obtain ⟨a, ha⟩ := exists_repr_ne_zero N (suNE N i) (suNE_ne_zero N i)
+  have hcoeff : MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      ((suNF0 N (AcoordL N) μ ν) (suNE N i)) ≠ 0 := by
+    intro hc
+    rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply,
+      suNDeriv_apply, suNDeriv_apply] at hc
+    rw [MvPolynomial.coeff_add, MvPolynomial.coeff_sub,
+      coeff_coordDeriv_Acoord, coeff_coordDeriv_Acoord_zero N μ ν hμν,
+      coeff_brk_A_zero] at hc
+    simp only [sub_zero, add_zero] at hc
+    have haim : (((suNBasis N).repr (suNE N i) a : ℝ) : ℂ) ≠ 0 := by
+      simpa using ha
+    exact haim hc
+  have hmem : Finsupp.single (ν, a, shiftJet μ 0) 1
+      ∈ ((suNF0 N (AcoordL N) μ ν) (suNE N i)).support :=
+    MvPolynomial.mem_support_iff.mpr hcoeff
+  have hw := wtE_le_classicalDim (suNGaugeRank N) hmem
+  rwa [wtE_shift_single] at hw
+
+/-- The curvature field has classical dimension exactly two. -/
+theorem suNDim_F (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    suNDim N (suNF0 N (AcoordL N) μ ν) = 2 := by
+  refine le_antisymm (suNDim_F_le N μ ν) ?_
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  set i : Fin (suNGaugeRank N) := ⟨0, hr⟩ with hi
+  have h1 := classicalDim_F0_ge N μ ν hμν i
+  have h2 := suNDim_ge N (suNF0 N (AcoordL N) μ ν) (suNE N i)
+  omega
+
+/-- The curvature field of the connection coordinates is nonzero for
+distinct directions. -/
+theorem suNF0_ne_zero (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    suNF0 N (AcoordL N) μ ν ≠ 0 := by
+  intro h
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  have h1 := classicalDim_F0_ge N μ ν hμν (⟨0, hr⟩ : Fin (suNGaugeRank N))
+  rw [h] at h1
+  simp only [LinearMap.zero_apply, classicalDim_zero] at h1
+  omega
+
+/-- The linear part of the field strength, `∂_μ A_ν`, determines the
+connection coefficients. -/
+theorem suNFComp_injective (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) (X Y : suN N)
+    (hXY : (suNDeriv N μ (AcoordL N ν)) X = (suNDeriv N μ (AcoordL N ν)) Y) :
+    X = Y := by
+  apply (suNBasis N).repr.injective
+  ext a
+  have h1 : MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      (coordDeriv μ (AcoordL N ν X))
+      = MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+        (coordDeriv μ (AcoordL N ν Y)) := by
+    rw [← suNDeriv_apply, ← suNDeriv_apply, hXY]
+  rw [coeff_coordDeriv_Acoord, coeff_coordDeriv_Acoord] at h1
+  exact Complex.ofReal_injective h1
+
+end F0Layer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
