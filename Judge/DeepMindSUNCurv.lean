@@ -2576,6 +2576,134 @@ theorem suNLieComp_injective : Function.Injective (suNLieComp N) := fun _ _ h =>
 
 end LieStructLayer
 
+/-! ### 8h: the observable polynomial layer (`Poly`)
+
+`Poly := CoordPoly (suNGaugeRank N)` with coefficient-star conjugation,
+the scaling-dimension filtration, and the identity embedding into `CoordPoly`.
+Discharges the `Poly`/`conj`/`polyFiltration`/`classicalDim`/`poly_to_coord`
+fields of `CurvaturePolynomialAlgebra`. -/
+
+section PolyLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+abbrev suNPoly (N : ℕ) : Type := CoordPoly (suNGaugeRank N)
+
+/-- Hermitian conjugation of classical curvature polynomials:
+coefficient-wise complex conjugation. -/
+def suNConj (p : suNPoly N) : suNPoly N := MvPolynomial.map (starRingEnd ℂ) p
+
+theorem starRingEnd_injective' : Function.Injective (starRingEnd ℂ) :=
+  fun a b h => by simpa using congrArg (fun x => star (R := ℂ) x) h
+
+theorem suNConj_coeff (p : suNPoly N) (β : Jet (suNGaugeRank N) →₀ ℕ) :
+    (suNConj N p).coeff β = starRingEnd ℂ (p.coeff β) :=
+  MvPolynomial.coeff_map (starRingEnd ℂ) p β
+
+theorem suNConj_involutive (p : suNPoly N) : suNConj N (suNConj N p) = p := by
+  rw [suNConj, suNConj, MvPolynomial.map_map]
+  have hcomp : ((starRingEnd ℂ).comp (starRingEnd ℂ)) = RingHom.id ℂ := by
+    ext c
+    simp
+  rw [hcomp, MvPolynomial.map_id]
+
+theorem suNConj_one : suNConj N 1 = 1 :=
+  RingHom.map_one _
+
+theorem suNConj_add (p q : suNPoly N) : suNConj N (p + q) = suNConj N p + suNConj N q :=
+  RingHom.map_add _ p q
+
+theorem suNConj_mul (p q : suNPoly N) : suNConj N (p * q) = suNConj N p * suNConj N q :=
+  RingHom.map_mul _ p q
+
+theorem suNConj_smul (c : ℂ) (p : suNPoly N) :
+    suNConj N (c • p) = starRingEnd ℂ c • suNConj N p := by
+  calc suNConj N (c • p)
+      = MvPolynomial.map (starRingEnd ℂ) (MvPolynomial.C c * p) := by
+        rw [suNConj, smul_eq_C_mul]
+    _ = MvPolynomial.C (starRingEnd ℂ c) * MvPolynomial.map (starRingEnd ℂ) p := by
+        rw [map_mul, MvPolynomial.map_C]
+    _ = starRingEnd ℂ c • suNConj N p := by
+        rw [suNConj, smul_eq_C_mul]
+
+theorem suNConj_support (p : suNPoly N) :
+    (suNConj N p).support = p.support :=
+  MvPolynomial.support_map_of_injective p (starRingEnd_injective')
+
+/-- Conjugation preserves the classical scaling dimension. -/
+theorem suNClassicalDim_conj (p : suNPoly N) :
+    classicalDim (suNGaugeRank N) (suNConj N p)
+      = classicalDim (suNGaugeRank N) p := by
+  rw [classicalDim, classicalDim, suNConj_support N p]
+
+/-- The scaling-dimension filtration on `Poly`. -/
+noncomputable def suNPolyFilt (d : ℕ) : Submodule ℂ (suNPoly N) where
+  carrier := {p | classicalDim (suNGaugeRank N) p ≤ d}
+  add_mem' := fun ha hb =>
+    le_trans (classicalDim_add_le (suNGaugeRank N) _ _) (max_le ha hb)
+  zero_mem' := by
+    simp only [Set.mem_setOf_eq]
+    rw [classicalDim_zero]
+    exact Nat.zero_le d
+  smul_mem' := fun c x hx => by
+    simp only [Set.mem_setOf_eq] at hx ⊢
+    by_cases hc : c = 0
+    · rw [hc, zero_smul, classicalDim_zero]
+      exact Nat.zero_le d
+    · rwa [classicalDim_smul (suNGaugeRank N) hc]
+
+theorem suNPolyFilt_mono : Monotone (suNPolyFilt N) := by
+  intro d e hde
+  show (suNPolyFilt N d).carrier ⊆ (suNPolyFilt N e).carrier
+  intro p hp
+  exact le_trans hp hde
+
+theorem mem_suNPolyFilt_iff (d : ℕ) (p : suNPoly N) :
+    p ∈ suNPolyFilt N d ↔ classicalDim (suNGaugeRank N) p ≤ d := Iff.rfl
+
+/-- The identity embedding of the observable algebra into the coordinate algebra. -/
+def suNPolyToCoord : suNPoly N →+* CoordPoly (suNGaugeRank N) := RingHom.id _
+
+theorem suNPolyToCoord_injective : Function.Injective (suNPolyToCoord N) :=
+  Function.injective_id
+
+theorem suNPolyToCoord_algebraMap (c : ℂ) :
+    suNPolyToCoord N (algebraMap ℂ (suNPoly N) c) = algebraMap ℂ (CoordPoly (suNGaugeRank N)) c :=
+  rfl
+
+/-- Record-shaped dimension fields for the `Poly` block. -/
+theorem suNDimPoly_zero : classicalDim (suNGaugeRank N) (0 : suNPoly N) = 0 :=
+  classicalDim_zero _
+
+theorem suNDimPoly_one : classicalDim (suNGaugeRank N) (1 : suNPoly N) = 0 :=
+  classicalDim_one _
+
+theorem suNDimPoly_add_le (p q : suNPoly N) :
+    classicalDim (suNGaugeRank N) (p + q)
+      ≤ max (classicalDim (suNGaugeRank N) p) (classicalDim (suNGaugeRank N) q) :=
+  classicalDim_add_le _ _ _
+
+theorem suNDimPoly_mul_le (p q : suNPoly N) :
+    classicalDim (suNGaugeRank N) (p * q)
+      ≤ classicalDim (suNGaugeRank N) p + classicalDim (suNGaugeRank N) q :=
+  classicalDim_mul_le _ _ _
+
+theorem suNDimPoly_mul (p q : suNPoly N) (hp : p ≠ 0) (hq : q ≠ 0) (_hpq : p * q ≠ 0) :
+    classicalDim (suNGaugeRank N) (p * q)
+      = classicalDim (suNGaugeRank N) p + classicalDim (suNGaugeRank N) q :=
+  classicalDim_mul _ hp hq
+
+theorem suNDimPoly_smul (c : ℂ) (hc : c ≠ 0) (p : suNPoly N) :
+    classicalDim (suNGaugeRank N) (c • p) = classicalDim (suNGaugeRank N) p :=
+  classicalDim_smul _ hc
+
+end PolyLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
