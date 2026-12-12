@@ -1397,6 +1397,133 @@ theorem suNBianchi (A : Fin 4 → suNAmb N) (μ ν ρ : Fin 4) :
 
 end DynLayer
 
+
+/-! ### Bridge 13, part 8c: the dimension layer -/
+
+section DimLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial
+
+variable (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+theorem classicalDim_sum_le {ι : Type*} (s : Finset ι)
+    (f : ι → CoordPoly (suNGaugeRank N)) :
+    classicalDim (suNGaugeRank N) (∑ i ∈ s, f i)
+      ≤ s.sup (fun i => classicalDim (suNGaugeRank N) (f i)) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simpa using classicalDim_zero (suNGaugeRank N)
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    refine (classicalDim_add_le (suNGaugeRank N) _ _).trans (max_le ?_ ?_)
+    · exact Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (f k))
+        (Finset.mem_insert_self i s)
+    · refine le_trans ih (Finset.sup_le fun j hj => ?_)
+      exact Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (f k))
+        (Finset.mem_insert_of_mem hj)
+
+/-! ### The classical dimension on the ambient space -/
+
+/-- Classical scaling dimension of an ambient field: the sup of the
+coordinate-polynomial dimensions of its orthonormal components. -/
+def suNDim (Φ : suNAmb N) : ℕ :=
+  Finset.univ.sup fun i => classicalDim (suNGaugeRank N) (Φ (suNE N i))
+
+theorem suNDim_ge (Φ : suNAmb N) (X : suN N) :
+    classicalDim (suNGaugeRank N) (Φ X) ≤ suNDim N Φ := by
+  rw [suNAmb_expansion N Φ X]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun i => ((suNInner N (suNE N i) X : ℝ) : ℂ) • Φ (suNE N i))) ?_
+  refine Finset.sup_le fun i _ => ?_
+  by_cases hc : ((suNInner N (suNE N i) X : ℝ) : ℂ) = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul (suNGaugeRank N) hc]
+    exact Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k)))
+      (Finset.mem_univ i)
+
+theorem suNDim_zero : suNDim N (0 : suNAmb N) = 0 := by
+  simp [suNDim, classicalDim_zero]
+
+theorem suNDim_smul (c : ℂ) (hc : c ≠ 0) (Φ : suNAmb N) :
+    suNDim N (c • Φ) = suNDim N Φ :=
+  Finset.sup_congr rfl fun _ _ => classicalDim_smul (suNGaugeRank N) hc
+
+theorem suNDim_add_le (Φ Ψ : suNAmb N) :
+    suNDim N (Φ + Ψ) ≤ max (suNDim N Φ) (suNDim N Ψ) := by
+  refine Finset.sup_le fun i _ => ?_
+  have hΦ : classicalDim (suNGaugeRank N) (Φ (suNE N i)) ≤ suNDim N Φ :=
+    Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k)))
+      (Finset.mem_univ i)
+  have hΨ : classicalDim (suNGaugeRank N) (Ψ (suNE N i)) ≤ suNDim N Ψ :=
+    Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Ψ (suNE N k)))
+      (Finset.mem_univ i)
+  exact (classicalDim_add_le (suNGaugeRank N) _ _).trans (max_le_max hΦ hΨ)
+
+/-! ### The filtration -/
+
+/-- The filtration piece `F_d` of ambient fields of dimension at most `d`. -/
+def suNFiltration (d : ℕ) : Submodule ℂ (suNAmb N) where
+  carrier := {Φ | suNDim N Φ ≤ d}
+  add_mem' := fun ha hb => le_trans (suNDim_add_le N _ _) (max_le ha hb)
+  zero_mem' := by
+    show suNDim N (0 : suNAmb N) ≤ d
+    rw [suNDim_zero]
+    exact Nat.zero_le _
+  smul_mem' := by
+    intro c Φ h
+    by_cases hc : c = 0
+    · have hz : (c • Φ : suNAmb N) = 0 := by
+        refine LinearMap.ext fun X => ?_
+        rw [LinearMap.smul_apply, hc, zero_smul, LinearMap.zero_apply]
+      rw [hz]
+      show suNDim N (0 : suNAmb N) ≤ d
+      rw [suNDim_zero]
+      exact Nat.zero_le _
+    · show suNDim N (c • Φ) ≤ d
+      rwa [suNDim_smul N c hc]
+
+theorem suNFiltration_mono : Monotone (suNFiltration N) := fun _ _ h _ hΦ =>
+  le_trans hΦ h
+
+theorem mem_suNFiltration_iff (d : ℕ) (Φ : suNAmb N) :
+    Φ ∈ suNFiltration N d ↔ suNDim N Φ ≤ d := Iff.rfl
+
+/-! ### Dimension subadditivity under the bracket -/
+
+theorem suNDim_brk_le (Φ Ψ : suNAmb N) :
+    suNDim N (suNBrk N Φ Ψ) ≤ suNDim N Φ + suNDim N Ψ := by
+  rw [suNDim, suNDim, suNDim]
+  refine Finset.sup_le fun i _ => ?_
+  rw [suNBrk_apply]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun k => ∑ j, ((suNInner N (suNE N i) ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) •
+      (Φ (suNE N k) * Ψ (suNE N j)))) ?_
+  refine Finset.sup_le fun k _ => ?_
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun j => ((suNInner N (suNE N i) ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) •
+      (Φ (suNE N k) * Ψ (suNE N j)))) ?_
+  refine Finset.sup_le fun j _ => ?_
+  by_cases hc : ((suNInner N (suNE N i) ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul (suNGaugeRank N) hc]
+    refine le_trans (classicalDim_mul_le (suNGaugeRank N) _ _) ?_
+    have h1 : classicalDim (suNGaugeRank N) (Φ (suNE N k))
+        ≤ Finset.univ.sup (fun i => classicalDim (suNGaugeRank N) (Φ (suNE N i))) :=
+      Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k)))
+        (Finset.mem_univ k)
+    have h2 : classicalDim (suNGaugeRank N) (Ψ (suNE N j))
+        ≤ Finset.univ.sup (fun i => classicalDim (suNGaugeRank N) (Ψ (suNE N i))) :=
+      Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Ψ (suNE N k)))
+        (Finset.mem_univ j)
+    omega
+
+end DimLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
