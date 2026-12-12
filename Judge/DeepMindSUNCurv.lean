@@ -5254,6 +5254,86 @@ theorem suNLieGen_transform_stable (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ : suNAmb
 
 end AssembleLayer
 
+/-! ### 8n, round 2: the `LiePoly` carrier. The generated differential Lie
+subalgebra `suNLieGen N` as the record's `LiePoly` type: component
+evaluation, curvature generator, covariant derivative and bracket on the
+carrier. -/
+
+section LiePolyCarrierLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-! #### The carrier -/
+
+/-- The curvature component as an element of the carrier. -/
+def suNF0_carrier (μ ν : Fin 4) : suNLieGen N :=
+  ⟨suNF0 N (AcoordL N) μ ν, suNF0_mem_suNLieGen N μ ν⟩
+
+/-- Component evaluation on the carrier: realizing `lie_comp`. -/
+def suNLieGenComp (Φ : suNLieGen N) : suN N →ₗ[ℝ] CoordPoly (suNGaugeRank N) :=
+  suNLieComp N Φ
+
+theorem suNLieGenComp_apply (Φ : suNLieGen N) (X : suN N) :
+    (suNLieGenComp N Φ) X = (Φ : suNAmb N) X := rfl
+
+theorem suNLieGenComp_injective : Function.Injective (suNLieGenComp N) := by
+  intro A B hAB
+  apply Subtype.ext
+  exact hAB
+
+/-- The carrier evaluation of the curvature component agrees with the
+ambient evaluation: realizing `F_comp_def`. -/
+theorem suNF0_carrier_apply (μ ν : Fin 4) (X : suN N) :
+    (suNLieGenComp N (suNF0_carrier N μ ν)) X = (suNF0 N (AcoordL N) μ ν) X := rfl
+
+/-- Antisymmetry on the carrier: realizing `F_comp_antisymm`. -/
+theorem suNF0_carrier_antisymm (μ ν : Fin 4) (X : suN N) :
+    (suNLieGenComp N (suNF0_carrier N μ ν)) X
+      = - (suNLieGenComp N (suNF0_carrier N ν μ)) X := by
+  rw [suNF0_carrier_apply, suNF0_carrier_apply, suNF0_antisymm N]
+  rfl
+
+/-! #### Covariant derivative and bracket on the carrier -/
+
+/-- The covariant derivative restricts to the carrier: realizing `covDeriv`. -/
+def suNLieGenCovDeriv (μ : Fin 4) : suNLieGen N →ₗ[ℂ] suNLieGen N :=
+  LinearMap.codRestrict (suNLieGen N) ((suNCovC N μ).comp (suNLieGen N).subtype)
+    (fun Φ => suNCovC_mem_suNLieGen N μ Φ Φ.property)
+
+theorem suNLieGenCovDeriv_apply (μ : Fin 4) (Φ : suNLieGen N) :
+    ((suNLieGenCovDeriv N μ) Φ : suNAmb N) = suNCovC N μ (Φ : suNAmb N) := rfl
+
+/-- The bracket restricts to the carrier: realizing `bracketLiePoly`. -/
+instance suNLieGenBracket : Bracket (suNLieGen N) (suNLieGen N) :=
+  ⟨fun A B => ⟨suNBrk N (A : suNAmb N) (B : suNAmb N),
+    suNBrk_mem_suNLieGen N A B A.property B.property⟩⟩
+
+theorem suNLieGenBracket_apply (A B : suNLieGen N) :
+    ((⁅A, B⁆ : suNLieGen N) : suNAmb N) = suNBrk N (A : suNAmb N) (B : suNAmb N) := rfl
+
+/-- Covariant derivative dimension on the carrier: realizing
+`covDeriv_dim_le` and `covDeriv_dim`. -/
+theorem suNDim_carrier_covDeriv_le (μ : Fin 4) (Φ : suNLieGen N) :
+    suNDim N (suNLieGenCovDeriv N μ Φ) ≤ suNDim N Φ + 1 := by
+  rw [suNLieGenCovDeriv_apply]
+  exact suNDim_covC_le N μ Φ
+
+theorem suNDim_carrier_covDeriv (μ : Fin 4) (Φ : suNLieGen N)
+    (hcv : (suNLieGenCovDeriv N μ Φ : suNAmb N) ≠ 0) :
+    suNDim N (suNLieGenCovDeriv N μ Φ) = suNDim N Φ + 1 := by
+  rw [suNLieGenCovDeriv_apply]
+  exact suNDim_covC N μ Φ hcv
+
+end LiePolyCarrierLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
