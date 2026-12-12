@@ -2704,6 +2704,142 @@ theorem suNDimPoly_smul (c : ℂ) (hc : c ≠ 0) (p : suNPoly N) :
 
 end PolyLayer
 
+section TracePairLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-! ### 8j (round 1): the trace pairing, algebraic fields -/
+
+/-- Cyclic-antisymmetry of the structure constants: swapping the outer two
+slots flips the sign. -/
+theorem suNInner_brk_swap (u v w : suN N) :
+    suNInner N v ⁅u, w⁆ = - suNInner N w ⁅u, v⁆ := by
+  rw [← suNInner_invariance N v u w, suN_bracket_antisymm, map_neg, LinearMap.neg_apply,
+    suNInner_symm N ⁅u, v⁆ w]
+
+theorem suNInner_brk_coeff_swap (k i j : Fin (suNGaugeRank N)) :
+    (((suNInner N (suNE N k) ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ))
+      = - (((suNInner N (suNE N j) ⁅suNE N i, suNE N k⁆ : ℝ) : ℂ)) := by
+  simpa using congrArg (Complex.ofReal : ℝ → ℂ)
+    (suNInner_brk_swap N (suNE N i) (suNE N k) (suNE N j))
+
+/-- The involution swapping the first and third coordinates of a triple. -/
+def swap13 {d : ℕ} (t : Fin d × Fin d × Fin d) : Fin d × Fin d × Fin d :=
+  (t.2.2, t.2.1, t.1)
+
+def swap13Equiv {d : ℕ} :
+    (Fin d × Fin d × Fin d) ≃ (Fin d × Fin d × Fin d) where
+  toFun := swap13
+  invFun := swap13
+  left_inv t := by
+    rcases t with ⟨k, i, j⟩
+    rfl
+  right_inv t := by
+    rcases t with ⟨k, i, j⟩
+    rfl
+
+/-- Reindexing a total sum by the triple swap. -/
+theorem sum_univ_swap13 {d : ℕ} {M : Type*} [AddCommMonoid M]
+    (F : Fin d × Fin d × Fin d → M) :
+    ∑ t : Fin d × Fin d × Fin d, F t
+      = ∑ t : Fin d × Fin d × Fin d, F (t.2.2, t.2.1, t.1) :=
+  (Equiv.sum_comp swap13Equiv F).symm
+
+/-- The gauge-invariant trace pairing of two ambient Lie-polynomial-valued
+maps, contracted against the orthonormal basis. -/
+noncomputable def suNTracePair (Φ Ψ : suNAmb N) : suNPoly N :=
+  ∑ i, Φ (suNE N i) * Ψ (suNE N i)
+
+theorem suNTracePair_add_left (Φ₁ Φ₂ Ψ : suNAmb N) :
+    suNTracePair N (Φ₁ + Φ₂) Ψ = suNTracePair N Φ₁ Ψ + suNTracePair N Φ₂ Ψ := by
+  simp only [suNTracePair, LinearMap.add_apply, add_mul]
+  exact Finset.sum_add_distrib
+
+theorem suNTracePair_smul_left (c : ℂ) (Φ Ψ : suNAmb N) :
+    suNTracePair N (c • Φ) Ψ = c • suNTracePair N Φ Ψ := by
+  simp only [suNTracePair, LinearMap.smul_apply, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ => smul_mul_assoc c _ _
+
+theorem suNTracePair_symm (Φ Ψ : suNAmb N) :
+    suNTracePair N Φ Ψ = suNTracePair N Ψ Φ :=
+  Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+theorem suNTracePair_gauge_invariant (g : SUN N) (Φ Ψ : suNAmb N) :
+    suNTracePair N (suNGaugeAct N g Φ) (suNGaugeAct N g Ψ) = suNTracePair N Φ Ψ := by
+  rw [suNGaugeAct_apply, suNGaugeAct_apply]
+
+/-- Expansion of the trace pairing against a bracket in the first slot. -/
+theorem suNTracePair_ad_left (A X Y : suNAmb N) :
+    suNTracePair N (suNBrk N A X) Y
+      = ∑ t : Fin (suNGaugeRank N) × (Fin (suNGaugeRank N) × Fin (suNGaugeRank N)),
+          (((suNInner N (suNE N t.1) ⁅suNE N t.2.1, suNE N t.2.2⁆ : ℝ) : ℂ)) •
+            (A (suNE N t.2.1) * X (suNE N t.2.2) * Y (suNE N t.1)) := by
+  rw [suNTracePair]
+  simp only [suNBrk_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [smul_mul_assoc]
+
+/-- Expansion of the trace pairing against a bracket in the second slot. -/
+theorem suNTracePair_ad_right (A X Y : suNAmb N) :
+    suNTracePair N X (suNBrk N A Y)
+      = ∑ t : Fin (suNGaugeRank N) × (Fin (suNGaugeRank N) × Fin (suNGaugeRank N)),
+          (((suNInner N (suNE N t.1) ⁅suNE N t.2.1, suNE N t.2.2⁆ : ℝ) : ℂ)) •
+            (X (suNE N t.1) * A (suNE N t.2.1) * Y (suNE N t.2.2)) := by
+  rw [suNTracePair]
+  simp only [suNBrk_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [mul_smul_comm, mul_assoc]
+
+/-- The second-slot expansion after swapping the first and third triple
+indices, aligned with the first-slot expansion. -/
+theorem suNTracePair_ad_right_swap (A X Y : suNAmb N) :
+    suNTracePair N X (suNBrk N A Y)
+      = ∑ t : Fin (suNGaugeRank N) × (Fin (suNGaugeRank N) × Fin (suNGaugeRank N)),
+          (((suNInner N (suNE N t.2.2) ⁅suNE N t.2.1, suNE N t.1⁆ : ℝ) : ℂ)) •
+            (X (suNE N t.2.2) * A (suNE N t.2.1) * Y (suNE N t.1)) := by
+  rw [suNTracePair_ad_right N A X Y]
+  refine Eq.trans (sum_univ_swap13
+    (F := fun t : Fin (suNGaugeRank N) × (Fin (suNGaugeRank N) × Fin (suNGaugeRank N)) =>
+      (((suNInner N (suNE N t.1) ⁅suNE N t.2.1, suNE N t.2.2⁆ : ℝ) : ℂ)) •
+        (X (suNE N t.1) * A (suNE N t.2.1) * Y (suNE N t.2.2)))) ?_
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rfl
+
+/-- The trace pairing is `Ad`-invariant in the infinitesimal sense. -/
+theorem suNTracePair_ad_invariant (A X Y : suNAmb N) :
+    suNTracePair N (suNBrk N A X) Y + suNTracePair N X (suNBrk N A Y) = 0 := by
+  rw [suNTracePair_ad_left N A X Y, suNTracePair_ad_right_swap N A X Y,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_eq_zero fun t _ => ?_
+  rw [suNInner_brk_coeff_swap N t.1 t.2.1 t.2.2, neg_smul,
+    mul_comm (X (suNE N t.2.2)) (A (suNE N t.2.1))]
+  exact neg_add_cancel _
+
+/-- The trace pairing raises scaling dimension by at most the sum. -/
+theorem suNTracePair_dim_le (Φ Ψ : suNAmb N) :
+    classicalDim (suNGaugeRank N) (suNTracePair N Φ Ψ)
+      ≤ suNDim N Φ + suNDim N Ψ := by
+  rw [suNTracePair]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun i => Φ (suNE N i) * Ψ (suNE N i))) (Finset.sup_le fun i _ => ?_)
+  exact (classicalDim_mul_le _ _ _).trans
+    (add_le_add (suNDim_ge N Φ _) (suNDim_ge N Ψ _))
+
+end TracePairLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
