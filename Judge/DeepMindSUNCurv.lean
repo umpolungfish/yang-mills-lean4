@@ -1937,7 +1937,451 @@ theorem suNFComp_injective (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) (X Y : suN
   rw [coeff_coordDeriv_Acoord, coeff_coordDeriv_Acoord] at h1
   exact Complex.ofReal_injective h1
 
+
 end F0Layer
+
+/-! ## Bridge 13, part 8d-iii: the covariant derivative raises the classical
+dimension by exactly one. -/
+
+section DimCovLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-! ### Raised jets are nonzero -/
+
+theorem raisedIdx_ne_zero {n : ℕ} (μ : Fin 4) (s : Jet n →₀ ℕ) (z : Jet n) :
+    raisedIdx μ s z ≠ 0 := by
+  intro h
+  have h1 : raisedIdx μ s z (raiseVar μ z) = s (raiseVar μ z) + 1 := by
+    rw [raisedIdx_apply, if_neg (Ne.symm (raiseVar_ne μ z)), if_pos rfl]
+    simp
+  have h2 : raisedIdx μ s z (raiseVar μ z) = 0 := by
+    rw [h]
+    simp
+  rw [h1] at h2
+  omega
+
+/-! ### The derivation has no constant term -/
+
+theorem coeff_zero_coordDerivD (n : ℕ) (μ : Fin 4) (p : CoordPoly n) :
+    MvPolynomial.coeff 0 (coordDerivD μ p) = 0 := by
+  classical
+  have hexpand : p = ∑ β ∈ p.support, MvPolynomial.monomial β (MvPolynomial.coeff β p) :=
+    MvPolynomial.as_sum p
+  have h1 : coordDerivD μ (∑ β ∈ p.support,
+      MvPolynomial.monomial β (MvPolynomial.coeff β p))
+      = ∑ β ∈ p.support, coordDerivD μ (MvPolynomial.monomial β (MvPolynomial.coeff β p)) :=
+    map_sum (coordDerivD μ).toLinearMap
+      (fun β => MvPolynomial.monomial β (MvPolynomial.coeff β p)) p.support
+  rw [hexpand, h1, coeff_sum' n 0]
+  refine Finset.sum_eq_zero fun β _ => ?_
+  rw [coordDerivD_monomial, MvPolynomial.coeff_smul, coeff_sum' n 0]
+  have hsum : ∑ w ∈ β.support,
+      MvPolynomial.coeff 0 ((β w : ℂ) •
+        MvPolynomial.monomial (raisedIdx μ β w) (1 : ℂ)) = 0 := by
+    refine Finset.sum_eq_zero fun w _ => ?_
+    rw [MvPolynomial.coeff_smul, smul_eq_mul, MvPolynomial.coeff_monomial,
+      if_neg (raisedIdx_ne_zero μ β w), mul_zero]
+  rw [hsum, smul_zero]
+
+theorem coeff_zero_coordDeriv (n : ℕ) (μ : Fin 4) (p : CoordPoly n) :
+    MvPolynomial.coeff 0 (coordDeriv μ p) = 0 := by
+  have hrfl : coordDeriv μ p = coordDerivD μ p := rfl
+  rw [hrfl]
+  exact coeff_zero_coordDerivD n μ p
+
+/-! ### The bracket with a linear connection field has no constant term -/
+
+theorem coeff_zero_brk_A (μ : Fin 4) (Φ : suNAmb N) (X : suN N) :
+    MvPolynomial.coeff 0 ((suNBrk N (AcoordL N μ) Φ) X) = 0 := by
+  classical
+  rw [suNBrk_apply]
+  simp only [coeff_sum' (suNGaugeRank N)]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  refine Finset.sum_eq_zero fun j _ => ?_
+  by_cases hc0 : ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) = 0
+  · rw [hc0]
+    simp
+  · rw [MvPolynomial.coeff_smul, smul_eq_mul, mul_eq_zero]
+    refine Or.inr ?_
+    have hne0 : ∀ (a : Fin (suNGaugeRank N)) (s : Jet (suNGaugeRank N) →₀ ℕ),
+        Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1 + s ≠ 0 := by
+      intro a s hEq
+      have h1 := congrArg
+        (fun S : Jet (suNGaugeRank N) →₀ ℕ => S (μ, a, (0 : Fin 4 → ℕ))) hEq
+      simp at h1
+    rw [AcoordL_apply,
+      show Φ (suNE N j) = ∑ s ∈ (Φ (suNE N j)).support,
+        MvPolynomial.monomial s (MvPolynomial.coeff s (Φ (suNE N j))) from
+        MvPolynomial.as_sum _,
+      Finset.sum_mul_sum (Finset.univ : Finset (Fin (suNGaugeRank N)))
+        ((Φ (suNE N j)).support)
+        (fun a => ((((suNBasis N).repr (suNE N i) a : ℝ) : ℂ) •
+          (MvPolynomial.X (μ, a, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N))))
+        (fun s => MvPolynomial.monomial s (MvPolynomial.coeff s (Φ (suNE N j)))),
+      coeff_sum' (suNGaugeRank N) 0]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) 0]
+    refine Finset.sum_eq_zero fun s _ => ?_
+    rw [smul_mul_assoc, MvPolynomial.coeff_smul,
+      show (MvPolynomial.X (μ, a, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N))
+        = MvPolynomial.monomial (Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1) (1 : ℂ) from rfl,
+      MvPolynomial.monomial_mul, one_mul, MvPolynomial.coeff_monomial,
+      if_neg (hne0 a s), smul_zero]
+
+/-! ### The bracket has no maximally raised jet variable -/
+
+theorem coeff_brk_cov_raised_zero (μ : Fin 4) (Φ : suNAmb N)
+    (β' : Jet (suNGaugeRank N) →₀ ℕ) (w' : Jet (suNGaugeRank N))
+    (hw' : w' ∈ β'.support)
+    (hglob : ∀ (j : Fin (suNGaugeRank N)) (s : Jet (suNGaugeRank N) →₀ ℕ),
+      s ∈ (Φ (suNE N j)).support → wtE s = wtE β' →
+      ∀ w ∈ s.support, w.2.2 μ ≤ w'.2.2 μ)
+    (X : suN N) :
+    MvPolynomial.coeff (raisedIdx μ β' w') ((suNBrk N (AcoordL N μ) Φ) X) = 0 := by
+  classical
+  have hRu : raisedIdx μ β' w' (raiseVar μ w') = β' (raiseVar μ w') + 1 := by
+    rw [raisedIdx_apply, if_neg (Ne.symm (raiseVar_ne μ w')), if_pos rfl, tsub_zero]
+  have hne1 : ∀ a : Fin (suNGaugeRank N),
+      ¬((μ, a, (0 : Fin 4 → ℕ)) = raiseVar μ w') := by
+    intro a hh
+    have h : ((μ, a, 0) : Jet (suNGaugeRank N)).2.2 μ = (raiseVar μ w').2.2 μ := by
+      rw [hh]
+    rw [raiseVar_depth μ w'] at h
+    simp at h
+  have hdisj : ∀ (j : Fin (suNGaugeRank N)) (s : Jet (suNGaugeRank N) →₀ ℕ),
+      s ∈ (Φ (suNE N j)).support → ∀ a : Fin (suNGaugeRank N),
+      raisedIdx μ β' w' ≠ Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1 + s := by
+    intro j s hs a hEq
+    have hwE : wtE (Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1 + s) = wtE s + 1 := by
+      have h1 : wtE (Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1) = 1 := by
+        rw [wtE_single]
+        simp [wtVar]
+      rw [wtE_add, h1]
+      omega
+    have hRE : wtE (raisedIdx μ β' w') = wtE β' + 1 := wtE_raisedIdx μ β' w' hw'
+    rw [hEq] at hRE
+    have hd : wtE s = wtE β' := by omega
+    have hs0 : s (raiseVar μ w') = 0 := by
+      by_cases h0 : s (raiseVar μ w') = 0
+      · exact h0
+      · exfalso
+        have hmem : raiseVar μ w' ∈ s.support := Finsupp.mem_support_iff.mpr h0
+        have hle := hglob j s hs hd (raiseVar μ w') hmem
+        rw [raiseVar_depth μ w'] at hle
+        omega
+    have hL : Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1 (raiseVar μ w')
+        + s (raiseVar μ w') = 0 := by
+      rw [Finsupp.single_apply, if_neg (hne1 a), hs0]
+    have hEval : raisedIdx μ β' w' (raiseVar μ w')
+        = Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1 (raiseVar μ w')
+          + s (raiseVar μ w') := by
+      rw [hEq, Finsupp.add_apply]
+    rw [hRu, hL] at hEval
+    omega
+  rw [suNBrk_apply]
+  simp only [coeff_sum' (suNGaugeRank N)]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  refine Finset.sum_eq_zero fun j _ => ?_
+  by_cases hc0 : ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) = 0
+  · rw [hc0]
+    simp
+  · rw [MvPolynomial.coeff_smul, smul_eq_mul, mul_eq_zero]
+    refine Or.inr ?_
+    rw [AcoordL_apply,
+      show Φ (suNE N j) = ∑ s ∈ (Φ (suNE N j)).support,
+        MvPolynomial.monomial s (MvPolynomial.coeff s (Φ (suNE N j))) from
+        MvPolynomial.as_sum _,
+      Finset.sum_mul_sum (Finset.univ : Finset (Fin (suNGaugeRank N)))
+        ((Φ (suNE N j)).support)
+        (fun a => ((((suNBasis N).repr (suNE N i) a : ℝ) : ℂ) •
+          (MvPolynomial.X (μ, a, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N))))
+        (fun s => MvPolynomial.monomial s (MvPolynomial.coeff s (Φ (suNE N j)))),
+      coeff_sum' (suNGaugeRank N) (raisedIdx μ β' w')]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) (raisedIdx μ β' w')]
+    refine Finset.sum_eq_zero fun s hs => ?_
+    rw [smul_mul_assoc, MvPolynomial.coeff_smul,
+      show (MvPolynomial.X (μ, a, (0 : Fin 4 → ℕ)) : CoordPoly (suNGaugeRank N))
+        = MvPolynomial.monomial (Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1) (1 : ℂ) from rfl,
+      MvPolynomial.monomial_mul, one_mul, MvPolynomial.coeff_monomial]
+    rw [if_neg (Ne.symm (hdisj j s hs a)), smul_zero]
+
+/-! ### Coefficient of the maximally raised jet in a derivation -/
+
+theorem coeff_coordDeriv_raised (μ : Fin 4) (p : CoordPoly (suNGaugeRank N))
+    (β' : Jet (suNGaugeRank N) →₀ ℕ) (w' : Jet (suNGaugeRank N))
+    (hβ' : β' ∈ p.support) (hw' : w' ∈ β'.support)
+    (hmax : ∀ β ∈ p.support, wtE β = wtE β' →
+      ∀ w ∈ β.support, w.2.2 μ ≤ w'.2.2 μ) :
+    MvPolynomial.coeff (raisedIdx μ β' w') (coordDeriv μ p)
+      = ((β' w' : ℕ) : ℂ) * MvPolynomial.coeff β' p := by
+  classical
+  have hexpand : p = ∑ β ∈ p.support, MvPolynomial.monomial β (MvPolynomial.coeff β p) :=
+    MvPolynomial.as_sum p
+  have h1 : coordDeriv μ (∑ β ∈ p.support,
+      MvPolynomial.monomial β (MvPolynomial.coeff β p))
+      = ∑ β ∈ p.support, coordDeriv μ (MvPolynomial.monomial β (MvPolynomial.coeff β p)) :=
+    map_sum (coordDeriv μ)
+      (fun β => MvPolynomial.monomial β (MvPolynomial.coeff β p)) p.support
+  conv_lhs => rw [hexpand]
+  rw [h1, coeff_sum' (suNGaugeRank N) (raisedIdx μ β' w')]
+  rw [Finset.sum_eq_single_of_mem β' hβ']
+  · rw [show coordDeriv μ (MvPolynomial.monomial β' (MvPolynomial.coeff β' p))
+        = coordDerivD μ (MvPolynomial.monomial β' (MvPolynomial.coeff β' p)) from rfl,
+      coordDerivD_monomial, MvPolynomial.coeff_smul, smul_eq_mul,
+      coeff_sum' (suNGaugeRank N) (raisedIdx μ β' w')]
+    rw [Finset.sum_eq_single_of_mem w' hw']
+    · rw [MvPolynomial.coeff_smul, smul_eq_mul, MvPolynomial.coeff_monomial,
+        if_pos rfl]
+      ring
+    · intro z hz hne
+      have hneE : raisedIdx μ β' z ≠ raisedIdx μ β' w' := by
+        intro heq
+        obtain ⟨_, hz2⟩ := raisedIdx_unique hz hw' (hmax β' hβ' rfl) heq
+        exact hne hz2
+      rw [MvPolynomial.coeff_smul, smul_eq_mul, MvPolynomial.coeff_monomial,
+        if_neg hneE, mul_zero]
+  · intro β hb hne
+    rw [show coordDeriv μ (MvPolynomial.monomial β (MvPolynomial.coeff β p))
+        = coordDerivD μ (MvPolynomial.monomial β (MvPolynomial.coeff β p)) from rfl,
+      coordDerivD_monomial, MvPolynomial.coeff_smul, smul_eq_mul,
+      coeff_sum' (suNGaugeRank N) (raisedIdx μ β' w')]
+    have hsum : ∑ z ∈ β.support,
+        MvPolynomial.coeff (raisedIdx μ β' w')
+          ((β z : ℂ) • MvPolynomial.monomial (raisedIdx μ β z) (1 : ℂ)) = 0 := by
+      refine Finset.sum_eq_zero fun z hz => ?_
+      rw [MvPolynomial.coeff_smul, smul_eq_mul, MvPolynomial.coeff_monomial]
+      by_cases hwE : wtE β = wtE β'
+      · have hneE : raisedIdx μ β z ≠ raisedIdx μ β' w' := by
+          intro heq
+          obtain ⟨hb2, _⟩ := raisedIdx_unique hz hw' (hmax β hb hwE) heq
+          exact hne hb2
+        rw [if_neg hneE, mul_zero]
+      · have hneE : raisedIdx μ β z ≠ raisedIdx μ β' w' := by
+          intro heq
+          have h1' : wtE (raisedIdx μ β z) = wtE β + 1 := wtE_raisedIdx μ β z hz
+          have h2' : wtE (raisedIdx μ β' w') = wtE β' + 1 := wtE_raisedIdx μ β' w' hw'
+          rw [← heq] at h2'
+          omega
+        rw [if_neg hneE, mul_zero]
+    rw [hsum, mul_zero]
+
+/-! ### The covariant derivative raises the classical dimension exactly -/
+
+theorem suNDim_cov (μ : Fin 4) (Φ : suNAmb N)
+    (hcv : suNCov N (AcoordL N) μ Φ ≠ 0) :
+    suNDim N (suNCov N (AcoordL N) μ Φ) = suNDim N Φ + 1 := by
+  classical
+  set d := suNDim N Φ with hd
+  by_cases hd0 : d = 0
+  · obtain ⟨t, ht⟩ : ∃ t : Fin (suNGaugeRank N),
+        (suNCov N (AcoordL N) μ Φ) (suNE N t) ≠ 0 := by
+      by_contra hcon
+      push_neg at hcon
+      apply hcv
+      ext X
+      simp only [LinearMap.zero_apply]
+      rw [suNAmb_expansion N (suNCov N (AcoordL N) μ Φ) X]
+      simp only [hcon, smul_zero, Finset.sum_const_zero]
+    obtain ⟨β, hβ⟩ : ∃ β, MvPolynomial.coeff β
+        ((suNCov N (AcoordL N) μ Φ) (suNE N t)) ≠ 0 := by
+      by_contra hcon
+      push_neg at hcon
+      apply ht
+      ext β
+      rw [hcon β]
+      simp
+    have hz0 : MvPolynomial.coeff 0
+        ((suNCov N (AcoordL N) μ Φ) (suNE N t)) = 0 := by
+      rw [suNCov_apply, LinearMap.add_apply, suNDeriv_apply, MvPolynomial.coeff_add,
+        coeff_zero_coordDeriv (suNGaugeRank N) μ (Φ (suNE N t)),
+        coeff_zero_brk_A N μ Φ (suNE N t)]
+      ring
+    have hβne : β ≠ 0 := by
+      intro h
+      rw [h] at hβ
+      exact hβ hz0
+    have h1 := wtE_pos (n := suNGaugeRank N) (β := β) hβne
+    have hmem : β ∈ ((suNCov N (AcoordL N) μ Φ) (suNE N t)).support :=
+      MvPolynomial.mem_support_iff.mpr hβ
+    have h2 := wtE_le_classicalDim (suNGaugeRank N) hmem
+    have h3 := suNDim_ge N (suNCov N (AcoordL N) μ Φ) (suNE N t)
+    have h4 := suNDim_cov_le N μ Φ
+    omega
+  · obtain ⟨t, ht⟩ : ∃ t : Fin (suNGaugeRank N),
+        classicalDim (suNGaugeRank N) (Φ (suNE N t)) = d := by
+      by_contra hcon
+      push_neg at hcon
+      have hlt : ∀ i : Fin (suNGaugeRank N),
+          classicalDim (suNGaugeRank N) (Φ (suNE N i)) < d := by
+        intro i
+        have hne := hcon i
+        have h1 : classicalDim (suNGaugeRank N) (Φ (suNE N i))
+            ≤ Finset.univ.sup
+              (fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k))) :=
+          Finset.le_sup (f := fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k)))
+            (Finset.mem_univ i)
+        have hsup : Finset.univ.sup
+          (fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k))) = d := rfl
+        omega
+      have h2 : Finset.univ.sup
+          (fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k))) < d := by
+        rw [Finset.sup_lt_iff (show (0 : ℕ) < d by omega)]
+        exact fun i _ => hlt i
+      have hsup : Finset.univ.sup
+          (fun k => classicalDim (suNGaugeRank N) (Φ (suNE N k))) = d := rfl
+      omega
+    obtain ⟨β₀, hβ₀s, hβ₀w⟩ : ∃ β₀ ∈ (Φ (suNE N t)).support, wtE β₀ = d := by
+      by_contra hcon
+      push_neg at hcon
+      have hlt : ∀ s ∈ (Φ (suNE N t)).support, wtE s < d := by
+        intro s hs
+        have hne := hcon s hs
+        have h1 := wtE_le_classicalDim (suNGaugeRank N) hs
+        rw [ht] at h1
+        omega
+      have h2 : (Φ (suNE N t)).support.sup (fun s => wtE s) < d := by
+        rw [Finset.sup_lt_iff (show (0 : ℕ) < d by omega)]
+        exact fun s hs => hlt s hs
+      have hsup : (Φ (suNE N t)).support.sup (fun s => wtE s)
+          = classicalDim (suNGaugeRank N) (Φ (suNE N t)) := rfl
+      omega
+    obtain ⟨w₀, hw₀⟩ : ∃ w₀, β₀ w₀ ≠ 0 := by
+      by_contra hcon
+      push_neg at hcon
+      have hβ0 : β₀ = 0 := Finsupp.ext fun j => by rw [hcon j]; simp
+      rw [hβ0] at hβ₀w
+      rw [wtE_zero] at hβ₀w
+      omega
+    have hw₀sup : w₀ ∈ β₀.support := Finsupp.mem_support_iff.mpr hw₀
+    set g : Fin (suNGaugeRank N) → ℕ := fun j =>
+      ((Φ (suNE N j)).support.filter (fun s => wtE s = d)).sup
+        (fun s => jetDepthMax μ s) with hgdef
+    set δ : ℕ := Finset.univ.sup g with hδdef
+    have hdom : ∀ (j : Fin (suNGaugeRank N)) (s : Jet (suNGaugeRank N) →₀ ℕ),
+        s ∈ (Φ (suNE N j)).support → wtE s = d →
+        ∀ w ∈ s.support, w.2.2 μ ≤ δ := by
+      intro j s hs hwt w hw
+      have hmem : s ∈ (Φ (suNE N j)).support.filter (fun s => wtE s = d) :=
+        Finset.mem_filter.mpr ⟨hs, hwt⟩
+      have h1 : jetDepthMax μ s ≤ g j := by
+        rw [hgdef]
+        exact Finset.le_sup (f := fun s => jetDepthMax μ s) hmem
+      have h2 := jetDepthMax_le (μ := μ) (s := s) hw
+      have h3 : g j ≤ δ := by
+        rw [hδdef]
+        exact Finset.le_sup (f := g) (Finset.mem_univ j)
+      omega
+    obtain ⟨j', β', w', hβ's, hβ'w, hw's, hwδ⟩ :
+      ∃ (j' : Fin (suNGaugeRank N)) (β' : Jet (suNGaugeRank N) →₀ ℕ)
+        (w' : Jet (suNGaugeRank N)),
+        β' ∈ (Φ (suNE N j')).support ∧ wtE β' = d ∧ w' ∈ β'.support ∧
+        w'.2.2 μ = δ := by
+      by_cases hδ0 : δ = 0
+      · refine ⟨t, β₀, w₀, hβ₀s, hβ₀w, hw₀sup, ?_⟩
+        have hle := hdom t β₀ hβ₀s hβ₀w w₀ hw₀sup
+        omega
+      · obtain ⟨j', hj'⟩ : ∃ j', g j' = δ := by
+          by_contra hcon
+          push_neg at hcon
+          have hlt : ∀ j, g j < δ := by
+            intro j
+            have hne := hcon j
+            have h1 := Finset.le_sup (f := g) (Finset.mem_univ j)
+            have hsup : Finset.univ.sup g = δ := rfl
+            omega
+          have h2 : Finset.univ.sup g < δ := by
+            rw [Finset.sup_lt_iff (show (0 : ℕ) < δ by omega)]
+            exact fun j _ => hlt j
+          omega
+        have hfilt : ((Φ (suNE N j')).support.filter (fun s => wtE s = d)).sup
+            (fun s => jetDepthMax μ s) = δ := hj'
+        have hfne : ((Φ (suNE N j')).support.filter (fun s => wtE s = d)) ≠ ∅ := by
+          intro hcon
+          rw [hcon, Finset.sup_empty] at hfilt
+          exact hδ0 hfilt.symm
+        obtain ⟨β', hβ'f⟩ := (Finset.nonempty_iff_ne_empty.mpr hfne).exists_mem
+        obtain ⟨β', hβ'f, hjd⟩ : ∃ β' ∈ (Φ (suNE N j')).support.filter
+            (fun s => wtE s = d), jetDepthMax μ β' = δ := by
+          by_contra hcon
+          push_neg at hcon
+          have hlt : ∀ β ∈ (Φ (suNE N j')).support.filter (fun s => wtE s = d),
+              jetDepthMax μ β < δ := by
+            intro β hb
+            have hne := hcon β hb
+            have h1 : jetDepthMax μ β
+                ≤ ((Φ (suNE N j')).support.filter (fun s => wtE s = d)).sup
+                  (fun β => jetDepthMax μ β) :=
+              Finset.le_sup (f := fun β => jetDepthMax μ β) hb
+            omega
+          have h2 : ((Φ (suNE N j')).support.filter (fun s => wtE s = d)).sup
+              (fun β => jetDepthMax μ β) < δ := by
+            rw [Finset.sup_lt_iff (show (0 : ℕ) < δ by omega)]
+            exact fun β hb => hlt β hb
+          omega
+        have hsupne : β'.support.Nonempty := by
+          refine Finset.nonempty_iff_ne_empty.mpr ?_
+          intro hcon
+          rw [jetDepthMax, hcon, Finset.sup_empty] at hjd
+          exact hδ0 hjd.symm
+        obtain ⟨w', hw's, hwδ⟩ : ∃ w' ∈ β'.support, w'.2.2 μ = δ := by
+          by_contra hcon
+          push_neg at hcon
+          have hlt : ∀ w ∈ β'.support, w.2.2 μ < δ := by
+            intro w hw
+            have hne := hcon w hw
+            have h1 : w.2.2 μ ≤ jetDepthMax μ β' :=
+              jetDepthMax_le (μ := μ) (s := β') hw
+            omega
+          have h2 : β'.support.sup (fun w => w.2.2 μ) < δ := by
+            rw [Finset.sup_lt_iff (show (0 : ℕ) < δ by omega)]
+            exact fun w hw => hlt w hw
+          have hsup : β'.support.sup (fun w => w.2.2 μ) = jetDepthMax μ β' := rfl
+          omega
+        obtain ⟨hβ'sm, hβ'wt⟩ := Finset.mem_filter.mp hβ'f
+        exact ⟨j', β', w', hβ'sm, hβ'wt, hw's, hwδ⟩
+    have hglob : ∀ (j : Fin (suNGaugeRank N)) (s : Jet (suNGaugeRank N) →₀ ℕ),
+        s ∈ (Φ (suNE N j)).support → wtE s = wtE β' →
+        ∀ w ∈ s.support, w.2.2 μ ≤ w'.2.2 μ := by
+      intro j s hs hwt w hw
+      have := hdom j s hs (by rw [hwt, hβ'w]) w hw
+      rw [hwδ]
+      exact this
+    have hcoeff : MvPolynomial.coeff (raisedIdx μ β' w')
+        ((suNCov N (AcoordL N) μ Φ) (suNE N j')) ≠ 0 := by
+      intro h0
+      rw [suNCov_apply, LinearMap.add_apply, suNDeriv_apply,
+        MvPolynomial.coeff_add] at h0
+      have hbrk := coeff_brk_cov_raised_zero N μ Φ β' w' hw's hglob (suNE N j')
+      rw [hbrk, add_zero] at h0
+      have hderiv := coeff_coordDeriv_raised N μ (Φ (suNE N j')) β' w' hβ's hw's
+        (fun β hb hwE w hw => hglob j' β hb (by rw [← hwE]) w hw)
+      rw [hderiv] at h0
+      have hc1 : MvPolynomial.coeff β' (Φ (suNE N j')) ≠ 0 :=
+        MvPolynomial.mem_support_iff.mp hβ's
+      have hc2 : (β' w' : ℕ) ≠ 0 := Finsupp.mem_support_iff.mp hw's
+      have hc3 : ((β' w' : ℕ) : ℂ) ≠ 0 := by exact_mod_cast hc2
+      rcases mul_eq_zero.mp h0 with h | h
+      · exact hc3 h
+      · exact hc1 h
+    have hmemE : raisedIdx μ β' w' ∈
+        ((suNCov N (AcoordL N) μ Φ) (suNE N j')).support :=
+      MvPolynomial.mem_support_iff.mpr hcoeff
+    have hw1 := wtE_le_classicalDim (suNGaugeRank N) hmemE
+    rw [wtE_raisedIdx μ β' w' hw's, hβ'w] at hw1
+    have hge := suNDim_ge N (suNCov N (AcoordL N) μ Φ) (suNE N j')
+    have hle := suNDim_cov_le N μ Φ
+    omega
+
+end DimCovLayer
+
 
 end  -- noncomputable section
 
