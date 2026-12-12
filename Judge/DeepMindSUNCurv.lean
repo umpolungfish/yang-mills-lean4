@@ -1524,6 +1524,197 @@ theorem suNDim_brk_le (Φ Ψ : suNAmb N) :
 
 end DimLayer
 
+
+/-! ### Bridge 13, part 8d-i: dimension bounds for derivations, covariant derivatives, and curvature -/
+
+section DimLeLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-! ### Coefficient of a sum -/
+
+theorem coeff_sum' (n : ℕ) (γ : Jet n →₀ ℕ) {ι : Type*} (s : Finset ι)
+    (f : ι → CoordPoly n) :
+    MvPolynomial.coeff γ (∑ i ∈ s, f i) = ∑ i ∈ s, MvPolynomial.coeff γ (f i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi, MvPolynomial.coeff_add, ih]
+
+/-! ### Single-jet and derivation dimension facts -/
+
+theorem classicalDim_X (n : ℕ) (w : Jet n) :
+    classicalDim n (MvPolynomial.X w) = wtVar w := by
+  have hX : MvPolynomial.X w = MvPolynomial.monomial (Finsupp.single w 1) (1 : ℂ) := rfl
+  rw [hX, classicalDim_monomial n (by norm_num), wtE_single, one_mul]
+
+theorem classicalDim_coordDeriv_le (n : ℕ) (μ : Fin 4) (p : CoordPoly n) :
+    classicalDim n (coordDeriv μ p) ≤ classicalDim n p + 1 := by
+  classical
+  refine Finset.sup_le fun γ hγ => ?_
+  have hne : MvPolynomial.coeff γ (coordDerivD μ p) ≠ 0 :=
+    MvPolynomial.mem_support_iff.mp hγ
+  have h2 : p = ∑ s ∈ p.support, MvPolynomial.monomial s (MvPolynomial.coeff s p) :=
+    MvPolynomial.as_sum p
+  have h1 : coordDerivD μ (∑ s ∈ p.support,
+      MvPolynomial.monomial s (MvPolynomial.coeff s p))
+      = ∑ s ∈ p.support, coordDerivD μ (MvPolynomial.monomial s (MvPolynomial.coeff s p)) :=
+    map_sum (coordDerivD μ).toLinearMap
+      (fun s => MvPolynomial.monomial s (MvPolynomial.coeff s p)) p.support
+  rw [h2, h1, coeff_sum' n γ] at hne
+  have hex : ∃ s ∈ p.support,
+      MvPolynomial.coeff γ (coordDerivD μ (MvPolynomial.monomial s (MvPolynomial.coeff s p))) ≠ 0 := by
+    by_contra hall
+    push_neg at hall
+    exact hne (Finset.sum_eq_zero fun s hs => hall s hs)
+  obtain ⟨s, hs, hcs⟩ := hex
+  rw [coordDerivD_monomial, MvPolynomial.coeff_smul, smul_eq_mul] at hcs
+  have hcp : MvPolynomial.coeff s p ≠ 0 := by
+    intro hc
+    rw [hc, zero_mul] at hcs
+    simp at hcs
+  obtain ⟨z, hz, hEq⟩ : ∃ z ∈ s.support, raisedIdx μ s z = γ := by
+    by_contra hall2
+    push_neg at hall2
+    have hz0 : MvPolynomial.coeff γ (∑ z ∈ s.support, (s z : ℂ) •
+        MvPolynomial.monomial (raisedIdx μ s z) (1 : ℂ)) = 0 := by
+      rw [coeff_sum' n γ]
+      exact Finset.sum_eq_zero fun z hz => by
+        rw [MvPolynomial.coeff_smul, smul_eq_mul, MvPolynomial.coeff_monomial,
+          if_neg (hall2 z hz)]
+        ring
+    rw [hz0, mul_zero] at hcs
+    simp at hcs
+  rw [← hEq]
+  have hw : wtE (raisedIdx μ s z) = wtE s + 1 := wtE_raisedIdx μ s z hz
+  rw [hw]
+  have hle := wtE_le_classicalDim n hs
+  omega
+
+/-! ### Negation and subtraction dimension bounds -/
+
+theorem classicalDim_neg (n : ℕ) (p : CoordPoly n) :
+    classicalDim n (-p) = classicalDim n p := by
+  by_cases hp : p = 0
+  · simp [hp]
+  · have h : (-p : CoordPoly n) = (-1 : ℂ) • p := by simp
+    rw [h, classicalDim_smul n (by norm_num)]
+
+theorem classicalDim_sub_le (n : ℕ) (p q : CoordPoly n) :
+    classicalDim n (p - q) ≤ max (classicalDim n p) (classicalDim n q) := by
+  have h : (p - q : CoordPoly n) = p + -q := by rw [sub_eq_add_neg]
+  rw [h]
+  refine le_trans (classicalDim_add_le n p _) ?_
+  rw [classicalDim_neg]
+
+/-! ### Dimension of the connection coordinates -/
+
+theorem classicalDim_Acoord_le (N : ℕ) [Fact (2 ≤ N)]
+    (μ : Fin 4) (Y : suN N) :
+    classicalDim (suNGaugeRank N) (AcoordL N μ Y) ≤ 1 := by
+  rw [AcoordL_apply]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun a => (((suNBasis N).repr Y a : ℝ) : ℂ) • MvPolynomial.X (μ, a, 0))) ?_
+  refine Finset.sup_le fun a _ => ?_
+  by_cases hc : (((suNBasis N).repr Y a : ℝ) : ℂ) = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul (suNGaugeRank N) hc, classicalDim_X]
+    simp [wtVar]
+
+theorem suNDim_A_le (N : ℕ) [Fact (2 ≤ N)] (μ : Fin 4) :
+    suNDim N (AcoordL N μ) ≤ 1 := by
+  refine Finset.sup_le fun i _ => ?_
+  exact classicalDim_Acoord_le N μ (suNE N i)
+
+/-! ### Derivations and covariant derivatives raise dimension by at most one -/
+
+theorem suNDim_deriv_le (N : ℕ) [Fact (2 ≤ N)] (μ : Fin 4)
+    (Φ : suNAmb N) :
+    suNDim N (suNDeriv N μ Φ) ≤ suNDim N Φ + 1 := by
+  have h1 : ∀ i : Fin (suNGaugeRank N),
+      classicalDim (suNGaugeRank N) ((suNDeriv N μ Φ) (suNE N i)) ≤ suNDim N Φ + 1 := by
+    intro i
+    rw [suNDeriv_apply]
+    have hA := classicalDim_coordDeriv_le (suNGaugeRank N) μ (Φ (suNE N i))
+    have hB := suNDim_ge N Φ (suNE N i)
+    omega
+  exact Finset.sup_le fun i _ => h1 i
+
+theorem classicalDim_brk_dim (N : ℕ) [Fact (2 ≤ N)]
+    (Ψ Ξ : suNAmb N) (X : suN N) :
+    classicalDim (suNGaugeRank N) ((suNBrk N Ψ Ξ) X) ≤ suNDim N Ψ + suNDim N Ξ := by
+  rw [suNBrk_apply]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun k => ∑ j, ((suNInner N X ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) •
+      (Ψ (suNE N k) * Ξ (suNE N j)))) ?_
+  refine Finset.sup_le fun k _ => ?_
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun j => ((suNInner N X ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) •
+      (Ψ (suNE N k) * Ξ (suNE N j)))) ?_
+  refine Finset.sup_le fun j _ => ?_
+  by_cases hc : ((suNInner N X ⁅suNE N k, suNE N j⁆ : ℝ) : ℂ) = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul (suNGaugeRank N) hc]
+    refine le_trans (classicalDim_mul_le (suNGaugeRank N) _ _) ?_
+    have h1 := suNDim_ge N Ψ (suNE N k)
+    have h2 := suNDim_ge N Ξ (suNE N j)
+    omega
+
+theorem classicalDim_brk_A (N : ℕ) [Fact (2 ≤ N)]
+    (μ : Fin 4) (Φ : suNAmb N) (X : suN N) :
+    classicalDim (suNGaugeRank N) ((suNBrk N (AcoordL N μ) Φ) X) ≤ suNDim N Φ + 1 := by
+  have h := classicalDim_brk_dim N (AcoordL N μ) Φ X
+  have hA := suNDim_A_le N μ
+  omega
+
+theorem suNDim_cov_le (N : ℕ) [Fact (2 ≤ N)]
+    (μ : Fin 4) (Φ : suNAmb N) :
+    suNDim N (suNCov N (AcoordL N) μ Φ) ≤ suNDim N Φ + 1 := by
+  have h1 : ∀ i : Fin (suNGaugeRank N),
+      classicalDim (suNGaugeRank N) ((suNCov N (AcoordL N) μ Φ) (suNE N i)) ≤ suNDim N Φ + 1 := by
+    intro i
+    rw [suNCov_apply, LinearMap.add_apply, suNDeriv_apply]
+    refine le_trans (classicalDim_add_le (suNGaugeRank N) _ _) ?_
+    refine max_le ?_ ?_
+    · have hA := classicalDim_coordDeriv_le (suNGaugeRank N) μ (Φ (suNE N i))
+      have hB := suNDim_ge N Φ (suNE N i)
+      omega
+    · exact classicalDim_brk_A N μ Φ (suNE N i)
+  exact Finset.sup_le fun i _ => h1 i
+
+/-! ### The curvature has dimension at most two -/
+
+theorem suNDim_F_le (N : ℕ) [Fact (2 ≤ N)] (μ ν : Fin 4) :
+    suNDim N (suNF0 N (AcoordL N) μ ν) ≤ 2 := by
+  have h1 : ∀ i : Fin (suNGaugeRank N),
+      classicalDim (suNGaugeRank N) ((suNF0 N (AcoordL N) μ ν) (suNE N i)) ≤ 2 := by
+    intro i
+    rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply,
+      suNDeriv_apply, suNDeriv_apply]
+    refine le_trans (classicalDim_add_le (suNGaugeRank N) _ _) ?_
+    refine max_le ?_ ?_
+    · refine le_trans (classicalDim_sub_le (suNGaugeRank N) _ _) ?_
+      have hA := classicalDim_coordDeriv_le (suNGaugeRank N) μ (AcoordL N ν (suNE N i))
+      have hB := classicalDim_coordDeriv_le (suNGaugeRank N) ν (AcoordL N μ (suNE N i))
+      have hC := classicalDim_Acoord_le N ν (suNE N i)
+      have hD := classicalDim_Acoord_le N μ (suNE N i)
+      omega
+    · have hE := classicalDim_brk_dim N (AcoordL N μ) (AcoordL N ν) (suNE N i)
+      have hF := suNDim_A_le N μ
+      have hG := suNDim_A_le N ν
+      omega
+  exact Finset.sup_le fun i _ => h1 i
+
+end DimLeLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
