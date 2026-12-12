@@ -4789,6 +4789,186 @@ theorem suNTransformLie_F (R : Matrix (Fin 4) (Fin 4) ℝ) (μ ν : Fin 4) :
 
 end TransformLieLayer
 
+/-! ### 8m, round 3: the trace pairing and the invariant contraction under the
+Lorentz substitution, and coefficient reality of the curvature components.
+Comparators for DeepMind `transform_trace_pair`, `transform_inv_contract`,
+and `conj_inv_contract_F`. -/
+
+section TransformInvLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-- The star of a real scalar is itself. -/
+theorem starRingEnd_ofReal' (r : ℝ) :
+    (starRingEnd ℂ) ((r : ℝ) : ℂ) = ((r : ℝ) : ℂ) := by
+  rw [starRingEnd_apply, Complex.star_def, Complex.conj_ofReal]
+
+/-- The star of a natural cast is itself. -/
+theorem starRingEnd_natCast' (n : ℕ) :
+    (starRingEnd ℂ) ((n : ℂ) : ℂ) = ((n : ℂ) : ℂ) :=
+  star_natCast n
+
+/-- The substitution is multiplicative over finite products. -/
+theorem suNTransformPoly_prod' {n : ℕ} {ι : Type*} (R : Matrix (Fin 4) (Fin 4) ℝ)
+    (s : Finset ι) (g : ι → CoordPoly n) :
+    suNTransformPoly R (∏ k ∈ s, g k) = ∏ k ∈ s, suNTransformPoly R (g k) :=
+  map_prod (MvPolynomial.bind₁ (suNJetImage R)) g s
+
+/-- Lorentz covariance of the trace pairing: comparator for DeepMind
+`transform_trace_pair`. -/
+theorem suNTransformLie_trace_pair (R : Matrix (Fin 4) (Fin 4) ℝ)
+    (Φ Ψ : suNAmb N) :
+    suNTransformPoly R (suNTracePair N Φ Ψ)
+      = suNTracePair N (suNTransformLie N R Φ) (suNTransformLie N R Ψ) := by
+  rw [suNTracePair, suNTracePair, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  show suNTransformPoly R (Φ (suNE N i) * Ψ (suNE N i))
+      = suNTransformPoly R (Φ (suNE N i)) * suNTransformPoly R (Ψ (suNE N i))
+  rw [suNTransformPoly_prod]
+
+/-- Lorentz covariance of the invariant contraction: comparator for DeepMind
+`transform_inv_contract`. -/
+theorem suNTransformLie_invContract (R : Matrix (Fin 4) (Fin 4) ℝ) (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ) (Φ : Fin m → suNAmb N) :
+    suNTransformPoly R (suNInvContract N m T Φ)
+      = suNInvContract N m T (fun k => suNTransformLie N R (Φ k)) := by
+  rw [suNInvContract_apply, suNInvContract_apply, suNTransformPoly_sum]
+  refine Finset.sum_congr rfl fun idx _ => ?_
+  show suNTransformPoly R (((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+      ∏ j : Fin m, Φ j (suNE N (idx j)))
+    = ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+      ∏ j : Fin m, suNTransformPoly R (Φ j (suNE N (idx j)))
+  rw [suNTransformPoly_smul, suNTransformPoly_prod']
+
+/-- Conjugation fixes the connection coordinate polynomials (their
+coefficients are real). -/
+theorem suNConj_AcoordL (ρ : Fin 4) (Y : suN N) :
+    suNConj N (AcoordL N ρ Y) = AcoordL N ρ Y := by
+  rw [AcoordL_apply, suNConj, map_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  show suNConj N ((((suNBasis N).repr Y a : ℝ) : ℂ) • MvPolynomial.X (ρ, a, 0))
+      = (((suNBasis N).repr Y a : ℝ) : ℂ) • MvPolynomial.X (ρ, a, 0)
+  rw [suNConj_smul, suNConj, MvPolynomial.map_X, starRingEnd_ofReal']
+
+/-- Conjugation commutes with the coordinate derivations. -/
+theorem suNConj_coordDeriv (μ : Fin 4) (p : suNPoly N) :
+    suNConj N (coordDeriv μ p) = coordDeriv μ (suNConj N p) := by
+  have hsmul : ∀ (c : ℂ) (q : suNPoly N),
+      MvPolynomial.map (starRingEnd ℂ) (c • q)
+        = (starRingEnd ℂ) c • MvPolynomial.map (starRingEnd ℂ) q := by
+    intro c q
+    rw [smul_eq_C_mul, map_mul, MvPolynomial.map_C, smul_eq_C_mul]
+  have hmon : ∀ (s : Jet (suNGaugeRank N) →₀ ℕ) (r : ℂ),
+      suNConj N (coordDeriv μ (MvPolynomial.monomial s r))
+        = coordDerivD μ (MvPolynomial.monomial s ((starRingEnd ℂ) r)) := by
+    intro s r
+    have h1 : suNConj N (coordDeriv μ (MvPolynomial.monomial s r))
+        = MvPolynomial.map (starRingEnd ℂ)
+            (coordDerivD μ (MvPolynomial.monomial s r)) := rfl
+    rw [h1, coordDerivD_monomial, coordDerivD_monomial, hsmul]
+    refine congrArg (HSMul.hSMul ((starRingEnd ℂ) r)) ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hsmul, MvPolynomial.map_monomial, map_one, starRingEnd_natCast']
+  have hexpand : coordDeriv μ p
+      = ∑ d ∈ p.support, coordDeriv μ (MvPolynomial.monomial d (p.coeff d)) := by
+    show coordDerivD μ p
+      = ∑ d ∈ p.support, coordDerivD μ (MvPolynomial.monomial d (p.coeff d))
+    rw [congrArg (coordDerivD μ) (MvPolynomial.as_sum p), map_sum]
+  have hconj : suNConj N p
+      = ∑ d ∈ p.support, MvPolynomial.monomial d ((starRingEnd ℂ) (p.coeff d)) := by
+    rw [suNConj, MvPolynomial.as_sum (MvPolynomial.map (starRingEnd ℂ) p)]
+    have hsup : (MvPolynomial.map (starRingEnd ℂ) p).support = p.support :=
+      suNConj_support N p
+    rw [hsup]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    exact congrArg (MvPolynomial.monomial d)
+      (MvPolynomial.coeff_map (starRingEnd ℂ) p d)
+  rw [hexpand, hconj, suNConj, map_sum, map_sum]
+  exact Finset.sum_congr rfl fun d _ => hmon d (p.coeff d)
+
+/-- Conjugation fixes the value of the ambient bracket of fields with
+real-coefficient components. -/
+theorem suNConj_brk_conj (Φ Ψ : suNAmb N)
+    (hΦ : ∀ Z : suN N, suNConj N (Φ Z) = Φ Z)
+    (hΨ : ∀ Z : suN N, suNConj N (Ψ Z) = Ψ Z)
+    (X : suN N) :
+    suNConj N ((suNBrk N Φ Ψ) X) = (suNBrk N Φ Ψ) X := by
+  rw [suNBrk_apply, suNConj, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  show suNConj N (((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+      (Φ (suNE N i) * Ψ (suNE N j)))
+    = ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+      (Φ (suNE N i) * Ψ (suNE N j))
+  rw [suNConj_smul, suNConj_mul, hΦ, hΨ, starRingEnd_ofReal']
+
+/-- Coefficient reality of the curvature components built from the
+connection coordinates. -/
+theorem suNConj_suNF0_AcoordL (μ ν : Fin 4) (X : suN N) :
+    suNConj N (suNF0 N (AcoordL N) μ ν X) = suNF0 N (AcoordL N) μ ν X := by
+  show suNConj N (coordDeriv μ (AcoordL N ν X) - coordDeriv ν (AcoordL N μ X)
+      + (suNBrk N (AcoordL N μ) (AcoordL N ν)) X)
+    = coordDeriv μ (AcoordL N ν X) - coordDeriv ν (AcoordL N μ X)
+      + (suNBrk N (AcoordL N μ) (AcoordL N ν)) X
+  rw [suNConj, map_add, map_sub]
+  have hcdμ : ∀ q : suNPoly N, MvPolynomial.map (starRingEnd ℂ) (coordDeriv μ q)
+      = coordDeriv μ (MvPolynomial.map (starRingEnd ℂ) q) :=
+    fun q => suNConj_coordDeriv N μ q
+  have hcdν : ∀ q : suNPoly N, MvPolynomial.map (starRingEnd ℂ) (coordDeriv ν q)
+      = coordDeriv ν (MvPolynomial.map (starRingEnd ℂ) q) :=
+    fun q => suNConj_coordDeriv N ν q
+  have hALν : MvPolynomial.map (starRingEnd ℂ) (AcoordL N ν X) = AcoordL N ν X :=
+    suNConj_AcoordL N ν X
+  have hALμ : MvPolynomial.map (starRingEnd ℂ) (AcoordL N μ X) = AcoordL N μ X :=
+    suNConj_AcoordL N μ X
+  have hbrk : MvPolynomial.map (starRingEnd ℂ)
+      ((suNBrk N (AcoordL N μ) (AcoordL N ν)) X)
+    = (suNBrk N (AcoordL N μ) (AcoordL N ν)) X :=
+    suNConj_brk_conj N (AcoordL N μ) (AcoordL N ν)
+      (fun Z => suNConj_AcoordL N _ Z) (fun Z => suNConj_AcoordL N _ Z) X
+  rw [hcdμ, hALν, hcdν, hALμ, hbrk]
+
+/-- Self-conjugacy of the invariant contraction of curvature components:
+comparator for DeepMind `conj_inv_contract_F`. -/
+theorem suNConj_invContract_F (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (_hT : ∀ (g : SU N) (v : Fin m → suN N), T (fun k => suNconjMap N g (v k)) = T v)
+    (μ ν : Fin m → Fin 4) :
+    suNConj N (suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k)))
+      = suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k)) := by
+  have hprod : ∀ (s : Finset (Fin m)) (Q : Fin m → suNPoly N),
+      suNConj N (∏ j ∈ s, Q j) = ∏ j ∈ s, suNConj N (Q j) := by
+    intro s Q
+    induction s using Finset.induction_on with
+    | empty =>
+      rw [Finset.prod_empty, suNConj_one, Finset.prod_empty]
+    | insert i s hi ih =>
+      rw [Finset.prod_insert hi, Finset.prod_insert hi, suNConj_mul, ih]
+  rw [suNInvContract_apply, suNConj, map_sum]
+  refine Finset.sum_congr rfl fun idx _ => ?_
+  show suNConj N (((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+      ∏ j : Fin m, suNF0 N (AcoordL N) (μ j) (ν j) (suNE N (idx j)))
+    = ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+      ∏ j : Fin m, suNF0 N (AcoordL N) (μ j) (ν j) (suNE N (idx j))
+  rw [suNConj_smul,
+    hprod Finset.univ
+      (fun j : Fin m => suNF0 N (AcoordL N) (μ j) (ν j) (suNE N (idx j))),
+    starRingEnd_ofReal']
+  refine congrArg (HSMul.hSMul ((T fun k => suNE N (idx k) : ℝ) : ℂ)) ?_
+  refine Finset.prod_congr rfl fun j _ => ?_
+  exact suNConj_suNF0_AcoordL N (μ j) (ν j) (suNE N (idx j))
+
+end TransformInvLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
