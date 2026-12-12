@@ -2383,6 +2383,79 @@ theorem suNDim_cov (μ : Fin 4) (Φ : suNAmb N)
 end DimCovLayer
 
 
+
+/-! ## Bridge 13, part 8e: complex-linear structure on the ambient space. -/
+
+section AmbCLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+-- sanity checks on the existing ℂ-smul on suNAmb
+example (c : ℂ) (Φ : suNAmb N) (X : suN N) : (c • Φ) X = c • (Φ X) := rfl
+
+noncomputable instance : Module ℂ (suNAmb N) := inferInstance
+
+-- 8e-1: the coordinate derivation is ℂ-linear on the ambient space
+def suNDerivC (μ : Fin 4) : suNAmb N →ₗ[ℂ] suNAmb N where
+  toFun := suNDeriv N μ
+  map_add' := fun Φ Ψ => by
+    refine LinearMap.ext fun X => ?_
+    simp only [LinearMap.add_apply, suNDeriv_apply, map_add]
+  map_smul' := fun c Φ => by
+    refine LinearMap.ext fun X => ?_
+    show coordDeriv μ ((c • Φ) X) = c • coordDeriv μ (Φ X)
+    rw [show (c • Φ) X = c • Φ X from rfl, map_smul]
+
+-- 8e-2: the adjoint action is ℂ-linear
+def suNAdC (A : suNAmb N) : suNAmb N →ₗ[ℂ] suNAmb N where
+  toFun := suNAd N A
+  map_add' := fun Φ Ψ => by
+    refine LinearMap.ext fun X => ?_
+    show suNBrk N A (Φ + Ψ) X = (suNBrk N A Φ + suNBrk N A Ψ) X
+    rw [suNBrk_add_right N A Φ Ψ]
+  map_smul' := fun c Φ => suNBrk_smul_right N A c Φ
+
+-- 8e-3: the covariant derivative as a ℂ-linear map
+def suNCovC (μ : Fin 4) : suNAmb N →ₗ[ℂ] suNAmb N :=
+  suNDerivC N μ + suNAdC N (AcoordL N μ)
+
+theorem suNCovC_apply (μ : Fin 4) (Φ : suNAmb N) (X : suN N) :
+    (suNCovC N μ Φ) X = (suNCov N (AcoordL N) μ Φ) X := rfl
+
+-- 8e-4: curvature antisymmetry
+theorem suNF0_antisymm (μ ν : Fin 4) :
+    suNF0 N (AcoordL N) μ ν = - suNF0 N (AcoordL N) ν μ := by
+  rw [suNF0, suNF0, suNBrk_antisymm]
+  abel
+
+-- 8e-5: the adjoint action is a derivation of the ambient bracket
+theorem suNBrk_leibniz (A Φ Ψ : suNAmb N) :
+    suNBrk N A (suNBrk N Φ Ψ)
+      = suNBrk N (suNBrk N A Φ) Ψ + suNBrk N Φ (suNBrk N A Ψ) :=
+  suNBrk_jacobi N A Φ Ψ
+
+-- 8e-5b: dimension facts transfer to the ℂ-linear covariant derivative
+theorem suNDim_covC_le (μ : Fin 4) (Φ : suNAmb N) :
+    suNDim N (suNCovC N μ Φ) ≤ suNDim N Φ + 1 :=
+  suNDim_cov_le N μ Φ
+
+theorem suNDim_covC (μ : Fin 4) (Φ : suNAmb N)
+    (hcv : suNCovC N μ Φ ≠ 0) :
+    suNDim N (suNCovC N μ Φ) = suNDim N Φ + 1 :=
+  suNDim_cov N μ Φ hcv
+
+-- 8e-6: suNDim is insensitive to negation
+theorem suNDim_neg (Φ : suNAmb N) : suNDim N (-Φ) = suNDim N Φ := by
+  refine Finset.sup_congr rfl fun i _ => ?_
+  rw [LinearMap.neg_apply, classicalDim_neg]
+
+end AmbCLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
