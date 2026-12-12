@@ -5612,6 +5612,215 @@ theorem suNObs_nontrivial : (1 : suNObs N) ≠ 0 := by
 
 end ObsLayer
 
+/-! ### 8n, round 4: the record-level transfer layer on the `suNLieGen`
+carrier: gauge equivariance, Leibniz, Ricci, and Bianchi for the restricted
+covariant derivative, dimension and nondegeneracy of the curvature,
+differential Lie generation, and the master `F_and_trace_from_Lie`
+comparator. -/
+
+section RecordTransferLayer
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-! #### Gauge equivariance, Leibniz, Ricci, Bianchi on the carrier -/
+
+/-- The gauge action on the carrier commutes with the covariant derivative
+(both actions are trivial): realizing `covDeriv_gauge_equivariant`. -/
+theorem suNLieGenCovDeriv_gauge_equivariant (g : SUN N) (μ : Fin 4)
+    (Φ : suNLieGen N) :
+    suNLieGenGaugeAct N g ((suNLieGenCovDeriv N μ) Φ)
+      = (suNLieGenCovDeriv N μ) (suNLieGenGaugeAct N g Φ) := rfl
+
+/-- The Leibniz rule for the carrier covariant derivative over the carrier
+bracket: realizing `covDeriv_lie_leibniz`. -/
+theorem suNLieGenCovDeriv_leibniz (μ : Fin 4) (A B : suNLieGen N) :
+    (suNLieGenCovDeriv N μ) (⁅A, B⁆)
+      = ⁅suNLieGenCovDeriv N μ A, B⁆ + ⁅A, suNLieGenCovDeriv N μ B⁆ := by
+  apply Subtype.ext
+  show suNCovC N μ (suNBrk N (A : suNAmb N) (B : suNAmb N))
+    = suNBrk N (suNCovC N μ (A : suNAmb N)) (B : suNAmb N)
+      + suNBrk N (A : suNAmb N) (suNCovC N μ (B : suNAmb N))
+  exact suNCovC_leibniz N μ (A : suNAmb N) (B : suNAmb N)
+
+/-- The Ricci identity on the carrier: realizing `ricci_commutator`. -/
+theorem suNLieGenCovDeriv_ricci (μ ν : Fin 4) (A : suNLieGen N) :
+    (suNLieGenCovDeriv N μ) ((suNLieGenCovDeriv N ν) A)
+      - (suNLieGenCovDeriv N ν) ((suNLieGenCovDeriv N μ) A)
+      = ⁅suNF0_carrier N μ ν, A⁆ := by
+  apply Subtype.ext
+  show suNCovC N μ (suNCovC N ν (A : suNAmb N))
+    - suNCovC N ν (suNCovC N μ (A : suNAmb N))
+    = suNBrk N (suNF0 N (AcoordL N) μ ν) (A : suNAmb N)
+  exact suNCovC_ricci N μ ν (A : suNAmb N)
+
+/-- The Bianchi identity on the carrier, at the level of coordinate
+components: realizing `bianchi_identity_comp`. -/
+theorem suNLieGenCovDeriv_bianchi_comp (l μ ν : Fin 4) (X : suN N) :
+    suNLieGenComp N ((suNLieGenCovDeriv N l) (suNF0_carrier N μ ν)
+      + (suNLieGenCovDeriv N μ) (suNF0_carrier N ν l)
+      + (suNLieGenCovDeriv N ν) (suNF0_carrier N l μ)) X = 0 := by
+  have hmap : suNLieGenComp N ((suNLieGenCovDeriv N l) (suNF0_carrier N μ ν)
+      + (suNLieGenCovDeriv N μ) (suNF0_carrier N ν l)
+      + (suNLieGenCovDeriv N ν) (suNF0_carrier N l μ))
+    = suNCovC N l (suNF0 N (AcoordL N) μ ν)
+      + suNCovC N μ (suNF0 N (AcoordL N) ν l)
+      + suNCovC N ν (suNF0 N (AcoordL N) l μ) := rfl
+  rw [hmap, LinearMap.congr_fun (suNCovC_bianchi N l μ ν) X, LinearMap.zero_apply]
+
+/-- The Bianchi identity on the carrier: realizing `bianchi_identity`. -/
+theorem suNLieGenCovDeriv_bianchi (l μ ν : Fin 4) :
+    (suNLieGenCovDeriv N l) (suNF0_carrier N μ ν)
+      + (suNLieGenCovDeriv N μ) (suNF0_carrier N ν l)
+      + (suNLieGenCovDeriv N ν) (suNF0_carrier N l μ) = 0 := by
+  refine suNLieGenComp_injective N (LinearMap.ext fun X => ?_)
+  rw [suNLieGenCovDeriv_bianchi_comp N l μ ν X, suNLieGenComp_apply,
+    Submodule.coe_zero, LinearMap.zero_apply]
+
+/-! #### Curvature dimension and nondegeneracy on the carrier -/
+
+/-- The curvature component has classical dimension two on the carrier:
+realizing `F_dim`. -/
+theorem suNF0_carrier_dim (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    suNDim N ((suNF0_carrier N μ ν : suNLieGen N) : suNAmb N) = 2 :=
+  suNDim_F N μ ν hμν
+
+/-- The curvature component is nonzero on the carrier for distinct
+spacetime directions: realizing `F_nonzero`. -/
+theorem suNF0_carrier_ne_zero (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    suNF0_carrier N μ ν ≠ 0 := by
+  intro h
+  exact suNF0_ne_zero N μ ν hμν (congrArg Subtype.val h)
+
+/-! #### Differential Lie generation of the carrier -/
+
+/-- The carrier is generated as a differential Lie algebra over `ℂ` by the
+curvature components, the restricted covariant derivative, and the
+restricted bracket: realizing `LiePoly_generated`. -/
+theorem suNLieGen_generated (S : Submodule ℂ (suNLieGen N))
+    (hF : ∀ μ ν : Fin 4, suNF0_carrier N μ ν ∈ S)
+    (hD : ∀ μ : Fin 4, ∀ Φ ∈ S, (suNLieGenCovDeriv N μ) Φ ∈ S)
+    (hB : ∀ A B : suNLieGen N, A ∈ S → B ∈ S → (⁅A, B⁆ : suNLieGen N) ∈ S) :
+    S = ⊤ := by
+  have hmem : ∀ x : suNAmb N, x ∈ suNLieGen N →
+      x ∈ S.map (suNLieGen N).subtype := by
+    intro x hx
+    exact suNLieGen_minimal (N := N) (S := S.map (suNLieGen N).subtype)
+      (fun μ ν => Submodule.mem_map.mpr ⟨suNF0_carrier N μ ν, hF μ ν, rfl⟩)
+      (fun μ Φ hΦ => by
+        rcases Submodule.mem_map.mp hΦ with ⟨Ψ, hΨ, rfl⟩
+        exact Submodule.mem_map.mpr ⟨(suNLieGenCovDeriv N μ) Ψ, hD μ Ψ hΨ,
+          suNLieGenCovDeriv_apply N μ Ψ⟩)
+      (fun C D hC hD2 => by
+        rcases Submodule.mem_map.mp hC with ⟨A', hA', rfl⟩
+        rcases Submodule.mem_map.mp hD2 with ⟨B', hB', rfl⟩
+        exact Submodule.mem_map.mpr ⟨⁅A', B'⁆, hB A' B' hA' hB',
+          suNLieGenBracket_apply N A' B'⟩)
+      hx
+  ext x
+  refine ⟨fun _ => Submodule.mem_top, fun _ => ?_⟩
+  rcases Submodule.mem_map.mp (hmem (x : suNAmb N) x.property) with ⟨y, hy, hxy⟩
+  have hxy' : x = y := Subtype.ext hxy.symm
+  exact hxy' ▸ hy
+
+/-! #### The master comparator -/
+
+/-- The master comparator: realizing the record's `F_and_trace_from_Lie`
+with the standard orthonormal basis `suNE N` of `su(N)`. -/
+theorem suNF_and_trace_from_Lie :
+    ∃ (d : ℕ) (B : Fin d → suN N),
+      0 < d ∧
+      (∀ i j : Fin d, suNInner N (B i) (B j) = if i = j then 1 else 0) ∧
+      (∀ X : suN N, X = ∑ i : Fin d, (suNInner N X (B i) : ℝ) • B i) ∧
+      (∀ (μ ν : Fin 4) (X : suN N),
+        suNLieGenComp N (suNF0_carrier N μ ν) X
+          = coordDeriv μ ((AcoordL N ν) X) - coordDeriv ν ((AcoordL N μ) X)
+            + ∑ i : Fin d, ∑ j : Fin d,
+              ((suNInner N X ⁅B i, B j⁆ : ℝ) : ℂ) •
+                ((AcoordL N μ) (B i) * (AcoordL N ν) (B j))) ∧
+      (∀ (μ : Fin 4) (Φ : suNLieGen N) (X : suN N),
+        suNLieGenComp N ((suNLieGenCovDeriv N μ) Φ) X
+          = coordDeriv μ ((Φ : suNAmb N) X)
+            + ∑ i : Fin d, ∑ j : Fin d,
+              ((suNInner N X ⁅B i, B j⁆ : ℝ) : ℂ) •
+                ((AcoordL N μ) (B i) * (Φ : suNAmb N) (B j))) ∧
+      (∀ (Φ Ψ : suNLieGen N) (X : suN N),
+        suNLieGenComp N (⁅Φ, Ψ⁆) X
+          = ∑ i : Fin d, ∑ j : Fin d,
+            ((suNInner N X ⁅B i, B j⁆ : ℝ) : ℂ) •
+              ((Φ : suNAmb N) (B i) * (Ψ : suNAmb N) (B j))) ∧
+      (∀ (Φ Ψ : suNLieGen N),
+        suNPolyToCoord N ((suNObsTracePair N Φ Ψ) : suNPoly N)
+          = ∑ i : Fin d, ∑ j : Fin d,
+            ((suNInner N (B i) (B j) : ℝ) : ℂ) •
+              ((Φ : suNAmb N) (B i) * (Ψ : suNAmb N) (B j))) ∧
+      (∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+        (hT : ∀ (g : SUN N) (v : Fin m → suN N),
+          T (fun k => suNconjMap N g (v k)) = T v)
+        (Φ : Fin m → suNLieGen N),
+        suNPolyToCoord N (((suNObsInvContract N m T) Φ) : suNPoly N)
+          = ∑ idx : Fin m → Fin d,
+            ((T fun k => B (idx k) : ℝ) : ℂ) •
+              ∏ k : Fin m, (Φ k : suNAmb N) (B (idx k))) := by
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  refine ⟨suNGaugeRank N, suNE N, hr, suNInner_delta N, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro X
+    have hexp : ∑ i : Fin (suNGaugeRank N), suNInner N (suNE N i) X • suNE N i = X :=
+      suN_expansion N X
+    symm
+    refine Eq.trans ?_ hexp
+    exact Finset.sum_congr rfl fun i _ => by rw [suNInner_symm]
+  · intro μ ν X
+    show (suNDeriv N μ (AcoordL N ν)) X - (suNDeriv N ν (AcoordL N μ)) X
+        + (suNBrk N (AcoordL N μ) (AcoordL N ν)) X
+      = coordDeriv μ ((AcoordL N ν) X) - coordDeriv ν ((AcoordL N μ) X)
+        + ∑ i : Fin (suNGaugeRank N), ∑ j : Fin (suNGaugeRank N),
+          ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+            ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j))
+    rw [suNDeriv_apply, suNDeriv_apply, suNBrk_apply]
+  · intro μ Φ X
+    show (suNDeriv N μ (Φ : suNAmb N)) X
+        + (suNBrk N (AcoordL N μ) (Φ : suNAmb N)) X
+      = coordDeriv μ ((Φ : suNAmb N) X)
+        + ∑ i : Fin (suNGaugeRank N), ∑ j : Fin (suNGaugeRank N),
+          ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+            ((AcoordL N μ) (suNE N i) * (Φ : suNAmb N) (suNE N j))
+    rw [suNDeriv_apply, suNBrk_apply]
+  · intro Φ Ψ X
+    show (suNBrk N (Φ : suNAmb N) (Ψ : suNAmb N)) X
+      = ∑ i : Fin (suNGaugeRank N), ∑ j : Fin (suNGaugeRank N),
+        ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+          ((Φ : suNAmb N) (suNE N i) * (Ψ : suNAmb N) (suNE N j))
+    exact suNBrk_apply N _ _ X
+  · intro Φ Ψ
+    show suNTracePair N (Φ : suNAmb N) (Ψ : suNAmb N)
+      = ∑ i : Fin (suNGaugeRank N), ∑ j : Fin (suNGaugeRank N),
+        ((suNInner N (suNE N i) (suNE N j) : ℝ) : ℂ) •
+          ((Φ : suNAmb N) (suNE N i) * (Ψ : suNAmb N) (suNE N j))
+    rw [suNTracePair]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_eq_single i]
+    · rw [suNInner_delta N, if_pos rfl]
+      simp
+    · intro j _ hj
+      rw [suNInner_delta N, if_neg (Ne.symm hj)]
+      simp
+    · intro h
+      exact absurd (Finset.mem_univ i) h
+  · intro m T hT Φ
+    show suNInvContract N m T (fun k => (Φ k : suNAmb N))
+      = ∑ idx : Fin m → Fin (suNGaugeRank N),
+        ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+          ∏ k : Fin m, (Φ k : suNAmb N) (suNE N (idx k))
+    exact suNInvContract_apply N m T _
+
+end RecordTransferLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
