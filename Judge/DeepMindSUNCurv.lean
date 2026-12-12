@@ -4602,6 +4602,193 @@ theorem suNTransformPoly_dim (R : Matrix (Fin 4) (Fin 4) ℝ) (P : CoordPoly n) 
 
 end TransformLayer
 
+/-! ### 8m, round 2: the Lorentz substitution on the ambient fields (the
+comparator for DeepMind `transformLie` / `transform` at the `suNAmb` level).
+The substitution acts by postcomposition with the polynomial-level
+`suNTransformPoly`; functoriality and the covariance with the coordinate
+derivation and the ambient bracket are inherited from the poly level. -/
+
+section TransformLieLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-- Block swap of a fourfold sum: the two outer indices trade places with
+the two inner ones. -/
+theorem sum4_block_comm {ι κ ι' κ' M : Type*} [Fintype ι] [Fintype κ] [Fintype ι']
+    [Fintype κ'] [AddCommMonoid M] (g : ι → κ → ι' → κ' → M) :
+    (∑ i, ∑ j, ∑ ρ, ∑ k, g i j ρ k) = (∑ ρ, ∑ k, ∑ i, ∑ j, g i j ρ k) := by
+  trans ∑ p : ι × κ, ∑ q : ι' × κ', g p.1 p.2 q.1 q.2
+  · rw [← Fintype.sum_prod_type' (f := fun i j => ∑ ρ, ∑ k, g i j ρ k)]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    exact (Fintype.sum_prod_type' (fun ρ k => g z.1 z.2 ρ k)).symm
+  · rw [← Fintype.sum_prod_type' (f := fun ρ k => ∑ i, ∑ j, g i j ρ k)]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun w _ => ?_
+    exact Fintype.sum_prod_type' (fun i j => g i j w.1 w.2)
+
+/-- Swap of a two-fold sum over two a priori different finite index types. -/
+theorem sum2_swap_types {α β M : Type*} [Fintype α] [Fintype β] [AddCommMonoid M]
+    (G : α → β → M) :
+    (∑ a, ∑ b, G a b) = (∑ b, ∑ a, G a b) := by
+  calc ∑ a, ∑ b, G a b
+      = ∑ p : α × β, G p.1 p.2 := (Fintype.sum_prod_type' G).symm
+    _ = ∑ q : β × α, G q.2 q.1 := Fintype.sum_equiv (Equiv.prodComm α β) _ _ fun _ => rfl
+    _ = ∑ b, ∑ a, G a b := Fintype.sum_prod_type' (fun b a => G a b)
+
+/-- Lorentz substitution on ambient fields: postcomposition with the
+polynomial-level substitution.  Comparator for DeepMind `transformLie`. -/
+def suNTransformLie (R : Matrix (Fin 4) (Fin 4) ℝ) : suNAmb N →ₗ[ℝ] suNAmb N :=
+  LinearMap.llcomp ℝ (suN N) (CoordPoly (suNGaugeRank N)) (CoordPoly (suNGaugeRank N))
+    (LinearMap.restrictScalars ℝ (suNTransformPoly (n := suNGaugeRank N) R))
+
+theorem suNTransformLie_apply (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ : suNAmb N) (X : suN N) :
+    (suNTransformLie N R Φ) X = suNTransformPoly R (Φ X) := rfl
+
+/-- Comparator for DeepMind `transformLie_id`. -/
+theorem suNTransformLie_id :
+    suNTransformLie N (1 : Matrix (Fin 4) (Fin 4) ℝ) = LinearMap.id := by
+  refine LinearMap.ext fun Φ => LinearMap.ext fun X => ?_
+  show suNTransformPoly (1 : Matrix (Fin 4) (Fin 4) ℝ) (Φ X) = Φ X
+  rw [suNTransformPoly_id, LinearMap.id_apply]
+
+/-- Comparator for DeepMind `transformLie_mul` (the Lorentz hypotheses are
+not needed at the polynomial level). -/
+theorem suNTransformLie_mul_matrices (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNTransformLie N (R1 * R2) = (suNTransformLie N R1).comp (suNTransformLie N R2) := by
+  refine LinearMap.ext fun Φ => LinearMap.ext fun X => ?_
+  rw [suNTransformLie_apply, LinearMap.comp_apply, suNTransformLie_apply,
+    suNTransformLie_apply, suNTransformPoly_mul_matrices, LinearMap.comp_apply]
+
+/-- The substitution preserves the rank-one ambient terms. -/
+theorem suNTransformLie_brkTerm (R : Matrix (Fin 4) (Fin 4) ℝ) (W : suN N)
+    (s : CoordPoly (suNGaugeRank N)) :
+    suNTransformLie N R (suNBrkTerm N W s)
+      = suNBrkTerm N W (suNTransformPoly R s) := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNTransformLie_apply, suNBrkTerm_apply, suNBrkTerm_apply, suNTransformPoly_smul]
+
+/-- The substitution is an automorphism of the ambient Lie bracket.
+Comparator for DeepMind `transformLie_bracket`. -/
+theorem suNTransformLie_brk (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ Ψ : suNAmb N) :
+    suNTransformLie N R (suNBrk N Φ Ψ)
+      = suNBrk N (suNTransformLie N R Φ) (suNTransformLie N R Ψ) := by
+  rw [suNBrk, suNBrk, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [suNTransformLie_brkTerm, suNTransformPoly_prod, suNTransformLie_apply,
+    suNTransformLie_apply]
+
+/-- The first (chosen) index of a unit profile at `μ` is `μ`. -/
+theorem firstShiftIdx_shiftJet_zero (μ : Fin 4) :
+    firstShiftIdx (shiftJet μ 0) = μ := by
+  have hex : ∃ k, shiftJet μ 0 k ≠ 0 := ⟨μ, by simp [shiftJet]⟩
+  have hne : shiftJet μ 0 (firstShiftIdx (shiftJet μ 0)) ≠ 0 := firstShiftIdx_spec hex
+  by_cases h : firstShiftIdx (shiftJet μ 0) = μ
+  · exact h
+  · exfalso
+    rw [shiftJet] at h hne
+    rw [Function.update_of_ne h] at hne
+    simp at hne
+
+/-- The substitution image of a connection coordinate field. -/
+theorem suNTransformPoly_AcoordL (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4) (Y : suN N) :
+    suNTransformPoly R (AcoordL N μ Y)
+      = ∑ ρ, (((R ρ μ : ℝ) : ℂ)) • AcoordL N ρ Y := by
+  rw [AcoordL_apply, map_sum]
+  trans (∑ a : Fin (suNGaugeRank N), ∑ ρ : Fin 4,
+      (((suNBasis N).repr Y a : ℝ) : ℂ) •
+        (((R ρ μ : ℝ) : ℂ) • MvPolynomial.X (ρ, a, 0)) :
+    CoordPoly (suNGaugeRank N))
+  · refine Finset.sum_congr rfl fun a _ => ?_
+    rw [suNTransformPoly_smul, suNTransformPoly_X, suNJetImage_zero R μ a 0 (by simp),
+      Finset.smul_sum]
+  · rw [sum2_swap_types]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [AcoordL_apply, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun a _ => by rw [smul_comm]
+
+/-- The substitution image of a covariant derivative of a connection
+coordinate: comparator for the derivative part of DeepMind
+`transformLie_F`. -/
+theorem suNTransformLie_deriv_AcoordL (R : Matrix (Fin 4) (Fin 4) ℝ) (μ ν : Fin 4)
+    (X : suN N) :
+    suNTransformPoly R (suNDeriv N μ (AcoordL N ν) X)
+      = ∑ ρ, ∑ κ, (((R ρ μ * R κ ν : ℝ) : ℂ)) • (suNDeriv N ρ (AcoordL N κ) X) := by
+  rw [suNDeriv_apply, suNTransformPoly_coordDeriv, suNTransformPoly_AcoordL]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [map_sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [map_smul, smul_smul, suNDeriv_apply, ← Complex.ofReal_mul]
+
+/-- The substitution image of the bracket of connection coordinates:
+comparator for the bracket part of DeepMind `transformLie_F`. -/
+theorem suNTransformLie_brk_AcoordL (R : Matrix (Fin 4) (Fin 4) ℝ) (μ ν : Fin 4)
+    (X : suN N) :
+    suNTransformPoly R ((suNBrk N (AcoordL N μ) (AcoordL N ν)) X)
+      = ∑ ρ, ∑ κ, (((R ρ μ * R κ ν : ℝ) : ℂ)) •
+          ((suNBrk N (AcoordL N ρ) (AcoordL N κ)) X) := by
+  have hL : suNTransformPoly R ((suNBrk N (AcoordL N μ) (AcoordL N ν)) X)
+      = ∑ i, ∑ j, ∑ ρ, ∑ κ,
+          (((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) *
+              (((R ρ μ : ℝ) : ℂ) * ((R κ ν : ℝ) : ℂ))) •
+            (AcoordL N ρ (suNE N i) * AcoordL N κ (suNE N j)) := by
+    rw [suNBrk_apply]
+    simp only [map_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    rw [suNTransformPoly_smul, suNTransformPoly_prod,
+      suNTransformPoly_AcoordL N R μ (suNE N i),
+      suNTransformPoly_AcoordL N R ν (suNE N j)]
+    rw [Finset.sum_mul_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun κ _ => ?_
+    rw [← smul_smul, ← smul_mul_smul_comm]
+  have hR : (∑ ρ, ∑ κ, (((R ρ μ * R κ ν : ℝ) : ℂ)) •
+          ((suNBrk N (AcoordL N ρ) (AcoordL N κ)) X))
+      = ∑ ρ, ∑ κ, ∑ i, ∑ j,
+          (((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) *
+              (((R ρ μ : ℝ) : ℂ) * ((R κ ν : ℝ) : ℂ))) •
+            (AcoordL N ρ (suNE N i) * AcoordL N κ (suNE N j)) := by
+    refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun κ _ => ?_
+    rw [suNBrk_apply, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [smul_comm, smul_smul, Complex.ofReal_mul]
+  rw [hL, hR]
+  exact sum4_block_comm (fun i j ρ κ => (((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) *
+    (((R ρ μ : ℝ) : ℂ) * ((R κ ν : ℝ) : ℂ))) •
+    (AcoordL N ρ (suNE N i) * AcoordL N κ (suNE N j)))
+
+/-- Comparator for DeepMind `transformLie_F`: the curvature components of
+the coordinate connection transform tensorially. -/
+theorem suNTransformLie_F (R : Matrix (Fin 4) (Fin 4) ℝ) (μ ν : Fin 4) :
+    suNTransformLie N R (suNF0 N (AcoordL N) μ ν)
+      = ∑ ρ, ∑ κ, (((R ρ μ * R κ ν : ℝ) : ℂ)) • suNF0 N (AcoordL N) ρ κ := by
+  refine LinearMap.ext fun X => ?_
+  have h2 : (∑ ρ, ∑ κ, (((R ρ ν * R κ μ : ℝ) : ℂ)) • (suNDeriv N ρ (AcoordL N κ) X))
+      = (∑ ρ, ∑ κ, (((R ρ μ * R κ ν : ℝ) : ℂ)) • (suNDeriv N κ (AcoordL N ρ) X)) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun w _ => Finset.sum_congr rfl fun v _ => ?_
+    rw [Complex.ofReal_mul, Complex.ofReal_mul, mul_comm]
+  rw [suNTransformLie_apply, suNF0, LinearMap.add_apply, LinearMap.sub_apply,
+    map_add, map_sub, suNTransformLie_deriv_AcoordL, suNTransformLie_deriv_AcoordL,
+    suNTransformLie_brk_AcoordL]
+  simp only [LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply, suNF0,
+    LinearMap.add_apply, LinearMap.sub_apply, smul_add, smul_sub,
+    Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  rw [h2]
+
+end TransformLieLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
