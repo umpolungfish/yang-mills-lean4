@@ -4969,6 +4969,291 @@ theorem suNConj_invContract_F (m : ℕ)
 
 end TransformInvLayer
 
+/-! ### 8n, round 1: stability of the generated differential Lie subalgebra
+under value conjugation and under the Lorentz substitution. Foundations for
+the assembly of `CurvaturePolynomialAlgebra (SUN N)`. -/
+
+section AssembleLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+/-! #### Value conjugation on the ambient space -/
+
+/-- Star-conjugation of the values of an ambient field. The conjugation on
+the value space is real-linear, so this is an element of the ambient space. -/
+def suNConjAmb (Φ : suNAmb N) : suNAmb N where
+  toFun X := suNConj N (Φ X)
+  map_add' := fun X1 X2 => by
+    show suNConj N (Φ (X1 + X2)) = suNConj N (Φ X1) + suNConj N (Φ X2)
+    rw [map_add Φ, suNConj_add]
+  map_smul' := fun r X => by
+    show suNConj N (Φ (r • X)) = (r : ℂ) • suNConj N (Φ X)
+    rw [show Φ (r • X) = (r : ℂ) • Φ X from by rw [map_smul Φ]; rfl, suNConj_smul,
+      starRingEnd_ofReal']
+
+theorem suNConjAmb_apply (Φ : suNAmb N) (X : suN N) :
+    (suNConjAmb N Φ) X = suNConj N (Φ X) := rfl
+
+theorem suNConjAmb_add (Φ Ψ : suNAmb N) :
+    suNConjAmb N (Φ + Ψ) = suNConjAmb N Φ + suNConjAmb N Ψ := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNConjAmb_apply, LinearMap.add_apply, LinearMap.add_apply, suNConj_add,
+    suNConjAmb_apply, suNConjAmb_apply]
+
+theorem suNConjAmb_smul (c : ℂ) (Φ : suNAmb N) :
+    suNConjAmb N (c • Φ) = (starRingEnd ℂ) c • suNConjAmb N Φ := by
+  refine LinearMap.ext fun X => ?_
+  show suNConj N ((c • Φ) X) = ((starRingEnd ℂ) c • suNConjAmb N Φ) X
+  rw [show (c • Φ) X = c • (Φ X) from rfl, LinearMap.smul_apply, suNConj_smul,
+    suNConjAmb_apply]
+
+/-- Conjugation fixes zero and commutes with finite sums. -/
+theorem suNConj_zero : suNConj N 0 = 0 := by
+  rw [suNConj, map_zero]
+
+theorem suNConj_sum {ι : Type*} (s : Finset ι) (u : ι → suNPoly N) :
+    suNConj N (∑ k ∈ s, u k) = ∑ k ∈ s, suNConj N (u k) := by
+  rw [suNConj, map_sum]
+  rfl
+
+theorem suNConjAmb_zero : suNConjAmb N 0 = 0 := by
+  refine LinearMap.ext fun X => ?_
+  show suNConj N ((0 : suNAmb N) X) = (0 : suNAmb N) X
+  rw [LinearMap.zero_apply, suNConj_zero]
+
+/-- Conjugation fixes the rank-one ambient terms (the structure constants
+are real). -/
+theorem suNConjAmb_brkTerm (W : suN N) (s : suNPoly N) :
+    suNConjAmb N (suNBrkTerm N W s) = suNBrkTerm N W (suNConj N s) := by
+  refine LinearMap.ext fun X => ?_
+  show suNConj N ((suNBrkTerm N W s) X) = (suNBrkTerm N W (suNConj N s)) X
+  rw [suNBrkTerm_apply, suNBrkTerm_apply, suNConj_smul, starRingEnd_ofReal']
+
+/-- Conjugation of an ambient bracket is the bracket of the conjugates. -/
+theorem suNConjAmb_brk (Φ Ψ : suNAmb N) :
+    suNConjAmb N (suNBrk N Φ Ψ) = suNBrk N (suNConjAmb N Φ) (suNConjAmb N Ψ) := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNConjAmb_apply, suNBrk_apply, suNBrk_apply, suNConj_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [suNConj_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [suNConj_smul, suNConj_mul, starRingEnd_ofReal', suNConjAmb_apply,
+    suNConjAmb_apply]
+
+/-- Conjugation fixes the connection coordinate fields. -/
+theorem suNConjAmb_AcoordL (μ : Fin 4) :
+    suNConjAmb N (AcoordL N μ) = AcoordL N μ := by
+  refine LinearMap.ext fun X => ?_
+  exact suNConj_AcoordL N μ X
+
+/-- The covariant derivative commutes with value conjugation. -/
+theorem suNConjAmb_covC (μ : Fin 4) (Φ : suNAmb N) :
+    suNConjAmb N (suNCovC N μ Φ) = suNCovC N μ (suNConjAmb N Φ) := by
+  have hsplit : suNConjAmb N (suNCovC N μ Φ)
+      = suNConjAmb N (suNDerivC N μ Φ) + suNConjAmb N (suNAdC N (AcoordL N μ) Φ) := by
+    rw [show suNConjAmb N (suNCovC N μ Φ)
+        = suNConjAmb N (suNDerivC N μ Φ + suNAdC N (AcoordL N μ) Φ) from rfl,
+      suNConjAmb_add]
+  have hd : suNConjAmb N (suNDerivC N μ Φ) = suNDerivC N μ (suNConjAmb N Φ) := by
+    refine LinearMap.ext fun X => ?_
+    show suNConj N (coordDeriv μ (Φ X)) = coordDeriv μ (suNConj N (Φ X))
+    exact suNConj_coordDeriv N μ (Φ X)
+  have ha : suNConjAmb N (suNAdC N (AcoordL N μ) Φ)
+      = suNAdC N (AcoordL N μ) (suNConjAmb N Φ) := by
+    refine LinearMap.ext fun X => ?_
+    show suNConj N ((suNBrk N (AcoordL N μ) Φ) X)
+        = (suNBrk N (AcoordL N μ) (suNConjAmb N Φ)) X
+    rw [← suNConjAmb_apply, suNConjAmb_brk, suNConjAmb_AcoordL]
+  rw [hsplit, hd, ha]
+  rfl
+
+/-- The curvature components are fixed by value conjugation. -/
+theorem suNConjAmb_F0 (μ ν : Fin 4) :
+    suNConjAmb N (suNF0 N (AcoordL N) μ ν) = suNF0 N (AcoordL N) μ ν := by
+  refine LinearMap.ext fun X => ?_
+  exact suNConj_suNF0_AcoordL N μ ν X
+
+/-- The preimage of the generated differential Lie subalgebra under value
+conjugation: a complex submodule since the target is closed under all
+complex scalars (the conjugation itself is only real-linear). -/
+noncomputable def suNLieGenConjPre (N : ℕ) [Fact (2 ≤ N)] : Submodule ℂ (suNAmb N) where
+  carrier := {Φ | suNConjAmb N Φ ∈ suNLieGen N}
+  add_mem' := fun ha hb => by
+    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    rw [suNConjAmb_add]
+    exact Submodule.add_mem _ ha hb
+  zero_mem' := by
+    simp only [Set.mem_setOf_eq]
+    rw [suNConjAmb_zero]
+    exact Submodule.zero_mem _
+  smul_mem' := fun c Φ h => by
+    simp only [Set.mem_setOf_eq] at h ⊢
+    rw [suNConjAmb_smul]
+    exact Submodule.smul_mem _ _ h
+
+theorem mem_suNLieGenConjPre (Φ : suNAmb N) :
+    Φ ∈ suNLieGenConjPre N ↔ suNConjAmb N Φ ∈ suNLieGen N := Iff.rfl
+
+/-- The generated differential Lie subalgebra is stable under value
+conjugation (the curvature components are real and the generators' closure
+operations commute with the conjugation). -/
+theorem suNLieGen_le_conjPre : suNLieGen N ≤ suNLieGenConjPre N := by
+  refine suNLieGen_minimal N ?_ ?_ ?_
+  · intro μ ν
+    refine (mem_suNLieGenConjPre N _).mpr ?_
+    rw [suNConjAmb_F0]
+    exact suNF0_mem_suNLieGen N μ ν
+  · intro μ Φ hΦ
+    have hΦ' : suNConjAmb N Φ ∈ suNLieGen N := (mem_suNLieGenConjPre N Φ).mp hΦ
+    refine (mem_suNLieGenConjPre N _).mpr ?_
+    rw [suNConjAmb_covC]
+    exact suNCovC_mem_suNLieGen N μ _ hΦ'
+  · intro A B hA hB
+    have hA' : suNConjAmb N A ∈ suNLieGen N := (mem_suNLieGenConjPre N A).mp hA
+    have hB' : suNConjAmb N B ∈ suNLieGen N := (mem_suNLieGenConjPre N B).mp hB
+    refine (mem_suNLieGenConjPre N _).mpr ?_
+    rw [suNConjAmb_brk]
+    exact suNBrk_mem_suNLieGen N _ _ hA' hB'
+
+/-- Value conjugation preserves the generated differential Lie subalgebra. -/
+theorem suNLieGen_conj_stable (Φ : suNAmb N) (h : Φ ∈ suNLieGen N) :
+    suNConjAmb N Φ ∈ suNLieGen N :=
+  (mem_suNLieGenConjPre N Φ).mp (suNLieGen_le_conjPre N h)
+
+/-! #### Lorentz stability -/
+
+/-- The Lorentz substitution of a connection coordinate field is the
+weighted sum over the target directions. -/
+theorem suNTransformLie_AcoordL (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4) :
+    suNTransformLie N R (AcoordL N μ)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • AcoordL N ρ := by
+  refine LinearMap.ext fun X => ?_
+  show suNTransformPoly R (AcoordL N μ X)
+      = (∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • AcoordL N ρ) X
+  rw [LinearMap.sum_apply]
+  exact suNTransformPoly_AcoordL N R μ X
+
+/-- The rank-one ambient term is linear in its polynomial argument. -/
+theorem suNBrkTerm_sum {ι : Type*} (s : Finset ι) (W : suN N) (u : ι → suNPoly N) :
+    suNBrkTerm N W (∑ k ∈ s, u k) = ∑ k ∈ s, suNBrkTerm N W (u k) := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrkTerm_apply, LinearMap.sum_apply, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [suNBrkTerm_apply]
+
+/-- The ambient bracket is linear in its first argument over finite sums. -/
+theorem suNBrk_sum_left {ι : Type*} [DecidableEq ι] (s : Finset ι) (F : ι → suNAmb N)
+    (Ψ : suNAmb N) :
+    suNBrk N (∑ k ∈ s, F k) Ψ = ∑ k ∈ s, suNBrk N (F k) Ψ := by
+  induction s using Finset.induction with
+  | empty =>
+    rw [Finset.sum_empty, Finset.sum_empty]
+    refine LinearMap.ext fun X => ?_
+    rw [suNBrk_apply]
+    simp
+  | insert k s hk ih =>
+    rw [Finset.sum_insert hk, Finset.sum_insert hk, suNBrk_add_left, ih]
+
+/-- The Lorentz substitution of a plain derivative is the weighted sum of
+the target derivatives of the substituted field. -/
+theorem suNTransformLie_deriv (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4) (Φ : suNAmb N) :
+    suNTransformLie N R (suNDeriv N μ Φ)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • suNDeriv N ρ (suNTransformLie N R Φ) := by
+  refine LinearMap.ext fun X => ?_
+  show suNTransformPoly R ((suNDeriv N μ Φ) X)
+      = (∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • suNDeriv N ρ (suNTransformLie N R Φ)) X
+  rw [suNDeriv_apply, LinearMap.sum_apply, suNTransformPoly_coordDeriv]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [LinearMap.smul_apply, suNDeriv_apply, suNTransformLie_apply]
+
+/-- The Lorentz substitution of the adjoint action of a connection
+coordinate field is the weighted sum of the adjoint actions of the
+substituted connection fields. -/
+theorem suNTransformLie_ad (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4) (Φ : suNAmb N) :
+    suNTransformLie N R (suNAdC N (AcoordL N μ) Φ)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • suNAdC N (AcoordL N ρ) (suNTransformLie N R Φ) := by
+  have h1 : suNTransformLie N R (suNAdC N (AcoordL N μ) Φ)
+      = suNBrk N (suNTransformLie N R (AcoordL N μ)) (suNTransformLie N R Φ) := by
+    rw [show suNAdC N (AcoordL N μ) Φ = suNBrk N (AcoordL N μ) Φ from rfl,
+      suNTransformLie_brk]
+  rw [h1, suNTransformLie_AcoordL, suNBrk_sum_left]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [suNBrk_smul_left]
+  rfl
+
+/-- The Lorentz substitution of the covariant derivative is the weighted
+sum of the target covariant derivatives of the substituted field. -/
+theorem suNTransformLie_covC (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4) (Φ : suNAmb N) :
+    suNTransformLie N R (suNCovC N μ Φ)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) • suNCovC N ρ (suNTransformLie N R Φ) := by
+  have hCov : ∀ ρ : Fin 4, suNCovC N ρ (suNTransformLie N R Φ)
+      = suNDeriv N ρ (suNTransformLie N R Φ)
+        + suNAdC N (AcoordL N ρ) (suNTransformLie N R Φ) := fun ρ => rfl
+  have hsplit : suNTransformLie N R (suNCovC N μ Φ)
+      = suNTransformLie N R (suNDeriv N μ Φ)
+        + suNTransformLie N R (suNAdC N (AcoordL N μ) Φ) := by
+    rw [show suNTransformLie N R (suNCovC N μ Φ)
+        = suNTransformLie N R (suNDeriv N μ Φ + suNAdC N (AcoordL N μ) Φ) from rfl,
+      map_add]
+  rw [hsplit, suNTransformLie_deriv, suNTransformLie_ad, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [← smul_add, hCov]
+
+/-- The Lorentz substitution is complex-linear on the ambient space. -/
+def suNTransformLieC (R : Matrix (Fin 4) (Fin 4) ℝ) : suNAmb N →ₗ[ℂ] suNAmb N where
+  toFun := suNTransformLie N R
+  map_add' := fun Φ Ψ => map_add (suNTransformLie N R) Φ Ψ
+  map_smul' := fun c Φ => by
+    refine LinearMap.ext fun X => ?_
+    show suNTransformPoly R ((c • Φ) X) = (c • suNTransformLie N R Φ) X
+    rw [show (c • Φ) X = c • (Φ X) from rfl, map_smul, LinearMap.smul_apply,
+      suNTransformLie_apply]
+
+/-- The preimage of the generated differential Lie subalgebra under the
+Lorentz substitution contains the curvature components and is closed under
+the covariant derivative and the bracket. -/
+theorem suNLieGen_le_transformPre (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNLieGen N ≤ Submodule.comap (suNTransformLieC N R) (suNLieGen N) := by
+  refine suNLieGen_minimal N ?_ ?_ ?_
+  · intro μ ν
+    show suNTransformLie N R (suNF0 N (AcoordL N) μ ν) ∈ suNLieGen N
+    rw [suNTransformLie_F]
+    refine Submodule.sum_mem _ fun ρ _ => Submodule.sum_mem _ fun κ _ => ?_
+    exact Submodule.smul_mem _ _ (suNF0_mem_suNLieGen N ρ κ)
+  · intro μ Φ hΦ
+    have hΦ' : suNTransformLie N R Φ ∈ suNLieGen N := by
+      show suNTransformLieC N R Φ ∈ suNLieGen N
+      exact hΦ
+    show suNTransformLie N R (suNCovC N μ Φ) ∈ suNLieGen N
+    rw [suNTransformLie_covC]
+    refine Submodule.sum_mem _ fun ρ _ => Submodule.smul_mem _ _ ?_
+    exact suNCovC_mem_suNLieGen N ρ _ hΦ'
+  · intro A B hA hB
+    have hA' : suNTransformLie N R A ∈ suNLieGen N := by
+      show suNTransformLieC N R A ∈ suNLieGen N
+      exact hA
+    have hB' : suNTransformLie N R B ∈ suNLieGen N := by
+      show suNTransformLieC N R B ∈ suNLieGen N
+      exact hB
+    show suNTransformLie N R (suNBrk N A B) ∈ suNLieGen N
+    rw [suNTransformLie_brk]
+    exact suNBrk_mem_suNLieGen N _ _ hA' hB'
+
+/-- The Lorentz substitution preserves the generated differential Lie
+subalgebra. -/
+theorem suNLieGen_transform_stable (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ : suNAmb N)
+    (h : Φ ∈ suNLieGen N) : suNTransformLie N R Φ ∈ suNLieGen N :=
+  (suNLieGen_le_transformPre N R) h
+
+end AssembleLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
