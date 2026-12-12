@@ -1,4 +1,5 @@
 import Mathlib
+import Judge.DeepMindCurvCoord
 import Judge.DeepMindSUNCompact
 
 /-!
@@ -655,6 +656,218 @@ theorem exp_one_param_bijection (γ : Multiplicative ℝ →* SU N)
     have hfin : ((tstar:ℝ)⁻¹) • (tstar • X) = ((tstar:ℝ)⁻¹) • (tstar • X₀) := by rw [heq]
     simp only [smul_smul, inv_mul_cancel₀ hts0, one_smul] at hfin
     exact hfin
+
+
+/-! ### Chunk 6k part 7: the coordinate polynomial layer for SU(N)
+
+The SU(N) instantiation of the DeepMindCurvCoord coordinate layer: the
+connection coordinates `A_μ` as elements of the jet polynomial algebra, the
+fold characterization of derivative monomials, the universal property of the
+coordinate algebra, and its generation by the connection components under the
+four derivations. -/
+
+section CoordinateLayer
+
+open Judge.DeepMindCurvCoord BigOperators MvPolynomial List
+
+
+
+open Judge.DeepMindSUNLie Judge.DeepMindCurvCoord BigOperators MvPolynomial List
+
+/-! ### Multiset flattening of exponent vectors -/
+
+/-- Flatten an exponent vector into the list of derivative indices, one copy
+of `μ` for each unit of `α μ`. -/
+def flattenIdx {m : ℕ} (α : Fin m → ℕ) : List (Fin m) :=
+  (List.finRange m).flatMap fun ν => List.replicate (α ν) ν
+
+theorem count_flatMap_replicate (l : List (Fin m)) (α : Fin m → ℕ) (μ : Fin m) :
+    (l.flatMap fun ν => List.replicate (α ν) ν).count μ
+      = (l.map (fun ν => if ν = μ then α μ else 0)).sum := by
+  induction l with
+  | nil => simp
+  | cons ν t ih =>
+    rw [List.flatMap_cons, List.count_append, ih, List.map_cons, List.sum_cons]
+    by_cases h : ν = μ
+    · subst h; simp
+    · simp [List.count_replicate, h]
+
+theorem count_flattenIdx (α : Fin m → ℕ) (μ : Fin m) :
+    (flattenIdx α).count μ = α μ := by
+  rw [flattenIdx, count_flatMap_replicate, ← Fin.sum_univ_def,
+    Finset.sum_eq_single μ (fun ν _ hν => if_neg hν) (fun hc => absurd (Finset.mem_univ μ) hc),
+    if_pos rfl]
+
+theorem flattenIdx_countFun_perm (l : List (Fin m)) :
+    flattenIdx (fun μ => l.count μ) ~ l :=
+  List.perm_iff_count.mpr fun μ => count_flattenIdx (fun μ => l.count μ) μ
+
+/-! ### The coordinate layer for SU(N) -/
+
+noncomputable def suNGaugeRank (N : ℕ) : ℕ := Module.finrank ℝ (suN N)
+
+noncomputable def suNBasis (N : ℕ) [DecidableEq (Fin N)] :
+    Module.Basis (Fin (suNGaugeRank N)) ℝ (suN N) := Module.finBasis ℝ (suN N)
+
+
+/-- The connection coordinate `A_μ` expressed in the polynomial model. -/
+noncomputable def AcoordFun (μ : Fin 4) (X : suN N) : CoordPoly (suNGaugeRank N) :=
+  ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (μ, a, 0)
+
+theorem AcoordFun_add (μ : Fin 4) (X Y : suN N) :
+    AcoordFun N μ (X + Y) = AcoordFun N μ X + AcoordFun N μ Y := by
+  simp only [AcoordFun, map_add, Finsupp.add_apply, Complex.ofReal_add,
+    add_smul, Finset.sum_add_distrib]
+
+theorem AcoordFun_smul (μ : Fin 4) (r : ℝ) (X : suN N) :
+    AcoordFun N μ (r • X) = (r : ℂ) • AcoordFun N μ X := by
+  simp only [AcoordFun, map_smul, Finsupp.smul_apply, smul_eq_mul, Complex.ofReal_mul,
+    smul_smul, Finset.smul_sum]
+
+/-- `A_μ` as a real-linear map into the coordinate polynomial algebra. -/
+noncomputable def AcoordL (μ : Fin 4) : suN N →ₗ[ℝ] CoordPoly (suNGaugeRank N) where
+  toFun := AcoordFun N μ
+  map_add' := AcoordFun_add N μ
+  map_smul' := AcoordFun_smul N μ
+
+theorem AcoordL_apply (μ : Fin 4) (X : suN N) :
+    AcoordL N μ X = ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (μ, a, 0) := rfl
+
+theorem coordDeriv_X (μ : Fin 4) (w : Jet (suNGaugeRank N)) :
+    coordDeriv μ (MvPolynomial.X w) = MvPolynomial.X (raiseVar μ w) := by
+  show coordDerivD μ (MvPolynomial.X w) = _
+  rw [coordDerivD_X]
+  rfl
+
+theorem coordDeriv_jet (μ : Fin 4) (ν : Fin 4) (a : Fin (suNGaugeRank N)) (α : Fin 4 → ℕ) :
+    coordDeriv μ (MvPolynomial.X (ν, a, α)) = MvPolynomial.X (ν, a, shiftJet μ α) := by
+  rw [coordDeriv_X]
+
+theorem foldr_coordDeriv_X (l : List (Fin 4)) (ν : Fin 4) (a : Fin (suNGaugeRank N))
+    (α : Fin 4 → ℕ) :
+    l.foldr (fun ρ (P : CoordPoly (suNGaugeRank N)) => coordDeriv ρ P) (MvPolynomial.X (ν, a, α))
+      = MvPolynomial.X (ν, a, fun ρ => l.count ρ + α ρ) := by
+  induction l with
+  | nil =>
+    refine congrArg (fun β : Fin 4 → ℕ => MvPolynomial.X (ν, a, β)) ?_
+    funext ρ
+    simp
+  | cons ρ t ih =>
+    rw [List.foldr_cons, ih, coordDeriv_jet]
+    refine congrArg (fun β : Fin 4 → ℕ => MvPolynomial.X (ν, a, β)) ?_
+    funext σ
+    by_cases hσ : σ = ρ
+    · subst hσ; simp [shiftJet, List.count_cons_self]; omega
+    · simp only [shiftJet, Function.update_apply, if_neg hσ,
+        List.count_cons_of_ne (Ne.symm hσ)]
+
+theorem foldr_coordDeriv_Acoord (l : List (Fin 4)) (ν : Fin 4) (X : suN N) :
+    l.foldr (fun ρ (P : CoordPoly (suNGaugeRank N)) => coordDeriv ρ P) (AcoordL N ν X)
+      = ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (ν, a, fun ρ => l.count ρ) := by
+  induction l with
+  | nil =>
+    rw [AcoordL_apply]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    refine congrArg
+      (fun β : Fin 4 → ℕ => (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (ν, a, β)) ?_
+    funext ρ
+    rfl
+  | cons ρ t ih =>
+    rw [List.foldr_cons, ih, map_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [map_smul, coordDeriv_jet]
+    refine congrArg (fun β : Fin 4 → ℕ =>
+      (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (ν, a, β)) ?_
+    funext σ
+    by_cases hσ : σ = ρ
+    · subst hσ; simp [shiftJet, List.count_cons_self]
+    · simp only [shiftJet, Function.update_apply, if_neg hσ,
+        List.count_cons_of_ne (Ne.symm hσ)]
+
+/-- Evaluation of jet monomials prescribed by a symmetric jet assignment. -/
+noncomputable def jetEval (jet : List (Fin 4) → Fin 4 → (suN N →ₗ[ℝ] ℂ))
+    (w : Jet (suNGaugeRank N)) : ℂ :=
+  jet (flattenIdx w.2.2) w.1 (suNBasis N w.2.1)
+
+/-- Universal property: a symmetric jet assignment extends to a `ℂ`-algebra
+homomorphism out of the coordinate polynomial algebra. -/
+theorem coord_jet_universal (jet : List (Fin 4) → Fin 4 → (suN N →ₗ[ℝ] ℂ))
+    (hsymm : ∀ (α β : List (Fin 4)), α.Perm β → jet α = jet β) :
+    ∃ ev : CoordPoly (suNGaugeRank N) →+* ℂ,
+      (∀ c : ℂ, ev (algebraMap ℂ _ c) = c) ∧
+      (∀ (α : List (Fin 4)) (ν : Fin 4) (X : suN N),
+        ev (α.foldr (fun ρ (P : CoordPoly (suNGaugeRank N)) => coordDeriv ρ P) (AcoordL N ν X))
+          = jet α ν X) := by
+  refine ⟨MvPolynomial.eval (jetEval N jet), fun c => by
+    show MvPolynomial.eval (jetEval N jet) (MvPolynomial.C c) = c
+    exact MvPolynomial.eval_C (f := jetEval N jet) c, ?_⟩
+  intro α ν X
+  rw [foldr_coordDeriv_Acoord]
+  rw [_root_.map_sum (MvPolynomial.eval (jetEval N jet))
+      (fun a => (((suNBasis N).repr X a : ℝ) : ℂ) • MvPolynomial.X (ν, a, fun ρ => α.count ρ))
+      Finset.univ]
+  simp only [MvPolynomial.smul_eq_C_mul, _root_.map_mul,
+    MvPolynomial.eval_C (f := jetEval N jet), MvPolynomial.eval_X (f := jetEval N jet)]
+  have hsmul : ∀ a : Fin (suNGaugeRank N),
+      (((suNBasis N).repr X a : ℝ) : ℂ) * jetEval N jet (ν, a, fun ρ => α.count ρ)
+        = jet (flattenIdx (fun ρ => α.count ρ)) ν
+            (((suNBasis N).repr X a : ℝ) • suNBasis N a) := by
+    intro a
+    rw [show jetEval N jet (ν, a, fun ρ => α.count ρ)
+        = jet (flattenIdx (fun ρ => α.count ρ)) ν (suNBasis N a) from rfl,
+      _root_.map_smul (jet (flattenIdx (fun ρ => α.count ρ)) ν), Complex.real_smul]
+  rw [Finset.sum_congr rfl fun a _ => hsmul a]
+  calc ∑ a, jet (flattenIdx (fun ρ => α.count ρ)) ν
+          (((suNBasis N).repr X a : ℝ) • suNBasis N a)
+      = jet (flattenIdx (fun ρ => α.count ρ)) ν
+          (∑ a', (((suNBasis N).repr X a' : ℝ)) • suNBasis N a') :=
+        (_root_.map_sum (jet (flattenIdx (fun ρ => α.count ρ)) ν)
+          (fun a => ((suNBasis N).repr X a : ℝ) • suNBasis N a) Finset.univ).symm
+    _ = jet (flattenIdx (fun ρ => α.count ρ)) ν X := by rw [Module.Basis.sum_repr]
+    _ = jet α ν X := congrArg (fun f => f ν X) (hsymm _ _ (flattenIdx_countFun_perm α))
+
+/-- The coordinate polynomial algebra is generated by the connection components
+under the four derivations. -/
+theorem coordPoly_generated (S : Subalgebra ℂ (CoordPoly (suNGaugeRank N)))
+    (hA : ∀ (μ : Fin 4) (X : suN N), AcoordL N μ X ∈ S)
+    (hD : ∀ (μ : Fin 4) (f : CoordPoly (suNGaugeRank N)), f ∈ S → coordDeriv μ f ∈ S) :
+    S = ⊤ := by
+  refine le_antisymm le_top ?_
+  have hX : ∀ w : Jet (suNGaugeRank N), MvPolynomial.X w ∈ S := by
+    rintro ⟨ν, a, α⟩
+    have h0 : MvPolynomial.X (ν, a, 0) ∈ S := by
+      have hAa := hA ν (suNBasis N a)
+      have heq : AcoordL N ν (suNBasis N a) = MvPolynomial.X (ν, a, 0) := by
+        rw [AcoordL_apply, Module.Basis.repr_self, Finset.sum_eq_single a
+          (fun b' _ hb' => by simp [hb'])
+          (fun hc => absurd (Finset.mem_univ a) hc)]
+        simp
+      rw [← heq]; exact hAa
+    have hfold : ∀ l : List (Fin 4),
+        l.foldr (fun ρ (P : CoordPoly (suNGaugeRank N)) => coordDeriv ρ P)
+          (MvPolynomial.X (ν, a, 0)) ∈ S := by
+      intro l
+      induction l with
+      | nil => simpa using h0
+      | cons ρ t ih => rw [List.foldr_cons]; exact hD ρ _ ih
+    have hrun : MvPolynomial.X (ν, a, α)
+        = (flattenIdx α).foldr (fun ρ (P : CoordPoly (suNGaugeRank N)) => coordDeriv ρ P)
+            (MvPolynomial.X (ν, a, 0)) := by
+      rw [foldr_coordDeriv_X]
+      refine congrArg (fun β : Fin 4 → ℕ => MvPolynomial.X (ν, a, β)) ?_
+      funext ρ
+      rw [count_flattenIdx]
+      simp
+    rw [hrun]; exact hfold (flattenIdx α)
+  calc (⊤ : Subalgebra ℂ (CoordPoly (suNGaugeRank N)))
+      = Algebra.adjoin ℂ (Set.range (MvPolynomial.X (σ := Jet (suNGaugeRank N)))) :=
+        (MvPolynomial.adjoin_range_X (R := ℂ)).symm
+    _ ≤ S := by
+        refine Algebra.adjoin_le ?_
+        rintro x ⟨w, rfl⟩
+        exact hX w
+
+end CoordinateLayer
 
 end  -- noncomputable section
 
