@@ -3687,6 +3687,275 @@ theorem suNInvContract_ad_invariant (m : ℕ)
 
 end InvContractLayer
 
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+/-! ### 8k (round 2): classical dimension of the invariant contraction -/
+
+section InvContractDim
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-- A support element of a finite sum of polynomials comes from one summand. -/
+theorem exists_support_mem_sum {ι : Type*} (s : Finset ι)
+    (f : ι → CoordPoly (suNGaugeRank N)) {γ : Jet (suNGaugeRank N) →₀ ℕ}
+    (h : γ ∈ (∑ i ∈ s, f i).support) : ∃ i ∈ s, γ ∈ (f i).support := by
+  rw [MvPolynomial.mem_support_iff] at h
+  rw [coeff_sum' (suNGaugeRank N) γ] at h
+  by_contra hcon
+  push_neg at hcon
+  refine h (Finset.sum_eq_zero fun i hi => ?_)
+  exact MvPolynomial.notMem_support_iff.mp (hcon i hi)
+
+/-- A support element of a scalar multiple lies under the unscaled polynomial. -/
+theorem exists_support_mem_smul {c : ℂ} {p : CoordPoly (suNGaugeRank N)}
+    {γ : Jet (suNGaugeRank N) →₀ ℕ} (h : γ ∈ (c • p).support) :
+    c ≠ 0 ∧ γ ∈ p.support := by
+  have hc : MvPolynomial.coeff γ (c • p) ≠ 0 := MvPolynomial.mem_support_iff.mp h
+  rw [MvPolynomial.coeff_smul, smul_eq_mul] at hc
+  obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp hc
+  exact ⟨h1, MvPolynomial.mem_support_iff.mpr h2⟩
+
+/-- A support element of a product splits into support elements of the factors. -/
+theorem exists_support_mem_mul {p q : CoordPoly (suNGaugeRank N)}
+    {γ : Jet (suNGaugeRank N) →₀ ℕ} (h : γ ∈ (p * q).support) :
+    ∃ x y, x ∈ p.support ∧ y ∈ q.support ∧ x + y = γ := by
+  have hc : MvPolynomial.coeff γ (p * q) ≠ 0 := MvPolynomial.mem_support_iff.mp h
+  rw [MvPolynomial.coeff_mul] at hc
+  have hex : ∃ x ∈ Finset.antidiagonal γ,
+      MvPolynomial.coeff x.1 p * MvPolynomial.coeff x.2 q ≠ 0 := by
+    by_contra hcon
+    push_neg at hcon
+    exact hc (Finset.sum_eq_zero fun x hx => by rw [hcon x hx])
+  obtain ⟨x, hx, hne⟩ := hex
+  obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp hne
+  exact ⟨x.1, x.2, MvPolynomial.mem_support_iff.mpr h1, MvPolynomial.mem_support_iff.mpr h2,
+    Finset.mem_antidiagonal.mp hx⟩
+
+/-- Homogeneous weight is additive over finite products. -/
+theorem wtE_prod_support {ι : Type*} (s : Finset ι)
+    (f : ι → CoordPoly (suNGaugeRank N)) (w : ι → ℕ) :
+    (∀ i ∈ s, ∀ δ ∈ (f i).support, wtE δ = w i) →
+    ∀ γ ∈ (∏ i ∈ s, f i).support, wtE γ = ∑ i ∈ s, w i := by
+  classical
+  induction s using Finset.induction with
+  | empty =>
+    intro h γ hγ
+    rw [Finset.prod_empty] at hγ
+    have h9 : γ ∈ (MvPolynomial.C (1 : ℂ) : CoordPoly (suNGaugeRank N)).support := hγ
+    rw [MvPolynomial.support_C] at h9
+    simp at h9
+    subst h9
+    rw [wtE_zero, Finset.sum_empty]
+  | insert i s hi ih =>
+    intro h γ hγ
+    rw [Finset.prod_insert hi] at hγ
+    obtain ⟨x, y, hx, hy, hxy⟩ := exists_support_mem_mul N hγ
+    have hw1 := h i (Finset.mem_insert_self i s) x hx
+    have hw2 := ih (fun j hj => h j (Finset.mem_insert_of_mem hj)) y hy
+    rw [← hxy, wtE_add, hw1, hw2, Finset.sum_insert hi]
+
+/-- The support of a coordinate variable is the singleton of its exponent. -/
+theorem support_X (w : Jet (suNGaugeRank N)) :
+    (MvPolynomial.X w : CoordPoly (suNGaugeRank N)).support = {Finsupp.single w 1} := by
+  have h1 : (MvPolynomial.X w : CoordPoly (suNGaugeRank N))
+      = MvPolynomial.monomial (Finsupp.single w 1) 1 := rfl
+  rw [h1, MvPolynomial.support_monomial]
+  simp
+
+/-- The coordinate variable at jet zero has weight one. -/
+theorem wtE_single_zero (μ : Fin 4) (b : Fin (suNGaugeRank N)) :
+    wtE (Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1) = 1 := by
+  rw [wtE_single, one_mul]
+  show 1 + ∑ ρ : Fin 4, (0 : Fin 4 → ℕ) ρ = 1
+  simp
+
+/-- Single-variable exponents at jet zero are separated by the rank index. -/
+theorem single_zero_ne {μ : Fin 4} {a b : Fin (suNGaugeRank N)} (hab : a ≠ b) :
+    Finsupp.single (μ, a, (0 : Fin 4 → ℕ)) 1
+      ≠ Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1 := by
+  intro hcc
+  rw [Finsupp.single_eq_single_iff] at hcc
+  rcases hcc with ⟨h1, -⟩ | ⟨h0, -⟩
+  · exact hab (congrArg (fun t : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => t.2.1) h1)
+  · exact absurd h0 (by norm_num)
+
+/-- An ambient coordinate field is nonzero at a vector with a nonzero component. -/
+theorem AcoordL_ne_zero (μ : Fin 4) (X : suN N) (b : Fin (suNGaugeRank N))
+    (hb : ((suNBasis N).repr X b : ℝ) ≠ 0) : (AcoordL N μ) X ≠ 0 := by
+  intro h0
+  have h1 : MvPolynomial.coeff (Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1)
+      ((AcoordL N μ) X) = (((suNBasis N).repr X b : ℝ) : ℂ) := by
+    have hA := AcoordL_apply N μ X
+    have hcs := coeff_sum' (suNGaugeRank N)
+      (Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1) Finset.univ
+      (fun (a : Fin (suNGaugeRank N)) => (((suNBasis N).repr X a : ℝ) : ℂ) •
+        (MvPolynomial.X (μ, a, 0) : CoordPoly (suNGaugeRank N)))
+    rw [hA, hcs]
+    refine Eq.trans (Finset.sum_eq_single b
+      (fun a _ ha => by
+        rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_X',
+          if_neg (single_zero_ne N ha), smul_zero])
+      (fun hcon => absurd (Finset.mem_univ b) hcon)) ?_
+    rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_X', if_pos rfl,
+      smul_eq_mul, mul_one]
+  rw [h0, MvPolynomial.coeff_zero] at h1
+  exact hb (Complex.ofReal_eq_zero.mp h1.symm)
+
+/-- Each `dA`-component of the curvature field is homogeneous of weight two. -/
+theorem wtE_deriv_support (μ ν : Fin 4) (X : suN N) :
+    ∀ δ ∈ (coordDeriv μ ((AcoordL N ν) X : CoordPoly (suNGaugeRank N))).support,
+      wtE δ = 2 := by
+  intro δ hδ
+  have hA : coordDeriv μ ((AcoordL N ν) X)
+      = ∑ a : Fin (suNGaugeRank N), (((suNBasis N).repr X a : ℝ) : ℂ) •
+          (MvPolynomial.X (ν, a, shiftJet μ 0) : CoordPoly (suNGaugeRank N)) := by
+    rw [AcoordL_apply, map_sum (coordDeriv μ)
+      (fun a => (((suNBasis N).repr X a : ℝ) : ℂ) •
+        (MvPolynomial.X (ν, a, 0) : CoordPoly (suNGaugeRank N))) Finset.univ]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [map_smul, coordDeriv_jet]
+  rw [hA] at hδ
+  obtain ⟨a, _, ha⟩ := exists_support_mem_sum N Finset.univ
+    (fun a => (((suNBasis N).repr X a : ℝ) : ℂ) •
+      (MvPolynomial.X (ν, a, shiftJet μ 0) : CoordPoly (suNGaugeRank N))) hδ
+  obtain ⟨hcne, hmem⟩ := exists_support_mem_smul N ha
+  rw [support_X N (ν, a, shiftJet μ 0)] at hmem
+  simp only [Finset.mem_singleton] at hmem
+  subst hmem
+  exact wtE_shift_single N μ ν a
+
+/-- Each bracket component of the curvature field is homogeneous of weight two. -/
+theorem wtE_brk_support (μ ν : Fin 4) (X : suN N) :
+    ∀ δ ∈ ((suNBrk N (AcoordL N μ) (AcoordL N ν)) X).support, wtE δ = 2 := by
+  intro δ hδ
+  rw [suNBrk_apply] at hδ
+  obtain ⟨i, _, hi⟩ := exists_support_mem_sum N Finset.univ
+    (fun i => ∑ j : Fin (suNGaugeRank N),
+      ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+        ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j))) hδ
+  obtain ⟨j, _, hj⟩ := exists_support_mem_sum N Finset.univ
+    (fun j => ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+      ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j))) hi
+  obtain ⟨hcne, hmem⟩ := exists_support_mem_smul N hj
+  obtain ⟨x, y, hx, hy, hxy⟩ := exists_support_mem_mul N hmem
+  obtain ⟨b0, hb0⟩ := exists_repr_ne_zero N (suNE N i) (suNE_ne_zero N i)
+  obtain ⟨c0, hc0⟩ := exists_repr_ne_zero N (suNE N j) (suNE_ne_zero N j)
+  have hmulne : (AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j) ≠ 0 :=
+    mul_ne_zero (AcoordL_ne_zero N μ (suNE N i) b0 hb0)
+      (AcoordL_ne_zero N ν (suNE N j) c0 hc0)
+  have hAne : (AcoordL N μ) (suNE N i) ≠ 0 := fun h0 => hmulne (by rw [h0, zero_mul])
+  have hBne : (AcoordL N ν) (suNE N j) ≠ 0 := fun h0 => hmulne (by rw [h0, mul_zero])
+  obtain ⟨b, _, hb⟩ := exists_support_mem_sum N Finset.univ
+    (fun a => (((suNBasis N).repr (suNE N i) a : ℝ) : ℂ) •
+      (MvPolynomial.X (μ, a, 0) : CoordPoly (suNGaugeRank N))) hx
+  obtain ⟨c, _, hcy⟩ := exists_support_mem_sum N Finset.univ
+    (fun a => (((suNBasis N).repr (suNE N j) a : ℝ) : ℂ) •
+      (MvPolynomial.X (ν, a, 0) : CoordPoly (suNGaugeRank N))) hy
+  obtain ⟨_, hxm⟩ := exists_support_mem_smul N hb
+  obtain ⟨_, hym⟩ := exists_support_mem_smul N hcy
+  rw [support_X N (μ, b, 0)] at hxm
+  rw [support_X N (ν, c, 0)] at hym
+  simp only [Finset.mem_singleton] at hxm hym
+  have hwx : wtE x = 1 := by rw [hxm]; exact wtE_single_zero N μ b
+  have hwy : wtE y = 1 := by rw [hym]; exact wtE_single_zero N ν c
+  rw [← hxy, wtE_add, hwx, hwy]
+
+/-- Every monomial of every component of the curvature field has weight two. -/
+theorem wtE_F0_support (μ ν : Fin 4) (X : suN N) {γ : Jet (suNGaugeRank N) →₀ ℕ}
+    (hγ : γ ∈ ((suNF0 N (AcoordL N) μ ν) X).support) : wtE γ = 2 := by
+  have hc := MvPolynomial.mem_support_iff.mp hγ
+  rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply,
+    MvPolynomial.coeff_add, MvPolynomial.coeff_sub] at hc
+  by_cases h1 : MvPolynomial.coeff γ (coordDeriv μ ((AcoordL N ν) X)) = 0
+  · by_cases h2 : MvPolynomial.coeff γ (coordDeriv ν ((AcoordL N μ) X)) = 0
+    · rw [h1, h2, sub_zero, zero_add] at hc
+      exact wtE_brk_support N μ ν X γ (MvPolynomial.mem_support_iff.mpr hc)
+    · exact wtE_deriv_support N ν μ X γ (MvPolynomial.mem_support_iff.mpr h2)
+  · exact wtE_deriv_support N μ ν X γ (MvPolynomial.mem_support_iff.mpr h1)
+
+/-- Classical dimension is subadditive over finite products. -/
+theorem classicalDim_prod_le {ι : Type*} (s : Finset ι)
+    (f : ι → CoordPoly (suNGaugeRank N)) :
+    classicalDim (suNGaugeRank N) (∏ i ∈ s, f i)
+      ≤ ∑ i ∈ s, classicalDim (suNGaugeRank N) (f i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simpa using classicalDim_one (suNGaugeRank N)
+  | insert i s hi ih =>
+    rw [Finset.prod_insert hi, Finset.sum_insert hi]
+    exact le_trans (classicalDim_mul_le (suNGaugeRank N) _ _)
+      (Nat.add_le_add (le_refl _) ih)
+
+/-- The invariant contraction raises classical dimension by at most the sum of
+the slot dimensions. -/
+theorem suNInvContract_dim_le (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (Φ : Fin m → suNAmb N) :
+    classicalDim (suNGaugeRank N) (suNInvContract N m T Φ) ≤ ∑ k : Fin m, suNDim N (Φ k) := by
+  rw [suNInvContract_apply N m T]
+  refine le_trans (classicalDim_sum_le N Finset.univ
+    (fun (idx : Fin m → Fin (suNGaugeRank N)) =>
+      ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+      ∏ j : Fin m, Φ j (suNE N (idx j)))) (Finset.sup_le fun idx _ => ?_)
+  by_cases hc : ((T fun k => suNE N (idx k) : ℝ) : ℂ) = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul (suNGaugeRank N) hc]
+    refine le_trans (classicalDim_prod_le N Finset.univ
+      (fun j => Φ j (suNE N (idx j)))) ?_
+    exact Finset.sum_le_sum fun j _ => suNDim_ge N (Φ j) (suNE N (idx j))
+
+set_option linter.unusedVariables false in
+/-- A nonzero invariant contraction of curvature components has classical
+dimension exactly `2 * m`. -/
+theorem suNInvContract_F_dim (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (hT : ∀ (g : SU N) (v : Fin m → suN N), T (fun k => suNconjMap N g (v k)) = T v)
+    (μ ν : Fin m → Fin 4) (hne : ∀ k : Fin m, μ k ≠ ν k)
+    (hnez : suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k)) ≠ 0) :
+    classicalDim (suNGaugeRank N)
+      (suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))) = 2 * m := by
+  classical
+  have key : ∀ γ ∈ (suNInvContract N m T
+      (fun k => suNF0 N (AcoordL N) (μ k) (ν k))).support, wtE γ = 2 * m := by
+    intro γ hγ
+    have hc : MvPolynomial.coeff γ (suNInvContract N m T
+        (fun k => suNF0 N (AcoordL N) (μ k) (ν k))) ≠ 0 :=
+      MvPolynomial.mem_support_iff.mp hγ
+    rw [suNInvContract_apply N m T] at hc
+    have hmem : γ ∈ (∑ idx : Fin m → Fin (suNGaugeRank N),
+        ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+          ∏ j : Fin m, (suNF0 N (AcoordL N) (μ j) (ν j)) (suNE N (idx j))).support :=
+      MvPolynomial.mem_support_iff.mpr hc
+    obtain ⟨idx, _, hci⟩ := exists_support_mem_sum N Finset.univ
+      (fun (idx : Fin m → Fin (suNGaugeRank N)) =>
+        ((T fun k => suNE N (idx k) : ℝ) : ℂ) •
+        ∏ j : Fin m, (suNF0 N (AcoordL N) (μ j) (ν j)) (suNE N (idx j))) hmem
+    obtain ⟨hcne, hmem2⟩ := exists_support_mem_smul N hci
+    have hw := wtE_prod_support N Finset.univ
+      (fun (j : Fin m) => (suNF0 N (AcoordL N) (μ j) (ν j)) (suNE N (idx j)))
+      (fun _ => 2)
+      (fun (j : Fin m) _ δ hδ => wtE_F0_support N (μ j) (ν j) (suNE N (idx j)) hδ)
+      γ hmem2
+    simp only [Finset.sum_const, smul_eq_mul, Finset.card_univ,
+      Fintype.card_fin] at hw
+    omega
+  refine le_antisymm ?_ ?_
+  · have hcd : classicalDim (suNGaugeRank N)
+        (suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k)))
+        = (suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))).support.sup
+            (fun β => wtE β) := rfl
+    rw [hcd]
+    exact Finset.sup_le fun γ hγ => by rw [key γ hγ]
+  · obtain ⟨γ, hγ, hw⟩ := exists_weight_top (suNGaugeRank N) hnez
+    rw [← hw]
+    exact (key γ hγ).symm.le
+
+end InvContractDim
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
