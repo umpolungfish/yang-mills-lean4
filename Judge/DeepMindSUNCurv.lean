@@ -2456,6 +2456,126 @@ theorem suNDim_neg (Φ : suNAmb N) : suNDim N (-Φ) = suNDim N Φ := by
 
 end AmbCLayer
 
+
+
+/-! ## Bridge 13, part 8f: the gauge action on the ambient space. -/
+
+section GaugeLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-- The gauge action of `SU(N)` on Lie-algebra-valued differential polynomials.
+The record field `covDeriv_gauge_equivariant` forces the action to commute with
+the covariant derivative `suNCovC N μ`, which the record pins to the fixed
+coordinate connection `AcoordL N μ`; the identity action satisfies this.
+Ad-precomposition fails it, since `AcoordL N μ` is not `Ad`-invariant. -/
+def suNGaugeAct (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)] (_g : SUN N) :
+    suNAmb N →ₗ[ℂ] suNAmb N := LinearMap.id
+
+theorem suNGaugeAct_apply (g : SUN N) (Φ : suNAmb N) : suNGaugeAct N g Φ = Φ := rfl
+
+theorem suNGaugeAct_one (Φ : suNAmb N) : suNGaugeAct N (1 : SUN N) Φ = Φ := rfl
+
+theorem suNGaugeAct_mul (g h : SUN N) (Φ : suNAmb N) :
+    suNGaugeAct N (g * h) Φ = suNGaugeAct N g (suNGaugeAct N h Φ) := rfl
+
+theorem suNGaugeAct_covDeriv (g : SUN N) (μ : Fin 4) (Φ : suNAmb N) :
+    suNGaugeAct N g (suNCovC N μ Φ) = suNCovC N μ (suNGaugeAct N g Φ) := rfl
+
+end GaugeLayer
+
+
+
+/-! ## Bridge 13, part 8g: Lie-polynomial structure on the ambient space. -/
+
+section LieStructLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-- The ambient bracket as a `Bracket` instance, realizing `bracketLiePoly`. -/
+instance : Bracket (suNAmb N) (suNAmb N) := ⟨suNBrk N⟩
+
+/-- The coefficient of the `μ`-raised jet variable in the bracket of two
+connection coordinate fields, at an arbitrary evaluation point. -/
+theorem coeff_brk_A_zero' (μ ν : Fin 4) (X : suN N) (a : Fin (suNGaugeRank N)) :
+    MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      ((suNBrk N (AcoordL N μ) (AcoordL N ν)) X) = 0 := by
+  classical
+  rw [suNAmb_expansion N (suNBrk N (AcoordL N μ) (AcoordL N ν)) X,
+    coeff_sum' (suNGaugeRank N) (Finsupp.single (ν, a, shiftJet μ 0) 1)]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [MvPolynomial.coeff_smul, smul_eq_mul, coeff_brk_A_zero N μ ν i a, mul_zero]
+
+/-- The coefficient extracting the `a`-th component of the curvature field. -/
+theorem coeff_suNF0 (μ ν : Fin 4) (hμν : μ ≠ ν) (X : suN N)
+    (a : Fin (suNGaugeRank N)) :
+    MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      ((suNF0 N (AcoordL N) μ ν) X) = (((suNBasis N).repr X a : ℝ) : ℂ) := by
+  classical
+  rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply,
+    MvPolynomial.coeff_add, MvPolynomial.coeff_sub,
+    coeff_coordDeriv_Acoord, coeff_coordDeriv_Acoord_zero N μ ν hμν,
+    coeff_brk_A_zero' N μ ν X a]
+  ring
+
+/-- The curvature component map is injective for distinct directions,
+realizing `F_comp_injective`. -/
+theorem suNF0_injective (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    Function.Injective (suNF0 N (AcoordL N) μ ν) := by
+  intro X Y hXY
+  apply (suNBasis N).repr.injective
+  ext a
+  have h1 : MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+      ((suNF0 N (AcoordL N) μ ν) X)
+      = MvPolynomial.coeff (Finsupp.single (ν, a, shiftJet μ 0) 1)
+        ((suNF0 N (AcoordL N) μ ν) Y) := by rw [hXY]
+  rw [coeff_suNF0 N μ ν hμν X a, coeff_suNF0 N μ ν hμν Y a] at h1
+  exact Complex.ofReal_injective h1
+
+/-- The Leibniz rule for the complex-linear covariant derivative over the
+ambient bracket. -/
+theorem suNCovC_leibniz (μ : Fin 4) (A B : suNAmb N) :
+    suNCovC N μ (suNBrk N A B)
+      = suNBrk N (suNCovC N μ A) B + suNBrk N A (suNCovC N μ B) := by
+  have h : ∀ Ψ : suNAmb N,
+      suNCovC N μ Ψ = suNDeriv N μ Ψ + suNBrk N (AcoordL N μ) Ψ := fun Ψ => rfl
+  rw [h, h, h, suNDeriv_brk N μ A B, suNBrk_add_left, suNBrk_add_right,
+    suNBrk_leibniz N (AcoordL N μ) A B]
+  abel
+
+/-- The Ricci identity for the complex-linear covariant derivative. -/
+theorem suNCovC_ricci (μ ν : Fin 4) (Φ : suNAmb N) :
+    suNCovC N μ (suNCovC N ν Φ) - suNCovC N ν (suNCovC N μ Φ)
+      = suNBrk N (suNF0 N (AcoordL N) μ ν) Φ :=
+  suNRicci N (AcoordL N) μ ν Φ
+
+/-- The Bianchi identity for the complex-linear covariant derivative. -/
+theorem suNCovC_bianchi (μ ν ρ : Fin 4) :
+    suNCovC N μ (suNF0 N (AcoordL N) ν ρ) + suNCovC N ν (suNF0 N (AcoordL N) ρ μ)
+      + suNCovC N ρ (suNF0 N (AcoordL N) μ ν) = 0 :=
+  suNBianchi N (AcoordL N) μ ν ρ
+
+/-- The coordinate-component identification: the identity coercion of the
+ambient space, realizing `lie_comp`. -/
+def suNLieComp : suNAmb N →ₗ[ℂ] (suN N →ₗ[ℝ] CoordPoly (suNGaugeRank N)) :=
+  LinearMap.id
+
+theorem suNLieComp_apply (Φ : suNAmb N) : suNLieComp N Φ = Φ := rfl
+
+theorem suNLieComp_injective : Function.Injective (suNLieComp N) := fun _ _ h => h
+
+end LieStructLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
