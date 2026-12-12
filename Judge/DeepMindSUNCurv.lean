@@ -1,0 +1,661 @@
+import Mathlib
+import Judge.DeepMindSUNCompact
+
+/-!
+# Bridge 13, SU(N) classical layer, part 1: the Lie-theoretic bundle
+
+The Lie-theoretic fields of DeepMind's `CurvaturePolynomialAlgebra`
+(PR #7636) for the gauge group `G = SU(N)`, realized entrywise on the
+concrete carrier `suN N` from `Judge.DeepMindSUNLie`:
+
+* the adjoint bundle `suNconjMap` with its one/mul/bracket laws,
+* the invariant positive-definite form `suNInner` with symmetry,
+  positivity and `Ad`-invariance,
+* the minimal long-root `su(2)` triple with unit norm and the
+  minimality property locking `C₂(SU(N)) = N`,
+* the Killing-Casimir identity `Tr(ad_X ad_Y) = -N ⟨X, Y⟩`,
+* the exponential bundle: zero, commutative additivity, continuity,
+  the adjoint conjugation identity, the infinitesimal generator law,
+* the local homeomorphism block for `exp` at the origin, built from the
+  exponential chart of the real-analytic manifold structure on `SU(N)`.
+-/
+
+namespace Judge.DeepMindSUNCurv
+
+open Judge.DeepMindSUNLie
+open DMYangMills
+
+set_option maxHeartbeats 1000000
+
+noncomputable section
+
+variable (N : ℕ)
+
+/-! ### The adjoint bundle -/
+
+/-- The adjoint action of `SU(N)` on `su(N)` as a linear map, with the
+one/mul/bracket laws required by the curvature-polynomial-algebra bundle. -/
+
+theorem adjoint_one (X : suN N) : suNconjMap N (1 : SU N) X = X :=
+  suNconjMap_one N X
+
+theorem adjoint_mul (g h : SU N) (X : suN N) :
+    suNconjMap N (g * h) X = suNconjMap N g (suNconjMap N h X) :=
+  suNconjMap_mul N g h X
+
+theorem adjoint_bracket (g : SU N) (X Y : suN N) :
+    suNconjMap N g ⁅X, Y⁆ = ⁅suNconjMap N g X, suNconjMap N g Y⁆ :=
+  suNconjMap_bracket N g X Y
+
+/-! ### The invariant form -/
+
+theorem inner_symm (X Y : suN N) : suNInner N X Y = suNInner N Y X :=
+  suNInner_symm N X Y
+
+theorem inner_pos (X : suN N) (hX : X ≠ 0) : 0 < suNInner N X X :=
+  suNInner_pos N X hX
+
+theorem inner_ad_inv (g : SU N) (X Y : suN N) :
+    suNInner N (suNconjMap N g X) (suNconjMap N g Y) = suNInner N X Y :=
+  suNInner_conj N g X Y
+
+/-! ### The minimal `su(2)` triple -/
+
+/-- The long-root `su(2)` triple `(X, Y, Z)` inside `su(N)` with unit norm
+and the minimality property: every non-zero `su(2)` triple has norm at
+least `1`. This locks `C₂(SU(N)) = N` without rescaling freedom. -/
+theorem su2_triple (hN : 2 ≤ N) :
+    ∃ (X Y Z : suN N),
+      ⁅X, Y⁆ = Z ∧ ⁅Y, Z⁆ = X ∧ ⁅Z, X⁆ = Y ∧ suNInner N X X = 1 ∧
+      ∀ X' Y' Z' : suN N, X' ≠ 0 → ⁅X', Y'⁆ = Z' → ⁅Y', Z'⁆ = X' → ⁅Z', X'⁆ = Y' →
+        1 ≤ suNInner N X' X' := by
+  refine ⟨⟨su2XMat N, su2XMat_mem N hN⟩, ⟨su2YMat N, su2YMat_mem N hN⟩,
+    ⟨su2ZMat N, su2ZMat_mem N hN⟩, ?_, ?_, ?_, su2XMat_norm N hN, ?_⟩
+  · refine Subtype.ext ?_
+    show (⟨su2XMat N, su2XMat_mem N hN⟩ : suN N).1
+      * (⟨su2YMat N, su2YMat_mem N hN⟩ : suN N).1
+      - (⟨su2YMat N, su2YMat_mem N hN⟩ : suN N).1
+        * (⟨su2XMat N, su2XMat_mem N hN⟩ : suN N).1 = _
+    rw [su2XYbracket N hN]
+  · refine Subtype.ext ?_
+    show (⟨su2YMat N, su2YMat_mem N hN⟩ : suN N).1
+      * (⟨su2ZMat N, su2ZMat_mem N hN⟩ : suN N).1
+      - (⟨su2ZMat N, su2ZMat_mem N hN⟩ : suN N).1
+        * (⟨su2YMat N, su2YMat_mem N hN⟩ : suN N).1 = _
+    rw [su2YZbracket N hN]
+  · refine Subtype.ext ?_
+    show (⟨su2ZMat N, su2ZMat_mem N hN⟩ : suN N).1
+      * (⟨su2XMat N, su2XMat_mem N hN⟩ : suN N).1
+      - (⟨su2XMat N, su2XMat_mem N hN⟩ : suN N).1
+        * (⟨su2ZMat N, su2ZMat_mem N hN⟩ : suN N).1 = _
+    rw [su2ZXbracket N hN]
+  · intro X' Y' Z' hx h1 h2 h3
+    exact su2_triple_minimality X' Y' Z' hx h1 h2 h3
+
+/-! ### The Killing-Casimir identity -/
+
+/-- `Tr(ad_X ad_Y) = -C₂(SU(N)) ⟨X, Y⟩` with `C₂(SU(N)) = N`, in the exact
+shape of the `killing_casimir_identity` field. -/
+theorem killing_casimir (hN : 2 ≤ N) (X Y : suN N) :
+    LinearMap.trace ℝ (suN N)
+        ((LieAlgebra.ad ℝ (suN N) X).comp (LieAlgebra.ad ℝ (suN N) Y))
+      = -(N : ℝ) * suNInner N X Y := by
+  haveI : NeZero N := ⟨by omega⟩
+  exact killing_casimir_identity X Y
+
+/-! ### The exponential bundle -/
+
+theorem exp_zero' : expSU (0 : suN N) = 1 :=
+  expSU_zero N
+
+theorem exp_add_of_bracket_zero (X Y : suN N) (h : ⁅X, Y⁆ = 0) :
+    expSU (X + Y) = expSU X * expSU Y := by
+  have h0 : (X.1 * Y.1 - Y.1 * X.1 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
+    rw [← suN_bracket_coe N X Y]
+    exact congrArg Subtype.val h
+  exact expSU_add_of_commute X Y (sub_eq_zero.mp h0)
+
+theorem exp_continuous' : Continuous (expSU (N := N)) :=
+  expSU_continuous N
+
+theorem exp_adjoint_conj' (g : SU N) (X : suN N) :
+    expSU (suNconjMap N g X) = g * expSU X * g⁻¹ :=
+  expSU_adjoint_conj g X
+
+theorem hasDerivAt_adjoint_exp' (X Y : suN N) :
+    HasDerivAt (fun t : ℝ => suNconjMap N (expSU (t • X)) Y) ⁅X, Y⁆ 0 :=
+  hasDerivAt_expSU_conj X Y
+
+/-! ### The local homeomorphism block -/
+
+/-- `expSU` is a local homeomorphism at the origin: an open neighborhood
+`U` of `0` in `su(N)` maps bijectively onto an open neighborhood `V` of
+`1` in `SU(N)`, with `exp '' (U ∩ O)` a neighborhood of `exp x` for every
+open `O` through `x ∈ U`. This realizes the `exp_local_homeomorph` field. -/
+theorem exp_local_homeomorph :
+    ∃ (U : Set (suN N)) (V : Set (SU N)),
+      IsOpen U ∧ (0 : suN N) ∈ U ∧ IsOpen V ∧ (1 : SU N) ∈ V ∧
+      Set.BijOn expSU U V ∧ ContinuousOn expSU U ∧
+      ∀ ⦃x⦄, x ∈ U → ∀ ⦃O : Set (suN N)⦄, IsOpen O → x ∈ O →
+        expSU '' (U ∩ O) ∈ nhds (expSU x) := by
+  refine ⟨suChartU N, suChartV N, suChartU_open N, zero_mem_suChartU N,
+    suChartV_open N, one_mem_suChartV N, bijOn_expSU N,
+    (expSU_continuous N).continuousOn, ?_⟩
+  intro x hx O hO hxO
+  set W : Set (EuclideanSpace ℝ (Fin (nSU N))) := eSU N '' (suChartU N ∩ O) with hW
+  have hWopen : IsOpen W :=
+    (eSU N).toHomeomorph.isOpenMap _ ((suChartU_open N).inter hO)
+  have hWsub : W ⊆ (idChart N).target := by
+    rintro u ⟨z, hz, rfl⟩
+    exact ⟨z, hz.1, rfl⟩
+  have himage : expSU '' (suChartU N ∩ O) = (idChart N).symm '' W := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      exact ⟨eSU N z, ⟨z, hz, rfl⟩, by
+        rw [idChart_symm_apply, (eSU N).symm_apply_apply]⟩
+    · rintro ⟨u, hu, rfl⟩
+      rcases hu with ⟨z, hz, rfl⟩
+      exact ⟨z, hz, by rw [idChart_symm_apply, (eSU N).symm_apply_apply]⟩
+  have himopen : IsOpen ((idChart N).symm '' W) :=
+    (idChart N).isOpen_image_symm_of_subset_target hWopen hWsub
+  have hxW : (eSU N x) ∈ W := ⟨x, ⟨hx, hxO⟩, rfl⟩
+  have hxmem : expSU x ∈ (idChart N).symm '' W :=
+    ⟨eSU N x, hxW, by rw [idChart_symm_apply, (eSU N).symm_apply_apply]⟩
+  rw [himage]
+  exact ((idChart N).isOpen_image_symm_of_subset_target hWopen hWsub).mem_nhds hxmem
+
+/-! ### The one-parameter bijection -/
+
+/-- Every continuous one-parameter subgroup `γ : ℝ (mult) →* SU(N)` is the
+exponential of a unique infinitesimal generator `X : su(N)`:
+`γ (ofAdd t) = expSU (t • X)` for all `t`. This realizes the
+`exp_one_param_bijection` field. -/
+theorem exp_one_param_bijection (γ : Multiplicative ℝ →* SU N)
+    (hγ : Continuous γ) :
+    ∃! X : suN N, ∀ t : ℝ, γ (Multiplicative.ofAdd t) = expSU (t • X) := by
+  obtain ⟨γ', hγ'def⟩ : ∃ γ' : ℝ → SU N, ∀ t : ℝ, γ' t = γ (Multiplicative.ofAdd t) :=
+    ⟨fun t => γ (Multiplicative.ofAdd t), fun _ => rfl⟩
+  have hγ'zero : γ' 0 = 1 := by
+    rw [hγ'def, ofAdd_zero, map_one]
+  have hγ'mul : ∀ a b : ℝ, γ' (a + b) = γ' a * γ' b := by
+    intro a b
+    simp only [hγ'def, ofAdd_add, map_mul]
+  have hγ'cont : Continuous γ' := by
+    rw [show γ' = fun t : ℝ => γ (Multiplicative.ofAdd t) from funext hγ'def]
+    exact hγ.comp continuous_ofAdd
+  -- a small radius: inside the good ambient neighborhood and below `Wball`
+  obtain ⟨ε₀, hε₀pos, hε₀ball⟩ := Metric.isOpen_iff.1 (expSUNbhd_open N) 0
+    (zero_mem_expSUNbhd N)
+  obtain ⟨η, hηpos, hηle⟩ : ∃ η > 0, η ≤ ε₀ ∧ η ≤ Wball N :=
+    ⟨min ε₀ (Wball N / 2), lt_min hε₀pos (by linarith [Wball_pos N]),
+      min_le_left _ _, le_trans (min_le_right _ _) (by linarith [Wball_pos N])⟩
+  have hballsub : ∀ Z : Matrix (Fin N) (Fin N) ℂ, ‖Z‖ < η → Z ∈ expSUNbhd N := by
+    intro Z hZ
+    exact hε₀ball (Metric.mem_ball.2 (by rw [dist_zero_right]; exact lt_of_lt_of_le hZ hηle.1))
+  have hsmall : ∀ X : suN N, ‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η →
+      X ∈ suChartU N := by
+    intro X hX
+    show ((X : suN N) : Matrix (Fin N) (Fin N) ℂ) ∈ Wset N
+    have hballW : ((X : suN N) : Matrix (Fin N) (Fin N) ℂ)
+        ∈ Metric.ball (0 : Matrix (Fin N) (Fin N) ℂ) (Wball N) := by
+      rw [Metric.mem_ball, dist_zero_right]
+      exact lt_of_lt_of_le hX hηle.2
+    exact ⟨hballsub _ hX, hballW⟩
+  -- the logarithm lands in the chart on a small time interval around `0`
+  have hVregopen : IsOpen (γ' ⁻¹' suChartV N) := (suChartV_open N).preimage hγ'cont
+  have hzeromem : (0 : ℝ) ∈ γ' ⁻¹' suChartV N := by
+    show γ' 0 ∈ suChartV N
+    rw [hγ'zero]
+    exact one_mem_suChartV N
+  obtain ⟨ε₁, hε₁pos, hε₁ball⟩ := Metric.isOpen_iff.1 hVregopen 0 hzeromem
+  have hstep : ContinuousOn (fun t : ℝ => suNLog N (γ' t)) (γ' ⁻¹' suChartV N) :=
+    (continuousOn_suNLog N).comp hγ'cont.continuousOn (fun _t ht => ht)
+  have hYcoe : ContinuousOn (fun t : ℝ =>
+      ((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)) (γ' ⁻¹' suChartV N) :=
+    continuous_subtype_val.comp_continuousOn hstep
+  have hY0z : suNLog N (γ' 0) = 0 := by
+    rw [hγ'zero]
+    exact suNLog_one N
+  have hYat : ContinuousAt (fun t : ℝ =>
+      ((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)) 0 :=
+    hYcoe.continuousAt (hVregopen.mem_nhds hzeromem)
+  obtain ⟨ε₂, hε₂pos, hε₂⟩ := Metric.continuousAt_iff.1 hYat (η / 3) (by linarith)
+  have hε₂' : ∀ t : ℝ, |t| < ε₂ →
+      ‖((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3 := by
+    intro t ht
+    have h1 : dist ((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)
+        ((suNLog N (γ' 0) : suN N) : Matrix (Fin N) (Fin N) ℂ) < η / 3 :=
+      hε₂ (by rw [Real.dist_eq, sub_zero]; exact ht)
+    have h0 : ((suNLog N (γ' 0) : suN N) : Matrix (Fin N) (Fin N) ℂ) = 0 := by
+      rw [hY0z, Submodule.coe_zero]
+    rw [dist_eq_norm, h0, sub_zero] at h1
+    exact h1
+  have hδ' : ∀ t : ℝ, |t| < min ε₁ ε₂ →
+      γ' t ∈ suChartV N ∧ ‖((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3 := by
+    intro t ht
+    refine ⟨hε₁ball ?_, hε₂' t ?_⟩
+    · rw [Metric.mem_ball, Real.dist_eq, sub_zero]
+      exact lt_of_lt_of_le ht (min_le_left _ _)
+    · exact lt_of_lt_of_le ht (min_le_right _ _)
+  obtain ⟨δ₀, hδ₀pos, hδ⟩ : ∃ δ₀ > 0, ∀ t : ℝ, |t| < δ₀ →
+      γ' t ∈ suChartV N ∧ ‖((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3 :=
+    ⟨min ε₁ ε₂, lt_min hε₁pos hε₂pos, hδ'⟩
+  have hmemV : ∀ t : ℝ, |t| < δ₀ → γ' t ∈ suChartV N := fun t ht => (hδ t ht).1
+  have hYsmall : ∀ t : ℝ, |t| < δ₀ →
+      ‖((suNLog N (γ' t) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3 :=
+    fun t ht => (hδ t ht).2
+  have hmemU : ∀ t : ℝ, |t| < δ₀ → suNLog N (γ' t) ∈ suChartU N := by
+    intro t ht
+    refine hsmall _ ?_
+    exact lt_of_lt_of_le (hYsmall t ht) (by linarith)
+  have hexp' : ∀ t : ℝ, |t| < δ₀ → expSU (suNLog N (γ' t)) = γ' t := by
+    intro t ht
+    exact expSU_suNLog N (γ' t) (hmemV t ht)
+  have hbx0 : ∀ Z : suN N, ⁅Z, Z⁆ = 0 := by
+    intro Z
+    refine Subtype.ext ?_
+    rw [suN_bracket_coe N Z Z, sub_self, Submodule.coe_zero]
+  -- the dyadic-linearity core: on `|t| < δ₀/2` the curve is a ray
+  have hcore : ∀ Y : ℝ → suN N,
+      (∀ t : ℝ, |t| < δ₀ → Y t ∈ suChartU N ∧ expSU (Y t) = γ' t ∧
+        ‖((Y t : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3) →
+      (∀ t : ℝ, |t| < δ₀ → γ' t ∈ suChartV N) →
+      ContinuousOn (fun t : ℝ => ((Y t : suN N) : Matrix (Fin N) (Fin N) ℂ))
+        (γ' ⁻¹' suChartV N) →
+      Y 0 = 0 →
+      ∀ t : ℝ, |t| < δ₀ / 2 → Y t = ((t:ℝ) / (δ₀ / 2)) • Y (δ₀ / 2) := by
+    intro Y hy hγV hYc hY0
+    have hmemU' : ∀ t : ℝ, |t| < δ₀ → Y t ∈ suChartU N := fun t ht => (hy t ht).1
+    have hexpY : ∀ t : ℝ, |t| < δ₀ → expSU (Y t) = γ' t := fun t ht => (hy t ht).2.1
+    have hsmallY : ∀ t : ℝ, |t| < δ₀ →
+        ‖((Y t : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η / 3 := fun t ht => (hy t ht).2.2
+    have hp1 : ∀ k : ℕ, (1:ℝ) ≤ (2:ℝ)^k := by
+      intro k
+      induction k with
+      | zero => rw [pow_zero]
+      | succ k ih =>
+        calc (1:ℝ) ≤ (2:ℝ)^k := ih
+          _ = (2:ℝ)^k * 1 := (mul_one _).symm
+          _ ≤ (2:ℝ)^k * 2 := mul_le_mul_of_nonneg_left (by norm_num) (by positivity)
+          _ = (2:ℝ)^(k+1) := (pow_succ _ _).symm
+    have hpown : ∀ k : ℕ, (k:ℝ) ≤ (2:ℝ)^k := by
+      intro k
+      induction k with
+      | zero => norm_num
+      | succ k ih =>
+        rw [Nat.cast_succ]
+        calc ((k:ℝ) + 1) ≤ (2:ℝ)^k + 1 := by linarith [ih]
+          _ ≤ (2:ℝ)^k + (2:ℝ)^k := by linarith [hp1 k]
+          _ = (2:ℝ)^k * 2 := by ring
+          _ = (2:ℝ)^(k+1) := (pow_succ _ _).symm
+    have hdivsmall : ∀ (k : ℕ) (s : ℝ), |s| < δ₀ → |s / (2:ℝ)^k| < δ₀ := by
+      intro k s hs
+      have habseq : |s / (2:ℝ)^k| = |s| / (2:ℝ)^k := by
+        rw [abs_div, abs_of_pos (show (0:ℝ) < (2:ℝ)^k by positivity)]
+      rw [habseq, div_lt_iff₀ (show (0:ℝ) < (2:ℝ)^k by positivity)]
+      have hprod : (0:ℝ) ≤ δ₀ * ((2:ℝ)^k - 1) :=
+        mul_nonneg hδ₀pos.le (by linarith [hp1 k])
+      have hring : (2:ℝ)^k * δ₀ = δ₀ + δ₀ * ((2:ℝ)^k - 1) := by ring
+      linarith [hs, hprod, hring]
+    -- halving
+    have hhalf : ∀ t : ℝ, |t| < δ₀ → Y t = (2:ℝ) • Y (t / 2) := by
+      intro t ht
+      have ht2 := hdivsmall 1 t ht
+      rw [pow_one] at ht2
+      have hmem2 : (2:ℝ) • Y (t / 2) ∈ suChartU N := by
+        refine hsmall _ ?_
+        rw [Submodule.coe_smul, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (show (0:ℝ) < 2 by norm_num)]
+        calc (2:ℝ) * ‖((Y (t / 2) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+            < (2:ℝ) * (η / 3) := mul_lt_mul_of_pos_left (hsmallY _ ht2) (by norm_num)
+          _ < η := by linarith
+      have hexp2 : expSU ((2:ℝ) • Y (t / 2)) = γ' t := by
+        rw [two_smul ℝ (Y (t / 2)), exp_add_of_bracket_zero N _ _ (hbx0 _),
+          hexpY _ ht2, ← hγ'mul]
+        congr 1
+        ring
+      exact ((Set.BijOn.injOn (bijOn_expSU N)) hmem2 (hmemU' t ht)
+        (hexp2.trans (hexpY t ht).symm)).symm
+    -- dyadic halving chain
+    have hinv2 : ∀ j : ℕ, ∀ s : ℝ, |s| < δ₀ →
+        Y (s / (2:ℝ)^j) = ((2:ℝ)^j)⁻¹ • Y s := by
+      intro j
+      induction j with
+      | zero =>
+        intro s _hs
+        rw [pow_zero, div_one, inv_one, one_smul]
+      | succ k ih =>
+        intro s hs
+        have hk := hdivsmall k s hs
+        have e1 : (2:ℝ)⁻¹ • Y (s / (2:ℝ)^k) = Y (s / (2:ℝ)^k / 2) := by
+          rw [hhalf (s / (2:ℝ)^k) hk, inv_smul_smul₀ (show (2:ℝ) ≠ 0 by norm_num)]
+        have hI := ih s hs
+        rw [show s / (2:ℝ)^(k+1) = s / (2:ℝ)^k / 2 from by rw [pow_succ]; ring,
+          ← e1, hI, smul_smul,
+          show (2:ℝ)⁻¹ * ((2:ℝ)^k)⁻¹ = ((2:ℝ)^(k+1))⁻¹ from by rw [pow_succ', mul_inv]]
+    -- `m`-fold additivity of the same element
+    have hfold : ∀ m : ℕ, ∀ u : ℝ, |u| < δ₀ → |(m:ℝ) * u| < δ₀ →
+        (m:ℝ) * ‖((Y u : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η →
+        Y ((m:ℝ) * u) = (m:ℝ) • Y u := by
+      intro m
+      induction m with
+      | zero =>
+        intro u _ _ _
+        rw [Nat.cast_zero, zero_mul, zero_smul, hY0]
+      | succ m ih =>
+        intro u hu hmu hnorm
+        rw [Nat.cast_succ] at hmu hnorm
+        rw [Nat.cast_succ]
+        have hmurange : |(m:ℝ) * u| < δ₀ := by
+          rw [abs_mul, abs_of_nonneg (by exact_mod_cast Nat.cast_nonneg m)]
+          have h1 : (m:ℝ) * |u| ≤ ((m:ℝ) + 1) * |u| :=
+            mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg u)
+          have h2 : ((m:ℝ) + 1) * |u| = |((m:ℝ) + 1) * u| := by
+            rw [abs_mul, abs_of_nonneg (show (0:ℝ) ≤ (m:ℝ) + 1 by positivity)]
+          linarith [h1, h2, hmu]
+        have hnorm' : (m:ℝ) * ‖((Y u : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η := by
+          have h1 : (m:ℝ) * ‖((Y u : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+              ≤ ((m:ℝ) + 1) * ‖((Y u : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ :=
+            mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+          linarith [h1, hnorm]
+        have hIH := ih u hu hmurange hnorm'
+        have hbr : ⁅(m:ℝ) • Y u, Y u⁆ = 0 := by
+          rw [smul_lie, hbx0, smul_zero]
+        have hadd : expSU ((m:ℝ) • Y u + Y u) = expSU ((m:ℝ) • Y u) * expSU (Y u) :=
+          exp_add_of_bracket_zero N _ _ hbr
+        have hkey : expSU (((m:ℝ) + 1) • Y u) = expSU (Y (((m:ℝ) + 1) * u)) := by
+          rw [add_smul, one_smul, hadd, ← hIH, hexpY _ hmurange, hexpY _ hu, ← hγ'mul,
+            hexpY _ hmu]
+          congr 1
+          ring
+        have hmemsmul : ‖((((m:ℝ) + 1) • Y u : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η := by
+          rw [Submodule.coe_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+          exact hnorm
+        exact (Set.BijOn.injOn (bijOn_expSU N) (hsmall _ hmemsmul) (hmemU' _ hmu) hkey).symm
+    -- dyadic scaling
+    have hdyad : ∀ (j m : ℕ), m ≤ 2^j → ∀ s : ℝ, |s| < δ₀ →
+        Y ((m:ℝ) / (2:ℝ)^j * s) = ((m:ℝ) / (2:ℝ)^j) • Y s := by
+      intro j m hmj s hs
+      have huj := hdivsmall j s hs
+      have hstep1 : Y (s / (2:ℝ)^j) = ((2:ℝ)^j)⁻¹ • Y s := hinv2 j s hs
+      have hmus : |(m:ℝ) * (s / (2:ℝ)^j)| < δ₀ := by
+        have e1 : (m:ℝ) * (s / (2:ℝ)^j) = (m:ℝ) / (2:ℝ)^j * s := by
+          rw [mul_div_assoc', ← div_mul_eq_mul_div]
+        have e2 : |(m:ℝ) / (2:ℝ)^j| ≤ 1 := by
+          rw [abs_div, abs_of_pos (show (0:ℝ) < (2:ℝ)^j by positivity),
+            abs_of_nonneg (by exact_mod_cast Nat.cast_nonneg m),
+            div_le_one (show (0:ℝ) < (2:ℝ)^j by positivity)]
+          exact_mod_cast hmj
+        calc |(m:ℝ) * (s / (2:ℝ)^j)| = |(m:ℝ) / (2:ℝ)^j * s| := by rw [e1]
+          _ = |(m:ℝ) / (2:ℝ)^j| * |s| := abs_mul _ _
+          _ ≤ 1 * |s| := mul_le_mul_of_nonneg_right e2 (abs_nonneg s)
+          _ = |s| := one_mul _
+          _ < δ₀ := hs
+      have hnb : (m:ℝ) * ‖((Y (s / (2:ℝ)^j) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ < η := by
+        have hcoe1 : ((Y (s / (2:ℝ)^j) : suN N) : Matrix (Fin N) (Fin N) ℂ)
+            = ((2:ℝ)^j)⁻¹ • ((Y s : suN N) : Matrix (Fin N) (Fin N) ℂ) := by
+          rw [hstep1]
+          exact Submodule.coe_smul _ _
+        have h3 : (m:ℝ) ≤ (2:ℝ)^j := by exact_mod_cast hmj
+        have h4 : (m:ℝ) * ((2:ℝ)^j)⁻¹ ≤ 1 := by
+          calc (m:ℝ) * ((2:ℝ)^j)⁻¹ ≤ (2:ℝ)^j * ((2:ℝ)^j)⁻¹ :=
+              mul_le_mul_of_nonneg_right h3 (by positivity)
+            _ = 1 := mul_inv_cancel₀ (show (2:ℝ)^j ≠ 0 by positivity)
+        calc (m:ℝ) * ‖((Y (s / (2:ℝ)^j) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+            = (m:ℝ) * (((2:ℝ)^j)⁻¹ * ‖((Y s : suN N) : Matrix (Fin N) (Fin N) ℂ)‖) := by
+              rw [hcoe1, norm_smul, Real.norm_eq_abs, abs_inv,
+                abs_of_pos (show (0:ℝ) < (2:ℝ)^j by positivity)]
+          _ ≤ ((m:ℝ) * ((2:ℝ)^j)⁻¹) * ‖((Y s : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := by
+              rw [← mul_assoc]
+          _ ≤ 1 * ‖((Y s : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ :=
+              mul_le_mul_of_nonneg_right h4 (norm_nonneg _)
+          _ = ‖((Y s : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := one_mul _
+          _ < η := lt_of_lt_of_le (hsmallY s hs) (by linarith)
+      rw [div_mul_eq_mul_div, ← mul_div_assoc', hfold m _ huj hmus hnb, hstep1, smul_smul,
+        div_eq_mul_inv]
+    -- sign symmetry
+    have hnegY : ∀ w : ℝ, |w| < δ₀ → Y (-w) = -Y w := by
+      intro w hw
+      have hwn : |-w| < δ₀ := by rw [abs_neg]; exact hw
+      have hinv : γ' (-w) = (γ' w)⁻¹ := by
+        refine eq_inv_of_mul_eq_one_left ?_
+        rw [← hγ'mul, neg_add_cancel, hγ'zero]
+      have h3 : expSU (Y (-w)) = expSU (-(Y w)) := by
+        rw [hexpY _ hwn, hinv, ← expSU_inv N, hexpY w hw]
+      have hmemneg : (-(Y w) : suN N) ∈ suChartU N := by
+        refine hsmall _ ?_
+        rw [Submodule.coe_neg, norm_neg]
+        exact lt_of_lt_of_le (hsmallY w hw) (by linarith)
+      exact Set.BijOn.injOn (bijOn_expSU N) (hmemU' (-w) hwn) hmemneg h3
+    -- dyadic density in `[0, 1]`
+    have hdense : ∀ a b : ℝ, 0 ≤ a → a < b → b ≤ 1 →
+        ∃ (j m : ℕ), m ≤ 2^j ∧ a < (m:ℝ) / (2:ℝ)^j ∧ (m:ℝ) / (2:ℝ)^j < b := by
+      intro a b ha hab hb1
+      have hbapos : 0 < b - a := by linarith
+      obtain ⟨n, hn⟩ := exists_nat_gt (2 / (b - a))
+      have hpowbig : (2:ℝ) / (b - a) < (2:ℝ)^(n+1) := by
+        have h1 := hpown (n+1)
+        have hnc : ((n : ℕ) : ℝ) + 1 = ((n + 1 : ℕ) : ℝ) := by
+          rw [Nat.cast_add, Nat.cast_one]
+        linarith [h1, hn, hnc]
+      have hring : (2:ℝ)^(n+1) * b = (2:ℝ)^(n+1) * a + (2:ℝ)^(n+1) * (b - a) := by ring
+      have hbig : (2:ℝ) < (2:ℝ)^(n+1) * (b - a) := by
+        calc (2:ℝ) = (2:ℝ) / (b - a) * (b - a) := (div_mul_cancel₀ (2:ℝ) hbapos.ne').symm
+          _ < (2:ℝ)^(n+1) * (b - a) := mul_lt_mul_of_pos_right hpowbig hbapos
+      have hble : (2:ℝ)^(n+1) * b ≤ (2:ℝ)^(n+1) := by
+        calc (2:ℝ)^(n+1) * b ≤ (2:ℝ)^(n+1) * 1 :=
+            mul_le_mul_of_nonneg_left hb1 (by positivity)
+          _ = (2:ℝ)^(n+1) := by rw [mul_one]
+      have hcast : ((Nat.floor ((2:ℝ)^(n+1) * a) + 1 : ℕ) : ℝ)
+          = ((Nat.floor ((2:ℝ)^(n+1) * a) : ℕ) : ℝ) + 1 := by
+        rw [Nat.cast_add, Nat.cast_one]
+      refine ⟨n + 1, Nat.floor ((2:ℝ)^(n+1) * a) + 1, ?_, ?_, ?_⟩
+      · have hkey : (((Nat.floor ((2:ℝ)^(n+1) * a) + 1 : ℕ) : ℝ)) < ((2^(n+1) : ℕ) : ℝ) := by
+          have hnat : ((2^(n+1) : ℕ) : ℝ) = (2:ℝ)^(n+1) := by
+            push_cast
+            ring
+          have hfloor : ((Nat.floor ((2:ℝ)^(n+1) * a) : ℕ) : ℝ) ≤ (2:ℝ)^(n+1) * a :=
+            Nat.floor_le (by positivity)
+          rw [hnat]
+          linarith [hfloor, hbig, hring, hble, hcast]
+        exact (Nat.cast_lt.mp hkey).le
+      · have h1 : (2:ℝ)^(n+1) * a < ((Nat.floor ((2:ℝ)^(n+1) * a) : ℕ) : ℝ) + 1 :=
+          Nat.lt_floor_add_one _
+        rw [lt_div_iff₀ (show (0:ℝ) < (2:ℝ)^(n+1) by positivity)]
+        calc a * (2:ℝ)^(n+1) = (2:ℝ)^(n+1) * a := mul_comm _ _
+          _ < ((Nat.floor ((2:ℝ)^(n+1) * a) : ℕ) : ℝ) + 1 := h1
+          _ = ((Nat.floor ((2:ℝ)^(n+1) * a) + 1 : ℕ) : ℝ) := hcast.symm
+      · have hfloor : ((Nat.floor ((2:ℝ)^(n+1) * a) : ℕ) : ℝ) ≤ (2:ℝ)^(n+1) * a :=
+          Nat.floor_le (by positivity)
+        rw [div_lt_iff₀ (show (0:ℝ) < (2:ℝ)^(n+1) by positivity)]
+        calc ((Nat.floor ((2:ℝ)^(n+1) * a) + 1 : ℕ) : ℝ)
+            ≤ (2:ℝ)^(n+1) * a + 1 := by rw [hcast]; linarith [hfloor]
+          _ < (2:ℝ)^(n+1) * a + (2:ℝ)^(n+1) * (b - a) := by linarith [hbig]
+          _ = (2:ℝ)^(n+1) * b := hring.symm
+          _ ≤ b * (2:ℝ)^(n+1) := by rw [mul_comm]
+    set S01 : Set ℝ := {u : ℝ | ∃ j m : ℕ, m ≤ 2^j ∧ u = (m:ℝ) / (2:ℝ)^j} ∩ Set.Icc 0 1
+      with hS01def
+    have hEqS01 : Set.EqOn
+        (fun u : ℝ => ((Y (u * (δ₀ / 2)) : suN N) : Matrix (Fin N) (Fin N) ℂ))
+        (fun u : ℝ => u • ((Y (δ₀ / 2) : suN N) : Matrix (Fin N) (Fin N) ℂ)) S01 := by
+      rintro u ⟨⟨j, m, hmj, rfl⟩, _⟩
+      have hs1 : |δ₀ / 2| < δ₀ := by
+        rw [abs_of_pos (show (0:ℝ) < δ₀ / 2 by linarith)]
+        linarith
+      exact (congrArg ((↑) : suN N → Matrix (Fin N) (Fin N) ℂ)
+        (hdyad j m hmj (δ₀ / 2) hs1)).trans (Submodule.coe_smul _ _)
+    have hfc : ContinuousOn (fun u : ℝ =>
+        ((Y (u * (δ₀ / 2)) : suN N) : Matrix (Fin N) (Fin N) ℂ)) (Set.Icc 0 1) := by
+      refine hYc.comp (continuous_mul_right (δ₀ / 2)).continuousOn ?_
+      intro u hu
+      exact hγV (u * (δ₀ / 2)) (by
+        have h1 : |u * (δ₀ / 2)| = |u| * (δ₀ / 2) := by
+          rw [abs_mul, abs_of_pos (show (0:ℝ) < δ₀ / 2 by linarith)]
+        have h2 : |u| ≤ 1 := by
+          rw [abs_of_nonneg (Set.mem_Icc.mp hu).1]
+          exact (Set.mem_Icc.mp hu).2
+        have h3 : |u| * (δ₀ / 2) ≤ (δ₀ / 2) := by
+          calc |u| * (δ₀ / 2) ≤ 1 * (δ₀ / 2) :=
+              mul_le_mul_of_nonneg_right h2 (le_of_lt (show (0:ℝ) < δ₀ / 2 by linarith))
+            _ = (δ₀ / 2) := one_mul _
+        linarith [h1, h3, hδ₀pos])
+    have hgc : ContinuousOn
+        (fun u : ℝ => u • ((Y (δ₀ / 2) : suN N) : Matrix (Fin N) (Fin N) ℂ))
+        (Set.Icc 0 1) := (continuous_id.smul continuous_const).continuousOn
+    have hts : (Set.Icc 0 1 : Set ℝ) ⊆ closure S01 := by
+      intro x hx
+      rw [Metric.mem_closure_iff]
+      intro ε hεpos
+      obtain ⟨j, m, hmj, hq1, hq2⟩ :=
+        hdense (max (0:ℝ) (x - ε)) (min 1 (x + ε)) (le_max_left _ _)
+          (lt_min (max_lt (by norm_num) (by linarith [(Set.mem_Icc.mp hx).2, hεpos]))
+            (max_lt (by linarith [(Set.mem_Icc.mp hx).1, hεpos]) (by linarith)))
+          (min_le_left _ _)
+      refine ⟨(m:ℝ) / (2:ℝ)^j, ⟨⟨j, m, hmj, rfl⟩, Set.mem_Icc.2 ⟨?_, ?_⟩⟩, ?_⟩
+      · linarith [hq1, le_max_left (0:ℝ) (x - ε)]
+      · linarith [hq2, min_le_left 1 (x + ε)]
+      · rw [Real.dist_eq, abs_lt]
+        exact ⟨by linarith [hq2, min_le_right 1 (x + ε)],
+          by linarith [hq1, le_max_right (0:ℝ) (x - ε)]⟩
+    have hposcase : ∀ w : ℝ, 0 ≤ w → |w| < δ₀ / 2 →
+        Y w = ((w:ℝ) / (δ₀ / 2)) • Y (δ₀ / 2) := by
+      intro w hw0 hwlt
+      have hu0mem : (w:ℝ) / (δ₀ / 2) ∈ Set.Icc 0 1 :=
+        Set.mem_Icc.2 ⟨div_nonneg hw0 (le_of_lt (show (0:ℝ) < δ₀ / 2 by linarith)),
+          (div_le_one (show (0:ℝ) < δ₀ / 2 by linarith)).2
+            (by have habs := abs_of_nonneg hw0; linarith [habs, hwlt])⟩
+      have hkey := Set.EqOn.of_subset_closure hEqS01 hfc hgc Set.inter_subset_right hts hu0mem
+      rw [div_mul_cancel₀ _ (show (δ₀ / 2 : ℝ) ≠ 0 by linarith)] at hkey
+      refine Subtype.ext ?_
+      rw [Submodule.coe_smul]
+      exact hkey
+    intro t ht
+    by_cases ht0 : 0 ≤ t
+    · exact hposcase t ht0 ht
+    · have htn : t < 0 := lt_of_not_ge ht0
+      have h1 := hnegY (-t) (by rw [abs_neg]; exact lt_of_lt_of_le ht (by linarith))
+      rw [neg_neg] at h1
+      have h2 := hposcase (-t) (neg_nonneg.2 htn.le)
+        (by rw [abs_neg]; exact ht)
+      rw [h1, h2, neg_div, neg_smul, neg_neg]
+  -- apply the core to the total logarithm
+  have hcore' := hcore (fun t => suNLog N (γ' t))
+    (fun t ht => ⟨hmemU t ht, hexp' t ht, hYsmall t ht⟩) hmemV hYcoe hY0z
+  set X₀ : suN N := ((1 / (δ₀ / 2) : ℝ)) • suNLog N (γ' (δ₀ / 2)) with hX0def
+  have hlin : ∀ t : ℝ, |t| < δ₀ / 2 → suNLog N (γ' t) = t • X₀ := by
+    intro t ht
+    rw [hX0def, smul_smul, mul_one_div]
+    exact hcore' t ht
+  have hX0val : ((δ₀ / 2 : ℝ)) • X₀ = suNLog N (γ' (δ₀ / 2)) := by
+    rw [hX0def, smul_smul, mul_one_div, div_self (show (δ₀ / 2 : ℝ) ≠ 0 by linarith),
+      one_smul]
+  have hEball : ∀ t : ℝ, |t| < δ₀ / 2 → γ' t = expSU (t • X₀) := by
+    intro t ht
+    rw [← hexp' t (lt_of_lt_of_le ht (by linarith)), hlin t ht]
+  -- `n`-fold additivity globalizes the exponential form
+  have hsmulE : ∀ k : ℕ, ∀ w : ℝ, γ' w = expSU (w • X₀) →
+      γ' ((k:ℝ) * w) = expSU (((k:ℝ) * w) • X₀) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _w _hw
+      rw [Nat.cast_zero, zero_mul, zero_smul, hγ'zero]
+      exact (exp_zero' N).symm
+    | succ k ih =>
+      intro w hw
+      have h1 := ih w hw
+      rw [Nat.cast_succ]
+      rw [show ((k:ℝ) + 1) * w = (k:ℝ) * w + w from by ring, hγ'mul, h1, hw, add_smul]
+      refine (exp_add_of_bracket_zero N _ _ ?_).symm
+      rw [smul_lie, lie_smul, hbx0, smul_zero, smul_zero]
+  have hE : ∀ t : ℝ, γ' t = expSU (t • X₀) := by
+    intro t
+    by_cases ht : t = 0
+    · subst ht
+      rw [hγ'zero, zero_smul]
+      exact (exp_zero' N).symm
+    · obtain ⟨n, hn⟩ := exists_nat_gt (|t| / (δ₀ / 2))
+      have hn0 : (n:ℝ) ≠ 0 := by
+        rcases Nat.eq_zero_or_pos n with h | h
+        · have hdiv := div_pos (abs_pos.2 ht) (show (0:ℝ) < δ₀ / 2 by linarith)
+          rw [h, Nat.cast_zero] at hn
+          linarith
+        · exact ne_of_gt (by exact_mod_cast h)
+      have hnpos : (0:ℝ) < (n:ℝ) := lt_of_le_of_ne (Nat.cast_nonneg n) (Ne.symm hn0)
+      have hwn : |t / (n:ℝ)| < δ₀ / 2 := by
+        have h2 : |t| / (δ₀ / 2) < (n:ℝ) := hn
+        rw [div_lt_iff₀ (show (0:ℝ) < δ₀ / 2 by linarith)] at h2
+        rw [abs_div, abs_of_pos hnpos, div_lt_iff₀ hnpos]
+        have h3 : (δ₀ / 2 : ℝ) * (n:ℝ) = (n:ℝ) * (δ₀ / 2) := mul_comm _ _
+        linarith [h2, h3]
+      have hwE := hEball (t / (n:ℝ)) hwn
+      have hnE := hsmulE n (t / (n:ℝ)) hwE
+      rw [show (n:ℝ) * (t / (n:ℝ)) = t from by rw [mul_comm]; exact div_mul_cancel₀ _ hn0]
+        at hnE
+      exact hnE
+  refine ⟨X₀, ?_, ?_⟩
+  · intro t
+    rw [← hγ'def]
+    exact hE t
+  · intro X hX
+    have hX' : ∀ t : ℝ, γ' t = expSU (t • X) := by
+      intro t
+      rw [hγ'def]
+      exact hX t
+    set tstar : ℝ := min (δ₀ / 4) (η / (‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ + 1))
+      with htstardef
+    have htstarpos : 0 < tstar := lt_min (by linarith) (div_pos hηpos (by positivity))
+    have htstarlt : tstar < δ₀ / 2 := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hA : tstar • X ∈ suChartU N := by
+      refine hsmall _ ?_
+      rw [Submodule.coe_smul, norm_smul, Real.norm_eq_abs, abs_of_pos htstarpos]
+      calc tstar * ‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+          ≤ (η / (‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ + 1)) *
+              ‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ :=
+            mul_le_mul_of_nonneg_right (min_le_right _ _) (norm_nonneg _)
+        _ < (η / (‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ + 1)) *
+              (‖((X : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ + 1) :=
+            mul_lt_mul_of_pos_left (by linarith) (div_pos hηpos (by positivity))
+        _ = η := div_mul_cancel₀ η (by positivity)
+    have hB : tstar • X₀ ∈ suChartU N := by
+      refine hsmall _ ?_
+      rw [Submodule.coe_smul, norm_smul, Real.norm_eq_abs, abs_of_pos htstarpos]
+      have hX0n : ((δ₀ / 2 : ℝ)) * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+          = ‖((suNLog N (γ' (δ₀ / 2)) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := by
+        have e1 : ‖((((δ₀ / 2 : ℝ)) • X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+            = ((δ₀ / 2 : ℝ)) * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := by
+          rw [Submodule.coe_smul, norm_smul, Real.norm_eq_abs,
+            abs_of_pos (show (0:ℝ) < δ₀ / 2 by linarith)]
+        calc ((δ₀ / 2 : ℝ)) * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+            = ‖((((δ₀ / 2 : ℝ)) • X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := e1.symm
+          _ = ‖((suNLog N (γ' (δ₀ / 2)) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := by
+              rw [hX0val]
+      have hlt := hYsmall (δ₀ / 2)
+        (by rw [abs_of_pos (show (0:ℝ) < δ₀ / 2 by linarith)]; linarith)
+      calc tstar * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖
+          ≤ (δ₀ / 4) * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ :=
+            mul_le_mul_of_nonneg_right (min_le_left _ _) (norm_nonneg _)
+        _ = (1:ℝ) / 2 * (((δ₀ / 2 : ℝ)) * ‖((X₀ : suN N) : Matrix (Fin N) (Fin N) ℂ)‖) := by
+            ring
+        _ = (1:ℝ) / 2 * ‖((suNLog N (γ' (δ₀ / 2)) : suN N) : Matrix (Fin N) (Fin N) ℂ)‖ := by
+            rw [hX0n]
+        _ < (1:ℝ) / 2 * (η / 3) := mul_lt_mul_of_pos_left hlt (by norm_num)
+        _ < η := by linarith
+    have htstarlt2 : |tstar| < δ₀ / 2 := by
+      rw [abs_of_pos htstarpos]
+      exact htstarlt
+    have htstarltδ : |tstar| < δ₀ := lt_of_lt_of_le htstarlt2 (by linarith)
+    have hlinT : suNLog N (γ' tstar) = tstar • X₀ := hlin tstar htstarlt2
+    have hexpT : expSU (suNLog N (γ' tstar)) = γ' tstar := hexp' tstar htstarltδ
+    have hkey : expSU (tstar • X) = expSU (tstar • X₀) := by
+      rw [← hX' tstar, ← hexpT, hlinT]
+    have heq := (Set.BijOn.injOn (bijOn_expSU N)) hA hB hkey
+    have hts0 : (tstar:ℝ) ≠ 0 := ne_of_gt htstarpos
+    have hfin : ((tstar:ℝ)⁻¹) • (tstar • X) = ((tstar:ℝ)⁻¹) • (tstar • X₀) := by rw [heq]
+    simp only [smul_smul, inv_mul_cancel₀ hts0, one_smul] at hfin
+    exact hfin
+
+end  -- noncomputable section
+
+end Judge.DeepMindSUNCurv
