@@ -1,0 +1,343 @@
+# Imscribing-to-Judge bridge mapping (comparator decomposition)
+
+Persisted so the mapping survives context compaction. Last updated after the
+full pass over all 28 Judge files (this session). Companion working notes:
+scratchpad `mapping-imscribing-to-judge.md` and `session-notes-chunk6k-pt8.md`
+(8h-9 classical-layer plan, Mathlib v4.28 quirks in pt7).
+
+## Endpoints
+
+Side A (PROVED, 0 sorry):
+`YangMills.SUClosure.clay_yang_mills_4d_from_su_closure (N) (hN) : ClayYangMillsMassGap4D N hN`
+(Imscribing/YangMills/SUClosure.lean:2407, unconditional, via
+clay_yang_mills_from_rg_estimates). Bundles: Δ_phys > 0,
+OS4DContinuumTheory (Core:3180: refl positivity n-point, schwinger_nonzero,
+non_gaussian), OSReconstructionData (Core:3449: WightmanQFT4D + T_E semigroup +
+H_phys sa/nonneg/vac + cyclic_dense), cubic4Schwinger lattice convergence,
+spectral gap ∀ p2 ∈ P2_spec, ¬(0 < p2 < Δ²).
+Strict chain objects: WightmanQFT4DStrict (OSCompletion:2363, concrete Poincare4,
+U_one/U_mul, T_E with T_E_gap exp decay, IsHamiltonianPair, hamiltonian_gap_pair:
+Δ‖ψ‖² ≤ Re⟪ψ,Hψ⟫). Poincare4 (OSCompletion:364), LorentzMatrix4 (315):
+ΛᵀηΛ = η only (no det, no orthochronous).
+
+Side B (TARGET, sorry):
+`yang_mills_sun_mass_gap N [Fact 2 ≤ N]` (Judge/Challenge.lean:41,
+duplicate sorry in Judge/Solution.lean:36 and DeepMindSUNCompact.lean:2720):
+∃ Curv : CurvaturePolynomialAlgebra (SUN N), ℋ (normed/inner/complete/SEPARABLE),
+theory : WightmanQuantumYangMills (SUN N) ℋ Curv, Curv.casimir_adjoint = N ∧
+HasMassGap (DeepMindYangMills.lean:2628: Δ‖ψ‖ ≤ ‖Hamiltonian ψ‖ for ψ ⊥ Ω,
+plus one finite-mass excitation).
+
+## Key correction from the full Judge pass
+
+The Judge tree contains a PRE-BUILT quantum bridge layer over
+`YangMills.WightmanQFT4DStrict` (Imscribing's own structure), all sorry-free:
+
+- DeepMindFields: fieldOpRaw (smeared field ∫ φ·g over Space4), fieldOpRaw_tempered
+  (explicit Schwartz seminorm bound), fieldOpRaw_covariant, fieldOpRaw_local,
+  phi_matrix_cont / phi_matrix_local / phi_apply_conj (raw material for
+  local_field_form), coordsSpace : Space4 ≃L[ℝ] MinkowskiSpace, testSpace,
+  shiftTest, SmearedFieldPackage / dmSmearedFields.
+- DeepMindBridges: hamDomainOf / hamiltonianMap, dmNormGap (Δ‖ψ‖ ≤ ‖Hψ‖,
+  exactly judge HasMassGap clause 1), dmFiniteness (excitation energy bound),
+  dmHasMassGapConjuncts (both conjuncts, CONDITIONAL on one excitation ψ₀ ⊥ Ω,
+  ψ₀ ≠ 0; its docstring flags excitation inhabitance as "the remaining distance"),
+  normGap_of_hasStrictMassGap (ClaySpec link).
+- DeepMindPoincare: momDomain / momMap, momMap_generator/symm/vacuum,
+  dmMomentumFields_strict.
+- DeepMindSmoothDomain: momTower / smoothDomain / smoothMomentum with
+  smoothMomentum_commute, dmSmoothMomentumFields.
+- DeepMindJointDomain: jointDomain, jointHamiltonian/jointMomentum,
+  jointVacuumUnique, jointEnergyNonneg, jointNormGap, dmJointFields_strict.
+- DeepMindHamiltonian: timeDomain / timeMap, Stone generator laws,
+  timeMap_commute_momMap, fullTower.
+- DeepMindSemigroup: dmVacuumUnique, dmEnergyNonneg, dmSpectralCondition_of_strict.
+- DeepMindSpectral: mem_closedForwardLightCone_vec4, dmSpectralCondition_of_scalar,
+  dmSpectralCondition_vacuum.
+- DeepMindPoincareCov: testPoincareAction, fieldOpRaw_poincare_covariant,
+  lorentz_det_sq, measure preservation. DeepMindInvariance: translation covariance
+  of momQ, norm_U. DeepMindMomentum: nelsonU (Nelson analytic vectors),
+  dmMomentumOfBounded / dmHamiltonianOfBounded.
+- DeepMindSUNLie / SUNONB / SUNBundle / SUNCompact: CompactSimpleLieGroup (SUN N)
+  instance (sun_compactSimpleLieGroup, attribute [instance]), manifold/exp charts,
+  stdONB, su2_triple, sun_nonabelian, sunTraceChar : ClassFunction (SUN N).
+- DeepMindCurvCoord: Jet / wtE / CoordPoly / classicalDim machinery.
+- DeepMindSUNCurv: committed 8a-8g classical layers (commits 3ce5661, fb56b03,
+  6b43ce7, 8fc0485, 553d143, abedadc, e3f0579, b0201ab, d104154), sections:
+  Coordinate, LiePoly, Dyn, Dim, DimLe, F0, DimCov, AmbC, Gauge, LieStruct.
+
+## COMPLETE sorry list (whole Judge tree)
+
+```
+Judge/Solution.lean:27,36           the two challenge theorems
+Judge/DeepMindSUNCompact.lean:2720  yang_mills_sun_mass_gap (N)
+Judge/DeepMindSUNCompact.lean:2730  SU2 variant
+Judge/DeepMindSUNCompact.lean:2740  SU3 variant
+Judge/DeepMindYangMills.lean:2953   OS reconstruction compatibility (§5, os_embed,
+                                    euclidean_contraction, mass_rate)
+Judge/DeepMindYangMills.lean:2974   universal yang_mills_existence_and_mass_gap
+Judge/Challenge.lean:38,48          judge's open copies (by design)
+```
+
+## Remaining work for yang_mills_sun_mass_gap (line 2720), in order
+
+1. Curv : CurvaturePolynomialAlgebra (SUN N) instance. DONE: 8h Poly layer
+   (35ff1e3), 8i bundling, 8j round 1 TracePairLayer (a02cfd0: 15 decls,
+   axiom probes exact), 8j round 2 TracePairFDim (suNTracePair_F_dim :
+   classicalDim (trace_pair (F μ ν) (F μ ν)) = 4 for μ ≠ ν, plus helpers
+   single_add_single_eq_single2 / coeff_X3 / coeff_X4; all four axiom probes
+   exactly [propext, Classical.choice, Quot.sound]). 8k round 1 LANDED:
+   InvContractLayer in DeepMindSUNCurv (multilinear_apply_eq_sum, MasterAd
+   transfer suNT_ad_invariant, suNInvContract + _apply + _gauge_invariant +
+   _ad_invariant; five axiom probes exactly [propext, Classical.choice,
+   Quot.sound]; 0 err / 0 warn on the file). Maps DeepMindYangMills
+   inv_contract / inv_contract_gauge_invariant / inv_contract_ad_invariant
+   (~2073-2086) and conjunct 5 of F_and_trace_from_Lie (~2119-2124). 8k
+   round 2 LANDED (commit 44ff513): InvContractDim section, 14 decls
+   (support smul/mul/sum extraction, wtE_prod_support, support_X,
+   wtE_single_zero, single_zero_ne, AcoordL_ne_zero, wtE_deriv_support,
+   wtE_brk_support, wtE_F0_support, classicalDim_prod_le,
+   suNInvContract_dim_le : classicalDim (suNInvContract m T Φ) ≤
+   ∑ k, suNDim N (Φ k), suNInvContract_F_dim : classicalDim = 2 * m for
+   nonzero contraction of F0 components; 14 axiom probes exactly
+   [propext, Classical.choice, Quot.sound]; 0 err / 0 warn on the file).
+   Maps DeepMindYangMills inv_contract_dim_le / inv_contract_F_dim
+   (~2127-2141). Note: hT (gauge invariance) and hne (μ k ≠ ν k) are
+   carried in suNInvContract_F_dim for statement parity with the DeepMind
+   target but are not used by the dimension count (linter.unusedVariables
+   disabled in). 8l LANDED (commit 4fc1d03): LieGenLayer, 9 decls
+   (suNLieClosedSet, suNLieGen := sInf of closed submodules containing the
+   F components, mem_suNLieGen_iff, suNF0_mem_suNLieGen,
+   suNCovC_mem_suNLieGen, suNBrk_mem_suNLieGen, suNLieGen_minimal,
+   suNCovC_suNF0_mem_suNLieGen, suNBrk_suNF0_mem_suNLieGen; 9 axiom probes
+   exactly [propext, Classical.choice, Quot.sound]; 0 err / 0 warn on the
+   file). Maps DeepMind LiePoly_generated (~2050-2054): on the concrete
+   su(N) side the direct universal statement (S closed + contains F
+   implies S = top on suNAmb) is FALSE (the connection AcoordL has weight-1
+   jets; F-generated closure only reaches weight >= 2 since suNCovC and
+   suNBrk both raise weight), and DeepMind's LiePoly is an abstract type
+   whose lie_comp embeds it, so its S = top is exactly the universal
+   property of the F-generated differential Lie subalgebra. suNLieGen is
+   that subalgebra of suNAmb, with closure and minimality proved. 8m part 1
+   LANDED (commit bf4600c): TransformLayer, 38 decls. The Lorentz
+   substitution on CoordPoly n: suNJetImage R (Jet n) → CoordPoly n
+   (budgeted recursion suNJetImageB, drop via suNJetImage_drop +
+   coordDerivD_comm), suNTransformPoly R : CoordPoly n →ₗ[ℂ] CoordPoly n
+   (bind₁ of suNJetImage), functoriality suNTransformPoly_id /
+   suNTransformPoly_mul_matrices / suNTransformPoly_one_poly
+   (comparators for DeepMind transformLie_id / transformLie_mul /
+   transformLie_one), the covariant-derivative law suNTransformPoly_coordDeriv
+   suNTransformPoly R (coordDeriv μ P) = ∑ ρ, (R ρ μ : ℂ) • coordDeriv ρ
+   (suNTransformPoly R P) (comparator for transformLie_covDeriv), and the
+   dimension bound suNTransformPoly_dim : classicalDim (suNTransformPoly R P)
+   ≤ classicalDim P (comparator for transform_dim), via
+   classicalDim_suNJetImage_le / classicalDim_prodGen_le /
+   classicalDim_pow_le. 38 axiom probes exactly [propext,
+   Classical.choice, Quot.sound]; 0 err / 0 warn; lake build
+   Judge.DeepMindSUNCurv clean. Not importable: DeepMind minkowskiMetric
+   (DeepMindYangMills:1725), so the Lorentz hypothesis on R is dropped at
+   the poly level (parity note: transformLie_F / transform_trace_pair /
+   conj_inv_contract_F in round 2 will carry it via coefficient reality).
+   8m round 2 LANDED (commit d2525e5): TransformLieLayer section, 13 decls.
+   The Lorentz substitution lifted to the ambient fields: suNTransformLie R :
+   suNAmb N →ₗ[ℝ] suNAmb N := llcomp (restrictScalars ℝ (suNTransformPoly R))
+   with suNTransformLie_apply / _id / _mul_matrices (comparators for DeepMind
+   transformLie / transformLie_id / transformLie_mul), the bracket covariance
+   suNTransformLie_brk via suNTransformLie_brkTerm and sum4_block_comm /
+   sum2_swap_types, firstShiftIdx_shiftJet_zero, suNTransformPoly_AcoordL
+   suNTransformPoly R (AcoordL N μ Y) = ∑ ρ, (R ρ μ : ℂ) • AcoordL N ρ Y,
+   the derivative comparator suNTransformLie_deriv_AcoordL
+   suNTransformPoly R (suNDeriv N μ (AcoordL N ν) X) = ∑ ρ, ∑ κ,
+   (R ρ μ * R κ ν : ℂ) • suNDeriv N ρ (AcoordL N κ) X, and the curvature
+   comparator suNTransformLie_F suNTransformLie N R (suNF0 N (AcoordL N) μ ν)
+   = ∑ ρ, ∑ κ, (R ρ μ * R κ ν : ℂ) • suNF0 N (AcoordL N) ρ κ
+   (comparator for DeepMind transformLie_F, DeepMindYangMills 2154-2210).
+   13 axiom probes exactly [propext, Classical.choice, Quot.sound];
+   0 err / 0 warn; lake build Judge.DeepMindSUNCurv clean (only remaining
+   warnings are the pre-existing DeepMind reference sorries). rw kernel
+   constraint found and worked around: kabstract rejects mvar assignments
+   containing binder-bound variables outside the mvar's local context, so
+   sum-of-product distributions need refine-to-local between levels and
+   Finset.sum_mul_sum (first-order pattern) in place of sum_mul/mul_sum.
+   8m round 3 LANDED (commit 90544c8): TransformInvLayer section, 10 decls.
+   Coefficient reality under star-conjugation plus Lorentz covariance of the
+   pairings: starRingEnd_ofReal' / starRingEnd_natCast' (real and natural
+   coefficient casts are star-fixed), suNTransformPoly_prod' (bind1 over
+   finite products), suNTransformLie_trace_pair suNTransformPoly R
+   (suNTracePair N Φ Ψ) = suNTracePair N (suNTransformLie N R Φ)
+   (suNTransformLie N R Ψ) (comparator for DeepMind transform_trace_pair,
+   DeepMindYangMills 2182), suNTransformLie_invContract suNTransformPoly R
+   (suNInvContract N m T Φ) = suNInvContract N m T (fun k => suNTransformLie
+   N R (Φ k)) (comparator for transform_inv_contract, DeepMindYangMills 2184;
+   DeepMind's hT-dependent inv_contract maps to the hT-free suNInvContract,
+   the invariance carried by suNInvContract_ad_invariant), and the
+   conjugation layer: suNConj_AcoordL (AcoordL coefficients real),
+   suNConj_coordDeriv (suNConj commutes with the four coordinate derivations,
+   via monomial expansion hmon/hexpand/hconj), suNConj_brk_conj (bracket of
+   real-coefficient fields self-conjugate), suNConj_suNF0_AcoordL (curvature
+   components of AcoordL self-conjugate), suNConj_invContract_F suNConj N
+   (suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))) =
+   suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))
+   (comparator for DeepMind conj_inv_contract_F, DeepMindYangMills 2191;
+   hT kept in the statement to mirror the DeepMind type, unused in the
+   proof). 10 axiom probes exactly [propext, Classical.choice, Quot.sound];
+   0 err / 0 warn; lake build Judge.DeepMindSUNCurv clean. rw kernel
+   constraints found: (a) rw [map_sum] with the map-application under a smul
+   sticks at AddCommMonoid ?m in this context (minimal probes reproduce;
+   the same rw on a direct-LHS sum fires); (b) Finset.prod_congr /
+   Finset.sum_congr on a smul-wrapped goal sticks at
+   CommMonoid/AddCommMonoid ?m (the goal must be prod = prod / sum = sum).
+   Remedy for both: strip the smul wrapper first with refine congrArg
+   (HSMul.hSMul c) ?_, then congr / map_sum. This discharges the round-2
+   remainder.
+   8n round 1 LANDED (commit aa9f5ac): AssembleLayer section, 25 decls.
+   Value-conjugation on the ambient space: suNConjAmb (suNAmb → suNAmb,
+   ℝ-linear, values star-conjugated), suNConjAmb_apply/add/smul/zero,
+   suNConj_zero, suNConj_sum (poly-level zero and finite sums), and the
+   commutation block: suNConjAmb_brkTerm (conjugation of a rank-one term),
+   suNConjAmb_brk (bracket of conjugates), suNConjAmb_AcoordL, suNConjAmb_covC
+   (covariant derivative commutes with value conjugation), suNConjAmb_F0
+   (curvature components fixed). Stability: suNLieGenConjPre (complex
+   submodule of the conjugation preimage of suNLieGen), suNLieGen_le_conjPre
+   via suNLieGen_minimal (comparator: the generated differential Lie
+   subalgebra is conjugation-stable), suNLieGen_conj_stable. Lorentz side:
+   suNTransformLie_AcoordL (AcoordL maps to the weighted sum of target
+   AcoordL's), suNBrkTerm_sum, suNBrk_sum_left (bracket linear over finite
+   sums in the first slot), suNTransformLie_deriv, suNTransformLie_ad,
+   suNTransformLie_covC (each generator family maps to the weighted sum of
+   target families), suNTransformLieC (the ℂ-linear Lorentz substitution),
+   suNLieGen_le_transformPre via suNLieGen_minimal (comparator: Lorentz
+   stability), suNLieGen_transform_stable. Together these are the closure
+   facts required by the DeepMind lieSubmodule_stable premise pattern for
+   CurvaturePolynomialAlgebra assembly (generated_incl', DeepMindYangMills
+   ~1900-1910). 25 axiom probes exactly [propext, Classical.choice,
+   Quot.sound]; 0 err / 0 warn; lake build Judge.DeepMindSUNCurv clean.
+   rw-kernel constraint catalogued: Submodule.comap-membership goals do not
+   unfold for kabstract (regular def, not literal); remedy is `show
+   suNTransformLie N R X ∈ suNLieGen N` (default-transparency defeq) before
+   any rewrite. Remaining classical
+   sections: 8n round 2 (F-eval injectivity comparator) + record assembly,
+   Part 9 (stress_energy, casimir_adjoint := N via killing_casimir,
+   uv_two_point_coeff, anomalous_exponent := 0, ope_coeff, dim_gauge :=
+   suNGaugeRank N). 8k next. DeepMind counterpart of the landed 8j: the
+   trace_pair field at DeepMindYangMills ~line 2118 (trace_pair_F_dim).
+2. Poly-indexed smeared_field: extend single-generator dmSmearedFields to a
+   Curv.Poly-indexed family via the classical algebra.
+3. local_field_form + wightman_two_point + two-field forms: assemble from
+   phi_matrix_* lemmas + the family in (2); compat fields become definitional
+   if smeared_field is defined by the integral.
+4. Wilson loop operators (wilson_operator + 5 fields: covariance, microcausality,
+   const loop, reverse adjoint, const char): NOTHING built anywhere. Only
+   sunTraceChar : ClassFunction (SUN N) and spec helpers ClosedLoop4D /
+   applyWilsonList exist.
+5. AF/OPE fields (short_distance_asymptotic_freedom, operator_product_expansion):
+   NOTHING built. Classical coefficients trivialized per Part 9; the quantum
+   λ-scaling limit statements remain new content.
+6. Excitation ψ₀ inhabitance for dmHasMassGapConjuncts: from Imscribing
+   schwinger_nonzero / non_gaussian + reconstruction.
+
+Structural facts for the bridge:
+- Group restriction: Poincare4 Lorentz matrices lack det = 1 / orthochronous;
+  judge PoincareGroup requires both. Restrict to SO⁺(1,3) ⊂ Poincare4.
+- Geometry: Space4 = Fin 4 → ℝ ≅ MinkowskiSpace = EuclideanSpace ℝ (Fin 4)
+  via WithLp equiv; coordsSpace already exists. minkowskiSq ↔ minkowskiInner.
+- Side A is strictly weaker than side B in quantum content; the dm-packages
+  close most of the difference. T4 (Wilson, AF/OPE) is the only block with no
+  content behind it anywhere.
+
+## 8n: assembling CurvaturePolynomialAlgebra (SUN N) (rounds 1-4)
+
+Comparator program: realize each field of the DeepMind record
+`CurvaturePolynomialAlgebra` (DeepMindYangMills:1823-2317) with the SU(N)
+construction, field by field, in DeepMindSUNCurv.lean.
+
+- Round 1 (aa9f5ac, AssembleLayer): conj + Lorentz stability of suNLieGen;
+  25 decls.
+- Round 2 (5d27892, LiePolyCarrierLayer): the record's `LiePoly` is
+  `↥(suNLieGen N)`; `F := suNF0_carrier`, `F_comp := suNLieGenComp`
+  (= suNLieComp = LinearMap.id), `covDeriv := suNLieGenCovDeriv` (codRestrict
+  of (suNCovC N μ).comp subtype), bracket instance suNLieGenBracket, dim
+  lemmas.
+- Round 3 (fbe77cb, ObsLayer): the record's `Poly` is
+  `↥(suNObs N)` with suNObs := Algebra.adjoin ℂ (suNObsGen N), suNObsGen :=
+  inv contracts ∪ trace pairs of carrier elements; suNConj_tracePair /
+  suNConj_invContract / suNConj_algebraMap; conj + Lorentz stability of
+  suNObs (literal-Subalgebra + Algebra.adjoin_le); suNObsConj + laws;
+  suNObsTransform (codRestrict over Subalgebra.toSubmodule); suNObsTracePair,
+  suNObsInvContract (MultilinearMap.codRestrict of compLinearMap with
+  (suNLieGen N).subtype, apply is rfl); suNLieGenGaugeAct (trivial);
+  suNObsFilt (comap via (suNObs N).val.toLinearMap); suNObs_nontrivial.
+- Round 4 (daebe7c, RecordTransferLayer, 9 decls): suNLieGenCovDeriv_gauge_equivariant (rfl),
+  _leibniz, _ricci, _bianchi_comp, _bianchi (via suNLieGenComp_injective);
+  suNF0_carrier_dim (= suNDim_F), suNF0_carrier_ne_zero; suNLieGen_generated
+  (S.map subtype + suNLieGen_minimal + Subtype.ext); master comparator
+  suNF_and_trace_from_Lie with d := suNGaugeRank N, B := suNE N (positivity
+  via suN_finrank_pos; orthonormality suNInner_delta; expansion suN_expansion
+  + suNInner_symm; formulas 1-3 via suNDeriv_apply + suNBrk_apply; formula 4
+  via suNTracePair + δ-collapse with Finset.sum_eq_single; formula 5 via
+  suNInvContract_apply). Axiom probe clean on all 9.
+
+Remaining for the record instance (round 5): tr_F_sq (weighted Σ μν
+η_μμ η_νν • trace_pair (F0 μν) (F0 μν); nonzero/dim=4/self-conj via the
+suNTracePair_F_dim coefficient machinery), then the field-by-field
+instantiation (beta_b0 := 11*N/(48π²), dim_gauge := suNGaugeRank N,
+uv_two_point_coeff, anomalous_exponent, ope_coeff with the real OPE design).
+Round 6+ (Part 9): stress_energy + mass-gap chain (blocked behind
+DeepMindSUNCompact 2720/2730/2740, Solution.lean 27/36, DeepMindYangMills
+2953/2974 sorries).
+
+API notes for the splice work: `(S : Subalgebra).subtype` dot-resolves to
+Subsemiring's RingHom; the AlgHom inclusion is `S.val` (Subalgebra.val:375),
+`.val.toLinearMap` for LinearMap contexts. LinearMap.codRestrict needs a
+Submodule, pass Subalgebra.toSubmodule explicitly. MultilinearMap.codRestrict
+has NO apply lemma; `(codRestrict F p h Φ)` coe-eval is rfl.
+Round-4 lessons: comparator ∃-statements must use the existentially bound
+basis `B`, never `suNE N` (elaborates `suNE N (x : Fin d)` against
+`Fin (suNGaugeRank N)` and dies). `suNLieGen_minimal`'s implicit submodule
+must be passed by name (`(S := S.map (suNLieGen N).subtype)`); under
+`refine` with `?_` holes it stays a metavariable and the surrounding
+application miselaborates (masked by error recovery in the failed draft).
+`Submodule`'s `≤` unfolds to `∀ ⦃x⦄, x ∈ p → x ∈ q`: apply the lemma to the
+membership proof only (`h hx`, never `h x hx`). `if_neg` needs the flipped
+ne: `if_neg (Ne.symm hj)` when `hj : j ≠ i` and the condition is `i = j`.
+Expansion-formulas: never `rw [← suN_expansion N X]` (it rewrites every X,
+including inside coefficients); ascribe `have hexp : <suNE-form> :=
+suN_expansion N X` (defeq at default transparency) and use Eq.trans +
+Finset.sum_congr + suNInner_symm.
+Round 5 landed (c8edb1d, DeepMindSUNCurv.lean 6608 lines, build 83s, 0 new
+warnings): section RecordTransferLayer5, obs-level generation + tr_F_sq.
+suNObs_generated_by_inv_contract, Minkowski diagonal accessors
+(minkowskiMetric 0 0 = 1, minkowskiMetric 1 1 = -1: names index the diagonal
+entry, not the value), suNTrFSq + _def + _val, suNTracePair_F_coeff(_zero),
+suNTrFSq_coeff/-_ex/-_ne_zero/-_dim/-_dim_obs/-_self_conj.
+Round-5 lessons: `Algebra.adjoin_induction`'s predicate is DEPENDENT
+(`p : (x : A) → x ∈ adjoin R s → Prop`) and its add/mul cases are
+`∀ x y (hx : x ∈ adjoin) (hy : y ∈ adjoin), p x hx → p y hy → ...`:
+intro order is `x y _ _ hx hy` (adjoin memberships first, predicate
+hypotheses second). A `have` cannot be universe-polymorphic
+(`{ι : Type*}` binders die with AddConstAsyncResult.commitConst); use the
+landed non-private lemma instead (`suNConj_sum` at 5021, one rw per sum
+level with `Finset.sum_congr rfl` between). `rw` auto-rfl is
+reducibility-only: a Subtype.mk delta step (suNF0_carrier carrier vs
+suNF0 value) needs an explicit trailing `rfl`. reduceIte does not fire in
+`simp only`: split ite-valued helper lemmas into T/F forms (htermT/htermF)
+with `by decide` hypotheses and evaluate 4x4 sums by 16 explicit rws.
+`simp only [coeff_sum' n m]` beta-reduces, so one call handles nested
+sum compositions where `rw [coeff_sum', coeff_sum']` matches only once.
+HMul ℂ (MvPolynomial ...) does not exist: use `•` and smul lemmas.
+
+## Universal statement (DeepMindYangMills:2974) and §5 (2953)
+
+Separate from the SU(N) capstone: 2974 needs a G-agnostic Curv construction;
+2953 (os_embed / euclidean_contraction / mass_rate OS compatibility) is a
+standalone theorem. Neither blocks 2720.
+
+## Owner rules in force
+
+NO sorry in new work; 0 err / 0 warn; axiom bar exactly
+[propext, Classical.choice, Quot.sound] (probe with #print axioms after
+lake build). NO commit trailers (git log -1 --format=%B must be clean);
+commit only when told; NO push. No emdashes, no "honest", no trade-off
+framing. Lean identifier quirks: identifiers cannot end in `*`; h∇ invalid
+(use hcv); tuple ascription needs double parens. Mathlib v4.28.0.
+p4rakernel/organism off-limits.
