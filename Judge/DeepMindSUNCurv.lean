@@ -1210,6 +1210,193 @@ theorem suNBrk_jacobi (Φ₁ Φ₂ Φ₃ : suNAmb N) :
 
 end LiePolyLayer
 
+
+/-! ### Dynamics layer: derivation, covariant derivative, curvature -/
+
+section DynLayer
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial
+
+variable (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+
+/-! ### Bracket linearity in the second argument -/
+
+theorem suNBrk_add_right (Φ Ψ₁ Ψ₂ : suNAmb N) :
+    suNBrk N Φ (Ψ₁ + Ψ₂) = suNBrk N Φ Ψ₁ + suNBrk N Φ Ψ₂ := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrk_apply, LinearMap.add_apply, suNBrk_apply, suNBrk_apply]
+  rw [Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by
+    rw [LinearMap.add_apply, mul_add, smul_add]))]
+  simp only [Finset.sum_add_distrib]
+
+theorem suNBrk_smul_right (Φ : suNAmb N) (c : ℂ) (Ψ : suNAmb N) :
+    suNBrk N Φ (c • Ψ) = c • suNBrk N Φ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrk_apply, LinearMap.smul_apply, suNBrk_apply]
+  simp only [Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
+    rw [LinearMap.smul_apply, poly_mul_smul, smul_comm]
+
+theorem suNBrk_neg_right (Φ Ψ : suNAmb N) :
+    suNBrk N Φ (-Ψ) = -suNBrk N Φ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  simp only [suNBrk_apply, LinearMap.neg_apply, mul_neg, smul_neg,
+    ← Finset.sum_neg_distrib]
+
+theorem suNBrk_neg_left (Φ Ψ : suNAmb N) :
+    suNBrk N (-Φ) Ψ = -suNBrk N Φ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  simp only [suNBrk_apply, LinearMap.neg_apply, neg_mul, smul_neg,
+    ← Finset.sum_neg_distrib]
+
+theorem suNBrk_sub_left (Φ Ψ Ξ : suNAmb N) :
+    suNBrk N (Φ - Ψ) Ξ = suNBrk N Φ Ξ - suNBrk N Ψ Ξ := by
+  refine LinearMap.ext fun X => ?_
+  simp only [suNBrk_apply, LinearMap.sub_apply, sub_mul, smul_sub,
+    Finset.sum_sub_distrib]
+
+theorem suNBrk_sub_right (Φ Ψ Ξ : suNAmb N) :
+    suNBrk N Ξ (Φ - Ψ) = suNBrk N Ξ Φ - suNBrk N Ξ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  simp only [suNBrk_apply, LinearMap.sub_apply, mul_sub, smul_sub,
+    Finset.sum_sub_distrib]
+
+/-! ### The coordinate derivation on the ambient space -/
+
+/-- Postcomposition of an ambient field with the `μ`-th coordinate derivation. -/
+def suNDeriv (N : ℕ) [DecidableEq (Fin N)] (μ : Fin 4) :
+    suNAmb N →ₗ[ℝ] suNAmb N :=
+  LinearMap.llcomp ℝ (suN N) (CoordPoly (suNGaugeRank N)) (CoordPoly (suNGaugeRank N))
+    (LinearMap.restrictScalars ℝ (coordDeriv μ))
+
+theorem suNDeriv_apply (μ : Fin 4) (Φ : suNAmb N) (X : suN N) :
+    (suNDeriv N μ Φ) X = coordDeriv μ (Φ X) := rfl
+
+omit [Fact (2 ≤ N)] in
+theorem suNDeriv_comm (μ ν : Fin 4) (Φ : suNAmb N) :
+    suNDeriv N μ (suNDeriv N ν Φ) = suNDeriv N ν (suNDeriv N μ Φ) := by
+  refine LinearMap.ext fun X => ?_
+  show coordDeriv μ (coordDeriv ν (Φ X)) = coordDeriv ν (coordDeriv μ (Φ X))
+  exact coordDeriv_comm μ ν _
+
+/-- The coordinate derivation is a derivation for the ambient bracket. -/
+theorem suNDeriv_brk (μ : Fin 4) (Φ Ψ : suNAmb N) :
+    suNDeriv N μ (suNBrk N Φ Ψ)
+      = suNBrk N (suNDeriv N μ Φ) Ψ + suNBrk N Φ (suNDeriv N μ Ψ) := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNDeriv_apply, suNBrk_apply, LinearMap.add_apply, suNBrk_apply, suNBrk_apply]
+  simp only [map_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [map_smul, coordDeriv_leibniz, smul_add, suNDeriv_apply]
+  rfl
+
+/-! ### The adjoint action and the Jacobi cyclic identity -/
+
+/-- The adjoint action of an ambient field. -/
+def suNAd (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)] (A : suNAmb N) :
+    suNAmb N →ₗ[ℝ] suNAmb N where
+  toFun Φ := suNBrk N A Φ
+  map_add' := fun Φ₁ Φ₂ => suNBrk_add_right N A Φ₁ Φ₂
+  map_smul' := fun c Φ => suNBrk_smul_right N A c Φ
+
+theorem suNAd_apply (A Φ : suNAmb N) : (suNAd N A) Φ = suNBrk N A Φ := rfl
+
+theorem suNBrk_jacobi_cyc (X Y Z : suNAmb N) :
+    suNBrk N X (suNBrk N Y Z) + suNBrk N Y (suNBrk N Z X)
+      + suNBrk N Z (suNBrk N X Y) = 0 := by
+  have h1 : suNBrk N X (suNBrk N Y Z)
+      = suNBrk N (suNBrk N X Y) Z + suNBrk N Y (suNBrk N X Z) := suNBrk_jacobi N X Y Z
+  have h2 : suNBrk N Y (suNBrk N X Z) = -suNBrk N Y (suNBrk N Z X) := by
+    have hax : suNBrk N X Z = -suNBrk N Z X := suNBrk_antisymm N X Z
+    rw [hax, suNBrk_neg_right]
+  have h3 : suNBrk N (suNBrk N X Y) Z = -suNBrk N Z (suNBrk N X Y) :=
+    suNBrk_antisymm N _ _
+  rw [h1, h2, h3]
+  abel
+
+/-! ### Covariant derivative and curvature -/
+
+/-- The gauge-covariant derivative in the `μ` direction. -/
+def suNCov (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)] (A : Fin 4 → suNAmb N) (μ : Fin 4) :
+    suNAmb N →ₗ[ℝ] suNAmb N :=
+  suNDeriv N μ + suNAd N (A μ)
+
+theorem suNCov_apply (A : Fin 4 → suNAmb N) (μ : Fin 4) (Φ : suNAmb N) :
+    (suNCov N A μ) Φ = suNDeriv N μ Φ + suNBrk N (A μ) Φ := rfl
+
+/-- The curvature (field strength) of the gauge field. -/
+def suNF0 (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)] (A : Fin 4 → suNAmb N) (μ ν : Fin 4) :
+    suNAmb N :=
+  suNDeriv N μ (A ν) - suNDeriv N ν (A μ) + suNBrk N (A μ) (A ν)
+
+/-- The Ricci identity: the commutator of covariant derivatives is the
+adjoint action of the curvature. -/
+theorem suNRicci (A : Fin 4 → suNAmb N) (μ ν : Fin 4) (Φ : suNAmb N) :
+    suNCov N A μ (suNCov N A ν Φ) - suNCov N A ν (suNCov N A μ Φ)
+      = suNBrk N (suNF0 N A μ ν) Φ := by
+  have hF : suNBrk N (suNF0 N A μ ν) Φ
+      = suNBrk N (suNDeriv N μ (A ν)) Φ - suNBrk N (suNDeriv N ν (A μ)) Φ
+        + suNBrk N (suNBrk N (A μ) (A ν)) Φ := by
+    rw [suNF0, suNBrk_add_left, suNBrk_sub_left]
+  have h1 : suNCov N A μ (suNCov N A ν Φ)
+      = suNDeriv N μ (suNDeriv N ν Φ) + suNDeriv N μ (suNBrk N (A ν) Φ)
+        + suNBrk N (A μ) (suNDeriv N ν Φ) + suNBrk N (A μ) (suNBrk N (A ν) Φ) := by
+    rw [suNCov_apply, suNCov_apply, map_add, suNBrk_add_right]
+    abel
+  have h2 : suNCov N A ν (suNCov N A μ Φ)
+      = suNDeriv N ν (suNDeriv N μ Φ) + suNDeriv N ν (suNBrk N (A μ) Φ)
+        + suNBrk N (A ν) (suNDeriv N μ Φ) + suNBrk N (A ν) (suNBrk N (A μ) Φ) := by
+    rw [suNCov_apply, suNCov_apply, map_add, suNBrk_add_right]
+    abel
+  rw [h1, h2, hF, suNDeriv_comm N μ ν Φ, suNDeriv_brk N μ (A ν) Φ,
+    suNDeriv_brk N ν (A μ) Φ, suNBrk_jacobi N (A μ) (A ν) Φ]
+  abel
+
+/-- The Bianchi identity. -/
+theorem suNBianchi (A : Fin 4 → suNAmb N) (μ ν ρ : Fin 4) :
+    suNCov N A μ (suNF0 N A ν ρ) + suNCov N A ν (suNF0 N A ρ μ)
+      + suNCov N A ρ (suNF0 N A μ ν) = 0 := by
+  have e1 : suNDeriv N μ (suNF0 N A ν ρ)
+      = suNDeriv N μ (suNDeriv N ν (A ρ)) - suNDeriv N μ (suNDeriv N ρ (A ν))
+        + suNBrk N (suNDeriv N μ (A ν)) (A ρ) + suNBrk N (A ν) (suNDeriv N μ (A ρ)) := by
+    rw [suNF0, map_add, map_sub, suNDeriv_brk]
+    abel
+  have e2 : suNDeriv N ν (suNF0 N A ρ μ)
+      = suNDeriv N ν (suNDeriv N ρ (A μ)) - suNDeriv N ν (suNDeriv N μ (A ρ))
+        + suNBrk N (suNDeriv N ν (A ρ)) (A μ) + suNBrk N (A ρ) (suNDeriv N ν (A μ)) := by
+    rw [suNF0, map_add, map_sub, suNDeriv_brk]
+    abel
+  have e3 : suNDeriv N ρ (suNF0 N A μ ν)
+      = suNDeriv N ρ (suNDeriv N μ (A ν)) - suNDeriv N ρ (suNDeriv N ν (A μ))
+        + suNBrk N (suNDeriv N ρ (A μ)) (A ν) + suNBrk N (A μ) (suNDeriv N ρ (A ν)) := by
+    rw [suNF0, map_add, map_sub, suNDeriv_brk]
+    abel
+  have f1 : suNBrk N (A μ) (suNF0 N A ν ρ)
+      = suNBrk N (A μ) (suNDeriv N ν (A ρ)) - suNBrk N (A μ) (suNDeriv N ρ (A ν))
+        + suNBrk N (A μ) (suNBrk N (A ν) (A ρ)) := by
+    rw [suNF0, suNBrk_add_right, suNBrk_sub_right]
+  have f2 : suNBrk N (A ν) (suNF0 N A ρ μ)
+      = suNBrk N (A ν) (suNDeriv N ρ (A μ)) - suNBrk N (A ν) (suNDeriv N μ (A ρ))
+        + suNBrk N (A ν) (suNBrk N (A ρ) (A μ)) := by
+    rw [suNF0, suNBrk_add_right, suNBrk_sub_right]
+  have f3 : suNBrk N (A ρ) (suNF0 N A μ ν)
+      = suNBrk N (A ρ) (suNDeriv N μ (A ν)) - suNBrk N (A ρ) (suNDeriv N ν (A μ))
+        + suNBrk N (A ρ) (suNBrk N (A μ) (A ν)) := by
+    rw [suNF0, suNBrk_add_right, suNBrk_sub_right]
+  rw [suNCov_apply, suNCov_apply, suNCov_apply, e1, e2, e3, f1, f2, f3,
+    suNDeriv_comm N ν μ (A ρ), suNDeriv_comm N ρ ν (A μ), suNDeriv_comm N μ ρ (A ν)]
+  rw [suNBrk_antisymm N (A μ) (suNDeriv N ν (A ρ)),
+    suNBrk_antisymm N (A ν) (suNDeriv N ρ (A μ)),
+    suNBrk_antisymm N (A ρ) (suNDeriv N μ (A ν))]
+  have hJ := suNBrk_jacobi_cyc N (A μ) (A ν) (A ρ)
+  abel_nf at hJ ⊢
+  exact hJ
+
+end DynLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
