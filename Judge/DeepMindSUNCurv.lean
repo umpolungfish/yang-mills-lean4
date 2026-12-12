@@ -1,6 +1,7 @@
 import Mathlib
 import Judge.DeepMindCurvCoord
 import Judge.DeepMindSUNCompact
+import Judge.DeepMindSUNONB
 
 /-!
 # Bridge 13, SU(N) classical layer, part 1: the Lie-theoretic bundle
@@ -868,6 +869,346 @@ theorem coordPoly_generated (S : Subalgebra ℂ (CoordPoly (suNGaugeRank N)))
         exact hX w
 
 end CoordinateLayer
+
+
+/-!
+## Bridge 13, part 8a: the ambient polynomial layer
+
+The ambient space `suNAmb N := suN N →ₗ[ℝ] CoordPoly (suNGaugeRank N)` of
+polynomial-valued fields on the carrier, its ON-basis component expansion,
+and the Lie bracket `suNBrk` built from the structure constants of the
+orthonormal basis `suNE`. Proved here: antisymmetry and the Jacobi identity
+of `suNBrk`, via the coefficient identities `suNBrk_coeff`, `suNBrk_coeff2`
+(Parseval + `Ad`-invariance) and the braid identity `suNInner_braid`.
+-/
+
+section LiePolyLayer
+
+open Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators MvPolynomial
+
+variable (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)]
+
+def suNE (N : ℕ) [DecidableEq (Fin N)] (i : Fin (suNGaugeRank N)) : suN N :=
+  suNIP.stdONB N i
+
+omit [Fact (2 ≤ N)] in
+theorem suN_bracket_antisymm (X Y : suN N) : ⁅X, Y⁆ = -⁅Y, X⁆ := by
+  have h0 : ⁅X + Y, X + Y⁆ = 0 := lie_self (X + Y)
+  have h1 : ⁅X + Y, X + Y⁆ = ⁅X, Y⁆ + ⁅Y, X⁆ := by
+    rw [add_lie, lie_add, lie_add, lie_self X, lie_self Y]
+    simp
+  linear_combination (norm := module) (h1.symm.trans h0)
+
+theorem suNInner_delta (i j : Fin (suNGaugeRank N)) :
+    suNInner N (suNE N i) (suNE N j) = if i = j then 1 else 0 :=
+  orthonormal_iff_ite.mp (suNStdONB_orthonormal N) i j
+
+theorem suNInner_parseval (u v : suN N) :
+    suNInner N u v = ∑ b, suNInner N u (suNE N b) * suNInner N (suNE N b) v := by
+  have hexp : ∑ b, suNInner N (suNE N b) v • suNE N b = v := suN_expansion N v
+  calc suNInner N u v
+      = suNInner N u (∑ b, suNInner N (suNE N b) v • suNE N b) := by rw [hexp]
+    _ = ∑ b, suNInner N u (suNInner N (suNE N b) v • suNE N b) := by rw [map_sum]
+    _ = ∑ b, suNInner N (suNE N b) v * suNInner N u (suNE N b) := by
+        exact Finset.sum_congr rfl fun b _ => by rw [map_smul, smul_eq_mul]
+    _ = ∑ b, suNInner N u (suNE N b) * suNInner N (suNE N b) v :=
+        Finset.sum_congr rfl fun b _ => mul_comm _ _
+
+theorem suNInner_parseval' (u v : suN N) :
+    ∑ b, suNInner N (suNE N b) u * suNInner N (suNE N b) v = suNInner N u v := by
+  calc ∑ b, suNInner N (suNE N b) u * suNInner N (suNE N b) v
+      = ∑ b, suNInner N u (suNE N b) * suNInner N (suNE N b) v :=
+        Finset.sum_congr rfl fun b _ => by rw [suNInner_symm]
+    _ = suNInner N u v := (suNInner_parseval N u v).symm
+
+abbrev suNAmb (N : ℕ) [DecidableEq (Fin N)] := suN N →ₗ[ℝ] CoordPoly (suNGaugeRank N)
+
+theorem suNAmb_expansion (N : ℕ) [DecidableEq (Fin N)] [Fact (2 ≤ N)]
+    (Φ : suNAmb N) (X : suN N) :
+    Φ X = ∑ i, ((suNInner N (suNE N i) X : ℝ) : ℂ) • Φ (suNE N i) := by
+  have hexp : ∑ i, suNInner N (suNE N i) X • suNE N i = X := suN_expansion N X
+  calc Φ X
+      = Φ (∑ i, suNInner N (suNE N i) X • suNE N i) := by rw [hexp]
+    _ = ∑ i, Φ (suNInner N (suNE N i) X • suNE N i) := by rw [map_sum]
+    _ = ∑ i, ((suNInner N (suNE N i) X : ℝ) : ℂ) • Φ (suNE N i) := by
+        exact Finset.sum_congr rfl fun i _ => by rw [map_smul]; rfl
+
+/-- The coefficient functional `X ↦ ⟨X, W⟩` as a real-linear map into `ℂ`. -/
+def suNCoef (N : ℕ) [DecidableEq (Fin N)] (W : suN N) : suN N →ₗ[ℝ] ℂ where
+  toFun X := ((suNInner N X W : ℝ) : ℂ)
+  map_add' := by
+    intro X Y
+    rw [map_add, LinearMap.add_apply, Complex.ofReal_add]
+  map_smul' := by
+    intro r X
+    rw [map_smul, LinearMap.smul_apply, smul_eq_mul, Complex.ofReal_mul]
+    rfl
+
+theorem suNCoef_apply (N : ℕ) [DecidableEq (Fin N)] (W X : suN N) :
+    suNCoef N W X = ((suNInner N X W : ℝ) : ℂ) := rfl
+
+/-- The rank-one ambient element `X ↦ ⟨X, W⟩ • s`. -/
+def suNBrkTerm (N : ℕ) [DecidableEq (Fin N)] (W : suN N) (s : CoordPoly (suNGaugeRank N)) :
+    suNAmb N := LinearMap.smulRight (suNCoef N W) s
+
+theorem suNBrkTerm_apply (N : ℕ) [DecidableEq (Fin N)] (W : suN N)
+    (s : CoordPoly (suNGaugeRank N)) (X : suN N) :
+    (suNBrkTerm N W s) X = ((suNInner N X W : ℝ) : ℂ) • s := rfl
+
+theorem suNBrkTerm_add (N : ℕ) [DecidableEq (Fin N)] (W : suN N)
+    (s t : CoordPoly (suNGaugeRank N)) :
+    suNBrkTerm N W (s + t) = suNBrkTerm N W s + suNBrkTerm N W t := by
+  refine LinearMap.ext fun X => ?_
+  rw [LinearMap.add_apply, suNBrkTerm_apply, suNBrkTerm_apply, suNBrkTerm_apply, smul_add]
+
+theorem suNBrkTerm_smul (N : ℕ) [DecidableEq (Fin N)] (W : suN N) (c : ℂ)
+    (s : CoordPoly (suNGaugeRank N)) :
+    suNBrkTerm N W (c • s) = c • suNBrkTerm N W s := by
+  refine LinearMap.ext fun X => ?_
+  rw [LinearMap.smul_apply, suNBrkTerm_apply, suNBrkTerm_apply, smul_comm]
+
+/-- The ambient Lie bracket of two elements, via the ON-basis structure constants. -/
+def suNBrk (N : ℕ) [DecidableEq (Fin N)] (Φ Ψ : suNAmb N) : suNAmb N :=
+  ∑ i, ∑ j, suNBrkTerm N ⁅suNE N i, suNE N j⁆ (Φ (suNE N i) * Ψ (suNE N j))
+
+theorem suNBrk_apply (N : ℕ) [DecidableEq (Fin N)] (Φ Ψ : suNAmb N) (X : suN N) :
+    (suNBrk N Φ Ψ) X = ∑ i, ∑ j, ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+      (Φ (suNE N i) * Ψ (suNE N j)) := by
+  rw [suNBrk]
+  simp only [LinearMap.coe_sum, Finset.sum_apply, suNBrkTerm_apply]
+
+theorem suNBrk_add_left (N : ℕ) [DecidableEq (Fin N)] (Φ₁ Φ₂ Ψ : suNAmb N) :
+    suNBrk N (Φ₁ + Φ₂) Ψ = suNBrk N Φ₁ Ψ + suNBrk N Φ₂ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrk_apply, LinearMap.add_apply, suNBrk_apply, suNBrk_apply]
+  rw [Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by
+    rw [LinearMap.add_apply, add_mul, smul_add]))]
+  simp only [Finset.sum_add_distrib]
+
+theorem suNBrk_smul_left (N : ℕ) [DecidableEq (Fin N)] (c : ℂ) (Φ Ψ : suNAmb N) :
+    suNBrk N (c • Φ) Ψ = c • suNBrk N Φ Ψ := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrk_apply, LinearMap.smul_apply, suNBrk_apply]
+  simp only [Finset.smul_sum]
+  exact Finset.sum_congr rfl fun i _ =>
+    Finset.sum_congr rfl fun j _ => by
+      rw [LinearMap.smul_apply, smul_mul_assoc c (Φ (suNE N i)) (Ψ (suNE N j)),
+        smul_comm (suNInner N X ⁅suNE N i, suNE N j⁆ : ℂ) c]
+
+/-- Swap the two indices of a double sum. -/
+theorem sum2_swap {n : ℕ} {M : Type*} [AddCommMonoid M]
+    (G : Fin n → Fin n → M) :
+    ∑ i, ∑ j, G i j = ∑ i, ∑ j, G j i := by
+  calc ∑ i, ∑ j, G i j
+      = ∑ p : Fin n × Fin n, G p.1 p.2 := (Fintype.sum_prod_type' _).symm
+    _ = ∑ p : Fin n × Fin n, G p.2 p.1 :=
+        Fintype.sum_equiv (Equiv.prodComm (Fin n) (Fin n)) _ _ fun _ => rfl
+    _ = ∑ i, ∑ j, G j i := Fintype.sum_prod_type' (fun i j => G j i)
+
+/-- A polynomial factor may be moved across a scalar multiple. -/
+theorem poly_mul_smul {n : ℕ} (p s : CoordPoly n) (c : ℂ) :
+    p * (c • s) = c • (p * s) := by
+  rw [mul_comm p (c • s), smul_mul_assoc c s p, mul_comm s p]
+
+
+/-- Reindex a triple sum by swapping the first two indices. -/
+theorem sum3_swap12 {n : ℕ} {M : Type*} [AddCommMonoid M]
+    (F : Fin n → Fin n → Fin n → M) :
+    ∑ a, ∑ k, ∑ l, F a k l = ∑ a, ∑ k, ∑ l, F k a l := by
+  calc ∑ a, ∑ k, ∑ l, F a k l
+      = ∑ p : Fin n × Fin n, ∑ l, F p.1 p.2 l := (Fintype.sum_prod_type' _).symm
+    _ = ∑ p : Fin n × Fin n, ∑ l, F p.2 p.1 l :=
+        Fintype.sum_equiv (Equiv.prodComm (Fin n) (Fin n)) _ _ fun _ => rfl
+    _ = ∑ a, ∑ k, ∑ l, F k a l := Fintype.sum_prod_type' (fun a k => ∑ l, F k a l)
+
+/-- Reindex a triple sum by swapping the last two indices. -/
+theorem sum3_swap23 {n : ℕ} {M : Type*} [AddCommMonoid M]
+    (F : Fin n → Fin n → Fin n → M) :
+    ∑ a, ∑ k, ∑ l, F a k l = ∑ a, ∑ k, ∑ l, F a l k := by
+  refine Finset.sum_congr rfl fun a _ => ?_
+  calc ∑ k, ∑ l, F a k l
+      = ∑ q : Fin n × Fin n, F a q.1 q.2 := (Fintype.sum_prod_type' _).symm
+    _ = ∑ q : Fin n × Fin n, F a q.2 q.1 :=
+        Fintype.sum_equiv (Equiv.prodComm (Fin n) (Fin n)) _ _ fun _ => rfl
+    _ = ∑ k, ∑ l, F a l k := Fintype.sum_prod_type' (fun k l => F a l k)
+
+/-- Cyclic reindex of a triple sum: `(a, k, l) ↦ (l, a, k)`. -/
+theorem sum3_cyc {n : ℕ} {M : Type*} [AddCommMonoid M]
+    (F : Fin n → Fin n → Fin n → M) :
+    ∑ a, ∑ k, ∑ l, F a k l = ∑ a, ∑ k, ∑ l, F l a k := by
+  calc ∑ a, ∑ k, ∑ l, F a k l
+      = ∑ a, ∑ k, ∑ l, F k a l := sum3_swap12 F
+    _ = ∑ a, ∑ k, ∑ l, F l a k := sum3_swap23 (fun a k l => F k a l)
+
+omit [Fact (2 ≤ N)] in
+/-- The Jacobi-type coefficient identity for `suNInner` against the ON basis. -/
+theorem suNInner_braid (X : suN N) (a k l : Fin (suNGaugeRank N)) :
+    suNInner N X ⁅suNE N a, ⁅suNE N k, suNE N l⁆⁆
+      + suNInner N X ⁅suNE N l, ⁅suNE N a, suNE N k⁆⁆
+      = suNInner N X ⁅suNE N k, ⁅suNE N a, suNE N l⁆⁆ := by
+  have h1 : ⁅suNE N a, ⁅suNE N k, suNE N l⁆⁆
+      = ⁅⁅suNE N a, suNE N k⁆, suNE N l⁆ + ⁅suNE N k, ⁅suNE N a, suNE N l⁆⁆ :=
+    leibniz_lie _ _ _
+  have h2 : ⁅⁅suNE N a, suNE N k⁆, suNE N l⁆ = -⁅suNE N l, ⁅suNE N a, suNE N k⁆⁆ :=
+    suN_bracket_antisymm N _ _
+  rw [h1, h2, map_add, map_neg]
+  abel
+
+/-- Coefficient sum for the outer bracket in `suNBrk_jacobi`. -/
+theorem suNBrk_coeff (X : suN N) (a k l : Fin (suNGaugeRank N)) :
+    (∑ b, suNInner N X ⁅suNE N a, suNE N b⁆
+      * suNInner N (suNE N b) ⁅suNE N k, suNE N l⁆)
+      = suNInner N X ⁅suNE N a, ⁅suNE N k, suNE N l⁆⁆ := by
+  have hcoef : ∀ b, suNInner N X ⁅suNE N a, suNE N b⁆
+      = suNInner N (suNE N b) ⁅X, suNE N a⁆ := by
+    intro b
+    calc suNInner N X ⁅suNE N a, suNE N b⁆
+        = suNInner N ⁅X, suNE N a⁆ (suNE N b) :=
+          (suNInner_invariance N X (suNE N a) (suNE N b)).symm
+      _ = suNInner N (suNE N b) ⁅X, suNE N a⁆ := suNInner_symm N _ _
+  rw [Finset.sum_congr rfl (fun b _ => by rw [hcoef b]),
+    suNInner_parseval' N ⁅X, suNE N a⁆ ⁅suNE N k, suNE N l⁆,
+    suNInner_invariance N X (suNE N a) ⁅suNE N k, suNE N l⁆]
+
+/-- Coefficient sum for the bracket against `suNBrk N Φ₁ Φ₂` evaluated at a basis point. -/
+theorem suNBrk_coeff2 (X : suN N) (b k l : Fin (suNGaugeRank N)) :
+    (∑ a, suNInner N X ⁅suNE N a, suNE N b⁆
+      * suNInner N (suNE N a) ⁅suNE N k, suNE N l⁆)
+      = -suNInner N X ⁅suNE N b, ⁅suNE N k, suNE N l⁆⁆ := by
+  have hcoef : ∀ a, suNInner N X ⁅suNE N a, suNE N b⁆
+      = suNInner N (suNE N a) ⁅suNE N b, X⁆ := by
+    intro a
+    calc suNInner N X ⁅suNE N a, suNE N b⁆
+        = suNInner N ⁅suNE N a, suNE N b⁆ X := suNInner_symm N X _
+      _ = suNInner N (suNE N a) ⁅suNE N b, X⁆ :=
+          suNInner_invariance N (suNE N a) (suNE N b) X
+  rw [Finset.sum_congr rfl (fun a _ => by rw [hcoef a]),
+    suNInner_parseval' N ⁅suNE N b, X⁆ ⁅suNE N k, suNE N l⁆,
+    suNInner_invariance N (suNE N b) X ⁅suNE N k, suNE N l⁆,
+    suNInner_symm N (suNE N b) ⁅X, ⁅suNE N k, suNE N l⁆⁆,
+    suNInner_invariance N X ⁅suNE N k, suNE N l⁆ (suNE N b),
+    suN_bracket_antisymm N ⁅suNE N k, suNE N l⁆ (suNE N b), map_neg]
+
+
+omit [Fact (2 ≤ N)] in
+/-- Antisymmetry of the ambient bracket. -/
+theorem suNBrk_antisymm (Φ Ψ : suNAmb N) :
+    suNBrk N Φ Ψ = -suNBrk N Ψ Φ := by
+  refine LinearMap.ext fun X => ?_
+  have hterm : ∀ (i j : Fin (suNGaugeRank N)),
+      -(((suNInner N X ⁅suNE N j, suNE N i⁆ : ℝ) : ℂ) •
+        (Ψ (suNE N j) * Φ (suNE N i)))
+      = ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+        (Φ (suNE N i) * Ψ (suNE N j)) := by
+    intro i j
+    rw [suN_bracket_antisymm N (suNE N j) (suNE N i), map_neg, Complex.ofReal_neg,
+      ← neg_smul, neg_neg, mul_comm (Ψ (suNE N j)) (Φ (suNE N i))]
+  rw [suNBrk_apply, LinearMap.neg_apply, suNBrk_apply]
+  rw [sum2_swap (fun i j => ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+    (Ψ (suNE N i) * Φ (suNE N j)))]
+  simp only [← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => (hterm i j).symm
+
+/-- Normal form of `⁅Φ₁, ⁅Φ₂, Φ₃⁆⁆` at a point. -/
+theorem suNBrk_nf1 (Φ₁ Φ₂ Φ₃ : suNAmb N) (X : suN N) :
+    (suNBrk N Φ₁ (suNBrk N Φ₂ Φ₃)) X
+      = ∑ a, ∑ k, ∑ l, ((suNInner N X ⁅suNE N a, ⁅suNE N k, suNE N l⁆⁆ : ℝ) : ℂ) •
+          (Φ₁ (suNE N a) * (Φ₂ (suNE N k) * Φ₃ (suNE N l))) := by
+  have push : ∀ (a b : Fin (suNGaugeRank N)),
+      ((suNInner N X ⁅suNE N a, suNE N b⁆ : ℝ) : ℂ) •
+        (Φ₁ (suNE N a) * ∑ k, ∑ l,
+          ((suNInner N (suNE N b) ⁅suNE N k, suNE N l⁆ : ℝ) : ℂ) •
+            (Φ₂ (suNE N k) * Φ₃ (suNE N l)))
+      = ∑ k, ∑ l, ((suNInner N X ⁅suNE N a, suNE N b⁆ *
+          suNInner N (suNE N b) ⁅suNE N k, suNE N l⁆ : ℝ) : ℂ) •
+          (Φ₁ (suNE N a) * (Φ₂ (suNE N k) * Φ₃ (suNE N l))) := by
+    intro a b
+    simp only [Finset.mul_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by
+      rw [poly_mul_smul, smul_smul, ← Complex.ofReal_mul]
+  simp only [suNBrk_apply]
+  rw [Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => push a b]
+  rw [Finset.sum_congr rfl fun a _ => Finset.sum_comm,
+    Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun _k _ => Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun k _ =>
+    Finset.sum_congr rfl fun l _ => ?_
+  rw [← Finset.sum_smul, ← Complex.ofReal_sum, suNBrk_coeff N X a k l]
+
+/-- Normal form of `⁅⁅Φ₁, Φ₂⁆, Φ₃⁆` at a point. -/
+theorem suNBrk_nf2 (Φ₁ Φ₂ Φ₃ : suNAmb N) (X : suN N) :
+    (suNBrk N (suNBrk N Φ₁ Φ₂) Φ₃) X
+      = ∑ a, ∑ k, ∑ l, ((-suNInner N X ⁅suNE N l, ⁅suNE N a, suNE N k⁆⁆ : ℝ) : ℂ) •
+          (Φ₁ (suNE N a) * (Φ₂ (suNE N k) * Φ₃ (suNE N l))) := by
+  have push : ∀ (i j : Fin (suNGaugeRank N)),
+      ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+        ((∑ p, ∑ q, ((suNInner N (suNE N i) ⁅suNE N p, suNE N q⁆ : ℝ) : ℂ) •
+            (Φ₁ (suNE N p) * Φ₂ (suNE N q))) * Φ₃ (suNE N j))
+      = ∑ p, ∑ q, ((suNInner N X ⁅suNE N i, suNE N j⁆ *
+          suNInner N (suNE N i) ⁅suNE N p, suNE N q⁆ : ℝ) : ℂ) •
+          (Φ₁ (suNE N p) * (Φ₂ (suNE N q) * Φ₃ (suNE N j))) := by
+    intro i j
+    simp only [Finset.sum_mul, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by
+      rw [smul_mul_assoc, mul_assoc, smul_smul, ← Complex.ofReal_mul]
+  simp only [suNBrk_apply]
+  rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => push i j]
+  rw [Finset.sum_comm,
+    Finset.sum_congr rfl fun _j _ => Finset.sum_comm,
+    Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun _p _ => Finset.sum_comm,
+    Finset.sum_comm,
+    Finset.sum_congr rfl fun _p _ => Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
+    Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.sum_smul, ← Complex.ofReal_sum, suNBrk_coeff2 N X j p q]
+
+/-- Normal form of `⁅Φ₂, ⁅Φ₁, Φ₃⁆⁆` at a point. -/
+theorem suNBrk_nf3 (Φ₁ Φ₂ Φ₃ : suNAmb N) (X : suN N) :
+    (suNBrk N Φ₂ (suNBrk N Φ₁ Φ₃)) X
+      = ∑ a, ∑ k, ∑ l, ((suNInner N X ⁅suNE N k, ⁅suNE N a, suNE N l⁆⁆ : ℝ) : ℂ) •
+          (Φ₁ (suNE N a) * (Φ₂ (suNE N k) * Φ₃ (suNE N l))) := by
+  have push : ∀ (i j : Fin (suNGaugeRank N)),
+      ((suNInner N X ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+        (Φ₂ (suNE N i) * ∑ p, ∑ l,
+          ((suNInner N (suNE N j) ⁅suNE N p, suNE N l⁆ : ℝ) : ℂ) •
+            (Φ₁ (suNE N p) * Φ₃ (suNE N l)))
+      = ∑ p, ∑ l, ((suNInner N X ⁅suNE N i, suNE N j⁆ *
+          suNInner N (suNE N j) ⁅suNE N p, suNE N l⁆ : ℝ) : ℂ) •
+          (Φ₂ (suNE N i) * (Φ₁ (suNE N p) * Φ₃ (suNE N l))) := by
+    intro i j
+    simp only [Finset.mul_sum, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun l _ => by
+      rw [poly_mul_smul, smul_smul, ← Complex.ofReal_mul]
+  simp only [suNBrk_apply]
+  rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => push i j]
+  rw [Finset.sum_comm,
+    Finset.sum_congr rfl fun _j _ => Finset.sum_comm,
+    Finset.sum_comm,
+    Finset.sum_congr rfl fun _p _ => Finset.sum_comm,
+    Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun _i _ => Finset.sum_comm]
+  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun i _ =>
+    Finset.sum_congr rfl fun l _ => ?_
+  rw [← Finset.sum_smul, ← Complex.ofReal_sum, suNBrk_coeff N X i p l,
+    ← mul_assoc (Φ₂ (suNE N i)) (Φ₁ (suNE N p)) (Φ₃ (suNE N l)),
+    mul_comm (Φ₂ (suNE N i)) (Φ₁ (suNE N p)),
+    mul_assoc (Φ₁ (suNE N p)) (Φ₂ (suNE N i)) (Φ₃ (suNE N l))]
+
+/-- The ambient Jacobi identity. -/
+theorem suNBrk_jacobi (Φ₁ Φ₂ Φ₃ : suNAmb N) :
+    suNBrk N Φ₁ (suNBrk N Φ₂ Φ₃)
+      = suNBrk N (suNBrk N Φ₁ Φ₂) Φ₃ + suNBrk N Φ₂ (suNBrk N Φ₁ Φ₃) := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNBrk_nf1, LinearMap.add_apply, suNBrk_nf2, suNBrk_nf3]
+  simp only [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun k _ =>
+    Finset.sum_congr rfl fun l _ => ?_
+  rw [← add_smul, ← Complex.ofReal_add]
+  have hb : (suNInner N X ⁅suNE N a, ⁅suNE N k, suNE N l⁆⁆ : ℝ)
+      = -suNInner N X ⁅suNE N l, ⁅suNE N a, suNE N k⁆⁆
+        + suNInner N X ⁅suNE N k, ⁅suNE N a, suNE N l⁆⁆ := by
+    linear_combination suNInner_braid N X a k l
+  rw [hb]
+
+end LiePolyLayer
 
 end  -- noncomputable section
 
