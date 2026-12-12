@@ -2840,6 +2840,400 @@ theorem suNTracePair_dim_le (Φ Ψ : suNAmb N) :
 
 end TracePairLayer
 
+/-- Two single-exponent monomials add to a doubled monomial iff both
+factors coincide with it. -/
+theorem single_add_single_eq_single2 {α : Type*} [DecidableEq α]
+    (u v w : α) :
+    Finsupp.single u 1 + Finsupp.single v 1 = Finsupp.single w 2
+      ↔ u = w ∧ v = w := by
+  constructor
+  · intro h
+    have h1 := congrArg (fun s : α →₀ ℕ => s u) h
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    by_cases hu : u = w
+    · rw [if_pos hu.symm] at h1
+      by_cases hvu : v = u
+      · exact ⟨hu, hvu.trans hu⟩
+      · rw [if_neg hvu] at h1
+        simp at h1
+    · rw [if_neg (fun hh : w = u => hu hh.symm)] at h1
+      by_cases hvu : v = u
+      · rw [if_pos hvu] at h1
+        simp at h1
+      · rw [if_neg hvu] at h1
+        simp at h1
+  · rintro ⟨h1, h2⟩
+    rw [h1, h2]
+    ext b
+    simp only [Finsupp.add_apply, Finsupp.single_apply]
+    by_cases hb : b = w
+    · rw [if_pos hb.symm, if_pos hb.symm]
+    · rw [if_neg (Ne.symm hb), if_neg (Ne.symm hb)]
+      norm_num
+
+/-- The coefficient of a doubled monomial in a triple variable product
+vanishes when some factor differs from the doubled variable. -/
+theorem coeff_X3 {α : Type*} [DecidableEq α] (k u1 u2 u3 : α)
+    (h : u1 ≠ k ∨ u2 ≠ k ∨ u3 ≠ k) :
+    MvPolynomial.coeff (Finsupp.single k 2)
+      (MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 :
+        MvPolynomial α ℂ) = 0 := by
+  rw [show (MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 :
+      MvPolynomial α ℂ)
+    = MvPolynomial.monomial
+        (Finsupp.single u1 1 + Finsupp.single u2 1 + Finsupp.single u3 1) (1 : ℂ) from by
+      rw [show MvPolynomial.X u1 = MvPolynomial.monomial (Finsupp.single u1 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u2 = MvPolynomial.monomial (Finsupp.single u2 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u3 = MvPolynomial.monomial (Finsupp.single u3 1) (1 : ℂ) from rfl,
+        MvPolynomial.monomial_mul, MvPolynomial.monomial_mul]
+      simp]
+  rw [MvPolynomial.coeff_monomial]
+  refine if_neg ?_
+  intro heq
+  rcases h with h | h | h
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u1) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u1 => h hh.symm)] at h1
+    split_ifs at h1
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u2) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u2 => h hh.symm)] at h1
+    split_ifs at h1
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u3) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u3 => h hh.symm)] at h1
+    split_ifs at h1
+
+/-- The coefficient of a doubled monomial in a quadruple variable product
+vanishes when some factor differs from the doubled variable. -/
+theorem coeff_X4 {α : Type*} [DecidableEq α] (k u1 u2 u3 u4 : α)
+    (h : u1 ≠ k ∨ u2 ≠ k ∨ u3 ≠ k ∨ u4 ≠ k) :
+    MvPolynomial.coeff (Finsupp.single k 2)
+      (MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 * MvPolynomial.X u4 :
+        MvPolynomial α ℂ) = 0 := by
+  rw [show (MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 * MvPolynomial.X u4 :
+      MvPolynomial α ℂ)
+    = MvPolynomial.monomial
+        (Finsupp.single u1 1 + Finsupp.single u2 1 + Finsupp.single u3 1
+          + Finsupp.single u4 1) (1 : ℂ) from by
+      rw [show MvPolynomial.X u1 = MvPolynomial.monomial (Finsupp.single u1 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u2 = MvPolynomial.monomial (Finsupp.single u2 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u3 = MvPolynomial.monomial (Finsupp.single u3 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u4 = MvPolynomial.monomial (Finsupp.single u4 1) (1 : ℂ) from rfl,
+        MvPolynomial.monomial_mul, MvPolynomial.monomial_mul, MvPolynomial.monomial_mul]
+      simp]
+  rw [MvPolynomial.coeff_monomial]
+  refine if_neg ?_
+  intro heq
+  rcases h with h | h | h | h
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u1) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u1 => h hh.symm)] at h1
+    split_ifs at h1
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u2) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u2 => h hh.symm)] at h1
+    split_ifs at h1
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u3) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u3 => h hh.symm)] at h1
+    split_ifs at h1
+  · have h1 := congrArg (fun s : α →₀ ℕ => s u4) heq
+    simp only [Finsupp.add_apply, Finsupp.single_apply] at h1
+    rw [if_neg (fun hh : k = u4 => h hh.symm)] at h1
+    split_ifs at h1
+
+section TracePairFDim
+
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+set_option maxHeartbeats 1000000
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+
+set_option linter.unusedSectionVars false
+
+/-! ### 8j (round 2): the trace pairing of the curvature field has dimension 4 -/
+
+/-- The trace pairing of the curvature field with itself has classical
+dimension exactly four (for distinct spacetime directions). -/
+theorem suNTracePair_F_dim (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    classicalDim (suNGaugeRank N)
+      (suNTracePair N (suNF0 N (AcoordL N) μ ν) (suNF0 N (AcoordL N) μ ν)) = 4 := by
+  classical
+  -- Upper bound from the general subadditivity and `suNDim_F = 2`.
+  have hu := suNTracePair_dim_le N (suNF0 N (AcoordL N) μ ν) (suNF0 N (AcoordL N) μ ν)
+  rw [suNDim_F N μ ν hμν] at hu
+  -- Lower bound: exhibit a weight-four monomial in the support.
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  obtain ⟨a0, ha0⟩ := exists_repr_ne_zero N (suNE N ⟨0, hr⟩) (suNE_ne_zero N ⟨0, hr⟩)
+  set m := Finsupp.single (ν, a0, shiftJet μ 0) 2 with hmdef
+  have hwt : wtE m = 4 := by
+    rw [hmdef, wtE_single]
+    have hvar : wtVar (ν, a0, shiftJet μ 0) = 2 := by
+      have h2 := wtE_shift_single N μ ν a0
+      rw [wtE_single, one_mul] at h2
+      exact h2
+    rw [hvar]
+  have hmem : m ∈ (suNTracePair N (suNF0 N (AcoordL N) μ ν)
+      (suNF0 N (AcoordL N) μ ν)).support := by
+    rw [MvPolynomial.mem_support_iff]
+    -- The per-component decomposition.
+    have hFk : ∀ k : Fin (suNGaugeRank N),
+        (suNF0 N (AcoordL N) μ ν) (suNE N k)
+          = coordDeriv μ ((AcoordL N ν) (suNE N k))
+            - coordDeriv ν ((AcoordL N μ) (suNE N k))
+            + (suNBrk N (AcoordL N μ) (AcoordL N ν)) (suNE N k) := by
+      intro k
+      rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply]
+    have hA : ∀ k : Fin (suNGaugeRank N),
+        coordDeriv μ ((AcoordL N ν) (suNE N k))
+          = ∑ a, (((suNBasis N).repr (suNE N k) a : ℝ) : ℂ) •
+              (MvPolynomial.X (ν, a, shiftJet μ 0) : CoordPoly (suNGaugeRank N)) := by
+      intro k
+      rw [AcoordL_apply, map_sum]
+      exact Finset.sum_congr rfl fun a _ => by rw [map_smul, coordDeriv_jet]
+    have hB : ∀ k : Fin (suNGaugeRank N),
+        coordDeriv ν ((AcoordL N μ) (suNE N k))
+          = ∑ a, (((suNBasis N).repr (suNE N k) a : ℝ) : ℂ) •
+              (MvPolynomial.X (μ, a, shiftJet ν 0) : CoordPoly (suNGaugeRank N)) := by
+      intro k
+      rw [AcoordL_apply, map_sum]
+      exact Finset.sum_congr rfl fun a _ => by rw [map_smul, coordDeriv_jet]
+    have hC : ∀ k : Fin (suNGaugeRank N),
+        (suNBrk N (AcoordL N μ) (AcoordL N ν)) (suNE N k)
+          = ∑ i, ∑ j, ((suNInner N (suNE N k) ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+              ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j)) :=
+      fun k => suNBrk_apply N _ _ _
+    have hPP : ∀ (i j : Fin (suNGaugeRank N)),
+        (AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j)
+          = ∑ b, ∑ c, ((((suNBasis N).repr (suNE N i) b : ℝ) : ℂ) *
+              (((suNBasis N).repr (suNE N j) c : ℝ) : ℂ)) •
+                ((MvPolynomial.X (μ, b, (0 : Fin 4 → ℕ)) *
+                  MvPolynomial.X (ν, c, (0 : Fin 4 → ℕ)) :
+                    CoordPoly (suNGaugeRank N))) := by
+      intro i j
+      rw [AcoordL_apply, AcoordL_apply, Finset.sum_mul_sum]
+      exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => by
+        rw [smul_mul_smul]
+    -- Disjointness facts.
+    have hv2 : ∀ a : Fin (suNGaugeRank N),
+        (μ, a, shiftJet ν 0) ≠ (ν, a0, shiftJet μ 0) := by
+      intro a hh
+      exact hμν (congrArg (fun t : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => t.1) hh)
+    have hv3 : ∀ b : Fin (suNGaugeRank N),
+        (μ, b, (0 : Fin 4 → ℕ)) ≠ (ν, a0, shiftJet μ 0) := by
+      intro b hh
+      exact hμν (congrArg (fun t : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => t.1) hh)
+    have hv4 : ∀ c : Fin (suNGaugeRank N),
+        (ν, c, (0 : Fin 4 → ℕ)) ≠ (ν, a0, shiftJet μ 0) := by
+      intro c hh
+      exact shiftJet_zero_ne μ (congrArg
+        (fun t : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => t.2.2) hh).symm
+    have hcond : ∀ (a a' : Fin (suNGaugeRank N)),
+        (Finsupp.single (ν, a, shiftJet μ 0) 1
+            + Finsupp.single (ν, a', shiftJet μ 0) 1)
+          = Finsupp.single (ν, a0, shiftJet μ 0) 2 ↔ (a = a0 ∧ a' = a0) := by
+      intro a a'
+      rw [single_add_single_eq_single2]
+      exact ⟨fun h => ⟨congrArg (·.2.1) h.1, congrArg (·.2.1) h.2⟩,
+        fun h => by obtain ⟨h1, h2⟩ := h; subst h1; subst h2; exact ⟨rfl, rfl⟩⟩
+    rw [suNTracePair, coeff_sum' (suNGaugeRank N) m]
+    -- The main per-component computation.
+    have hterm : ∀ k : Fin (suNGaugeRank N),
+        MvPolynomial.coeff m
+          ((suNF0 N (AcoordL N) μ ν) (suNE N k) * (suNF0 N (AcoordL N) μ ν) (suNE N k))
+          = ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) *
+            ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) := by
+      intro k
+      rw [hFk k]
+      set P : CoordPoly (suNGaugeRank N) :=
+        coordDeriv μ ((AcoordL N ν) (suNE N k)) with hP
+      set Q : CoordPoly (suNGaugeRank N) :=
+        coordDeriv ν ((AcoordL N μ) (suNE N k)) with hQ
+      set R : CoordPoly (suNGaugeRank N) :=
+        (suNBrk N (AcoordL N μ) (AcoordL N ν)) (suNE N k) with hR
+      -- One variable times a bracket component.
+      have hXP : ∀ (u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ))
+          (i j : Fin (suNGaugeRank N)),
+          MvPolynomial.coeff m
+            (MvPolynomial.X u * ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j)) :
+              CoordPoly (suNGaugeRank N)) = 0 := by
+        intro u i j
+        rw [hPP i j, Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun b _ => ?_
+        rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun c _ => ?_
+        rw [mul_comm, smul_mul_assoc, MvPolynomial.coeff_smul, smul_eq_mul,
+          coeff_X3 (ν, a0, shiftJet μ 0) (μ, b, (0 : Fin 4 → ℕ))
+            (ν, c, (0 : Fin 4 → ℕ)) u (Or.inl (hv3 b)), mul_zero]
+
+      have hPX : ∀ (u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ))
+          (i j : Fin (suNGaugeRank N)),
+          MvPolynomial.coeff m
+            (((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j)) * MvPolynomial.X u :
+              CoordPoly (suNGaugeRank N)) = 0 := by
+        intro u i j
+        rw [mul_comm ((AcoordL N μ) (suNE N i) * (AcoordL N ν) (suNE N j))
+          (MvPolynomial.X u)]
+        exact hXP u i j
+      -- The nine pieces of the square.
+      have hPPos : MvPolynomial.coeff m (P * P)
+          = ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) *
+            ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) := by
+        rw [hP, hA k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        rw [Finset.sum_eq_single a0]
+        · rw [coeff_sum' (suNGaugeRank N) m]
+          rw [Finset.sum_eq_single a0]
+          · rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X,
+              if_pos ((hcond a0 a0).mpr ⟨rfl, rfl⟩), mul_one]
+          · intro a' _ ha'
+            rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X,
+              if_neg (fun hh => ha' ((hcond a0 a').mp hh).2), mul_zero]
+          · intro hcon
+            exact absurd (Finset.mem_univ a0) hcon
+        · intro a _ ha
+          rw [coeff_sum' (suNGaugeRank N) m]
+          refine Finset.sum_eq_zero fun a' _ => ?_
+          rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X,
+            if_neg (fun hh => ha (congrArg
+              (fun t : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => t.2.1)
+              ((single_add_single_eq_single2 _ _ _).mp hh).1)), mul_zero]
+        · intro hcon
+          exact absurd (Finset.mem_univ a0) hcon
+      have hPQ : MvPolynomial.coeff m (P * Q) = 0 := by
+        rw [hP, hQ, hA k, hB k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+          if_neg (fun hh => hv2 a' ((single_add_single_eq_single2 _ _ _).mp hh).2),
+          mul_zero]
+      have hQP : MvPolynomial.coeff m (Q * P) = 0 := by
+        rw [hQ, hP, hB k, hA k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+          if_neg (fun hh => hv2 a ((single_add_single_eq_single2 _ _ _).mp hh).1),
+          mul_zero]
+      have hQQ : MvPolynomial.coeff m (Q * Q) = 0 := by
+        rw [hQ, hB k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+          if_neg (fun hh => hv2 a ((single_add_single_eq_single2 _ _ _).mp hh).1),
+          mul_zero]
+      have hPR : MvPolynomial.coeff m (P * R) = 0 := by
+        rw [hP, hA k, hR, hC k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hXP (ν, a, shiftJet μ 0) i j, mul_zero]
+      have hRP : MvPolynomial.coeff m (R * P) = 0 := by
+        rw [hR, hC k, hP, hA k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hPX (ν, a, shiftJet μ 0) i j, mul_zero]
+      have hQR : MvPolynomial.coeff m (Q * R) = 0 := by
+        rw [hQ, hB k, hR, hC k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hXP (μ, a, shiftJet ν 0) i j, mul_zero]
+      have hRQ : MvPolynomial.coeff m (R * Q) = 0 := by
+        rw [hR, hC k, hQ, hB k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hPX (μ, a, shiftJet ν 0) i j, mul_zero]
+      have hRR : MvPolynomial.coeff m (R * R) = 0 := by
+        rw [hR, hC k, Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i' _ => ?_
+        rw [Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j' _ => ?_
+        rw [hPP i j, hPP i' j']
+        simp only [Finset.smul_sum]
+        rw [Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun b _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun b' _ => ?_
+        rw [Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun c _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun c' _ => ?_
+        rw [smul_mul_smul, smul_mul_smul, smul_smul, MvPolynomial.coeff_smul,
+          smul_eq_mul,
+          ← mul_assoc (MvPolynomial.X (μ, b, (0 : Fin 4 → ℕ)) *
+              MvPolynomial.X (ν, c, (0 : Fin 4 → ℕ)))
+            (MvPolynomial.X (μ, b', (0 : Fin 4 → ℕ)))
+            (MvPolynomial.X (ν, c', (0 : Fin 4 → ℕ))),
+          coeff_X4 (ν, a0, shiftJet μ 0) (μ, b, (0 : Fin 4 → ℕ))
+            (ν, c, (0 : Fin 4 → ℕ)) (μ, b', (0 : Fin 4 → ℕ))
+            (ν, c', (0 : Fin 4 → ℕ)) (Or.inl (hv3 b)), mul_zero]
+
+      rw [show (P - Q + R) * (P - Q + R)
+          = P * P - P * Q + P * R - Q * P + Q * Q - Q * R + R * P - R * Q + R * R from by
+        ring]
+      simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_sub]
+      rw [hPPos, hPQ, hPR, hQP, hQQ, hQR, hRP, hRQ, hRR]
+      ring
+    rw [Finset.sum_congr rfl fun k (_ : k ∈ Finset.univ) => hterm k]
+    -- Positivity of the real coefficient sum.
+    have hco : ∀ k : Fin (suNGaugeRank N),
+        ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) *
+          ((↑((suNBasis N).repr (suNE N k) a0) : ℂ))
+          = ((↑((suNBasis N).repr (suNE N k) a0 *
+              (suNBasis N).repr (suNE N k) a0) : ℂ)) := by
+      intro k
+      rw [Complex.ofReal_mul]
+    rw [Finset.sum_congr rfl fun k (_ : k ∈ Finset.univ) => hco k,
+      ← Complex.ofReal_sum]
+    refine Complex.ofReal_ne_zero.mpr (ne_of_gt ?_)
+    have h1 : (0 : ℝ) ≤ ∑ k : Fin (suNGaugeRank N),
+        (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.sum_nonneg fun k _ => mul_self_nonneg _
+    have h2 : (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0
+        ≤ ∑ k : Fin (suNGaugeRank N),
+          (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.single_le_sum
+        (f := fun k => (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0)
+        (fun k _ => mul_self_nonneg _) (Finset.mem_univ _)
+    have h3 : (0 : ℝ) < (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 :=
+      mul_self_pos.mpr ha0
+    linarith
+  have hw := wtE_le_classicalDim (suNGaugeRank N) hmem
+  rw [hwt] at hw
+  refine le_antisymm ?_ hw
+  omega
+
+end TracePairFDim
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
