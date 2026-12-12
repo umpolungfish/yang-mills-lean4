@@ -325,6 +325,36 @@ theorem suNInner_pos (N : ℕ) [DecidableEq (Fin N)] (X : suN N) (hX : X ≠ 0) 
   exact mul_pos two_pos hsum
 
 
+/-! ### Invariance of the inner form under the bracket -/
+
+/-- Invariance: `⟨[X, Y], Z⟩ = ⟨X, [Y, Z]⟩`, from cyclicity of the matrix trace. -/
+theorem suNInner_invariance (N : ℕ) [DecidableEq (Fin N)] (X Y Z : suN N) :
+    suNInner N ⁅X, Y⁆ Z = suNInner N X ⁅Y, Z⁆ := by
+  show -2 * (Matrix.trace ((X.1 * Y.1 - Y.1 * X.1) * Z.1)).re
+      = -2 * (Matrix.trace (X.1 * (Y.1 * Z.1 - Z.1 * Y.1))).re
+  have key : Matrix.trace ((X.1 * Y.1 - Y.1 * X.1) * Z.1)
+      = Matrix.trace (X.1 * (Y.1 * Z.1 - Z.1 * Y.1)) := by
+    simp only [sub_mul, mul_sub, Matrix.trace_sub, Matrix.mul_assoc]
+    have h1 : Matrix.trace (Y.1 * (X.1 * Z.1)) = Matrix.trace (X.1 * (Z.1 * Y.1)) := by
+      rw [← Matrix.mul_assoc Y.1 X.1 Z.1, Matrix.trace_mul_cycle Y.1 X.1 Z.1,
+        Matrix.trace_mul_cycle Z.1 Y.1 X.1, ← Matrix.mul_assoc X.1 Z.1 Y.1]
+    rw [h1]
+  rw [key]
+
+/-- Skew-invariance corollary: `⟨[X, Y], Z⟩ = -⟨Y, [X, Z]⟩`. -/
+theorem suNInner_skew (N : ℕ) [DecidableEq (Fin N)] (X Y Z : suN N) :
+    suNInner N ⁅X, Y⁆ Z = -suNInner N Y ⁅X, Z⁆ := by
+  have h1 : suNInner N ⁅X, Y⁆ Z = suNInner N X ⁅Y, Z⁆ := suNInner_invariance N X Y Z
+  have h2 : suNInner N Y ⁅X, Z⁆ = suNInner N ⁅Y, X⁆ Z := (suNInner_invariance N Y X Z).symm
+  have hbx : (⁅Y, X⁆ : suN N) = -⁅X, Y⁆ := Subtype.ext (by
+    simp only [Submodule.coe_neg, suN_bracket_coe]
+    abel)
+  have h3 : suNInner N ⁅Y, X⁆ Z = -suNInner N ⁅X, Y⁆ Z := by
+    calc suNInner N ⁅Y, X⁆ Z = suNInner N (-⁅X, Y⁆) Z := by rw [hbx]
+      _ = -suNInner N ⁅X, Y⁆ Z := by
+          rw [map_neg, LinearMap.neg_apply]
+  rw [h2, h3, h1, neg_neg]
+
 /-! ### The su(2) Pauli triple inside su(N) -/
 
 section TripleSU2
