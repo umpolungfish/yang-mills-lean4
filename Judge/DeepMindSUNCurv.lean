@@ -4043,6 +4043,565 @@ theorem suNBrk_suNF0_mem_suNLieGen (μ ν σ ρ : Fin 4) :
 
 end LieGenLayer
 
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+
+open Module ContinuousLinearMap
+
+/-! ### 8m, part 1: the Lorentz substitution on the coordinate polynomial
+algebra (poly-level half of the comparator for DeepMind `transform` /
+`transformLie`).  The substitution sends the jet variable `X (ν, a, α)` to a
+combination mixing the spacetime label through `R` and redistributing the
+derivative profile; the defining recursion makes the covariant-derivative law
+hold by construction, with consistency of the drop-index choice supplied by
+commutation of the coordinate derivations. -/
+
+section TransformLayer
+
+variable {n : ℕ}
+
+set_option linter.unusedSectionVars false
+
+/-- Scalar-multiplication distributes over finite sums in `CoordPoly n`. -/
+theorem coordPoly_sum_smul (f : Fin 4 → ℂ) (b : CoordPoly n) :
+    (∑ κ, f κ) • b = ∑ κ, f κ • b :=
+  map_sum ((smulAddHom ℂ (CoordPoly n)).flip b) f Finset.univ
+
+/-- The first (chosen) index at which a derivative profile is nonzero. -/
+noncomputable def firstShiftIdx (α : Fin 4 → ℕ) : Fin 4 :=
+  if h : ∃ k, α k ≠ 0 then h.choose else 0
+
+theorem firstShiftIdx_spec {α : Fin 4 → ℕ} (hα : ∃ k, α k ≠ 0) :
+    α (firstShiftIdx α) ≠ 0 := by
+  rw [firstShiftIdx, dif_pos hα]
+  exact hα.choose_spec
+
+theorem firstShiftIdx_sum_pos {α : Fin 4 → ℕ} (h : 0 < ∑ i, α i) :
+    0 < α (firstShiftIdx α) := by
+  have hα : ∃ k, α k ≠ 0 := by
+    by_contra h0
+    push_neg at h0
+    rw [funext h0] at h
+    simp at h
+  exact Nat.pos_of_ne_zero (firstShiftIdx_spec hα)
+
+/-- Removing one unit of a positive entry decreases the profile sum by one. -/
+theorem sum_update_pred (α : Fin 4 → ℕ) {μ : Fin 4} (hμ : 0 < α μ) :
+    ∑ ν, Function.update α μ (α μ - 1) ν = (∑ ν, α ν) - 1 := by
+  classical
+  have key := Finset.sum_erase_add (s := (Finset.univ : Finset (Fin 4))) (f := α) (a := μ)
+    (by simp)
+  have h2 := Finset.sum_erase_add (s := (Finset.univ : Finset (Fin 4)))
+    (f := fun ν => Function.update α μ (α μ - 1) ν) (a := μ) (by simp)
+  beta_reduce at h2
+  rw [Function.update_self] at h2
+  have h3 : ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase μ,
+      Function.update α μ (α μ - 1) ν = ∑ ν ∈ (Finset.univ : Finset (Fin 4)).erase μ, α ν :=
+    Finset.sum_congr rfl fun ν hν => Function.update_of_ne (Finset.mem_erase.mp hν).1 (α μ - 1) α
+  omega
+
+/-- Budget-indexed jet substitution: at budget `m` the recursion is carried to
+depth `m`. -/
+noncomputable def suNJetImageB (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    ℕ → Jet n → CoordPoly n
+  | 0, (ν, a, α) => ∑ ρ, ((R ρ ν : ℝ) : ℂ) • MvPolynomial.X (ρ, a, α)
+  | (m + 1), (ν, a, α) =>
+      if _h : 0 < ∑ i, α i then
+        ∑ ρ, ((R ρ (firstShiftIdx α) : ℝ) : ℂ) •
+          coordDeriv ρ (suNJetImageB R m
+            (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)))
+      else ∑ ρ, ((R ρ ν : ℝ) : ℂ) • MvPolynomial.X (ρ, a, α)
+
+theorem suNJetImageB_zero (R : Matrix (Fin 4) (Fin 4) ℝ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) :
+    suNJetImageB R 0 (ν, a, α)
+      = ∑ ρ, ((R ρ ν : ℝ) : ℂ) • MvPolynomial.X (ρ, a, α) := rfl
+
+theorem suNJetImageB_succ (R : Matrix (Fin 4) (Fin 4) ℝ) (m : ℕ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) :
+    suNJetImageB R (m + 1) (ν, a, α)
+      = if _h : 0 < ∑ i, α i then
+          ∑ ρ, ((R ρ (firstShiftIdx α) : ℝ) : ℂ) •
+            coordDeriv ρ (suNJetImageB R m
+              (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)))
+        else ∑ ρ, ((R ρ ν : ℝ) : ℂ) • MvPolynomial.X (ρ, a, α) := rfl
+
+theorem suNJetImageB_budget (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    ∀ (m : ℕ) (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ), (∑ i, α i) ≤ m →
+      suNJetImageB R m (ν, a, α) = suNJetImageB R (∑ i, α i) (ν, a, α) := by
+  intro m
+  induction m with
+  | zero =>
+    intro ν a α hle
+    have hs : (∑ i, α i) = 0 := by omega
+    rw [hs]
+  | succ m ih =>
+    intro ν a α hle
+    by_cases h : 0 < ∑ i, α i
+    · rw [show (∑ i, α i) = (∑ i, α i - 1) + 1 from by omega,
+        suNJetImageB_succ R (∑ i, α i - 1) ν a α, dif_pos h,
+        suNJetImageB_succ R m ν a α, dif_pos h]
+      rw [ih ν a (Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))
+        (by have := sum_update_pred α (firstShiftIdx_sum_pos h); omega),
+        sum_update_pred α (firstShiftIdx_sum_pos h)]
+    · have hs : (∑ i, α i) = 0 := by omega
+      rw [suNJetImageB_succ R m ν a α, dif_neg h, hs, suNJetImageB_zero]
+
+/-- The jet substitution proper. -/
+noncomputable def suNJetImage (R : Matrix (Fin 4) (Fin 4) ℝ) (w : Jet n) : CoordPoly n :=
+  suNJetImageB R (∑ i, w.2.2 i) w
+
+theorem suNJetImage_eq (R : Matrix (Fin 4) (Fin 4) ℝ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) :
+    suNJetImage R (ν, a, α) = suNJetImageB R (∑ i, α i) (ν, a, α) := rfl
+
+theorem suNJetImage_budget (R : Matrix (Fin 4) (Fin 4) ℝ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) (m : ℕ) (h : (∑ i, α i) ≤ m) :
+    suNJetImage R (ν, a, α) = suNJetImageB R m (ν, a, α) :=
+  (suNJetImageB_budget R m ν a α h).symm
+
+theorem suNJetImage_zero (R : Matrix (Fin 4) (Fin 4) ℝ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) (h : (∑ i, α i) = 0) :
+    suNJetImage R (ν, a, α)
+      = ∑ ρ, ((R ρ ν : ℝ) : ℂ) • MvPolynomial.X (ρ, a, α) := by
+  rw [suNJetImage_eq, h, suNJetImageB_zero]
+
+theorem suNJetImage_step (R : Matrix (Fin 4) (Fin 4) ℝ) (ν : Fin 4) (a : Fin n)
+    (α : Fin 4 → ℕ) (h : 0 < ∑ i, α i) :
+    suNJetImage R (ν, a, α)
+      = ∑ ρ, ((R ρ (firstShiftIdx α) : ℝ) : ℂ) •
+          coordDeriv ρ (suNJetImage R
+            (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))) := by
+  have hsum : (∑ i, α i) = (∑ i, α i - 1) + 1 := by omega
+  rw [suNJetImage_eq, hsum, suNJetImageB_succ R (∑ i, α i - 1) ν a α, dif_pos h,
+    ← suNJetImage_budget R ν a
+      (Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) (∑ i, α i - 1)
+      (by rw [sum_update_pred α (firstShiftIdx_sum_pos h)])]
+
+/-- The master drop lemma: the substitution image of a jet of positive depth is
+obtained by dropping any positive entry of the derivative profile and applying
+the `R`-weighted derivations.  Consistency across the choice of dropped entry
+follows from commutation of the coordinate derivations. -/
+theorem suNJetImage_drop (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    ∀ (s : ℕ) (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ) (μ : Fin 4) (v : ℕ),
+      (∑ i, α i) = s → 0 < s → v + 1 = α μ →
+      suNJetImage R (ν, a, α)
+        = ∑ ρ, ((R ρ μ : ℝ) : ℂ) •
+            coordDeriv ρ (suNJetImage R (ν, a, Function.update α μ v)) := by
+  intro s
+  induction s with
+  | zero =>
+    intro ν a α μ v hsum hpos _
+    omega
+  | succ s ih =>
+    intro ν a α μ v hsum hpos hv
+    by_cases hcase : μ = firstShiftIdx α
+    · subst hcase
+      have hv' : v = α (firstShiftIdx α) - 1 := by omega
+      rw [hv']
+      exact suNJetImage_step R ν a α (by omega)
+    · rw [show v = α μ - 1 from by omega]
+      have hμ₀ : 0 < α (firstShiftIdx α) := firstShiftIdx_sum_pos (by omega)
+      have h2 : 2 ≤ ∑ i, α i := by
+        have hpair : (∑ i ∈ ({μ, firstShiftIdx α} : Finset (Fin 4)), α i)
+            = α μ + α (firstShiftIdx α) := by
+          rw [Finset.sum_insert (by simp [hcase]), Finset.sum_singleton]
+        have hsub := Finset.sum_le_sum_of_subset (f := α)
+          (show ({μ, firstShiftIdx α} : Finset (Fin 4)) ⊆ Finset.univ from by
+            intros i _; exact Finset.mem_univ i)
+        omega
+      have hpos' : 0 < s := by omega
+      have hdd : Function.update (Function.update α μ (α μ - 1)) (firstShiftIdx α)
+            (α (firstShiftIdx α) - 1)
+          = Function.update (Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) μ
+            (α μ - 1) := by
+        funext ρ
+        by_cases hρμ : ρ = μ
+        · subst hρμ
+          simp [hcase]
+        · by_cases hρμ₀ : ρ = firstShiftIdx α
+          · subst hρμ₀
+            simp [Ne.symm hcase]
+          · simp [hρμ, hρμ₀]
+      have IH₁ := ih ν a (Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) μ
+        (α μ - 1)
+        (by have := sum_update_pred α hμ₀; omega)
+        hpos'
+        (by simp only [Function.update_apply, if_neg hcase]; omega)
+      have IH₂ := ih ν a (Function.update α μ (α μ - 1)) (firstShiftIdx α)
+        (α (firstShiftIdx α) - 1)
+        (by have := sum_update_pred α (by omega : 0 < α μ); omega)
+        hpos'
+        (by simp only [Function.update_apply, if_neg (Ne.symm hcase)]; omega)
+      have e1 : suNJetImage R (ν, a, α)
+          = ∑ ρ, ∑ ρ', ((R ρ (firstShiftIdx α) * R ρ' μ : ℝ) : ℂ) •
+              coordDeriv ρ (coordDeriv ρ' (suNJetImage R (ν, a,
+                Function.update (Function.update α (firstShiftIdx α)
+                  (α (firstShiftIdx α) - 1)) μ (α μ - 1)))) := by
+        rw [suNJetImage_step R ν a α (by omega), IH₁]
+        simp only [map_sum, Finset.smul_sum, map_smul]
+        refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun ρ' _ => ?_
+        rw [smul_smul, Complex.ofReal_mul]
+      have e2 : (∑ ρ, ((R ρ μ : ℝ) : ℂ) •
+            coordDeriv ρ (suNJetImage R (ν, a, Function.update α μ (α μ - 1))))
+          = ∑ ρ, ∑ ρ', ((R ρ (firstShiftIdx α) * R ρ' μ : ℝ) : ℂ) •
+              coordDeriv ρ (coordDeriv ρ' (suNJetImage R (ν, a,
+                Function.update (Function.update α (firstShiftIdx α)
+                  (α (firstShiftIdx α) - 1)) μ (α μ - 1)))) := by
+        rw [IH₂]
+        simp only [map_sum, Finset.smul_sum, map_smul]
+        rw [sum2_swap]
+        refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun ρ' _ => ?_
+        rw [smul_smul, mul_comm, Complex.ofReal_mul, coordDeriv_comm, hdd]
+      rw [e1, e2]
+
+/-- The `ℂ`-algebra substitution on the coordinate polynomial algebra induced by
+the jet substitution: the poly-level analogue of DeepMind `transform`. -/
+noncomputable def suNTransformPoly (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    CoordPoly n →ₗ[ℂ] CoordPoly n where
+  toFun P := MvPolynomial.bind₁ (suNJetImage R) P
+  map_add' := map_add _
+  map_smul' := fun c P => by
+    rw [show (c • P : CoordPoly n) = MvPolynomial.C c * P from (MvPolynomial.C_mul').symm,
+      map_mul, MvPolynomial.bind₁_C_right,
+      show ((RingHom.id ℂ) c • (MvPolynomial.bind₁ (suNJetImage R) P : CoordPoly n))
+        = MvPolynomial.C c * MvPolynomial.bind₁ (suNJetImage R) P
+        from (MvPolynomial.C_mul').symm]
+
+theorem suNTransformPoly_X (R : Matrix (Fin 4) (Fin 4) ℝ) (w : Jet n) :
+    suNTransformPoly R (MvPolynomial.X w) = suNJetImage R w :=
+  MvPolynomial.bind₁_X_right (suNJetImage R) w
+
+theorem suNTransformPoly_C (R : Matrix (Fin 4) (Fin 4) ℝ) (c : ℂ) :
+    suNTransformPoly (n := n) R (MvPolynomial.C c) = MvPolynomial.C c :=
+  MvPolynomial.bind₁_C_right (suNJetImage R) c
+
+theorem suNTransformPoly_smul (R : Matrix (Fin 4) (Fin 4) ℝ) (c : ℂ) (P : CoordPoly n) :
+    suNTransformPoly (n := n) R (c • P) = c • suNTransformPoly R P := by
+  show MvPolynomial.bind₁ (suNJetImage R) (c • P)
+    = c • MvPolynomial.bind₁ (suNJetImage R) P
+  rw [show (c • P : CoordPoly n) = MvPolynomial.C c * P from (MvPolynomial.C_mul').symm,
+    map_mul, MvPolynomial.bind₁_C_right, MvPolynomial.C_mul']
+
+/-- The substitution is multiplicative: multiplicativity of the underlying
+`bind₁` ring homomorphism. -/
+theorem suNTransformPoly_prod (R : Matrix (Fin 4) (Fin 4) ℝ) (P Q : CoordPoly n) :
+    suNTransformPoly (n := n) R (P * Q) = suNTransformPoly R P * suNTransformPoly R Q := by
+  show MvPolynomial.bind₁ (suNJetImage R) (P * Q)
+    = MvPolynomial.bind₁ (suNJetImage R) P * MvPolynomial.bind₁ (suNJetImage R) Q
+  rw [map_mul]
+
+/-- The substitution is additive over finite sums. -/
+theorem suNTransformPoly_sum (R : Matrix (Fin 4) (Fin 4) ℝ) {ι : Type*} (s : Finset ι)
+    (g : ι → CoordPoly n) :
+    suNTransformPoly R (∑ i ∈ s, g i) = ∑ i ∈ s, suNTransformPoly R (g i) := map_sum _ _ _
+
+/-- The coordinate derivation kills constants. -/
+theorem coordDeriv_const (μ : Fin 4) (c : ℂ) :
+    coordDeriv (n := n) μ (MvPolynomial.C c) = 0 := by
+  show coordDerivD (n := n) μ (MvPolynomial.C c) = 0
+  rw [MvPolynomial.C_apply, coordDerivD_monomial]
+  simp
+
+/-- General-`n` form of the generator law for the coordinate derivation. -/
+theorem coordDeriv_X' (μ : Fin 4) (w : Jet n) :
+    coordDeriv (n := n) μ (MvPolynomial.X w) = MvPolynomial.X (raiseVar μ w) := by
+  show coordDerivD (n := n) μ (MvPolynomial.X w) = _
+  rw [coordDerivD_X]
+  rfl
+
+/-- Covariant-derivative law on generators: the image of a raised jet is the
+`R`-weighted sum of raised images. -/
+theorem suNTransformPoly_coordDeriv_X (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4)
+    (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ) :
+    suNTransformPoly R (coordDeriv μ (MvPolynomial.X (ν, a, α)))
+      = ∑ ρ, ((R ρ μ : ℝ) : ℂ) •
+          coordDeriv ρ (suNTransformPoly R (MvPolynomial.X (ν, a, α))) := by
+  rw [coordDeriv_X', suNTransformPoly_X, suNTransformPoly_X,
+    show raiseVar μ (ν, a, α) = (ν, a, shiftJet μ α) from rfl]
+  have hshift : Function.update (shiftJet μ α) μ (shiftJet μ α μ - 1) = α := by
+    funext ρ
+    by_cases hρ : ρ = μ
+    · subst hρ
+      simp [shiftJet]
+    · simp [shiftJet, hρ]
+  rw [suNJetImage_drop R (∑ i, shiftJet μ α i) ν a (shiftJet μ α) μ
+    (shiftJet μ α μ - 1) rfl
+    (by have := shiftJet_sum μ α; omega)
+    (by simp only [shiftJet, Function.update_self]; omega)]
+  rw [hshift]
+
+/-- The covariant-derivative law: the substitution intertwines the coordinate
+derivations with their `R`-weighted combinations.  This is the comparator for
+DeepMind `transformLie_covDeriv`. -/
+theorem suNTransformPoly_coordDeriv (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4)
+    (P : CoordPoly n) :
+    suNTransformPoly R (coordDeriv μ P)
+      = ∑ ρ, ((R ρ μ : ℝ) : ℂ) • coordDeriv ρ (suNTransformPoly R P) := by
+  induction P using MvPolynomial.induction_on with
+  | C c => simp [coordDeriv_const, suNTransformPoly_C]
+  | add p q ihp ihq =>
+    simp only [map_add, ihp, ihq, smul_add, Finset.sum_add_distrib]
+  | mul_X p w ihp =>
+    obtain ⟨ν, a, α⟩ := w
+    rw [show p * MvPolynomial.X (ν, a, α) = MvPolynomial.X (ν, a, α) * p from mul_comm p _,
+      coordDeriv_leibniz, map_add, suNTransformPoly_prod, suNTransformPoly_prod,
+      suNTransformPoly_coordDeriv_X R μ ν a α, ihp, suNTransformPoly_prod]
+    rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [coordDeriv_leibniz ρ (suNTransformPoly R (X (ν, a, α))) (suNTransformPoly R p),
+      smul_mul_assoc, mul_smul_comm, ← smul_add]
+
+/-- The substitution image of a unit matrix is the original jet. -/
+theorem suNJetImage_one (n : ℕ) :
+    ∀ (s : ℕ) (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ), (∑ i, α i) = s →
+      suNJetImage (1 : Matrix (Fin 4) (Fin 4) ℝ) (ν, a, α) = MvPolynomial.X (ν, a, α) := by
+  intro s
+  induction s with
+  | zero =>
+    intro ν a α hsum
+    rw [suNJetImage_zero (1 : Matrix (Fin 4) (Fin 4) ℝ) ν a α hsum,
+      Finset.sum_eq_single ν ?_ ?_]
+    · simp
+    · intro ρ _ hρ
+      simp [hρ]
+    · intro hν
+      exact absurd (Finset.mem_univ ν) hν
+  | succ s ih =>
+    intro ν a α hsum
+    have hμ₀ : 0 < α (firstShiftIdx α) := firstShiftIdx_sum_pos (by omega)
+    have hpred : ∑ i, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1) i = s := by
+      rw [sum_update_pred α hμ₀]; omega
+    rw [suNJetImage_step (1 : Matrix (Fin 4) (Fin 4) ℝ) ν a α (by omega),
+      Finset.sum_eq_single (firstShiftIdx α) ?_ ?_]
+    · rw [Matrix.one_apply, if_pos rfl, Complex.ofReal_one, one_smul, ih ν a _ hpred,
+        coordDeriv_X']
+      show MvPolynomial.X (raiseVar (firstShiftIdx α) (ν, a,
+        Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))) = MvPolynomial.X (ν, a, α)
+      rw [show raiseVar (firstShiftIdx α) (ν, a,
+          Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) = (ν, a, α) from by
+        simp only [raiseVar, Prod.mk.injEq, true_and]
+        funext ρ
+        by_cases hρ : ρ = firstShiftIdx α
+        · subst hρ
+          simp only [shiftJet, Function.update_apply, reduceIte]
+          omega
+        · simp only [shiftJet, Function.update_apply, if_neg hρ]]
+    · intro ρ _ hρ
+      simp [hρ]
+    · intro hν
+      exact absurd (Finset.mem_univ (firstShiftIdx α)) hν
+
+theorem suNJetImage_one' (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ) :
+    suNJetImage (1 : Matrix (Fin 4) (Fin 4) ℝ) (ν, a, α) = MvPolynomial.X (ν, a, α) :=
+  suNJetImage_one n _ ν a α rfl
+
+/-- `transform 1` is the identity: the comparator for DeepMind
+`transform_id` / `transformLie_id`. -/
+theorem suNTransformPoly_id :
+    suNTransformPoly (n := n) (1 : Matrix (Fin 4) (Fin 4) ℝ) = LinearMap.id := by
+  refine LinearMap.ext fun P => ?_
+  induction P using MvPolynomial.induction_on with
+  | C c => simp [suNTransformPoly_C, LinearMap.id_apply]
+  | add p q ihp ihq =>
+    simp only [map_add, ihp, ihq, LinearMap.id_apply]
+  | mul_X p w ihp =>
+    obtain ⟨ν, a, α⟩ := w
+    simp only [suNTransformPoly_prod, suNTransformPoly_X, suNJetImage_one', ihp,
+      LinearMap.id_apply]
+
+/-- Entry identity for matrix products, at the level of the scalar action. -/
+theorem suNMatrixEntry_mul (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) (ν ρ : Fin 4) :
+    (((R1 * R2) ρ ν : ℝ) : ℂ)
+      = ∑ κ, (((R2 κ ν : ℝ) : ℂ) * ((R1 ρ κ : ℝ) : ℂ)) := by
+  rw [Matrix.mul_apply]
+  push_cast
+  exact Finset.sum_congr rfl fun κ _ => mul_comm _ _
+
+/-- The substitution images compose in the order reversed from the matrices:
+the key multiplicativity input. -/
+theorem suNJetImage_mul_matrices (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) :
+    ∀ (s : ℕ) (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ), (∑ i, α i) = s →
+      suNJetImage (R1 * R2) (ν, a, α) = suNTransformPoly R1 (suNJetImage R2 (ν, a, α)) := by
+  intro s
+  induction s with
+  | zero =>
+    intro ν a α hsum
+    have hL : ∀ ρ : Fin 4, (((R1 * R2) ρ ν : ℝ) : ℂ) •
+        (MvPolynomial.X (ρ, a, α) : CoordPoly n)
+        = ∑ κ, (((R2 κ ν : ℝ) : ℂ) * ((R1 ρ κ : ℝ) : ℂ)) •
+            (MvPolynomial.X (ρ, a, α) : CoordPoly n) := by
+      intro ρ
+      rw [suNMatrixEntry_mul R1 R2 ν ρ, coordPoly_sum_smul]
+    simp only [suNJetImage_zero (R1 * R2) ν a α hsum, suNJetImage_zero R2 ν a α hsum,
+      hL, suNTransformPoly_sum, suNTransformPoly_smul, suNTransformPoly_X,
+      suNJetImage_zero R1 _ a α hsum, Finset.smul_sum, smul_smul]
+    rw [Finset.sum_comm]
+  | succ s ih =>
+    intro ν a α hsum
+    have hμ₀ : 0 < α (firstShiftIdx α) := firstShiftIdx_sum_pos (by omega)
+    have hpred : ∑ i, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1) i = s := by
+      rw [sum_update_pred α hμ₀]; omega
+    have hL : ∀ ρ : Fin 4, (((R1 * R2) ρ (firstShiftIdx α) : ℝ) : ℂ) •
+        coordDeriv ρ (suNJetImage (R1 * R2) (ν, a,
+          Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)))
+        = ∑ κ, (((R2 κ (firstShiftIdx α) : ℝ) : ℂ) * ((R1 ρ κ : ℝ) : ℂ)) •
+            coordDeriv ρ (suNJetImage (R1 * R2) (ν, a,
+              Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))) := by
+      intro ρ
+      rw [suNMatrixEntry_mul R1 R2 (firstShiftIdx α) ρ, coordPoly_sum_smul]
+    simp only [suNJetImage_step (R1 * R2) ν a α (by omega),
+      suNJetImage_step R2 ν a α (by omega), hL, suNTransformPoly_sum,
+      suNTransformPoly_smul, suNTransformPoly_coordDeriv R1, Finset.smul_sum,
+      ← ih ν a (Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) hpred,
+      smul_smul]
+    rw [Finset.sum_comm]
+
+theorem suNJetImage_mul (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) (w : Jet n) :
+    suNJetImage (R1 * R2) w = suNTransformPoly R1 (suNJetImage R2 w) := by
+  obtain ⟨ν, a, α⟩ := w
+  exact suNJetImage_mul_matrices R1 R2 (∑ i, α i) ν a α rfl
+
+/-- `transform (R1 * R2) = transform R1 ∘ transform R2`: the comparator for
+DeepMind `transform_mul` / `transformLie_mul`. -/
+theorem suNTransformPoly_mul_matrices (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNTransformPoly (n := n) (R1 * R2)
+      = (suNTransformPoly R1).comp (suNTransformPoly R2) := by
+  refine LinearMap.ext fun P => ?_
+  induction P using MvPolynomial.induction_on with
+  | C c => simp [suNTransformPoly_C]
+  | add p q ihp ihq =>
+    simp only [map_add, ihp, ihq, LinearMap.comp_apply]
+  | mul_X p w ihp =>
+    obtain ⟨ν, a, α⟩ := w
+    simp only [suNTransformPoly_prod, suNTransformPoly_X, suNJetImage_mul, ihp,
+      LinearMap.comp_apply]
+
+theorem suNTransformPoly_one_poly (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNTransformPoly (n := n) R 1 = 1 := by
+  show MvPolynomial.bind₁ (suNJetImage R) 1 = 1
+  rw [map_one]
+
+/-- Dimension bound for sums over an arbitrary index type. -/
+theorem classicalDim_sumGen_le {ι : Type*} (s : Finset ι) (f : ι → CoordPoly n) :
+    classicalDim n (∑ i ∈ s, f i) ≤ s.sup (fun i => classicalDim n (f i)) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [classicalDim_zero]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sup_insert]
+    exact (classicalDim_add_le n _ _).trans (max_le_max le_rfl ih)
+
+/-- Dimension bound for products. -/
+theorem classicalDim_prodGen_le {ι : Type*} (s : Finset ι) (g : ι → CoordPoly n) :
+    classicalDim n (∏ i ∈ s, g i) ≤ ∑ i ∈ s, classicalDim n (g i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [classicalDim_one]
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    refine le_trans (classicalDim_mul_le n _ _) ?_
+    omega
+
+/-- Dimension bound for powers. -/
+theorem classicalDim_pow_le (g : CoordPoly n) :
+    ∀ k : ℕ, classicalDim n (g ^ k) ≤ k * classicalDim n g
+  | 0 => by rw [pow_zero, classicalDim_one]; exact Nat.zero_le _
+  | k + 1 => by
+      rw [pow_succ]
+      refine le_trans (classicalDim_mul_le n _ _) ?_
+      rw [Nat.succ_mul]
+      exact add_le_add (classicalDim_pow_le g k) (le_refl _)
+
+/-- The substitution cannot raise the weight of a jet. -/
+theorem classicalDim_suNJetImage_le (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    ∀ (s : ℕ) (ν : Fin 4) (a : Fin n) (α : Fin 4 → ℕ), (∑ i, α i) = s →
+      classicalDim n (suNJetImage R (ν, a, α)) ≤ wtVar (ν, a, α) := by
+  intro s
+  induction s with
+  | zero =>
+    intro ν a α hsum
+    rw [suNJetImage_zero R ν a α hsum]
+    refine le_trans (classicalDim_sumGen_le Finset.univ _) ?_
+    refine Finset.sup_le fun ρ _ => ?_
+    by_cases hc : ((R ρ ν : ℝ) : ℂ) = 0
+    · rw [hc, zero_smul, classicalDim_zero]
+      exact Nat.zero_le _
+    · rw [classicalDim_smul n hc, classicalDim_X]
+      have hw : ∀ ρ' : Fin 4, wtVar (ρ', a, α) = 1 := by
+        intro ρ'
+        simp only [wtVar, hsum]
+      rw [hw ρ, hw ν]
+  | succ s ih =>
+    intro ν a α hsum
+    have hμ₀ : 0 < α (firstShiftIdx α) := firstShiftIdx_sum_pos (by omega)
+    have hpred : ∑ i, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1) i = s := by
+      rw [sum_update_pred α hμ₀]; omega
+    rw [suNJetImage_step R ν a α (by omega)]
+    refine le_trans (classicalDim_sumGen_le Finset.univ _) ?_
+    refine Finset.sup_le fun ρ _ => ?_
+    by_cases hc : ((R ρ (firstShiftIdx α) : ℝ) : ℂ) = 0
+    · rw [hc, zero_smul, classicalDim_zero]
+      exact Nat.zero_le _
+    · rw [classicalDim_smul n hc]
+      calc classicalDim n (coordDeriv ρ (suNJetImage R
+              (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))))
+          ≤ classicalDim n (suNJetImage R
+              (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1))) + 1 :=
+            classicalDim_coordDeriv_le n ρ _
+        _ ≤ wtVar (ν, a, Function.update α (firstShiftIdx α) (α (firstShiftIdx α) - 1)) + 1 := by
+            have h := ih ν a (Function.update α (firstShiftIdx α)
+              (α (firstShiftIdx α) - 1)) hpred
+            omega
+        _ ≤ wtVar (ν, a, α) := by
+            simp only [wtVar, hsum, hpred]
+            omega
+
+/-- The substitution cannot raise the classical dimension: the comparator for
+DeepMind `transform_dim`.  The proof goes through the support expansion, since
+cancellation in sums prevents a direct generator induction. -/
+theorem suNTransformPoly_dim (R : Matrix (Fin 4) (Fin 4) ℝ) (P : CoordPoly n) :
+    classicalDim n (suNTransformPoly R P) ≤ classicalDim n P := by
+  classical
+  have h1 : P = ∑ β ∈ P.support, (P.coeff β) • MvPolynomial.monomial β 1 := by
+    refine (MvPolynomial.as_sum P).trans (Finset.sum_congr rfl fun β _ => ?_)
+    rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
+  have hP : suNTransformPoly R P
+      = ∑ β ∈ P.support, (P.coeff β) • suNTransformPoly R (MvPolynomial.monomial β 1) := by
+    conv_lhs => rw [h1]
+    rw [suNTransformPoly_sum]
+    exact Finset.sum_congr rfl fun β _ => suNTransformPoly_smul R _ _
+  rw [hP]
+  refine le_trans (classicalDim_sumGen_le _ _) ?_
+  refine Finset.sup_le fun β hβ => ?_
+  by_cases hc : P.coeff β = 0
+  · rw [hc, zero_smul, classicalDim_zero]
+    exact Nat.zero_le _
+  · rw [classicalDim_smul n hc]
+    have hm : suNTransformPoly R (MvPolynomial.monomial β 1)
+        = MvPolynomial.C (1 : ℂ) * ∏ i ∈ β.support, suNJetImage R i ^ β i := by
+      show MvPolynomial.bind₁ (suNJetImage R) (MvPolynomial.monomial β 1) = _
+      rw [MvPolynomial.bind₁_monomial]
+    calc classicalDim n (suNTransformPoly R (MvPolynomial.monomial β 1))
+        = classicalDim n (MvPolynomial.C (1 : ℂ) * ∏ i ∈ β.support, suNJetImage R i ^ β i) := by
+            rw [hm]
+      _ ≤ classicalDim n (∏ i ∈ β.support, suNJetImage R i ^ β i) := by
+            refine le_trans (classicalDim_mul_le n _ _) ?_
+            rw [classicalDim_C]
+            omega
+      _ ≤ ∑ i ∈ β.support, classicalDim n (suNJetImage R i ^ β i) :=
+            classicalDim_prodGen_le _ _
+      _ ≤ ∑ i ∈ β.support, β i * classicalDim n (suNJetImage R i) :=
+            Finset.sum_le_sum fun i _ => classicalDim_pow_le _ _
+      _ ≤ ∑ i ∈ β.support, β i * wtVar i :=
+            Finset.sum_le_sum fun i _ =>
+              Nat.mul_le_mul_left (β i) (classicalDim_suNJetImage_le R (∑ j, i.2.2 j)
+                i.1 i.2.1 i.2.2 rfl)
+      _ = wtE β := by rw [wtE, Finsupp.sum]
+      _ ≤ classicalDim n P := wtE_le_classicalDim n hβ
+
+end TransformLayer
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
