@@ -792,3 +792,302 @@ Remaining after 8n12: owner decision on the missing continuity hypothesis,
 then the generator layer (Hille-Yosida), clause [5] (OS II smeared fields),
 clause [6] + HasMassGap, then flipping 5911 and 5986; then Wilson-loop block,
 B1/B2, B4 in Judge/Solution.lean.
+
+## Stage 8n13: relative-form orthogonal decay and the generator-gap layer
+at `osH v` (LANDED)
+
+Landed. Probe: /tmp/probe8n13.lean, 0 err / 0 warn, all four public theorems on
+exactly [propext, Classical.choice, Quot.sound]. Spliced into Judge after
+`end OSHExtB` (sections OSHRelDecay and OSHGenerator, lines 5891-6388; 500
+lines) plus one import (`Imscribing.YangMills.OSContractivityAndGenerator`).
+`lake build Judge.DeepMindYangMills` succeeds; the only warnings remain the two
+pre-existing sorries, now at 6390 (`osterwalder_schrader_reconstruction`) and
+6465 (`yang_mills_existence_and_mass_gap`). All seven new names
+(`osGNS_orth_decay_rel`, `osHShiftQ_orth_decay_rel`, `osHVacuum_norm'`,
+`osHVacuum_pair_self`, `osHSemigroupLin`, `osHSemigroupLin_of_pos`,
+`osHSemigroup_generator`) audited on exactly
+[propext, Classical.choice, Quot.sound], no sorryAx.
+
+Content. Part A (GNS level): for vacuum-orthogonal `z : OSGNS os`, the additive
+decay of 8n11 upgrades to the relative form
+`‖E(t)z‖ ≤ e^(-os.mass_rate*t) * ‖z‖` via the repeated-squaring hierarchy
+(`osShiftQ_sq_pair`, `os_mul_sq_eq`, `osShiftQ_sq_hier`) plus a Bernoulli
+growth contradiction at `t = k*2^n*s`. Part B (completed level): the same
+relative decay for `osHShiftQ` on all of `osH v`, by the closed-set /
+dense-projected-range argument (`Kset` closed in `osH v`, the projected STO
+range `osSTOEmb - ⟪Ω,·⟫Ω` dense in the vacuum-orthogonal closed hyperplane).
+`osHVacuum_norm'` : `‖osHVacuum v‖ = 1` via `osHVacuum_eq_emb` +
+`osSTOEmb_norm` + congrArg route through `hemb` (`dif` dispatch is not
+defeq-transparent; `rw [dif_pos hSTO.1]; rfl` after `simp only [osGNSEmbed]`).
+
+Generator layer. `osHSemigroupLin os v hreal : ℝ → (osH v) →ₗ[ℂ] (osH v)`
+totalizes `E(t)` (Classical dite; `LinearMap.id` at `t < 0`),
+`osHSemigroupLin_of_pos` unfolds it on `t ≥ 0`. `osHSemigroup_generator`
+instantiates Imscribing's `semigroupGenerator_gap_and_nonneg`
+(namespace `Imscribing.YangMills.OSGenerator`) with `Ω := osHVacuum v`
+(`osHVacuum_norm'`), `Δ := os.mass_rate` (`os.mass_rate_pos`),
+`hT_vac := osHShiftQ_vacuum`, `h_symm := (osHShiftQ_selfadj ...).symm`,
+`hT_decay := osHShiftQ_orth_decay_rel`, and adds the norm-form corollary
+`Δ*‖ψ‖ ≤ ‖Aψ‖` on the domain's vacuum-orthogonal part (`div_le_iff₀` +
+`Complex.re_le_norm` + `norm_inner_le_norm`). This is the 8n13 deliverable:
+the conditional generator-gap layer in the mathematically correct form given
+the domain-population blocker.
+
+Consumes from Imscribing: `semigroupGeneratorDomain` (def at
+OSContractivityAndGenerator.lean:205), `semigroupGenerator` (:231),
+`semigroupGenerator_gap_and_nonneg` (:335), all under
+`Imscribing.YangMills.OSGenerator` with
+`[NormedAddCommGroup H] [InnerProductSpace ℂ H]` and no semigroup-law
+hypothesis.
+
+Key elaboration facts added: an rw lemma applied with fewer arguments than it
+has explicit section-variable binders elaborates against the wrong slots
+(the pattern printed carries metavalued leading args); pass every explicit
+argument (`rw [osHSemigroupLin_of_pos os v hreal t ht]`). `le_trans h (mul_comm _ _)`
+fails in term mode (Eq where a `≤` is expected); state the reordered `hle`
+directly and close with `exact hle` after `rw [div_le_iff₀ hpos]`
+(`div_le_iff₀ (hc : 0 < c) : b / c ≤ a ↔ b ≤ a * c` in this Mathlib).
+Section-variable auto-binding made the probe's explicit `(os) (v) (hreal)`
+theorem binders unnecessary in the splice (the surrounding variable blocks
+supply them); `open scoped Classical in` covers the dite in the totalized
+semigroup definition. Reuse the repo's private `osGNS_norm_sq` (line 4305,
+statement-identical to the probe's `osGNS_norm_sq'`) instead of porting it.
+
+Line refs after 8n13: sections OSHExtA 5250-5513, OSHExtB 5515-5888,
+OSHRelDecay + OSHGenerator 5891-6388; `osterwalder_schrader_reconstruction`
+6390 (sorry), `yang_mills_existence_and_mass_gap` 6465 (sorry); lines above
+5250 shifted by 1 (the new import).
+
+Remaining: owner decision on the strong-continuity hypothesis (the only gap
+between this layer and a nonvacuous `semigroupGeneratorDomain` for `E(t)`;
+Imscribing gets it from the concrete construction in
+OSCanonicalSemigroupContinuity.lean), then clause [4] full poincare_rep
+(boosts), clause [5] OS II smeared fields, clause [6] + HasMassGap on
+`theory.Hamiltonian` after the Wightman assembly, flipping 6390 and 6465;
+then Wilson-loop block, B1/B2, B4 in Judge/Solution.lean.
+
+## Stage 8n14: DeepMind Wightman assembly, stage A: Poincare group bridge
+(Judge/DeepMindAssembly.lean, LANDED)
+
+Landed. 0 err / 0 warn; audited names (`poincare4Of_mul`,
+`dmPoincareRep_mul`) on exactly [propext, Classical.choice, Quot.sound].
+
+Content. `minkowskiMetric_eq_4`: DeepMind's `minkowskiMetric` matrix equals
+Imscribing's `YangMills.minkowskiMetric4` (both `diag ![1,-1,-1,-1]`).
+`toCoords_euclideanTransform`: the affine action in coordinates.
+`lorentz4Of g : YangMills.LorentzMatrix4` from DeepMind's proper orthochronous
+matrix. `poincare4Of : PoincareGroup → YangMills.Poincare4` with
+`poincare4Of_id` and `poincare4Of_mul` (a homomorphism on `IsProduct` triples;
+`IsProduct` matches `Poincare4.mul` componentwise:
+`euclideanTransform` coords = `trans₁ + Λ₁·trans₂`).
+`poincareAct_coords`: the Imscribing `poincareAct` of the bridged group acts on
+raw coordinates as DeepMind's affine action. `dmPoincareRep W g := W.U (poincare4Of g)`
+with `dmPoincareRep_id`, `dmPoincareRep_mul` (DeepMind's `poincare_mul` shape on
+`IsProduct`), `dmPoincareRep_unitary`, `dmPoincareRep_vacuum`.
+
+Assembly map established this stage (the remaining stages of the
+`WightmanQuantumYangMills` build, all inputs verified present):
+
+- Witness source: `GlobalAxioms.clay_yang_mills_strict_on_os_completion_unconditional`
+  (N hN) gives `Δ_phys, os, C, W : WightmanQFT4DStrict Δ_phys` unconditionally
+  (no hypothesis bundles; `W = buildStrictWightmanFromOS os C`).
+  `yang_mills_sun_mass_gap_of_universal` (DeepMindSUNCompact, already proved)
+  derives the SUN/SU2/SU3 specializations from the G-agnostic theorem, so the
+  SUN trio needs no separate witness.
+- DeepMindBridges Bridge 2 supplies `hamDomainOf W`, `hamiltonianMap W`,
+  `dmNormGap` (the operator-norm gap `Δ‖ψ‖ ≤ ‖Hψ‖` on vacuum-orthogonal states),
+  from `WightmanQFT4DStrict.IsHamiltonianPair`; Bridge 5 (`DeepMindSemigroup`)
+  supplies `vacuumState`, `vacOrth`, `hamiltonianMap_vacuum`, `dmEnergyNonneg`,
+  `dmVacuumUnique`, `dmSpectralCondition_of_strict`; Bridge 6 (`DeepMindPoincare`)
+  the momentum fields `momDomain/momMap` with generator law and symmetry;
+  Bridge 7 (`DeepMindJointDomain`) the joint domain with
+  `jointHamiltonian/jointMomentum/jointVacuum`; Bridge 8/9
+  (`DeepMindInvariance/SmoothDomain`) the momentum tower
+  `momTower/smoothDomain` with translation invariance; Bridge 11
+  (`DeepMindFields`) the total smearing operators `fieldOpRaw` (bounded, via
+  `phi_norm`: the pointwise field operator norm is translation-invariant) with
+  temperedness, covariance, microcausality, packaged as `dmSmearedFields`;
+  `testPoincareAction` (`DeepMindPoincareCov`) the test-function pullback.
+- Nelson keystone (`Imscribing.YangMills.NelsonStoneGeneratorDerivative`):
+  `nelson_global_unitary_group` (dense symmetric domain + analytic vectors) and
+  `nelson_unitary_hasDerivAt_all` give the Stone laws on the whole domain;
+  `PoincareLieAlgebraAndNelson` extends to the commuting family.
+
+Open items, precisely (the "open for the reconstruction" list of Bridge 7 plus
+the field-layer glue):
+
+1. Density + generator preservation of a single domain carrying BOTH the `T_E`
+   derivative (Hamiltonian) and the `U` derivatives (momenta). The momentum side
+   is closed (tower invariance, Bridge 8/9). The Hamiltonian side needs `T_E`
+   strong right-continuity, which the concrete chain proves
+   (`osSemigroup_strong_right_continuous_at_zero`,
+   `Imscribing.YangMills.OSCanonicalSemigroupContinuation`, discharged from
+   `ConcreteBalabanTarget`), but `WightmanQFT4DStrict` does not carry it as a
+   field; the assembly must transport it for the concrete witness
+   `W = buildStrictWightmanFromOS os C` and run Hille-Yosida (dense generator
+   domain) plus the Nelson analytic-vector route to merge both sides.
+2. `T_E`-intertwining for the smeared fields (field products preserve the
+   merged domain), and the mutual commutativity `[H, P^i]`, `[P^i, P^j]` on the
+   merged domain (the tower handles `[P^i, P^j]`; `[H, P^i]` needs the
+   intertwining of 1).
+3. The `Curv.Poly`-indexed field family: `fieldOpRaw` is a single test-function
+   operator; DeepMind wants `smeared_field : Curv.Poly →ₗ[ℂ] (SchwartzMap
+   MinkowskiSpace ℂ →ₗ[ℂ] (domain →ₗ[ℂ] domain))` plus
+   `smeared_field_non_trivial`, `smeared_field_cyclic`, `stress_tensor_*`,
+   `local_field_form` and its four sesquilinear laws. `DeepMindSUNCurv`
+   (458 items) carries the SU(N) `Curv` with `casimir_adjoint = N`.
+4. The excitation witness `ψ₀ ∈ domain` vacuum-orthogonal and nonzero
+   (DeepMind `HasMassGap` second conjunct); `vacOrth` (Bridge 5) is the
+   candidate once its membership in the merged domain is established.
+5. Boosts: DeepMind's `poincare_rep` is on the full `PoincareGroup`
+   (proper orthochronous, includes boosts); `W.U` is on `Poincare4` (full
+   `O(1,3)` including boosts), so the bridge `poincare4Of` covers boosts
+   provided the concrete `U` is defined on all of `Poincare4`
+   (`poincare_from_semigroup_and_iso3` builds it from the ISO(3) spatial part
+   plus the semigroup; the Lorentz-extension step `UnitaryGroupExtension` is
+   the load-bearing piece to verify).
+
+Elaboration facts added: DeepMind's `EuclideanSpace4 = MinkowskiSpace =
+EuclideanSpace ℝ (Fin 4)` (PiLp) while Imscribing's `YangMills.Space4 = Fin 4 → ℝ`
+(raw); convert with `toCoords`/`ofCoords` (`WithLp.equiv 2` roundtrip, both
+directions proved here as `toCoords_ofCoords`/`ofCoords_toCoords`).
+`LorentzMatrix4`/`Poincare4` component equalities: use `LorentzMatrix4.ext` and
+`Poincare4.ext` explicitly; the `.val` coercion must be written `.val` (an
+ascription `(x : Matrix ...)` does not insert `Subtype.val`). `show` unfolds the
+assembly defs to the matrix-level goals; `Matrix.ext` + `fin_cases` then close
+numerically with the defining instance unfolded in `simp`
+(`simp [PoincareGroup.id]`).
+
+### 8n14 addendum: witness-degeneracy finding (load-bearing for the assembly)
+
+The only inhabitant of `OSPoincareContinuationHypothesis` in the tree is
+`YangMills.iidOSPoincareContinuation` (IIDPoincareContinuation.lean:131), and it
+carries `U := fun _ => ContinuousLinearMap.id` and `φ := fun _ =>
+ContinuousLinearMap.id`. The `os_continuation_master_discharge` route
+(OSPoincareMasterDischarge.lean) likewise builds its Poincare package via
+`poincare_from_semigroup_and_iso3` (SemigroupToUnitaryGroupCFC.lean:101), whose
+returned representation is `U g = U_lor g.lorentz`: the translation part of
+`Poincare4` is discarded, so every spacetime translation acts as the identity.
+
+Consequence, precise: a `WightmanQuantumYangMills` assembled from these
+witnesses is blocked by two DeepMind fields at once.
+
+1. `hamiltonian_generator` forces `(-Complex.I) • Hamiltonian ψ` to be the
+   derivative of `ψ ↦ poincare_rep (ofTranslation (vec4 t 0 0 0)) ψ`; with the
+   translation action trivial this derivative is 0, so `Hamiltonian = 0` on the
+   domain; `vacuum_unique` then forces `domain ⊆ ℂΩ`.
+2. `HasMassGap`'s second conjunct demands a nonzero vacuum-orthogonal vector in
+   the domain, impossible inside `ℂΩ`; and `smeared_field_cyclic` demands the
+   smeared-field product span of the vacuum to be dense, impossible for the
+   identity field on any `ℋ` of dimension > 1. So no degenerate witness
+   inhabits the DeepMind structure with `HasMassGap`.
+
+The Schwinger-function layer of the IID branch is genuinely non-Gaussian and
+the mass-gap arithmetic (κ = 2 log(52/27), q_4D = (27/52)²,
+TrilatticeYM/UnconditionalMassGap) is unconditional; what is missing is a
+NON-degenerate continuation witness: a discharged `OSPoincareContinuationHypothesis`
+(or a strengthened `WightmanQFT4DStrict` inhabitant) whose `U` acts nontrivially
+on spacetime translations and whose `φ` produces a dense cyclic span with
+excitations. The building blocks for that branch exist as files
+(`PoincareUnitaryReconstruction`, `SpatialISO3UnitariesOnOS`,
+`NelsonStoneGeneratorDerivative`, `SemigroupToUnitaryGroupCFC`'s
+`unitaryGroup_*`/`euclideanSemigroup_*` pair, `UnitaryGroupExtension`,
+`LorentzBoostAndMinkowskiFields`, `Wilson4DOp`, `IBPBoundaryToWightman`); the
+remaining build is their welding into one witness bundle plus the five open
+items of the stage-A map. This is the successor task to the stage-A bridge.
+
+### 8n14 correction: the load-bearing witness route is the Borchers chain
+
+The degeneracy finding above applies only to the OSCompletion/IID branch
+(`OSPoincareContinuationHypothesis`, `WightmanQFT4DStrict` at OSCompletion). The
+load-bearing non-degenerate chain is:
+
+`CanonicalSchwingerLimitWitness` + `CanonicalBalabanEstimates` (4D Wilson
+lattice data) → `concrete_balaban_target_from_canonical_lattice`
+(CanonicalBalabanSubsequentialBridge.lean:157) → `ConcreteBalabanTarget N hN` →
+`ContinuumWightmanBridgeData N` (SchwingerToClayMaster.lean:44) →
+`clay_yang_mills_from_continuum_schwinger` (SchwingerToClayMaster.lean:91) →
+`BorchersOSData` with the FULL `poincare_and_fields` bundle (unitary
+`U : ClaySpec.Poincare4 → H →ₗᵢ[ℂ] H` on the whole Poincare group, dense
+field domain, field with microcausality, nontrivial 2-point witness) →
+`borchers_to_clay_target` (BorchersContinuumReconstruction.lean:257, via
+`os_borchers_to_completion` and the universe lift) → `ClayReduction.toWightmanQFT4D`
+(ClayReductionBridge.lean:73) with
+`hamDomain := semigroupGeneratorDomain T`, `H_op := semigroupGenerator T` →
+`clay_target_from_os_input` discharging
+`HasYangMillsUVScaling N Q ∧ HasStrictMassGap Q Δ` (kernel-triviality via
+`SemigroupGapBridge.nontrivial_orth_of_strict_variance`, gap via
+`semigroupGenerator_gap_and_nonneg`, excitation + separated 2-point via
+`IsNonTrivialSeparatedQFT`).
+
+So the assembly input for DeepMind's statements is
+`ClaySpec.WightmanQFT4D` + `HasStrictMassGap` + `IsNonTrivialSeparatedQFT` from
+this chain, NOT the OSCompletion witness. Corrected remaining inventory for the
+DeepMind structure, against this input:
+
+- Mechanical: the second group bridge `Judge.PoincareGroup → ClaySpec.Poincare4`
+  (ClaySpec's `Lorentz4` demands det = 1 and orthochronous, exactly DeepMind's
+  `is_proper`/`is_orthochronous`; `Spacetime4` is `EuclideanSpace ℝ (Fin 4)`,
+  the same type as DeepMind's `MinkowskiSpace`).
+- Momentum sector: Stone derivatives of the spatial translations of `Q.U`;
+  needs the strong continuity of the spatial translation rep of the concrete
+  `U` (the construction input comes through
+  `poincare_and_fields`; the ISO(3) block is `SpatialISO3UnitariesOnOS`).
+- Field family: DeepMind's `smeared_field : Curv.Poly →ₗ[ℂ] (SchwartzMap
+  MinkowskiSpace ℂ →ₗ[ℂ] (domain →ₗ[ℂ] domain))` with `smeared_field_cyclic`,
+  `stress_tensor_generates_hamiltonian/momentum`, `local_field_form`. A
+  scalar-functional degenerate map `P ↦ χ(P) • field f` fails
+  `smeared_field_non_trivial` (no injective linear functional on a nontrivial
+  ring's underlying module into ℂ), so the Poly family needs the genuine
+  curvature-insertion content of the reconstructed fields; this is the
+  remaining mathematical core of the mapping (the Wilson/curvature operator
+  block).
+- Domain: DeepMind's single dense `domain` carrying H and the momenta; the
+  candidate merge is `fieldDomain ⊓ hamDomain` with density from the
+  analytic-vector machinery.
+
+### 8n14 stage B: the ClaySpec group bridge (Judge/DeepMindAssembly.lean)
+
+New `StageB` section in Judge/DeepMindAssembly.lean, builds clean, all names
+audit on exactly [propext, Classical.choice, Quot.sound]:
+
+- `clayInnerRaw` (Clay's Minkowski inner product at raw `Fin 4 → ℝ`
+  coordinates) and `bilin4 M x y = Σ_{ij} x i M ij y j`.
+- `bilin4_dotProduct : bilin4 M x y = x ⬝ᵥ (M *ᵥ y)` (via `Matrix.mulVec` +
+  `dotProduct` unfolding, `Finset.mul_sum`, `mul_assoc`).
+- `bilin4_diag : bilin4 minkowskiMetric x y = clayInnerRaw x y` (diagonal
+  collapse via `Matrix.diagonal_apply` + `Finset.sum_ite_eq'` +
+  `Fin.sum_univ_four`; the four `![1,-1,-1,-1] k` entries are proved by `rfl`,
+  NOT `decide`, since ℝ has no DecidableEq).
+- `bilin4_mulVec : (Λᵀ η Λ = η) → bilin4 η (Λ *ᵥ x) (Λ *ᵥ y) = bilin4 η x y`,
+  chained entirely through Mathlib: `Matrix.mulVec_mulVec`,
+  `Matrix.dotProduct_mulVec` (Mul.lean:751), `Matrix.vecMul_mulVec`
+  (Mul.lean:1082: `(A *ᵥ x) ᵥ* B = x ᵥ* (Aᵀ * B)`), `mul_assoc`, `hL`.
+- `clayInner_mulVec`: the ClaySpec pointwise preservation statement
+  (`WithLp.equiv` symm + `mulVec` on `Spacetime4`) is DEFEQ to the raw
+  statement, because in this Mathlib `WithLp` is a structure (`toLp`/`ofLp`),
+  `CoeFun (PiLp p α) := ofLp`, and `WithLp.equiv`/`.symm` are
+  structure-projection-equivalent to the identity. Transport is by `exact`,
+  no simp needed.
+- `clayLorentzOf g : ClaySpec.Lorentz4` (pointwise preservation from the
+  matrix law, `det_one := is_proper`, `orthochronous` by linarith),
+  `clayLorentzOne`, `clayPoincareOf g : ClaySpec.Poincare4`.
+- `clayPoincareOf_id : clayPoincareOf PoincareGroup.id = poincareTimeTrans 0`
+  and `clayPoincareOf_timeTranslation` / `_ofTranslation` /
+  `_spatialTranslation` all by `rfl` (data fields definitionally equal, proof
+  fields by proof irrelevance).
+- `clayPoincareOf_injective` (from `.trans` and `.lorentz.mat` projections).
+- Rep packaging on any `ClaySpec.WightmanQFT4D` Q: `clayU Q g := Q.U
+  (clayPoincareOf g)` with `clayU_id` (via `U_time_zero`), `clayU_vac`,
+  `clayU_inner` (via `LinearIsometry.inner_map_map`, LinearMap.lean:112),
+  `clayU_timeAdd` (via `U_time_add`).
+
+Fact carried into the assembly: ClaySpec's `WightmanQFT4D` does NOT require
+U to be a group homomorphism on all of `Poincare4` (only `U_time_zero` and
+time-translation additivity), while DeepMind's `poincare_mul` demands the full
+`IsProduct` law. So the DeepMind poincare_rep layer must be built from the
+CONCRETE chain data (BorchersOSData / OSReconstructedInput reconstruction),
+not from the ClaySpec record alone. The chain's `poincare_and_fields` bundle
+(BorchersContinuumReconstruction.lean:102) carries U_vac, U_time_zero,
+U_time_add; full IsProduct multiplicativity and strong continuity of U have to
+come from the OS reconstruction machinery (OSBorchers) downstream.

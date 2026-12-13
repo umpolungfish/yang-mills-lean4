@@ -15,6 +15,7 @@ limitations under the License.
 -/
 import Mathlib
 import Judge.LieGroupPresentation
+import Imscribing.YangMills.OSContractivityAndGenerator
 
 /-
 Verbatim port of `FormalConjectures.Millennium.YangMills` from
@@ -5886,6 +5887,484 @@ theorem osHShiftQ_spatial_comm (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
     (osShiftQ_spatialQ_comm os t ht a ha z.val))
 
 end OSHExtB
+
+open scoped ComplexConjugate
+open OSGNS
+
+section GNSRelDecay
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-- Linearity of the GNS pairing in the second slot under subtraction and scalar
+multiplication (the GNS pairing is conjugate-linear in the first slot, linear in the
+second). -/
+private theorem osGNSInner_sub_smul_right (a b d : OSGNS os) (r : ℂ) :
+    osGNSInner os a (b - r • d) = osGNSInner os a b - r * osGNSInner os a d := by
+  induction a, b, d using Quotient.inductionOn₃ with
+  | _ f g h =>
+    show osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+        (@Quotient.mk _ (osNull os).quotientRel (g - r • h))
+      = osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+          (@Quotient.mk _ (osNull os).quotientRel g)
+        - r * osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+            (@Quotient.mk _ (osNull os).quotientRel h)
+    rw [osGNSInner_mk, osGNSInner_mk, osGNSInner_mk, sub_eq_add_neg, osGram_add_right,
+      ← neg_smul, osGram_smul_right]
+    ring
+
+/-- Squared autocorrelation bound: `‖E(s)w‖² ≤ ‖w‖·‖E(2s)w‖` (Cauchy–Schwarz plus the
+Gram shift identity). -/
+private theorem osShiftQ_sq_pair (w : OSGNS os) (s : ℝ) (hs : 0 ≤ s) :
+    ‖osShiftQ os s hs w‖ ^ 2
+      ≤ ‖w‖ * ‖osShiftQ os (2 * s) (two_mul_nonneg s hs) w‖ := by
+  have h1 : ‖osShiftQ os s hs w‖ ^ 2
+      = RCLike.re (osGNSInner os w (osShiftQ os (2 * s) (two_mul_nonneg s hs) w)) := by
+    rw [← osGNSInner_shift os s hs w w]
+    exact osGNS_norm_sq os (osShiftQ os s hs w)
+  calc ‖osShiftQ os s hs w‖ ^ 2
+      = RCLike.re (osGNSInner os w (osShiftQ os (2 * s) (two_mul_nonneg s hs) w)) := h1
+    _ ≤ ‖w‖ * ‖osShiftQ os (2 * s) (two_mul_nonneg s hs) w‖ := re_inner_le_norm (𝕜 := ℂ) w _
+
+/-- Product-square identity used in the doubling hierarchy. -/
+private theorem os_mul_sq_eq (u v : ℝ) (n : ℕ) :
+    (u ^ n * v) * (u ^ n * v) = u ^ (n + n) * v ^ 2 := by
+  rw [mul_mul_mul_comm, ← pow_add, ← pow_two]
+
+/-- Repeated-squaring hierarchy along the doubling orbit. -/
+private theorem osShiftQ_sq_hier (z : OSGNS os) (t : ℝ) (ht : 0 ≤ t) (k : ℕ) :
+    ‖osShiftQ os t ht z‖ ^ (2 ^ k)
+      ≤ ‖z‖ ^ (2 ^ k - 1)
+        * ‖osShiftQ os ((2 : ℝ) ^ k * t) (mul_nonneg (pow_nonneg zero_le_two k) ht) z‖ := by
+  induction k with
+  | zero =>
+      have hshift : osShiftQ os ((2 : ℝ) ^ (0 : ℕ) * t)
+          (mul_nonneg (pow_nonneg zero_le_two 0) ht) z = osShiftQ os t ht z := by
+        refine osShiftQ_congr os _ t ?_ _ ht z
+        rw [pow_zero, one_mul]
+      have e1 : (2 ^ (0 : ℕ) = 1) := rfl
+      rw [e1, pow_one, Nat.sub_self, pow_zero, one_mul, hshift]
+  | succ k ih =>
+      have hk2 : 0 ≤ (2 : ℝ) ^ k := pow_nonneg zero_le_two k
+      have hexp2 : (2 ^ (k + 1) : ℕ) = 2 ^ k + 2 ^ k := by
+        rw [Nat.pow_succ, Nat.mul_two]
+      have hpair := osShiftQ_sq_pair os z ((2 : ℝ) ^ k * t) (mul_nonneg hk2 ht)
+      have htime : ((2 : ℝ) ^ (k + 1) * t : ℝ) = 2 * ((2 : ℝ) ^ k * t) := by
+        rw [pow_succ]
+        ring
+      have hshift : osShiftQ os ((2 : ℝ) ^ (k + 1) * t)
+          (mul_nonneg (pow_nonneg zero_le_two (k + 1)) ht) z
+          = osShiftQ os (2 * ((2 : ℝ) ^ k * t))
+              (mul_nonneg zero_le_two (mul_nonneg hk2 ht)) z := by
+        exact osShiftQ_congr os _ _ htime _ _ z
+      calc ‖osShiftQ os t ht z‖ ^ (2 ^ (k + 1))
+          = ‖osShiftQ os t ht z‖ ^ (2 ^ k) * ‖osShiftQ os t ht z‖ ^ (2 ^ k) := by
+            rw [hexp2, pow_add]
+        _ ≤ (‖z‖ ^ (2 ^ k - 1) * ‖osShiftQ os ((2 : ℝ) ^ k * t) (mul_nonneg hk2 ht) z‖)
+              * (‖z‖ ^ (2 ^ k - 1) * ‖osShiftQ os ((2 : ℝ) ^ k * t) (mul_nonneg hk2 ht) z‖) := by
+            exact (mul_le_mul_of_nonneg_right ih (pow_nonneg (norm_nonneg _) _)).trans
+              (mul_le_mul_of_nonneg_left ih
+                (mul_nonneg (pow_nonneg (norm_nonneg z) _) (norm_nonneg _)))
+        _ = ‖z‖ ^ ((2 ^ k - 1) + (2 ^ k - 1))
+              * (‖osShiftQ os ((2 : ℝ) ^ k * t) (mul_nonneg hk2 ht) z‖ ^ 2) := by
+            exact os_mul_sq_eq _ _ (2 ^ k - 1)
+        _ ≤ ‖z‖ ^ ((2 ^ k - 1) + (2 ^ k - 1))
+              * (‖z‖ * ‖osShiftQ os (2 * ((2 : ℝ) ^ k * t))
+                  (mul_nonneg zero_le_two (mul_nonneg hk2 ht)) z‖) := by
+            exact mul_le_mul_of_nonneg_left hpair (pow_nonneg (norm_nonneg z) _)
+        _ = ‖z‖ ^ (2 ^ (k + 1) - 1)
+              * ‖osShiftQ os ((2 : ℝ) ^ (k + 1) * t)
+                  (mul_nonneg (pow_nonneg zero_le_two (k + 1)) ht) z‖ := by
+            rw [hshift]
+            have hp2 : (1:ℕ) ≤ 2 ^ k :=
+              Nat.succ_le_of_lt (Nat.pos_of_ne_zero (pow_ne_zero k (by norm_num : (2:ℕ) ≠ 0)))
+            have hexpx : (2 ^ (k + 1) : ℕ) - 1 = (2 ^ k - 1) + (2 ^ k - 1) + 1 := by omega
+            rw [hexpx, pow_succ, mul_assoc]
+
+/-- **Relative-form orthogonal decay (8n13-decay, GNS level).** For a vacuum-orthogonal
+GNS vector the time-shift orbit decays multiplicatively at the clustering rate:
+`‖E(t)z‖ ≤ e^{-mass_rate·t}·‖z‖`. -/
+theorem osGNS_orth_decay_rel (z : OSGNS os)
+    (horth : osGNSInner os (osVacQ os) z = 0) (t : ℝ) (ht : 0 ≤ t) :
+    ‖osShiftQ os t ht z‖ ≤ Real.exp (-os.mass_rate * t) * ‖z‖ := by
+  by_cases hz0 : ‖z‖ = 0
+  · have hpair := osShiftQ_sq_pair os z t ht
+    rw [hz0] at hpair
+    have hmul0 : (0:ℝ) * ‖osShiftQ os (2 * t) (two_mul_nonneg t ht) z‖ = 0 := by norm_num
+    have hsq0 : ‖osShiftQ os t ht z‖ ^ 2 = 0 :=
+      le_antisymm (by linarith) (sq_nonneg _)
+    rw [sq_eq_zero_iff] at hsq0
+    rw [hsq0]
+    exact mul_nonneg (Real.exp_nonneg _) (norm_nonneg _)
+  · obtain ⟨C, hC0, hC⟩ := osGNS_orth_decay os z horth
+    by_cases hCzero : C = 0
+    · have hbound := hC t ht
+      rw [hCzero, Real.sqrt_zero] at hbound
+      have hmul0 : (0:ℝ) * Real.exp (-os.mass_rate * t) = 0 := by norm_num
+      have hE0 : ‖osShiftQ os t ht z‖ = 0 := by
+        refine le_antisymm ?_ (norm_nonneg _)
+        linarith
+      rw [hE0]
+      exact mul_nonneg (Real.exp_nonneg _) (norm_nonneg _)
+    · have hCpos : 0 < C := lt_of_le_of_ne hC0 (Ne.symm hCzero)
+      have hk2 : ∀ k : ℕ, 0 ≤ (2 : ℝ) ^ k := fun k => pow_nonneg zero_le_two k
+      have htwo : ∀ k : ℕ, k ≤ 2 ^ k := by
+        intro k
+        induction k with
+        | zero => exact Nat.zero_le _
+        | succ k ih =>
+          cases k with
+          | zero => norm_num
+          | succ j =>
+            have hb : (2 : ℕ) ^ (j + 1 + 1) = 2 ^ (j + 1) + 2 ^ (j + 1) := by
+              rw [Nat.pow_succ, Nat.mul_two]
+            rw [hb]
+            have hA : (j + 1) + (j + 1) ≤ 2 ^ (j + 1) + 2 ^ (j + 1) := by omega
+            omega
+      set X := ‖osShiftQ os t ht z‖ with hX
+      set Z := ‖z‖ with hZ
+      have hZpos : 0 < Z := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz0)
+      have hdec : ∀ k : ℕ, X ^ (2 ^ k)
+          ≤ Z ^ (2 ^ k - 1) * Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) := by
+        intro k
+        have h1 := osShiftQ_sq_hier os z t ht k
+        have h2 := hC ((2 : ℝ) ^ k * t) (mul_nonneg (hk2 k) ht)
+        calc X ^ (2 ^ k)
+            ≤ Z ^ (2 ^ k - 1) * ‖osShiftQ os ((2 : ℝ) ^ k * t) (mul_nonneg (hk2 k) ht) z‖ := h1
+          _ ≤ Z ^ (2 ^ k - 1) * (Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t))) := by
+              exact mul_le_mul_of_nonneg_left h2 (pow_nonneg (norm_nonneg z) _)
+          _ = Z ^ (2 ^ k - 1) * Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) := by
+              ring
+      by_contra hcon
+      push_neg at hcon
+      -- X > e^{-mt} Z; normalize and contradict with the growth of δ^(2^k)
+      set δ := X / (Real.exp (-os.mass_rate * t) * Z) with hδ
+      have hδ1 : 1 < δ := by
+        rw [hδ]
+        exact (one_lt_div (mul_pos (Real.exp_pos _) hZpos)).mpr hcon
+      have hδge1 : 1 ≤ δ := le_of_lt hδ1
+      have hbern : ∀ k : ℕ, 1 + (k : ℝ) * (δ - 1) ≤ δ ^ k := by
+        intro k
+        have hbern' := one_add_mul_le_pow_of_sq_nonneg (a := δ - 1) (sq_nonneg (δ - 1))
+          (sq_nonneg (1 + (δ - 1))) (by linarith) k
+        rwa [show (1 + (δ - 1 : ℝ)) = δ by ring] at hbern'
+      have hpowmono : ∀ q p : ℕ, p ≤ q → δ ^ p ≤ δ ^ q := by
+        intro q
+        induction q with
+        | zero =>
+          intro p hp
+          have h0 : p = 0 := Nat.le_zero.mp hp
+          subst h0
+          exact le_refl _
+        | succ q ih =>
+          intro p hp
+          rcases lt_or_eq_of_le hp with hlt | heq
+          · exact le_trans (ih p (Nat.le_of_lt_succ hlt)) (by
+              rw [pow_succ]
+              calc δ ^ q = δ ^ q * 1 := (mul_one _).symm
+                _ ≤ δ ^ q * δ := mul_le_mul_of_nonneg_left hδge1 (pow_nonneg (by linarith) q))
+          · subst heq
+            exact le_refl _
+      have hunbdd : ∀ B : ℝ, ∃ k : ℕ, B < δ ^ (2 ^ k) := by
+        intro B
+        obtain ⟨k, hk⟩ := exists_nat_gt (B / (δ - 1))
+        have hcast : (B : ℝ) / (δ - 1) < (k : ℝ) := by exact_mod_cast hk
+        have hδpos : 0 < δ - 1 := by linarith
+        have hmul : B < (k : ℝ) * (δ - 1) := by
+          rw [div_lt_iff₀ hδpos] at hcast
+          exact hcast
+        exact ⟨k, lt_of_lt_of_le (by linarith)
+          (le_trans (hbern k) (hpowmono (2 ^ k) k (htwo k)))⟩
+      have hkey : ∀ k : ℕ, δ ^ (2 ^ k) ≤ Real.sqrt C / Z := by
+        intro k
+        rw [hδ, div_pow]
+        have hden : (Real.exp (-os.mass_rate * t) * Z) ^ (2 ^ k)
+            = Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) * Z ^ (2 ^ k) := by
+          rw [mul_pow]
+          have hce : ((2 ^ k : ℕ) : ℝ) = (2 : ℝ) ^ k := by
+            rw [Nat.cast_pow]
+            norm_num
+          have he : (Real.exp (-os.mass_rate * t)) ^ (2 ^ k)
+              = Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) := by
+            rw [← Real.exp_nat_mul]
+            congr 1
+            rw [hce]
+            ring
+          rw [he]
+        rw [hden, div_le_div_iff₀ (mul_pos (Real.exp_pos _) (pow_pos hZpos _)) hZpos]
+        have hZpow : Z ^ (2 ^ k - 1) * Z = Z ^ (2 ^ k) := by
+          have hp2k : (1:ℕ) ≤ 2 ^ k :=
+            Nat.succ_le_of_lt (Nat.pos_of_ne_zero (pow_ne_zero k (by norm_num : (2:ℕ) ≠ 0)))
+          rw [← pow_succ, Nat.sub_add_cancel hp2k]
+        have h1 := hdec k
+        calc X ^ (2 ^ k) * Z
+            ≤ Z ^ (2 ^ k - 1) * Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) * Z := by
+              exact mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
+          _ = Z ^ (2 ^ k - 1) * Z
+              * (Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t))) := by
+              ring
+          _ = Z ^ (2 ^ k) * (Real.sqrt C * Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t))) := by
+              rw [hZpow]
+          _ = Real.sqrt C * (Real.exp (-os.mass_rate * ((2 : ℝ) ^ k * t)) * Z ^ (2 ^ k)) := by
+              ring
+      obtain ⟨k₀, hk₀⟩ := hunbdd (Real.sqrt C / Z + 1)
+      have h1 := hkey k₀
+      linarith
+
+end GNSRelDecay
+
+section OSHRelDecay
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable (v : OSConfigPos G Curv → ℋ₀)
+variable (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+
+omit [CompleteSpace ℋ₀] in
+theorem osHVacuum_norm' (os : OsterwalderSchraderYangMills G Curv)
+    (v : OSConfigPos G Curv → ℋ₀) (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c')) : ‖osHVacuum v‖ = 1 := by
+  rw [osHVacuum_eq_emb os v hreal, osSTOEmb_norm os v hreal]
+  set vacpair : (osSTOSpan os) :=
+    ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)),
+      Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩⟩ with hvacpairdef
+  have hemb : osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4)
+      = @Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)) := by
+    have hSTO : StrictlyTimeOrderedPos (Fin.elim0 : Fin 0 → EuclideanSpace4) :=
+      ⟨fun i => absurd i.isLt (Nat.not_lt_zero _),
+        fun a b _ => absurd a.isLt (Nat.not_lt_zero _)⟩
+    simp only [osGNSEmbed]
+    rw [dif_pos hSTO.1]
+    rfl
+  have hval : vacpair.val = osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4) := hemb.symm
+  calc ‖vacpair‖ = ‖vacpair.val‖ := (Submodule.coe_norm vacpair).symm
+    _ = ‖osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+          (Fin.elim0 : Fin 0 → EuclideanSpace4)‖ := by rw [hval]
+    _ = 1 := osGNS_vacuum_norm os
+
+omit [CompleteSpace ℋ₀] in
+theorem osHVacuum_pair_self (os : OsterwalderSchraderYangMills G Curv)
+    (v : OSConfigPos G Curv → ℋ₀) (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c')) :
+    inner ℂ (osHVacuum v) (osHVacuum v) = 1 := by
+  rw [inner_self_eq_norm_sq_to_K, osHVacuum_norm' os v hreal]
+  norm_num
+
+/-- **Relative-form orthogonal decay (8n13-decay, osH level).** For every
+vacuum-orthogonal vector of the completed realization space, the extended
+contraction semigroup decays multiplicatively at the clustering rate. -/
+theorem osHShiftQ_orth_decay_rel (z : osH v) (horth : inner ℂ (osHVacuum v) z = 0)
+    (t : ℝ) (ht : 0 ≤ t) :
+    ‖osHShiftQ os v hreal t ht z‖ ≤ Real.exp (-os.mass_rate * t) * ‖z‖ := by
+  set Kset : Set (osH v) := {w : osH v | ∀ (s : ℝ) (hs : 0 ≤ s),
+    ‖osHShiftQ os v hreal s hs w‖ ≤ Real.exp (-os.mass_rate * s) * ‖w‖} with hKsetdef
+  have hKclosed : IsClosed Kset := by
+    have hEq : Kset = ⋂ (s : ℝ), ⋂ (hs : 0 ≤ s),
+      {u : osH v | ‖osHShiftQ os v hreal s hs u‖ ≤ Real.exp (-os.mass_rate * s) * ‖u‖} := by
+      ext w
+      simp only [hKsetdef, Set.mem_setOf_eq, Set.mem_iInter]
+    rw [hEq]
+    exact isClosed_iInter fun s => isClosed_iInter fun hs =>
+      isClosed_le (continuous_norm.comp (osHShiftQ os v hreal s hs).continuous)
+        (continuous_const.mul continuous_norm)
+  -- the projected STO range lies in Kset
+  have hproj : ∀ Y : (osSTOSpan os),
+      osSTOEmb os v hreal Y - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y) • osHVacuum v
+        ∈ Kset := by
+    intro Y
+    simp only [hKsetdef, Set.mem_setOf_eq]
+    intro s hs
+    set c := inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y) with hcdef
+    set Ωsp : (osSTOSpan os) :=
+      ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)),
+        Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩⟩ with hΩspdef
+    have hΩsp : osSTOEmb os v hreal Ωsp = osHVacuum v := (osHVacuum_eq_emb os v hreal).symm
+    have hcpair : osGNSInner os (osVacQ os) Y.val = c := by
+      rw [hcdef, ← hΩsp, osSTOEmb_inner os v hreal Ωsp Y]
+      rfl
+    have hvacself : osGNSInner os (osVacQ os) (osVacQ os) = 1 := by
+      have h1 := osSTOEmb_inner os v hreal Ωsp Ωsp
+      rw [hΩsp, osHVacuum_pair_self os v hreal] at h1
+      exact h1.symm
+    have hgnsorth : osGNSInner os (osVacQ os) (Y.val - c • osVacQ os) = 0 := by
+      rw [osGNSInner_sub_smul_right, hcpair, hvacself]
+      ring
+    have hdec := osGNS_orth_decay_rel os (Y.val - c • osVacQ os) hgnsorth s hs
+    have hvacfix : osShiftQ os s hs (osVacQ os) = osVacQ os := by
+      have hgen : osShiftQ os s hs (@Quotient.mk _ (osNull os).quotientRel
+          (osDelta (vacCfg G Curv)))
+          = @Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)) := by
+        rw [osShiftQ_delta, osTimeShiftPos_vacCfg]
+      rw [osVacQ_spec]
+      exact hgen
+    have hdec2 : ‖osShiftQ os s hs Y.val - c • osVacQ os‖
+        ≤ Real.exp (-os.mass_rate * s) * ‖Y.val - c • osVacQ os‖ := by
+      have h1 : osShiftQ os s hs Y.val - c • osVacQ os
+          = osShiftQ os s hs (Y.val - c • osVacQ os) := by
+        rw [map_sub, map_smul, hvacfix]
+      rw [h1]
+      exact hdec
+    have hspanmem : (osShiftQ os s hs Y.val - c • osVacQ os) ∈ osSTOSpan os := by
+      refine Submodule.sub_mem (osSTOSpan os) (osShiftQ_mem_stoSpan os s hs Y.2) ?_
+      exact Submodule.smul_mem (osSTOSpan os) c
+        (Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩)
+    set Y' : (osSTOSpan os) := ⟨osShiftQ os s hs Y.val,
+      osShiftQ_mem_stoSpan os s hs Y.2⟩ with hY'def
+    have hcomb : osHShiftQ os v hreal s hs (osSTOEmb os v hreal Y - c • osHVacuum v)
+        = osSTOEmb os v hreal (Y' - c • Ωsp) := by
+      rw [map_sub, map_smul, osHShiftQ_stoEmb os v hreal s hs Y,
+        osHShiftQ_vacuum os v hreal s hs, ← hΩsp, ← map_smul, ← map_sub]
+    have hnormcomb : ‖osSTOEmb os v hreal (Y' - c • Ωsp)‖
+        = ‖osShiftQ os s hs Y.val - c • osVacQ os‖ := by
+      rw [osSTOEmb_norm os v hreal]
+      rfl
+    have hnormw : ‖Y.val - c • osVacQ os‖
+        = ‖osSTOEmb os v hreal Y - c • osHVacuum v‖ := by
+      rw [← hΩsp, ← map_smul, ← map_sub, osSTOEmb_norm os v hreal]
+      rfl
+    calc ‖osHShiftQ os v hreal s hs (osSTOEmb os v hreal Y - c • osHVacuum v)‖
+        = ‖osSTOEmb os v hreal (Y' - c • Ωsp)‖ := by rw [hcomb]
+      _ = ‖osShiftQ os s hs Y.val - c • osVacQ os‖ := hnormcomb
+      _ ≤ Real.exp (-os.mass_rate * s) * ‖Y.val - c • osVacQ os‖ := hdec2
+      _ = Real.exp (-os.mass_rate * s) * ‖osSTOEmb os v hreal Y - c • osHVacuum v‖ := by
+          rw [hnormw]
+  -- z lies in the closure of the projected range
+  have hzcl : z ∈ closure (Set.range (fun Y : (osSTOSpan os) =>
+      osSTOEmb os v hreal Y - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y) • osHVacuum v)) := by
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨x, hx⟩ := Metric.dense_iff.mp (osSTOEmb_dense os v hreal) z (ε / 2) (by linarith)
+    have hdist : dist x z < ε / 2 := Metric.mem_ball.mp hx.1
+    obtain ⟨Y₀, rfl⟩ := hx.2
+    rw [dist_comm, dist_eq_norm] at hdist
+    have hin : ‖inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z)‖
+        ≤ ‖z - osSTOEmb os v hreal Y₀‖ := by
+      calc ‖inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z)‖
+          ≤ ‖osHVacuum v‖ * ‖osSTOEmb os v hreal Y₀ - z‖ := norm_inner_le_norm _ _
+        _ = 1 * ‖osSTOEmb os v hreal Y₀ - z‖ := by rw [osHVacuum_norm' os v hreal]
+        _ = ‖z - osSTOEmb os v hreal Y₀‖ := by
+            have hrev : z - osSTOEmb os v hreal Y₀
+                = -(osSTOEmb os v hreal Y₀ - z) := by abel
+            rw [one_mul, hrev, norm_neg]
+    refine ⟨osSTOEmb os v hreal Y₀ - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀) • osHVacuum v,
+      ⟨Y₀, rfl⟩, ?_⟩
+    rw [dist_eq_norm]
+    have hstep : z - (osSTOEmb os v hreal Y₀
+          - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀) • osHVacuum v)
+        = (z - osSTOEmb os v hreal Y₀)
+          + inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z) • osHVacuum v := by
+      rw [inner_sub_right, horth, sub_zero]
+      abel
+    calc ‖z - (osSTOEmb os v hreal Y₀
+          - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀) • osHVacuum v)‖
+        = ‖(z - osSTOEmb os v hreal Y₀)
+            + inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z) • osHVacuum v‖ := by
+            rw [hstep]
+      _ ≤ ‖z - osSTOEmb os v hreal Y₀‖
+            + ‖inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z) • osHVacuum v‖ :=
+            norm_add_le _ _
+      _ ≤ ‖z - osSTOEmb os v hreal Y₀‖ + ‖z - osSTOEmb os v hreal Y₀‖ := by
+          rw [norm_smul]
+          refine add_le_add le_rfl ?_
+          calc ‖inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y₀ - z)‖ * ‖osHVacuum v‖
+              ≤ ‖z - osSTOEmb os v hreal Y₀‖ * ‖osHVacuum v‖ :=
+                mul_le_mul_of_nonneg_right hin (norm_nonneg _)
+            _ = ‖z - osSTOEmb os v hreal Y₀‖ := by
+                rw [osHVacuum_norm' os v hreal, mul_one]
+      _ < ε := by linarith
+  have hsub : Set.range (fun Y : (osSTOSpan os) =>
+      osSTOEmb os v hreal Y - inner ℂ (osHVacuum v) (osSTOEmb os v hreal Y) • osHVacuum v)
+      ⊆ Kset := by
+    rintro w ⟨Y, rfl⟩
+    exact hproj Y
+  have hinc : z ∈ closure Kset := closure_mono hsub hzcl
+  rw [hKclosed.closure_eq] at hinc
+  exact hinc t ht
+
+end OSHRelDecay
+
+section OSHGenerator
+
+open Imscribing.YangMills.OSGenerator
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable (v : OSConfigPos G Curv → ℋ₀)
+variable (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+
+open scoped Classical in
+/-- The OS contraction semigroup `t ↦ E(t)` as a total `ℝ`-indexed family of linear
+maps. The generator theory only probes `t ≥ 0`; the value at negative `t` is a
+dummy (`LinearMap.id`). -/
+noncomputable def osHSemigroupLin (t : ℝ) : (osH v) →ₗ[ℂ] (osH v) :=
+  if ht : 0 ≤ t then ((osHShiftQ os v hreal t ht : (osH v) →ₗ[ℂ] (osH v)))
+    else LinearMap.id
+
+theorem osHSemigroupLin_of_pos (t : ℝ) (ht : 0 ≤ t) :
+    osHSemigroupLin os v hreal t
+      = ((osHShiftQ os v hreal t ht : (osH v) →ₗ[ℂ] (osH v))) :=
+  dif_pos ht
+
+/-- **8n13-generator.** The generator of the OS shift semigroup on the completed
+realization space `osH v` satisfies the mass-gap inequality on its domain, is
+non-negative there, and has kernel spanned by the vacuum; the gap also descends
+to the norm form `Δ‖ψ‖ ≤ ‖Aψ‖`. -/
+theorem osHSemigroup_generator :
+    (∀ ψ : semigroupGeneratorDomain (osHSemigroupLin os v hreal),
+      inner ℂ (osHVacuum v) (ψ : osH v) = 0 →
+      os.mass_rate * ‖(ψ : osH v)‖ ^ 2
+        ≤ (inner ℂ (ψ : osH v)
+          (semigroupGenerator (osHSemigroupLin os v hreal) ψ)).re) ∧
+    (∀ ψ : semigroupGeneratorDomain (osHSemigroupLin os v hreal),
+      0 ≤ (inner ℂ (ψ : osH v)
+        (semigroupGenerator (osHSemigroupLin os v hreal) ψ)).re) ∧
+    (∀ ψ : semigroupGeneratorDomain (osHSemigroupLin os v hreal),
+      semigroupGenerator (osHSemigroupLin os v hreal) ψ = 0 →
+      ∃ c : ℂ, (ψ : osH v) = c • osHVacuum v) ∧
+    (∀ ψ : semigroupGeneratorDomain (osHSemigroupLin os v hreal),
+      inner ℂ (osHVacuum v) (ψ : osH v) = 0 →
+      os.mass_rate * ‖(ψ : osH v)‖
+        ≤ ‖semigroupGenerator (osHSemigroupLin os v hreal) ψ‖) := by
+  have hvac := osHVacuum_norm' os v hreal
+  have hgap := semigroupGenerator_gap_and_nonneg (osHSemigroupLin os v hreal) (osHVacuum v)
+    hvac os.mass_rate os.mass_rate_pos
+    (fun t ht => by
+      rw [osHSemigroupLin_of_pos os v hreal t ht]
+      exact osHShiftQ_vacuum os v hreal t ht)
+    (fun t ht x y => by
+      rw [osHSemigroupLin_of_pos os v hreal t ht]
+      exact (osHShiftQ_selfadj os v hreal t ht x y).symm)
+    (fun t ht φ horth => by
+      rw [osHSemigroupLin_of_pos os v hreal t ht]
+      exact osHShiftQ_orth_decay_rel os v hreal φ horth t ht)
+  refine ⟨fun ψ hψ => hgap.1 ψ hψ, fun ψ => hgap.2.1 ψ,
+    fun ψ h0 => hgap.2.2 ψ h0, ?_⟩
+  intro ψ horth
+  by_cases hψ0 : ‖(ψ : osH v)‖ = 0
+  · rw [hψ0, mul_zero]
+    exact norm_nonneg _
+  · have hpos : 0 < ‖(ψ : osH v)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hψ0)
+    have hle : os.mass_rate * ‖(ψ : osH v)‖ ^ 2
+        ≤ ‖semigroupGenerator (osHSemigroupLin os v hreal) ψ‖ * ‖(ψ : osH v)‖ := by
+      rw [mul_comm ‖semigroupGenerator (osHSemigroupLin os v hreal) ψ‖ ‖(ψ : osH v)‖]
+      exact le_trans (hgap.1 ψ horth)
+        (le_trans (Complex.re_le_norm _) (norm_inner_le_norm _ _))
+    have hthis : os.mass_rate * ‖(ψ : osH v)‖ ^ 2 / ‖(ψ : osH v)‖
+        = os.mass_rate * ‖(ψ : osH v)‖ := by
+      field_simp
+    rw [← hthis, div_le_iff₀ hpos]
+    exact hle
+
+end OSHGenerator
 
 
 
