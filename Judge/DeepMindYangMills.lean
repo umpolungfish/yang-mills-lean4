@@ -5247,6 +5247,646 @@ theorem osGNS_orth_norm_eventually_le (z : OSGNS os)
   exact le_trans hdec hsqrtCε
 
 end OSSelfAdj
+section OSHExtA
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
+variable (v : OSConfigPos G Curv → ℋ₀)
+variable (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+
+/-! ### A. Norm identities -/
+
+theorem norm_sq_eq_re_inner (y : ℋ₀) : ‖y‖ ^ 2 = RCLike.re (inner ℂ y y) := by
+  rw [inner_self_eq_norm_sq_to_K, RCLike.re_ofReal_pow]
+
+/-- The isometric embedding of the GNS space preserves norms. -/
+theorem osQuotLin_norm_eq (z : OSGNS os) : ‖osQuotLin os v hreal z‖ = ‖z‖ := by
+  have h1 : ‖osQuotLin os v hreal z‖ ^ 2 = RCLike.re (osGNSInner os z z) := by
+    rw [norm_sq_eq_re_inner (osQuotLin os v hreal z), osQuotLin_inner os v hreal z z]
+  have h2 : ‖z‖ = Real.sqrt (RCLike.re (osGNSInner os z z)) := rfl
+  calc ‖osQuotLin os v hreal z‖
+      = Real.sqrt (‖osQuotLin os v hreal z‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+    _ = Real.sqrt (RCLike.re (osGNSInner os z z)) := by rw [h1]
+    _ = ‖z‖ := h2.symm
+
+/-! ### B. Delta-configuration bridge lemmas -/
+
+theorem osQuotLin_delta (c : OSConfigPos G Curv) :
+    osQuotLin os v hreal (@Quotient.mk _ (osNull os).quotientRel (osDelta c)) = v c := by
+  rw [osQuotLin_apply, osRealFun, osDelta, Finsupp.sum_single_index (by simp)]
+  exact one_smul ℂ (v c)
+
+theorem osShiftQ_delta (t : ℝ) (ht : 0 ≤ t) (c : OSConfigPos G Curv) :
+    osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel (osDelta c))
+      = @Quotient.mk _ (osNull os).quotientRel (osDelta (osTimeShiftPos t ht c)) := by
+  rw [osShiftQ_apply, osShiftFinsupp, osDelta, Finsupp.mapDomain_single, osDelta]
+
+theorem osSpatialQ_delta (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (c : OSConfigPos G Curv) :
+    osSpatialQ os a ha (@Quotient.mk _ (osNull os).quotientRel (osDelta c))
+      = @Quotient.mk _ (osNull os).quotientRel (osDelta (osSpatialShiftPos a c)) := by
+  rw [osSpatialQ_apply, osSpatialFinsupp, osDelta, Finsupp.mapDomain_single, osDelta]
+
+/-! ### C. The strictly-time-ordered span and its invariance under the shifts -/
+
+/-- The span of the GNS classes of the delta-vectors of strictly time-ordered
+configurations. -/
+noncomputable def osSTOSpan : Submodule ℂ (OSGNS os) :=
+  Submodule.span ℂ (Set.range fun c : OSConfigSTO G Curv =>
+    @Quotient.mk _ (osNull os).quotientRel (osDelta c.1))
+
+theorem osShiftQ_mem_stoSpan (t : ℝ) (ht : 0 ≤ t) {z : OSGNS os}
+    (hz : z ∈ osSTOSpan os) : osShiftQ os t ht z ∈ osSTOSpan os := by
+  have hkey : Set.image (osShiftQ os t ht) (Set.range (fun c : OSConfigSTO G Curv =>
+      @Quotient.mk _ (osNull os).quotientRel (osDelta c.1)))
+      ⊆ (osSTOSpan os : Set (OSGNS os)) := by
+    rintro w ⟨x, ⟨c, rfl⟩, rfl⟩
+    rw [osShiftQ_delta]
+    exact Submodule.subset_span
+      ⟨⟨osTimeShiftPos t ht c.1, osTimeShiftPos_sto t ht c.2⟩, rfl⟩
+  have hmap : Submodule.map (osShiftQ os t ht) (osSTOSpan os) ≤ osSTOSpan os := by
+    rw [osSTOSpan, Submodule.map_span, Submodule.span_le]
+    exact hkey
+  exact hmap (Submodule.mem_map.mpr ⟨z, hz, rfl⟩)
+
+/-- The spatial translation preserves strict time ordering. -/
+theorem osSpatialShiftPos_sto {n : ℕ} (a : EuclideanSpace4)
+    {X : Fin n → EuclideanSpace4} (hX : StrictlyTimeOrderedPos X) :
+    StrictlyTimeOrderedPos (euclideanShift 0 a X) := by
+  obtain ⟨h1, h2⟩ := hX
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · rw [euclideanShift_spatial_time]
+    exact h1 i
+  · show toCoords ((euclideanShift 0 a X) i) 0 < toCoords ((euclideanShift 0 a X) j) 0
+    rw [euclideanShift_spatial_time, euclideanShift_spatial_time]
+    exact h2 hij
+
+theorem osSpatialQ_mem_stoSpan (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    {z : OSGNS os} (hz : z ∈ osSTOSpan os) : osSpatialQ os a ha z ∈ osSTOSpan os := by
+  have hkey : Set.image (osSpatialQ os a ha) (Set.range (fun c : OSConfigSTO G Curv =>
+      @Quotient.mk _ (osNull os).quotientRel (osDelta c.1)))
+      ⊆ (osSTOSpan os : Set (OSGNS os)) := by
+    rintro w ⟨x, ⟨c, rfl⟩, rfl⟩
+    rw [osSpatialQ_delta]
+    exact Submodule.subset_span
+      ⟨⟨osSpatialShiftPos a c.1, osSpatialShiftPos_sto a c.2⟩, rfl⟩
+  have hmap : Submodule.map (osSpatialQ os a ha) (osSTOSpan os) ≤ osSTOSpan os := by
+    rw [osSTOSpan, Submodule.map_span, Submodule.span_le]
+    exact hkey
+  exact hmap (Submodule.mem_map.mpr ⟨z, hz, rfl⟩)
+
+theorem osQuotLin_mem_pre_of_stoSpan {z : OSGNS os} (hz : z ∈ osSTOSpan os) :
+    osQuotLin os v hreal z ∈ osPreHilbert v := by
+  have hkey : Set.image (osQuotLin os v hreal) (Set.range (fun c : OSConfigSTO G Curv =>
+      @Quotient.mk _ (osNull os).quotientRel (osDelta c.1)))
+      ⊆ (osPreHilbert v : Set ℋ₀) := by
+    rintro w ⟨x, ⟨c, rfl⟩, rfl⟩
+    rw [osQuotLin_delta]
+    exact Submodule.subset_span ⟨c, rfl⟩
+  have hmap : Submodule.map (osQuotLin os v hreal) (osSTOSpan os) ≤ osPreHilbert v := by
+    rw [osSTOSpan, Submodule.map_span, Submodule.span_le]
+    exact hkey
+  exact hmap (Submodule.mem_map.mpr ⟨z, hz, rfl⟩)
+
+/-- The family of realization vectors coincides with the embedded-family set of
+`osH_dense`. -/
+theorem osHFamily_eq : {ψ : osH v | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4), StrictlyTimeOrderedPos X ∧ ψ = osHEmbed v ops X}
+    = osHFamily v := by
+  rw [osHFamily]
+  ext ψ
+  simp only [Set.mem_setOf_eq, Set.mem_range]
+  constructor
+  · rintro ⟨n, ops, X, hSTO, rfl⟩
+    exact ⟨⟨⟨OSConfig.mk n ops X, hSTO.1⟩, hSTO⟩, by rw [osHEmbed, dif_pos hSTO]⟩
+  · rintro ⟨c, rfl⟩
+    obtain ⟨⟨⟨n, ops, X⟩, hpos⟩, hSTO⟩ := c
+    exact ⟨n, ops, X, hSTO, by rw [osHEmbed, dif_pos hSTO]⟩
+
+/-! ### D. The isometric embedding of the STO-span into `osH v` -/
+
+/-- The linear realization map on the STO-span, landing in the completed space. -/
+noncomputable def osSTOEmbLin : (osSTOSpan os) →ₗ[ℂ] (osH v) :=
+  LinearMap.codRestrict (osPreHilbert v).topologicalClosure
+    ((osQuotLin os v hreal).comp (osSTOSpan os).subtype)
+    (fun z => Submodule.le_topologicalClosure (osPreHilbert v)
+      (osQuotLin_mem_pre_of_stoSpan os v hreal z.2))
+
+/-- The isometric continuous embedding of the STO-span into the completed
+realization space, extending `osQuotLin` restricted to the span. -/
+noncomputable def osSTOEmb : (osSTOSpan os) →L[ℂ] (osH v) :=
+  (osSTOEmbLin os v hreal).mkContinuous 1 (fun z => by
+    calc ‖(osSTOEmbLin os v hreal z : osH v)‖
+        = ‖osQuotLin os v hreal z.val‖ := rfl
+      _ = ‖z.val‖ := osQuotLin_norm_eq os v hreal z.val
+      _ = ‖(z : (osSTOSpan os))‖ := (Submodule.coe_norm z).symm
+      _ ≤ 1 * ‖(z : (osSTOSpan os))‖ := by rw [one_mul])
+
+/-- The realization vector of a strictly time-ordered configuration is the image
+of its delta-class under the STO embedding. -/
+theorem osHVec_eq_gen (c : OSConfigSTO G Curv) :
+    osHVec v c = osSTOEmb os v hreal
+      ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta c.1),
+        Submodule.subset_span ⟨c, rfl⟩⟩ := by
+  refine Subtype.ext ?_
+  exact (osQuotLin_delta os v hreal c.1).symm
+
+theorem osSTOEmb_norm (z : (osSTOSpan os)) :
+    ‖osSTOEmb os v hreal z‖ = ‖(z : (osSTOSpan os))‖ := by
+  have h1 : ‖osSTOEmb os v hreal z‖ = ‖osQuotLin os v hreal z.val‖ := rfl
+  rw [h1, osQuotLin_norm_eq, Submodule.coe_norm]
+
+theorem osSTOEmb_isometry : Isometry ⇑(osSTOEmb os v hreal) := by
+  intro x y
+  rw [edist_dist, edist_dist, dist_eq_norm, dist_eq_norm,
+    ← ContinuousLinearMap.map_sub, osSTOEmb_norm]
+
+theorem osSTOEmb_isUniformInducing :
+    IsUniformInducing ⇑(osSTOEmb os v hreal) :=
+  (osSTOEmb_isometry os v hreal).isUniformInducing
+
+theorem osSTOEmb_inner (x y : (osSTOSpan os)) :
+    inner ℂ (osSTOEmb os v hreal x) (osSTOEmb os v hreal y) = osGNSInner os x.val y.val :=
+  osQuotLin_inner os v hreal x.val y.val
+
+theorem osSTOEmb_dense : Dense (Set.range ⇑(osSTOEmb os v hreal)) := by
+  have hsub : (Submodule.span ℂ (osHFamily v) : Set (osH v))
+      ⊆ Set.range ⇑(osSTOEmb os v hreal) := by
+    intro y hy
+    have hyspan : y ∈ Submodule.span ℂ (osHFamily v) := hy
+    have hle : Submodule.span ℂ (osHFamily v)
+        ≤ Submodule.map (osSTOEmb os v hreal : (osSTOSpan os) →ₗ[ℂ] (osH v))
+          (⊤ : Submodule ℂ (osSTOSpan os)) := by
+      rw [Submodule.span_le]
+      intro ψ hψ
+      obtain ⟨c, rfl⟩ := hψ
+      exact Submodule.mem_map.mpr ⟨⟨@Quotient.mk _ (osNull os).quotientRel (osDelta c.1),
+        Submodule.subset_span ⟨c, rfl⟩⟩, Submodule.mem_top,
+        (osHVec_eq_gen os v hreal c).symm⟩
+    obtain ⟨x, -, rfl⟩ := Submodule.mem_map.mp (hle hyspan)
+    exact ⟨x, rfl⟩
+  have hd : Dense (Submodule.span ℂ (osHFamily v) : Set (osH v)) := by
+    have h := osH_dense v
+    rwa [osHFamily_eq] at h
+  exact Dense.mono hsub hd
+
+/-- Two continuous linear maps on `osH v` agreeing on the dense range of the
+STO embedding are equal. -/
+theorem osHext_congr_dense {g₁ g₂ : (osH v) →L[ℂ] (osH v)}
+    (H : ∀ z : (osSTOSpan os),
+      g₁ (osSTOEmb os v hreal z) = g₂ (osSTOEmb os v hreal z)) : g₁ = g₂ := by
+  refine ContinuousLinearMap.coeFn_injective ?_
+  refine Continuous.ext_on (osSTOEmb_dense os v hreal) g₁.continuous g₂.continuous ?_
+  intro w hw
+  obtain ⟨z, rfl⟩ := hw
+  exact H z
+
+/-! ### E. The contraction and the spatial unitary on the STO-span -/
+
+/-- The contraction on the STO-span as a linear map into `osH v`. -/
+noncomputable def osShiftQSto (t : ℝ) (ht : 0 ≤ t) : (osSTOSpan os) →ₗ[ℂ] (osH v) :=
+  LinearMap.codRestrict (osPreHilbert v).topologicalClosure
+    ((osQuotLin os v hreal).comp ((osShiftQ os t ht).comp (osSTOSpan os).subtype))
+    (fun z => Submodule.le_topologicalClosure (osPreHilbert v)
+      (osQuotLin_mem_pre_of_stoSpan os v hreal (osShiftQ_mem_stoSpan os t ht z.2)))
+
+/-- The bounded contraction on the STO-span. -/
+noncomputable def osShiftQStoCLM (t : ℝ) (ht : 0 ≤ t) : (osSTOSpan os) →L[ℂ] (osH v) :=
+  (osShiftQSto os v hreal t ht).mkContinuous 1 (fun z => by
+    calc ‖(osShiftQSto os v hreal t ht z : osH v)‖
+        = ‖osQuotLin os v hreal (osShiftQ os t ht z.val)‖ := rfl
+      _ = ‖osShiftQ os t ht z.val‖ := osQuotLin_norm_eq os v hreal _
+      _ ≤ ‖z.val‖ := osShiftQ_norm_le os t ht z.val
+      _ = ‖(z : (osSTOSpan os))‖ := (Submodule.coe_norm z).symm
+      _ ≤ 1 * ‖(z : (osSTOSpan os))‖ := by rw [one_mul])
+
+/-- The spatial translation on the STO-span as a linear map into `osH v`. -/
+noncomputable def osSpatialQSto (a : EuclideanSpace4) (ha : toCoords a 0 = 0) :
+    (osSTOSpan os) →ₗ[ℂ] (osH v) :=
+  LinearMap.codRestrict (osPreHilbert v).topologicalClosure
+    ((osQuotLin os v hreal).comp ((osSpatialQ os a ha).comp (osSTOSpan os).subtype))
+    (fun z => Submodule.le_topologicalClosure (osPreHilbert v)
+      (osQuotLin_mem_pre_of_stoSpan os v hreal (osSpatialQ_mem_stoSpan os a ha z.2)))
+
+/-- The isometric spatial translation on the STO-span. -/
+noncomputable def osSpatialQStoCLM (a : EuclideanSpace4) (ha : toCoords a 0 = 0) :
+    (osSTOSpan os) →L[ℂ] (osH v) :=
+  (osSpatialQSto os v hreal a ha).mkContinuous 1 (fun z => by
+    calc ‖(osSpatialQSto os v hreal a ha z : osH v)‖
+        = ‖osQuotLin os v hreal (osSpatialQ os a ha z.val)‖ := rfl
+      _ = ‖osSpatialQ os a ha z.val‖ := osQuotLin_norm_eq os v hreal _
+      _ = ‖z.val‖ := osSpatialQ_norm os a ha z.val
+      _ = ‖(z : (osSTOSpan os))‖ := (Submodule.coe_norm z).symm
+      _ ≤ 1 * ‖(z : (osSTOSpan os))‖ := by rw [one_mul])
+
+/-! ### F. The vacuum configuration helpers -/
+
+/-- The zero-degree configuration is fixed by every time shift. -/
+theorem osTimeShiftPos_vacCfg (t : ℝ) (ht : 0 ≤ t) :
+    osTimeShiftPos t ht (vacCfg G Curv) = vacCfg G Curv := by
+  show osTimeShiftPos t ht
+      (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+        OSConfigPos G Curv)
+    = (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+      OSConfigPos G Curv)
+  exact osTimeShiftPos_empty t ht
+
+/-- The empty strictly-time-ordered configuration. -/
+def OSTOempty (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    (Curv : CurvaturePolynomialAlgebra G) : OSConfigSTO G Curv :=
+  ⟨vacCfg G Curv,
+    ⟨fun i => absurd i.isLt (Nat.not_lt_zero _), fun a _b _ => absurd a.isLt (Nat.not_lt_zero _)⟩⟩
+
+theorem osHVacuum_eq_emb : osHVacuum v = osSTOEmb os v hreal
+    ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)),
+      Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩⟩ := by
+  have hSTO : StrictlyTimeOrderedPos (Fin.elim0 : Fin 0 → EuclideanSpace4) :=
+    ⟨fun i => absurd i.isLt (Nat.not_lt_zero _), fun a _b _ => absurd a.isLt (Nat.not_lt_zero _)⟩
+  show (osHEmbed v (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4)) = _
+  rw [osHEmbed, dif_pos hSTO]
+  exact osHVec_eq_gen os v hreal (OSTOempty G Curv)
+
+end OSHExtA
+
+section OSHExtB
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable (v : OSConfigPos G Curv → ℋ₀)
+variable (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+
+/-! ### G. Extension of the contraction to `osH v` -/
+
+/-- The contraction `E(t)` on the completed realization space: the unique continuous
+extension of the GNS-level `osShiftQ` along the dense embedding `osSTOEmb`. -/
+noncomputable def osHShiftQ (t : ℝ) (ht : 0 ≤ t) : (osH v) →L[ℂ] (osH v) :=
+  ContinuousLinearMap.extend (osShiftQStoCLM os v hreal t ht) (osSTOEmb os v hreal)
+
+theorem osHShiftQ_stoEmb (t : ℝ) (ht : 0 ≤ t) (z : (osSTOSpan os)) :
+    osHShiftQ os v hreal t ht (osSTOEmb os v hreal z)
+      = osSTOEmb os v hreal ⟨osShiftQ os t ht z.val,
+          osShiftQ_mem_stoSpan os t ht z.2⟩ :=
+  ContinuousLinearMap.extend_eq (osShiftQStoCLM os v hreal t ht)
+    (osSTOEmb_dense os v hreal) (osSTOEmb_isUniformInducing os v hreal) z
+
+theorem osHShiftQ_zero :
+    osHShiftQ os v hreal 0 (le_refl 0) = ContinuousLinearMap.id ℂ (osH v) := by
+  refine osHext_congr_dense os v hreal (fun z => ?_)
+  rw [osHShiftQ_stoEmb os v hreal 0 (le_refl 0) z]
+  exact congrArg (osSTOEmb os v hreal) (Subtype.ext
+    (by show (osShiftQ os 0 (le_refl 0)) z.val = z.val
+        rw [osShiftQ_zero, LinearMap.id_apply]))
+
+theorem osHShiftQ_add (t₁ t₂ : ℝ) (ht₁ : 0 ≤ t₁) (ht₂ : 0 ≤ t₂) :
+    osHShiftQ os v hreal (t₁ + t₂) (add_nonneg ht₁ ht₂)
+      = (osHShiftQ os v hreal t₁ ht₁).comp (osHShiftQ os v hreal t₂ ht₂) := by
+  refine osHext_congr_dense os v hreal (fun z => ?_)
+  rw [osHShiftQ_stoEmb os v hreal (t₁ + t₂) (add_nonneg ht₁ ht₂) z,
+    ContinuousLinearMap.comp_apply, osHShiftQ_stoEmb os v hreal t₂ ht₂ z,
+    osHShiftQ_stoEmb os v hreal t₁ ht₁ ⟨osShiftQ os t₂ ht₂ z.val,
+      osShiftQ_mem_stoSpan os t₂ ht₂ z.2⟩]
+  exact congrArg (osSTOEmb os v hreal)
+    (Subtype.ext (by
+      show (osShiftQ os (t₁ + t₂) (add_nonneg ht₁ ht₂)) z.val
+          = (osShiftQ os t₁ ht₁) ((osShiftQ os t₂ ht₂) z.val)
+      rw [osShiftQ_add os t₁ t₂ ht₁ ht₂]
+      rfl))
+
+theorem osHShiftQ_norm_le (t : ℝ) (ht : 0 ≤ t) (z : osH v) :
+    ‖osHShiftQ os v hreal t ht z‖ ≤ ‖z‖ := by
+  have hsub : Set.range ⇑(osSTOEmb os v hreal)
+      ⊆ {w : osH v | ‖osHShiftQ os v hreal t ht w‖ ≤ ‖w‖} := by
+    rintro _ ⟨x, rfl⟩
+    show ‖osHShiftQ os v hreal t ht (osSTOEmb os v hreal x)‖ ≤ ‖osSTOEmb os v hreal x‖
+    rw [osHShiftQ_stoEmb os v hreal t ht x, osSTOEmb_norm, osSTOEmb_norm]
+    exact osShiftQ_norm_le os t ht x.val
+  have hc : IsClosed {w : osH v | ‖osHShiftQ os v hreal t ht w‖ ≤ ‖w‖} :=
+    isClosed_le (Continuous.norm (osHShiftQ os v hreal t ht).continuous)
+      (Continuous.norm continuous_id)
+  have h1 : closure (Set.range ⇑(osSTOEmb os v hreal)) = Set.univ :=
+    dense_iff_closure_eq.mp (osSTOEmb_dense os v hreal)
+  have h2 := closure_minimal hsub hc
+  rw [h1] at h2
+  exact h2 (Set.mem_univ z)
+
+theorem osHShiftQ_stoEmb_selfadj (t : ℝ) (ht : 0 ≤ t) (y x : (osSTOSpan os)) :
+    inner ℂ (osHShiftQ os v hreal t ht (osSTOEmb os v hreal y)) (osSTOEmb os v hreal x)
+      = inner ℂ (osSTOEmb os v hreal y)
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x)) := by
+  rw [osHShiftQ_stoEmb os v hreal t ht y, osHShiftQ_stoEmb os v hreal t ht x,
+    osSTOEmb_inner, osSTOEmb_inner]
+  exact osShiftQ_selfadj os t ht y.val x.val
+
+theorem osHShiftQ_selfadj (t : ℝ) (ht : 0 ≤ t) (z w : osH v) :
+    inner ℂ (osHShiftQ os v hreal t ht z) w = inner ℂ z (osHShiftQ os v hreal t ht w) := by
+  have hstep1 : ∀ (x : (osSTOSpan os)) (u : osH v),
+      inner ℂ (osHShiftQ os v hreal t ht u) (osSTOEmb os v hreal x)
+        = inner ℂ u (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x)) := by
+    intro x u
+    have hfun : (fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht w)
+          (osSTOEmb os v hreal x))
+        = (fun w : osH v => inner ℂ w
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x))) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht w)
+          (osSTOEmb os v hreal x))
+        (g := fun w : osH v => inner ℂ w
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x))) ?_ ?_ ?_
+      · exact Continuous.inner (osHShiftQ os v hreal t ht).continuous continuous_const
+      · exact Continuous.inner continuous_id continuous_const
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact osHShiftQ_stoEmb_selfadj os v hreal t ht y x
+    exact congrFun hfun u
+  have hstep2 : ∀ (u w : osH v),
+      inner ℂ (osHShiftQ os v hreal t ht u) w
+        = inner ℂ u (osHShiftQ os v hreal t ht w) := by
+    intro u w
+    have hfun : (fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht u) w)
+        = (fun w : osH v => inner ℂ u (osHShiftQ os v hreal t ht w)) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht u) w)
+        (g := fun w : osH v => inner ℂ u (osHShiftQ os v hreal t ht w)) ?_ ?_ ?_
+      · exact Continuous.inner continuous_const continuous_id
+      · exact Continuous.inner continuous_const (osHShiftQ os v hreal t ht).continuous
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact hstep1 y u
+    exact congrFun hfun w
+  exact hstep2 z w
+
+theorem osHShiftQ_stoEmb_gram (t : ℝ) (ht : 0 ≤ t) (y x : (osSTOSpan os)) :
+    inner ℂ (osHShiftQ os v hreal t ht (osSTOEmb os v hreal y))
+        (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x))
+      = inner ℂ (osSTOEmb os v hreal y)
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht)
+            (osSTOEmb os v hreal x)) := by
+  rw [osHShiftQ_stoEmb os v hreal t ht y, osHShiftQ_stoEmb os v hreal t ht x,
+    osHShiftQ_stoEmb os v hreal (2 * t) (two_mul_nonneg t ht) x,
+    osSTOEmb_inner, osSTOEmb_inner]
+  exact osGNSInner_shift os t ht y.val x.val
+
+theorem osHShiftQ_gram (t : ℝ) (ht : 0 ≤ t) (z w : osH v) :
+    inner ℂ (osHShiftQ os v hreal t ht z) (osHShiftQ os v hreal t ht w)
+      = inner ℂ z (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht) w) := by
+  have hstep1 : ∀ (x : (osSTOSpan os)) (u : osH v),
+      inner ℂ (osHShiftQ os v hreal t ht u)
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x))
+        = inner ℂ u (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht)
+            (osSTOEmb os v hreal x)) := by
+    intro x u
+    have hfun : (fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht w)
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x)))
+        = (fun w : osH v => inner ℂ w
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht)
+            (osSTOEmb os v hreal x))) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht w)
+          (osHShiftQ os v hreal t ht (osSTOEmb os v hreal x)))
+        (g := fun w : osH v => inner ℂ w
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht)
+            (osSTOEmb os v hreal x))) ?_ ?_ ?_
+      · exact Continuous.inner (osHShiftQ os v hreal t ht).continuous continuous_const
+      · exact Continuous.inner continuous_id continuous_const
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact osHShiftQ_stoEmb_gram os v hreal t ht y x
+    exact congrFun hfun u
+  have hstep2 : ∀ (u w : osH v),
+      inner ℂ (osHShiftQ os v hreal t ht u) (osHShiftQ os v hreal t ht w)
+        = inner ℂ u (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht) w) := by
+    intro u w
+    have hfun : (fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht u)
+          (osHShiftQ os v hreal t ht w))
+        = (fun w : osH v => inner ℂ u
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht) w)) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHShiftQ os v hreal t ht u)
+          (osHShiftQ os v hreal t ht w))
+        (g := fun w : osH v => inner ℂ u
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht) w)) ?_ ?_ ?_
+      · exact Continuous.inner continuous_const (osHShiftQ os v hreal t ht).continuous
+      · exact Continuous.inner continuous_const
+          (osHShiftQ os v hreal (2 * t) (two_mul_nonneg t ht)).continuous
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact hstep1 y u
+    exact congrFun hfun w
+  exact hstep2 z w
+
+theorem osHShiftQ_congr (t₁ t₂ : ℝ) (h : t₁ = t₂) (p₁ : 0 ≤ t₁) (p₂ : 0 ≤ t₂) :
+    osHShiftQ os v hreal t₁ p₁ = osHShiftQ os v hreal t₂ p₂ := by
+  subst h
+  rfl
+
+theorem osHShiftQ_inner_sq (t : ℝ) (ht : 0 ≤ t) (z : osH v) :
+    RCLike.re (inner ℂ z (osHShiftQ os v hreal t ht z))
+      = ‖osHShiftQ os v hreal (t / 2) (by linarith : 0 ≤ t / 2) z‖ ^ 2 := by
+  have hht : 0 ≤ t / 2 := by linarith
+  have hgram := osHShiftQ_gram os v hreal (t / 2) hht z z
+  rw [osHShiftQ_congr os v hreal (2 * (t / 2)) t (by ring)
+    (two_mul_nonneg (t / 2) hht) ht] at hgram
+  rw [← hgram, ← norm_sq_eq_re_inner (osHShiftQ os v hreal (t / 2) hht z)]
+
+theorem osHShiftQ_vacuum (t : ℝ) (ht : 0 ≤ t) :
+    osHShiftQ os v hreal t ht (osHVacuum v) = osHVacuum v := by
+  have hgen : osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel
+      (osDelta (vacCfg G Curv)))
+      = @Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)) := by
+    rw [osShiftQ_delta, osTimeShiftPos_vacCfg]
+  rw [osHVacuum_eq_emb os v hreal, osHShiftQ_stoEmb os v hreal t ht
+    ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv)),
+      Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩⟩]
+  exact congrArg (osSTOEmb os v hreal) (Subtype.ext hgen)
+
+theorem osHShiftQ_stoEmb_vacPair (t : ℝ) (ht : 0 ≤ t) (y : (osSTOSpan os)) :
+    inner ℂ (osHVacuum v) (osHShiftQ os v hreal t ht (osSTOEmb os v hreal y))
+      = inner ℂ (osHVacuum v) (osSTOEmb os v hreal y) := by
+  rw [osHShiftQ_stoEmb os v hreal t ht y, osHVacuum_eq_emb os v hreal,
+    osSTOEmb_inner, osSTOEmb_inner]
+  exact osShiftQ_vac_pair os t ht y.val
+
+theorem osHShiftQ_vac_pair (t : ℝ) (ht : 0 ≤ t) (z : osH v) :
+    inner ℂ (osHVacuum v) (osHShiftQ os v hreal t ht z)
+      = inner ℂ (osHVacuum v) z := by
+  have hfun : (fun w : osH v => inner ℂ (osHVacuum v) (osHShiftQ os v hreal t ht w))
+      = (fun w : osH v => inner ℂ (osHVacuum v) w) := by
+    refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+      (f := fun w : osH v => inner ℂ (osHVacuum v) (osHShiftQ os v hreal t ht w))
+      (g := fun w : osH v => inner ℂ (osHVacuum v) w) ?_ ?_ ?_
+    · exact Continuous.inner continuous_const (osHShiftQ os v hreal t ht).continuous
+    · exact Continuous.inner continuous_const continuous_id
+    · intro w hw
+      obtain ⟨y, rfl⟩ := hw
+      exact osHShiftQ_stoEmb_vacPair os v hreal t ht y
+  exact congrFun hfun z
+
+/-! ### H. Extension of the spatial unitary -/
+
+/-- The spatial unitary on the completed realization space. -/
+noncomputable def osHSpatialQ (a : EuclideanSpace4) (ha : toCoords a 0 = 0) :
+    (osH v) →L[ℂ] (osH v) :=
+  ContinuousLinearMap.extend (osSpatialQStoCLM os v hreal a ha) (osSTOEmb os v hreal)
+
+theorem osHSpatialQ_stoEmb (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (z : (osSTOSpan os)) :
+    osHSpatialQ os v hreal a ha (osSTOEmb os v hreal z)
+      = osSTOEmb os v hreal ⟨osSpatialQ os a ha z.val,
+          osSpatialQ_mem_stoSpan os a ha z.2⟩ :=
+  ContinuousLinearMap.extend_eq (osSpatialQStoCLM os v hreal a ha)
+    (osSTOEmb_dense os v hreal) (osSTOEmb_isUniformInducing os v hreal) z
+
+theorem osHSpatialQ_norm (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (z : osH v) :
+    ‖osHSpatialQ os v hreal a ha z‖ = ‖z‖ := by
+  have hsub : Set.range ⇑(osSTOEmb os v hreal)
+      ⊆ {w : osH v | ‖osHSpatialQ os v hreal a ha w‖ = ‖w‖} := by
+    rintro _ ⟨y, rfl⟩
+    show ‖osHSpatialQ os v hreal a ha (osSTOEmb os v hreal y)‖ = ‖osSTOEmb os v hreal y‖
+    rw [osHSpatialQ_stoEmb os v hreal a ha y, osSTOEmb_norm, osSTOEmb_norm]
+    exact osSpatialQ_norm os a ha y.val
+  have hc : IsClosed {w : osH v | ‖osHSpatialQ os v hreal a ha w‖ = ‖w‖} :=
+    isClosed_eq (Continuous.norm (osHSpatialQ os v hreal a ha).continuous)
+      (Continuous.norm continuous_id)
+  have h1 : closure (Set.range ⇑(osSTOEmb os v hreal)) = Set.univ :=
+    dense_iff_closure_eq.mp (osSTOEmb_dense os v hreal)
+  have h2 := closure_minimal hsub hc
+  rw [h1] at h2
+  exact h2 (Set.mem_univ z)
+
+theorem osHSpatialQ_stoEmb_inner (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (y x : (osSTOSpan os)) :
+    inner ℂ (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal y))
+        (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal x))
+      = inner ℂ (osSTOEmb os v hreal y) (osSTOEmb os v hreal x) := by
+  rw [osHSpatialQ_stoEmb os v hreal a ha y, osHSpatialQ_stoEmb os v hreal a ha x,
+    osSTOEmb_inner, osSTOEmb_inner]
+  exact osSpatialQ_inner os a ha y.val x.val
+
+theorem osHSpatialQ_inner (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (z w : osH v) :
+    inner ℂ (osHSpatialQ os v hreal a ha z) (osHSpatialQ os v hreal a ha w)
+      = inner ℂ z w := by
+  have hstep1 : ∀ (x : (osSTOSpan os)) (u : osH v),
+      inner ℂ (osHSpatialQ os v hreal a ha u)
+          (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal x))
+        = inner ℂ u (osSTOEmb os v hreal x) := by
+    intro x u
+    have hfun : (fun w : osH v => inner ℂ (osHSpatialQ os v hreal a ha w)
+          (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal x)))
+        = (fun w : osH v => inner ℂ w (osSTOEmb os v hreal x)) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHSpatialQ os v hreal a ha w)
+          (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal x)))
+        (g := fun w : osH v => inner ℂ w (osSTOEmb os v hreal x)) ?_ ?_ ?_
+      · exact Continuous.inner (osHSpatialQ os v hreal a ha).continuous continuous_const
+      · exact Continuous.inner continuous_id continuous_const
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact osHSpatialQ_stoEmb_inner os v hreal a ha y x
+    exact congrFun hfun u
+  have hstep2 : ∀ (u w : osH v),
+      inner ℂ (osHSpatialQ os v hreal a ha u) (osHSpatialQ os v hreal a ha w)
+        = inner ℂ u w := by
+    intro u w
+    have hfun : (fun w : osH v => inner ℂ (osHSpatialQ os v hreal a ha u)
+          (osHSpatialQ os v hreal a ha w))
+        = (fun w : osH v => inner ℂ u w) := by
+      refine Continuous.ext_on (osSTOEmb_dense os v hreal)
+        (f := fun w : osH v => inner ℂ (osHSpatialQ os v hreal a ha u)
+          (osHSpatialQ os v hreal a ha w))
+        (g := fun w : osH v => inner ℂ u w) ?_ ?_ ?_
+      · exact Continuous.inner continuous_const (osHSpatialQ os v hreal a ha).continuous
+      · exact Continuous.inner continuous_const continuous_id
+      · intro w hw
+        obtain ⟨y, rfl⟩ := hw
+        exact hstep1 y u
+    exact congrFun hfun w
+  exact hstep2 z w
+
+theorem osHSpatialQ_comp_inv (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (z : osH v) :
+    osHSpatialQ os v hreal (-a) (toCoords_neg_zero a ha)
+      (osHSpatialQ os v hreal a ha z) = z := by
+  have hsub : Set.range ⇑(osSTOEmb os v hreal)
+      ⊆ {w : osH v | osHSpatialQ os v hreal (-a) (toCoords_neg_zero a ha)
+          (osHSpatialQ os v hreal a ha w) = w} := by
+    rintro _ ⟨y, rfl⟩
+    show osHSpatialQ os v hreal (-a) (toCoords_neg_zero a ha)
+      (osHSpatialQ os v hreal a ha (osSTOEmb os v hreal y)) = osSTOEmb os v hreal y
+    rw [osHSpatialQ_stoEmb os v hreal a ha y,
+      osHSpatialQ_stoEmb os v hreal (-a) (toCoords_neg_zero a ha)
+        ⟨osSpatialQ os a ha y.val, osSpatialQ_mem_stoSpan os a ha y.2⟩]
+    exact congrArg (osSTOEmb os v hreal) (Subtype.ext
+      (osSpatialQ_comp_inv os a ha y.val))
+  have hc : IsClosed {w : osH v | osHSpatialQ os v hreal (-a) (toCoords_neg_zero a ha)
+      (osHSpatialQ os v hreal a ha w) = w} :=
+    isClosed_eq ((osHSpatialQ os v hreal (-a) (toCoords_neg_zero a ha)).comp
+      (osHSpatialQ os v hreal a ha)).continuous continuous_id
+  have h1 : closure (Set.range ⇑(osSTOEmb os v hreal)) = Set.univ :=
+    dense_iff_closure_eq.mp (osSTOEmb_dense os v hreal)
+  have h2 := closure_minimal hsub hc
+  rw [h1] at h2
+  exact h2 (Set.mem_univ z)
+
+/-! ### I. Time-spatial commutation and the Weyl intertwining -/
+
+theorem euclideanShift_comm (t : ℝ) (a : MinkowskiSpace) {n : ℕ}
+    (X : Fin n → EuclideanSpace4) :
+    euclideanShift t 0 (euclideanShift 0 a X) = euclideanShift 0 a (euclideanShift t 0 X) := by
+  funext i
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_coords, euclideanShift_coords, euclideanShift_coords,
+    euclideanShift_coords]
+  by_cases hμ : μ = 0
+  · subst hμ; simp
+  · simp only [if_neg hμ, toCoords_zero]
+    ring
+
+theorem osTimeShiftPos_spatial_comm (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
+    (c : OSConfigPos G Curv) :
+    osTimeShiftPos t ht (osSpatialShiftPos a c) = osSpatialShiftPos a (osTimeShiftPos t ht c) := by
+  refine Subtype.ext ?_
+  show (⟨c.1.deg, c.1.ops, euclideanShift t 0 (euclideanShift 0 a c.1.pts)⟩ :
+      OSConfig G Curv)
+      = (⟨c.1.deg, c.1.ops, euclideanShift 0 a (euclideanShift t 0 c.1.pts)⟩ :
+      OSConfig G Curv)
+  rw [euclideanShift_comm]
+
+theorem osShiftQ_spatialQ_comm (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
+    (ha : toCoords a 0 = 0) (z : OSGNS os) :
+    osShiftQ os t ht (osSpatialQ os a ha z) = osSpatialQ os a ha (osShiftQ os t ht z) := by
+  refine Quotient.inductionOn z (fun f => ?_)
+  rw [osSpatialQ_apply, osShiftQ_apply, osShiftQ_apply, osSpatialQ_apply]
+  simp only [osShiftFinsupp, osSpatialFinsupp]
+  have hfun : (osTimeShiftPos (G := G) (Curv := Curv) t ht ∘ osSpatialShiftPos a)
+      = (osSpatialShiftPos a ∘ osTimeShiftPos t ht) := by
+    funext c
+    exact osTimeShiftPos_spatial_comm t ht a c
+  rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, hfun]
+
+theorem osHShiftQ_spatial_comm (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
+    (ha : toCoords a 0 = 0) :
+    (osHShiftQ os v hreal t ht).comp (osHSpatialQ os v hreal a ha)
+      = (osHSpatialQ os v hreal a ha).comp (osHShiftQ os v hreal t ht) := by
+  refine osHext_congr_dense os v hreal (fun z => ?_)
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    osHSpatialQ_stoEmb os v hreal a ha z,
+    osHShiftQ_stoEmb os v hreal t ht ⟨osSpatialQ os a ha z.val,
+      osSpatialQ_mem_stoSpan os a ha z.2⟩,
+    osHShiftQ_stoEmb os v hreal t ht z,
+    osHSpatialQ_stoEmb os v hreal a ha ⟨osShiftQ os t ht z.val,
+      osShiftQ_mem_stoSpan os t ht z.2⟩]
+  exact congrArg (osSTOEmb os v hreal) (Subtype.ext
+    (osShiftQ_spatialQ_comm os t ht a ha z.val))
+
+end OSHExtB
+
 
 
 

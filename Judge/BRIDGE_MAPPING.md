@@ -706,3 +706,89 @@ reconstruction assembly, flipping 4879 and 4961; needs this contractivity
 plus a continuous-extension mechanism, grep candidates
 `ContinuousLinearMap.extend` / `DenseInducing.extend` or manual limit ~80
 lines), then Wilson-loop block, B1/B2, B4 in Judge/Solution.lean.
+
+## Stage 8n12: continuous extension of the contraction semigroup and the
+spatial unitary to `osH v` (LANDED)
+
+Landed. Probe: /tmp/probe8n12.lean, 0 err / 0 warn, EXIT:0, all 51 audited
+names on exactly [propext, Classical.choice, Quot.sound]. Spliced into Judge
+after `end OSSelfAdj` (new sections OSHExtA 5250-5513, OSHExtB 5515-5888;
+639 lines). `lake build Judge.DeepMindYangMills` succeeds; the only warnings
+remain the two pre-existing sorries, now at 5911
+(`osterwalder_schrader_reconstruction`) and 5986
+(`yang_mills_existence_and_mass_gap`).
+
+Content:
+- Part A, embedding layer (OSHExtA): `osSTOSpan` (span of GNS classes of
+  strictly time ordered configs), `osShiftQ_mem_stoSpan`,
+  `osSpatialQ_mem_stoSpan` (span invariance), `osQuotLin_mem_pre_of_stoSpan`,
+  `osHFamily_eq`, `osSTOEmb` (isometric CLM `↥osSTOSpan →L[ℂ] osH v`),
+  `osSTOEmb_norm/isometry/isUniformInducing/inner/dense` (density via
+  `osH_dense`), `osHext_congr_dense` (CLMs equal on a dense range are equal),
+  `osHVacuum_eq_emb` (vacuum = embedding of the empty-config class),
+  `osTimeShiftPos_vacCfg`, `OSTOempty`.
+- Part B, extension layer (OSHExtB): `osHShiftQ t ht : osH v →L[ℂ] osH v` and
+  `osHSpatialQ a ha : osH v →L[ℂ] osH v`, both by `ContinuousLinearMap.extend`
+  along `osSTOEmb`; `osHShiftQ_stoEmb`, `osHSpatialQ_stoEmb` (they extend the
+  GNS-level `osShiftQ`/`osSpatialQ` on embedded vectors), `osHShiftQ_zero`
+  (E(0) = id), `osHShiftQ_add` (semigroup law), `osHShiftQ_norm_le`
+  (contractivity: ‖E(t)‖ ≤ 1 on `osH v`), `osHShiftQ_selfadj`,
+  `osHShiftQ_gram` (⟨E(t/2)z, E(t/2)w⟩ = ⟨z, E(t)w⟩), `osHShiftQ_inner_sq`,
+  `osHShiftQ_vacuum` (E(t)Ω = Ω), `osHShiftQ_vac_pair`, `osHSpatialQ_norm`
+  (unitary), `osHSpatialQ_inner`, `osHSpatialQ_comp_inv` (U(-a)U(a) = id),
+  `osHShiftQ_spatial_comm` (E(t)U(a) = U(a)E(t)). The clause [4] operator
+  algebra now holds on the completed space `osH v`.
+
+Reconstruction assembly status (Part B), clause map for
+`osterwalder_schrader_reconstruction`:
+- Semigroup clauses (E(0) = id, E(t1+t2) = E(t1)E(t2)): DERIVED
+  (`osHShiftQ_zero`, `osHShiftQ_add`).
+- [1] Gram identity: DERIVED (`osH_gram`).
+- [2] vacuum identification: DERIVED (`osH_vacuum`).
+- [3] density/cyclicity: DERIVED (`osH_dense`).
+- [4] intertwining at the translation level: DERIVED on `osH v`
+  (`osHShiftQ_spatial_comm` plus 8n10 `osShiftQ_spatial_shift`). The full
+  `poincare_rep : PoincareGroup → (ℋ →L[ℂ] ℋ)` (W1, rotations and boosts) is
+  NOT assembled: boosts have no Euclidean counterpart, E1 gives only ISO(4).
+- HasDerivWithinAt generator clause: NOT derivable from the current OS
+  axioms. The axiom set (schwinger, schwinger_smeared, multilinearity,
+  integral compat, S0 = 1, E0' bounds, E1, E2 + hermitian half, E3, E4,
+  asymptotic freedom) contains no continuity of the Schwinger functions in
+  the Euclidean time-shift parameter, hence no strong continuity of
+  t ↦ `osHShiftQ t` on `osH v`, hence no Hille-Yosida generator and no
+  `HasDerivWithinAt` at 0. Missing hypothesis (owner decision): strong
+  continuity of t ↦ E(t) on `osH v`, or pointwise continuity of
+  c ↦ S_n(Θ X*, T_{t e0} Y) in t ≥ 0 (transfers through the GNS quotient and
+  the dense embedding).
+- [5] field insertion: NOT assembled; needs the OS II smeared-field
+  construction (`local_field_form` from `schwinger_smeared` via E0'
+  temperedness, the OS II E'→R' theorem).
+- [6] spectral gap and `HasMassGap`: NOT derivable yet; both are stated on
+  `theory.Hamiltonian`, which exists only after the generator clause closes.
+  The E4 clustering gives the gap at rate `os.mass_rate` heuristically; the
+  formal route is strong continuity → Hille-Yosida generator → spectral
+  bound from the 8n10 cluster bound `osGram_shift_cluster`.
+
+Key elaboration facts added: rewriting through a subtype witness whose
+proof-component's type mentions the rewritten subterm fails ("motive is not
+type correct"); route through `congrArg (osSTOEmb ...) (Subtype.ext h)`
+instead. `Continuous.ext_on` under a `have` with pinned function-type: pass
+`(f := ...)`/`(g := ...)` explicitly, else the callbacks assign the
+metavariables in the wrong order; apply the result with `congrFun hfun x`.
+The `ext_on` function domain must match the dense set's ambient type (`osH v`
+for the emb-range); span-indexed functions need `dense_univ`.
+`RCLike.re_ofReal_pow` does not match `(↑‖x‖ : ℂ) ^ 2` (coercion inside the
+power); use `← norm_sq_eq_re_inner` plus rfl. The span-membership witness for
+`osSTOSpan` is a two-level anonymous constructor `⟨⟨config, sto-proof⟩, rfl⟩`.
+`rw [osHVacuum_eq_emb]` without explicit args leaves a `?hreal` metavariable
+side goal; write `rw [osHVacuum_eq_emb os v hreal]`.
+
+Line refs after 8n12: sections OSHExtA 5250-5513, OSHExtB 5515-5888;
+`osterwalder_schrader_reconstruction` 5911 (sorry), 
+`yang_mills_existence_and_mass_gap` 5986 (sorry); lines above 5250 unchanged
+except for the 639-line shift.
+
+Remaining after 8n12: owner decision on the missing continuity hypothesis,
+then the generator layer (Hille-Yosida), clause [5] (OS II smeared fields),
+clause [6] + HasMassGap, then flipping 5911 and 5986; then Wilson-loop block,
+B1/B2, B4 in Judge/Solution.lean.
