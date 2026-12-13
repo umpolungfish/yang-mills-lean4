@@ -245,7 +245,7 @@ Structural facts for the bridge:
   close most of the difference. T4 (Wilson, AF/OPE) is the only block with no
   content behind it anywhere.
 
-## 8n: assembling CurvaturePolynomialAlgebra (SUN N) (rounds 1-4)
+## 8n: assembling CurvaturePolynomialAlgebra (SUN N) (rounds 1-6)
 
 Comparator program: realize each field of the DeepMind record
 `CurvaturePolynomialAlgebra` (DeepMindYangMills:1823-2317) with the SU(N)
@@ -325,6 +325,42 @@ with `by decide` hypotheses and evaluate 4x4 sums by 16 explicit rws.
 `simp only [coeff_sum' n m]` beta-reduces, so one call handles nested
 sum compositions where `rw [coeff_sum', coeff_sum']` matches only once.
 HMul ℂ (MvPolynomial ...) does not exist: use `•` and smul lemmas.
+Round 6 landed (bca86e7, DeepMindSUNCurv.lean 8724 lines, build 129s, 0 new
+warnings): section RecordTransferLayer6, the remaining record comparators
+and the full assembly. Parts 1-5: suNClassicalDimObs_zero/_one/_conj/_smul/
+_add_le/_mul_le, suNAdjoint one/mul/bracket + suNInner_adjoint,
+suNF0_carrier_antisymm_eq + suNLieGenComp_F_antisymm,
+suNClassicalDimLie_covDeriv(_le), suNLieFilt + _mono +
+mem_suNLieFilt_iff_dim_le + suNClassicalDimLie_bracket_le. Part 6: the exact
+product law suNClassicalDimObs_mul (classicalDim_mul, nonzero carriers).
+Part 7: observable pairing and contraction laws (suNObs_coe_smul6/_coe_sum6,
+suNObsTracePair_add_left/_smul_left/_symm/_ad_invariant/_gauge_invariant,
+suNObsInvContract_gauge_invariant/_ad_invariant, suNObsConj_invContract_F),
+the Lorentz actions suNLieGenTransform (apply/id/mul/F/covDeriv/brk) and
+suNObsTransform (id/mul/one/prod/dim/trace_pair/inv_contract). Part 8: the
+coefficient machinery (suNBrk_self6, suNF0_diag_zero6,
+suNTracePair_F2_cross_coeff_zero, m := two singletons on the third index).
+Part 9: suNTracePair_zero_left/right, suNTrFSq_coeff_gen, suNStressEnergy +
+_def/_val/_coeff_diag/_coeff_cross/_dim/_self_conj/_00_nonzero/_symm,
+suNUvCoeff(_pos/_tr_F_sq_eq), suNAnomalousExponent(+laws), suNOpeCoeff
+(_scaling). Part 10: suNBetaB0(_eq/_pos), the coordinate-algebra universal
+property, and the full record `suNCurvRecord : CurvaturePolynomialAlgebra
+(SUN N)` with every field bound. The record's `inv_contract` field went
+hT-free (hT lives on inv_contract_gauge_invariant /
+inv_contract_ad_invariant and the coordinate-identification axioms). Axiom
+probe clean on all 9; DeepMindYangMills sorries untouched elsewhere.
+Round-6 lessons: rw and nth_rewrite share one matcher and both fail on
+higher-order sum patterns (`rw [Finset.sum_mul]` on `(∑ i, f i) * (c • X)`
+shaped goals); `simp only [Finset.sum_mul]` succeeds, and
+`simp only [sum_mul, mul_sum, coeff_sum' n m]` single-shot normalizes
+coeff of nested sum products (binder order is simp's, verify with
+trace_state). `intro` on a `Ne` goal unfolds it to an `Eq`, but
+`congrArg (fun s => s x) hcon` leaves a beta-redex: `simp only [] at h1`
+clears it so `Finsupp.add_apply` matches. `congrFun` cannot apply to a
+Finsupp equality (Finsupp is a structure, not a Pi type); use the congrArg
+form. `split_ifs` closes branches whose split hypothesis is arithmetically
+contradictory on its own, so a trailing `<;> simp at h1` there is dead code
+emitting "never executed" / "does nothing" warnings.
 
 ## Universal statement (DeepMindYangMills:2974) and §5 (2953)
 
