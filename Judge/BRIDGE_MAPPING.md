@@ -371,6 +371,68 @@ the specialization obligation `Curv.casimir_adjoint = N` is rfl and every
 remaining tree sorry (DeepMindYangMills 2889/2964, DeepMindSUNCompact
 2720/2730/2740, Solution 20/29) is quantum-side Wightman/OS content.
 
+## The quantum bridge (round 7 program)
+
+The Imscribing suite and the Judge/DeepMind formalizations are disconnected:
+`grep -rn "DMYangMills|CurvaturePolynomialAlgebra|WightmanQuantumYangMills"
+Imscribing/` returns nothing. The tree holds two parallel quantum formalizations:
+
+- Imscribing OS route (sorry-free): `ClayYangMillsMassGap4D N hN`
+  (OSCompletion:2205) proven unconditionally by
+  `SUClosure.clay_yang_mills_4d_from_su_closure` (2406) from
+  `su_yang_mills_rg_conjecture_unconditional`. Its Wightman object is
+  `WightmanQFT4D` (Core:1301), 14 fields: one Hilbert space, one scalar field
+  `φ : Space4 → (H →L[ℂ] H)`, an abstract `Poincare : Type` carrying a unitary
+  rep, `P2_spec` with spectral + mass-gap clauses.
+- Judge Wightman route (the judged statements, sorried):
+  `WightmanQuantumYangMills` (DeepMindYangMills:2316), about 40 fields: dense
+  domain, the concrete `PoincareGroup` with `IsProduct` law, unbounded
+  symmetric H/P generators with `HasDerivAt` Stone generators on the domain,
+  spectral condition in `ClosedForwardLightCone`, `smeared_field : Curv.Poly →
+  OVD` with temperedness bounds, faithfulness, W4 cyclicity, covariance,
+  microcausality, stress-tensor generator laws, and a Wilson-loop block
+  (`wilson_operator` on `ClosedLoop4D × ClassFunction` with const-holonomy,
+  reverse-adjoint and loop microcausality fields).
+
+Bridge program B1-B4 (each field-level, comparator style):
+
+- B1: labeled continuum Schwinger functions
+  `schwinger : ∀ n, (Fin n → ObservableLabel (SUN N) (suNCurvRecord N)) →
+  (Fin n → EuclideanSpace4) → ℂ` (Judge OS structure, DeepMindYangMills:2706).
+  The Imscribing data is unlabeled (`os.os.Schwinger n xs` in
+  ClayYangMillsMassGap4D) and lattice-indexed (`cubic4Schwinger`); the label
+  map must send `localCurv P` to the continuum limit of the P-observable and
+  `wilsonChar chi` to the character observable, with E1 Euclidean invariance,
+  E2 reflection positivity, E3 permutation symmetry on the labeled family.
+- B2: the Judge OS instance `OsterwalderSchraderYangMills (SUN N)
+  (suNCurvRecord N)`: smeared distributions with multilinearity +
+  integral compatibility (regularity), E0' linear growth, E4 clustering at
+  `mass_rate` (the Imscribing cluster_rate), asymptotic freedom from
+  `suNCurvRecord` b0/uv_two_point data.
+- B3: prove `osterwalder_schrader_reconstruction` (DeepMindYangMills:2885,
+  the sorried one): Nelson GNS from the OS Gram matrix on strictly
+  time-ordered positive configurations, contraction semigroup, concrete
+  `PoincareGroup` rep (Imscribing's Poincare type is abstract; the rep must
+  be built on the concrete group), generators via the Nelson analytic-vector
+  route (pieces exist: PoincareUnitaryReconstruction,
+  NelsonStoneGeneratorDerivative, OSCanonicalSemigroupContinuity,
+  SpatialISO3UnitariesOnOS, IBPBoundaryToWightman, AnalyticVectorExponential),
+  smeared fields via reconstruction clause [5], and the Wilson-loop block as
+  the new content (no Imscribing object realizes pointwise loop operators on
+  a domain).
+- B4: assembly: `yang_mills_sun_mass_gap N := ⟨suNCurvRecord N, ℋ, theory,
+  rfl, B3⟩` in Judge/Solution.lean; the comparator verdict flips when both
+  judged theorems land (the G-agnostic one additionally needs B1-B3 at
+  general G, or a reduction to the SUN case, which the statement's shape does
+  not provide).
+
+Blocking mismatches, precisely: (i) single-field vs polynomial-labeled
+operator algebra, (ii) abstract Poincare type vs concrete PoincareGroup,
+(iii) domain-free bounded field operators vs dense-domain unbounded
+generators with Stone derivatives, (iv) the Wilson-loop OVD block has no
+Imscribing counterpart. B3 is the load-bearing theorem; B1/B2 are structure
+translations; B4 is rfl.
+
 ## Universal statement (DeepMindYangMills:2974) and §5 (2953)
 
 Separate from the SU(N) capstone: 2974 needs a G-agnostic Curv construction;
