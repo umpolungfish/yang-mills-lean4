@@ -4857,6 +4857,398 @@ theorem osShiftQ_spatial_shift (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
 
 end OSSpatial
 
+section OSSelfAdj
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-! ### A. Cross self-adjointness of the time shift -/
+
+/-- Per-pair cross shift identity: shifting the first (reflected) block's points
+by `t` equals shifting the second block's points by `t`.  Both concatenated
+configurations differ by the global translation `-t·e₀`, so E1 at the identity
+rotation closes the identity. -/
+theorem schwinger_cross_shift (t : ℝ) {n m : ℕ}
+    (ops1 : Fin n → ObservableLabel G Curv) (ops2 : Fin m → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4) :
+    os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+        (safeReflectConcatMixed (euclideanShift t 0 X) Y)
+      = os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+          (safeReflectConcatMixed X (euclideanShift t 0 Y)) := by
+  have hR : (1 : Matrix (Fin 4) (Fin 4) ℝ).transpose * (1 : Matrix (Fin 4) (Fin 4) ℝ)
+      = 1 := by simp
+  have hdet : Matrix.det (1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 := by simp
+  have hE1 := os.os1_euclidean_invariance (n + m) (safeReflectConcatLabels ops1 ops2)
+    (1 : Matrix (Fin 4) (Fin 4) ℝ) (vec4 (-t) 0 0 0)
+    (safeReflectConcatMixed X (euclideanShift t 0 Y)) hR hdet
+  have hpts : (fun k => euclideanTransform (1 : Matrix (Fin 4) (Fin 4) ℝ)
+        (vec4 (-t) 0 0 0) (safeReflectConcatMixed X (euclideanShift t 0 Y) k))
+      = safeReflectConcatMixed (euclideanShift t 0 X) Y := by
+    funext k
+    by_cases hk : k.val < n
+    · have hpk : (safeReflectConcatMixed X (euclideanShift t 0 Y) k)
+          = timeReflect (X ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift t 0 X) Y k)
+          = timeReflect ((euclideanShift t 0 X) ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      rw [hpk, hpk']
+      apply coords_ext
+      intro μ
+      rw [euclideanTransform_one_coords]
+      fin_cases μ <;>
+        simp [timeReflect_coords, euclideanShift_zero_coords, toCoords_vec4_time]
+    · have hpk : (safeReflectConcatMixed X (euclideanShift t 0 Y) k)
+          = (euclideanShift t 0 Y) ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift t 0 X) Y k)
+          = Y ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      rw [hpk, hpk']
+      apply coords_ext
+      intro μ
+      rw [euclideanTransform_one_coords]
+      fin_cases μ <;> simp [euclideanShift_zero_coords, toCoords_vec4_time]
+  rw [← hE1]
+  refine congr (congrArg (os.schwinger (n + m)) ?_) ?_
+  · funext k
+    by_cases hk : k.val < n
+    · simp only [safeReflectConcatLabels, dif_pos hk]
+      cases hl : ops1 ⟨n - 1 - k.val, by omega⟩ with
+      | localCurv P =>
+        simp only [ObservableLabel.conj, Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+    · simp only [safeReflectConcatLabels, dif_neg hk]
+      cases hl : ops2 ⟨k.val - n, by omega⟩ with
+      | localCurv P => simp only [Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+  · exact hpts.symm
+
+/-- Gram form with only the first factor shifted: the left reindexing goes
+through the injective configuration shift. -/
+theorem osGram_shift_first (t : ℝ) (ht : 0 ≤ t) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osShiftFinsupp t ht f) g
+      = ∑ x ∈ f.support, ∑ y ∈ g.support,
+          starRingEnd ℂ (f x) * (g y) *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed (euclideanShift t 0 x.1.pts) y.1.pts) := by
+  haveI : DecidableEq (OSConfigPos G Curv) := Classical.decEq _
+  have hσ : Function.Injective (osTimeShiftPos (G := G) (Curv := Curv) t ht) :=
+    osTimeShiftPos_inj t ht
+  simp only [osShiftFinsupp, osGram_eq,
+    Finsupp.mapDomain_support_of_injective hσ,
+    Finset.sum_image (s := f.support) (g := osTimeShiftPos t ht)
+      (Function.Injective.injOn hσ)]
+  simp only [Finsupp.mapDomain_apply hσ]
+  simp only [osTimeShiftPos]
+
+/-- Proof-irrelevant transport of the shift time at the Finsupp level
+(mirror of the Judge's `osShiftQ_congr`, one level down). -/
+theorem osShiftFinsupp_congr (t₁ t₂ : ℝ) (h : t₁ = t₂) (p₁ : 0 ≤ t₁) (p₂ : 0 ≤ t₂)
+    (f : OSConfigPos G Curv →₀ ℂ) :
+    osShiftFinsupp t₁ p₁ f = osShiftFinsupp t₂ p₂ f := by
+  subst h
+  rfl
+
+/-- **Cross Gram invariance**: `Q(E(t)f, g) = Q(f, E(t)g)` on the Finsupp side.
+This is the algebraic core of the self-adjointness of the descended shift. -/
+theorem osGram_cross_shift (t : ℝ) (ht : 0 ≤ t) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osShiftFinsupp t ht f) g = osGram os f (osShiftFinsupp t ht g) := by
+  have hht : 0 ≤ t / 2 := by linarith
+  have h2t : (2 : ℝ) * (t / 2) = t := by ring
+  rw [osGram_shift_first os t ht f g, ← osShiftFinsupp_congr (2 * (t / 2)) t (by ring)
+    (two_mul_nonneg (t / 2) hht) ht g, osGram_shift_right os (t / 2) hht f g]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  rw [h2t]
+  exact congrArg (fun w => starRingEnd ℂ (f x) * g y * w)
+    (schwinger_cross_shift os t x.1.ops y.1.ops x.1.pts y.1.pts)
+
+/-- **Self-adjointness** of the descended shift on the GNS space:
+`⟨E(t)z, w⟩ = ⟨z, E(t)w⟩`. -/
+theorem osGNSInner_shift_cross (t : ℝ) (ht : 0 ≤ t) (z w : OSGNS os) :
+    osGNSInner os (osShiftQ os t ht z) w = osGNSInner os z (osShiftQ os t ht w) := by
+  induction z, w using Quotient.inductionOn₂ with
+  | _ f g =>
+    rw [osShiftQ_apply, osShiftQ_apply, osGNSInner_mk, osGNSInner_mk]
+    exact osGram_cross_shift os t ht f g
+
+theorem osShiftQ_selfadj (t : ℝ) (ht : 0 ≤ t) (z w : OSGNS os) :
+    inner ℂ (osShiftQ os t ht z) w = inner ℂ z (osShiftQ os t ht w) :=
+  osGNSInner_shift_cross os t ht z w
+
+/-! ### B. Positivity and vacuum invariance -/
+
+
+/-- The vacuum configuration: degree `0`, no labels, no points. -/
+def vacCfg (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    (Curv : CurvaturePolynomialAlgebra G) : OSConfigPos G Curv :=
+  ⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩
+
+/-- The vacuum vector of the GNS space: the class of the empty configuration. -/
+noncomputable def osVacQ (os : OsterwalderSchraderYangMills G Curv) : OSGNS os :=
+  @Quotient.mk _ (osNull os).quotientRel (osDelta (vacCfg G Curv))
+
+theorem osVacQ_spec (os : OsterwalderSchraderYangMills G Curv) :
+    osVacQ os = @Quotient.mk _ (osNull os).quotientRel
+        (osDelta (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+          OSConfigPos G Curv)) := rfl
+
+/-- Quadratic form of the shift: `re⟪z, E(t)z⟫ = ‖E(t/2)z‖² ≥ 0` (positivity
+of `E(t)` from the semigroup law and the Gram shift-invariance). -/
+theorem osShiftQ_inner_sq (t : ℝ) (ht : 0 ≤ t) (z : OSGNS os) :
+    RCLike.re (osGNSInner os z (osShiftQ os t ht z))
+      = ‖osShiftQ os (t / 2) (by linarith) z‖ ^ 2 := by
+  have hht : 0 ≤ t / 2 := by linarith
+  have h2t : osShiftQ os (2 * (t / 2)) (two_mul_nonneg (t / 2) hht) z
+      = osShiftQ os t ht z := by
+    refine osShiftQ_congr os (2 * (t / 2)) t (by ring) (two_mul_nonneg (t / 2) hht) ht z
+  rw [← h2t, ← osGNSInner_shift os (t / 2) hht z z]
+  exact (osGNS_norm_sq os (osShiftQ os (t / 2) hht z)).symm
+
+theorem osShiftQ_re_nonneg (t : ℝ) (ht : 0 ≤ t) (z : OSGNS os) :
+    0 ≤ RCLike.re (osGNSInner os z (osShiftQ os t ht z)) := by
+  rw [osShiftQ_inner_sq os t ht z]
+  exact sq_nonneg _
+
+/-- Vacuum-pairing invariance: `⟨Ω, E(t)z⟩ = ⟨Ω, z⟩` (self-adjointness plus
+`E(t)Ω = Ω`). -/
+theorem osShiftQ_vac_pair (t : ℝ) (ht : 0 ≤ t) (z : OSGNS os) :
+    osGNSInner os (osVacQ os) (osShiftQ os t ht z) = osGNSInner os (osVacQ os) z := by
+  rw [osVacQ_spec, ← osGNSInner_shift_cross os t ht (@Quotient.mk _ (osNull os).quotientRel
+      (osDelta (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+        OSConfigPos G Curv))) z, osShiftQ_vacuum os t ht]
+
+/-- The shift preserves the vacuum-orthogonal complement. -/
+theorem osShiftQ_orth_comp (t : ℝ) (ht : 0 ≤ t) (z : OSGNS os)
+    (horth : osGNSInner os (osVacQ os) z = 0) :
+    osGNSInner os (osVacQ os) (osShiftQ os t ht z) = 0 := by
+  rw [osShiftQ_vac_pair os t ht z]
+  exact horth
+
+/-! ### C. Vacuum pairing and orthogonal exponential decay -/
+
+/-- Archimedean squeeze: a quantity dominated by `C * exp(-m * t)` for all
+`t ≥ 0`, with `m > 0`, is nonpositive. -/
+private theorem exp_const_squeeze (h C m : ℝ) (hm : 0 < m)
+    (hall : ∀ t : ℝ, 0 ≤ t → h ≤ C * Real.exp (-m * t)) : h ≤ 0 := by
+  rcases le_or_gt h 0 with hle | hpos
+  · exact hle
+  · exfalso
+    obtain ⟨t, ht0, htle⟩ : ∃ t : ℝ, 0 ≤ t ∧ C * Real.exp (-m * t) ≤ h / 2 := by
+      rcases le_or_gt (2 * C) h with hCH | hCH
+      · refine ⟨0, le_refl _, ?_⟩
+        rw [mul_zero, Real.exp_zero, mul_one]
+        linarith
+      · have hrat : 0 < 2 * C / h := div_pos (by linarith) hpos
+        have hone : (1 : ℝ) ≤ 2 * C / h := by
+          field_simp
+          linarith
+        have ht0 : 0 ≤ Real.log (2 * C / h) / m :=
+          div_nonneg (Real.log_nonneg hone) hm.le
+        refine ⟨Real.log (2 * C / h) / m, ht0, ?_⟩
+        have hCne : C ≠ 0 := by linarith
+        have hexp : C * Real.exp (-m * (Real.log (2 * C / h) / m)) = h / 2 := by
+          have he : -m * (Real.log (2 * C / h) / m) = -Real.log (2 * C / h) := by
+            field_simp
+          rw [he, Real.exp_neg, Real.exp_log hrat]
+          field_simp
+        rw [hexp]
+    linarith [hall t ht0, htle]
+
+/-- The vacuum-pairing functional equals the one-point Schwinger function:
+concatenating with the empty (vacuum) block is invisible.  Mechanism: the
+landed per-pair E4 clustering at the vacuum block bounds
+`|W(shift_{2t} y) - S₀(y)| ≤ C·e^{-2·mass_rate·t}` for all `t ≥ 0`, where
+`W(z) := S_{deg v + deg z}(Θv*, z)`; E1 at the identity rotation (translation
+by `-2t·e₀`) shows `W(shift_{2t} y) = W(y)`; the Archimedean property forces
+`W(y) = S₀(y)`. -/
+theorem vacPair_eq_onePoint (y : OSConfigPos G Curv) :
+    os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+        (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+        (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts)
+      = os.schwinger y.1.deg y.1.ops y.1.pts := by
+  obtain ⟨C, -, hC⟩ := schwinger_cluster_pair os (vacCfg G Curv) y
+  have hs0 : starRingEnd ℂ (os.schwinger (vacCfg G Curv).1.deg
+      (reverseConjLabels (vacCfg G Curv).1.ops)
+      (reverseReflectConfig (vacCfg G Curv).1.pts)) = 1 := by
+    have h0 : os.schwinger (vacCfg G Curv).1.deg
+        (reverseConjLabels (vacCfg G Curv).1.ops)
+        (reverseReflectConfig (vacCfg G Curv).1.pts) = 1 :=
+      os.schwinger_zero _ _
+    rw [h0, map_one]
+  have hWinv : ∀ t : ℝ, 0 ≤ t →
+      os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+          (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+          (safeReflectConcatMixed (vacCfg G Curv).1.pts
+            (euclideanShift (2 * t) 0 y.1.pts))
+        = os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+            (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+            (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts) := by
+    intro t ht
+    have hR : (1 : Matrix (Fin 4) (Fin 4) ℝ).transpose * (1 : Matrix (Fin 4) (Fin 4) ℝ)
+        = 1 := by simp
+    have hdet : Matrix.det (1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 := by simp
+    have hE1 := os.os1_euclidean_invariance ((vacCfg G Curv).1.deg + y.1.deg)
+      (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+      (1 : Matrix (Fin 4) (Fin 4) ℝ) (vec4 (-(2 * t)) 0 0 0)
+      (safeReflectConcatMixed (vacCfg G Curv).1.pts
+        (euclideanShift (2 * t) 0 y.1.pts)) hR hdet
+    rw [← hE1]
+    refine congr (congrArg (os.schwinger _) ?_) ?_
+    · funext i
+      cases hl : (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops) i with
+      | localCurv P => simp only [Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+    · funext i
+      have hnd : ¬ (i.val < (vacCfg G Curv).1.deg) := Nat.not_lt_zero i.val
+      simp only [safeReflectConcatMixed, dif_neg hnd]
+      apply coords_ext
+      intro μ
+      rw [euclideanTransform_one_coords, euclideanShift_zero_coords]
+      fin_cases μ <;> simp [toCoords_vec4_time]
+  have hm2 : 0 < 2 * os.mass_rate := by linarith [os.mass_rate_pos]
+  have hdom : ∀ t : ℝ, 0 ≤ t →
+      ‖os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+          (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+          (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts)
+        - os.schwinger y.1.deg y.1.ops y.1.pts‖
+        ≤ C * Real.exp (-(2 * os.mass_rate) * t) := by
+    intro t ht
+    have h2 := hC t ht
+    rw [hs0, one_mul, hWinv t ht] at h2
+    have hex : (-os.mass_rate) * (2 * t) = -(2 * os.mass_rate) * t := by ring
+    rw [hex] at h2
+    exact h2
+  have hnorm0 : ‖os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+      (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+      (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts)
+      - os.schwinger y.1.deg y.1.ops y.1.pts‖ ≤ 0 :=
+    exp_const_squeeze _ C (2 * os.mass_rate) hm2 hdom
+  have hsub0 : os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+      (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+      (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts)
+      - os.schwinger y.1.deg y.1.ops y.1.pts = 0 := by
+    have hnn : 0 ≤ ‖os.schwinger ((vacCfg G Curv).1.deg + y.1.deg)
+        (safeReflectConcatLabels (vacCfg G Curv).1.ops y.1.ops)
+        (safeReflectConcatMixed (vacCfg G Curv).1.pts y.1.pts)
+        - os.schwinger y.1.deg y.1.ops y.1.pts‖ := norm_nonneg _
+    exact norm_eq_zero.mp (le_antisymm hnorm0 hnn)
+  rw [sub_eq_zero] at hsub0
+  exact hsub0
+
+/-- The vacuum pairing of a finitely supported functional is the one-point
+Schwinger sum: `⟨Ω, [f]⟩ = Σ_y f(y)·S₀(y)`. -/
+theorem osGram_vacuum_right (f : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osDelta (vacCfg G Curv)) f
+      = ∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts := by
+  rw [osDelta, osGram]
+  have hz1 : (fun x' c => Finsupp.sum f
+      (fun y' d => starRingEnd ℂ c * d *
+        os.schwinger (x'.1.deg + y'.1.deg)
+          (safeReflectConcatLabels x'.1.ops y'.1.ops)
+          (safeReflectConcatMixed x'.1.pts y'.1.pts)))
+      (vacCfg G Curv) 0 = 0 := by
+    simp [Finsupp.sum]
+  rw [Finsupp.sum_single_index hz1]
+  show Finsupp.sum f
+      (fun y' d => starRingEnd ℂ (1 : ℂ) * d *
+        os.schwinger ((vacCfg G Curv).1.deg + y'.1.deg)
+          (safeReflectConcatLabels (vacCfg G Curv).1.ops y'.1.ops)
+          (safeReflectConcatMixed (vacCfg G Curv).1.pts y'.1.pts))
+    = ∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts
+  simp only [Finsupp.sum, map_one, one_mul]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [vacPair_eq_onePoint os y]
+
+/-- **Orthogonal exponential decay (mass-gap core).**  For a vacuum-orthogonal
+GNS vector the time-shift orbit decays at exactly the clustering rate:
+`‖E(t)z‖ ≤ √C · e^{-mass_rate·t}` for all `t ≥ 0`.  Mechanism: the factorized
+E4 reference is `conj(B)·A` with `A = ⟨Ω, [f]⟩`; orthogonality forces `A = 0`,
+so the landed autocorrelation clustering gives the sharp ceiling
+`|⟨z, E(2t)z⟩| ≤ C·e^{-mass_rate·2t}`, and the Gram shift-invariance turns
+`⟨z, E(2t)z⟩` into `‖E(t)z‖²`. -/
+theorem osGNS_orth_decay (z : OSGNS os)
+    (horth : osGNSInner os (osVacQ os) z = 0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ) (ht : 0 ≤ t),
+      ‖osShiftQ os t ht z‖ ≤ Real.sqrt C * Real.exp (-os.mass_rate * t) := by
+  induction z using Quotient.ind with
+  | _ f =>
+    have hgram0 : osGram os (osDelta (vacCfg G Curv)) f = 0 := horth
+    have href0 : (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts) = 0 := by
+      rw [← osGram_vacuum_right os f]
+      exact hgram0
+    obtain ⟨Cf, hCf0, hCf⟩ := osGram_shift_cluster os f
+    refine ⟨Cf, hCf0, fun t ht => ?_⟩
+    have h2 := hCf t ht
+    rw [href0, mul_zero, sub_zero] at h2
+    have hsq : ‖osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f)‖ ^ 2
+        ≤ Cf * Real.exp (-os.mass_rate * (2 * t)) := by
+      have h1 := osGNS_norm_sq os
+        (osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f))
+      rw [osGNSInner_shift os t ht (@Quotient.mk _ (osNull os).quotientRel f)
+        (@Quotient.mk _ (osNull os).quotientRel f), osShiftQ_apply os (2 * t)
+        (two_mul_nonneg t ht) f, osGNSInner_mk] at h1
+      calc ‖osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f)‖ ^ 2
+          = RCLike.re (osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+              (osShiftQ os (2 * t) (two_mul_nonneg t ht)
+                (@Quotient.mk _ (osNull os).quotientRel f))) := h1
+        _ ≤ ‖osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+              (osShiftQ os (2 * t) (two_mul_nonneg t ht)
+                (@Quotient.mk _ (osNull os).quotientRel f))‖ :=
+            le_trans (le_abs_self _) (RCLike.abs_re_le_norm _)
+        _ ≤ Cf * Real.exp (-os.mass_rate * (2 * t)) := h2
+    have hexp2 : Real.exp (-os.mass_rate * (2 * t))
+        = (Real.exp (-os.mass_rate * t)) ^ 2 := by
+      rw [pow_two, ← Real.exp_add]
+      congr 1
+      ring
+    calc ‖osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f)‖
+        = Real.sqrt (‖osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f)‖ ^ 2) :=
+          (Real.sqrt_sq (norm_nonneg _)).symm
+      _ ≤ Real.sqrt (Cf * Real.exp (-os.mass_rate * (2 * t))) := Real.sqrt_le_sqrt hsq
+      _ = Real.sqrt Cf * Real.sqrt (Real.exp (-os.mass_rate * (2 * t))) :=
+          Real.sqrt_mul hCf0 (Real.exp (-os.mass_rate * (2 * t)))
+      _ = Real.sqrt Cf * Real.exp (-os.mass_rate * t) := by
+          rw [hexp2, Real.sqrt_sq (le_of_lt (Real.exp_pos _))]
+
+/-! ### D. Eventual form of the decay -/
+
+/-- The orthogonal orbit is eventually bounded by any `ε > 0`: the explicit
+decay ceiling read through the Archimedean property. -/
+theorem osGNS_orth_norm_eventually_le (z : OSGNS os)
+    (horth : osGNSInner os (osVacQ os) z = 0) (ε : ℝ) (hε : 0 < ε) :
+    ∃ T : ℝ, ∀ (t : ℝ), T ≤ t → ∀ (ht : 0 ≤ t),
+      ‖osShiftQ os t ht z‖ ≤ ε := by
+  obtain ⟨C, hC0, hC⟩ := osGNS_orth_decay os z horth
+  refine ⟨Real.log (max 1 (Real.sqrt C / ε)) / os.mass_rate, fun t hT ht => ?_⟩
+  have hm : 0 < os.mass_rate := os.mass_rate_pos
+  have hlog : Real.log (max 1 (Real.sqrt C / ε)) ≤ os.mass_rate * t := by
+    have h2 : Real.log (max 1 (Real.sqrt C / ε)) ≤ t * os.mass_rate :=
+      (div_le_iff₀ hm).mp hT
+    rwa [mul_comm] at h2
+  have hposM : (0:ℝ) < max 1 (Real.sqrt C / ε) :=
+    lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hexpge : max 1 (Real.sqrt C / ε) ≤ Real.exp (os.mass_rate * t) := by
+    have h3 : max 1 (Real.sqrt C / ε)
+        = Real.exp (Real.log (max 1 (Real.sqrt C / ε))) := (Real.exp_log hposM).symm
+    rw [h3]
+    exact Real.exp_le_exp.mpr hlog
+  have hsqrtCε : Real.sqrt C / Real.exp (os.mass_rate * t) ≤ ε := by
+    have h2 : Real.sqrt C / ε ≤ Real.exp (os.mass_rate * t) :=
+      le_trans (le_max_right _ _) hexpge
+    have h3 : Real.sqrt C ≤ ε * Real.exp (os.mass_rate * t) := by
+      have h4 := (div_le_iff₀ hε).mp h2
+      rwa [mul_comm] at h4
+    exact (div_le_iff₀ (Real.exp_pos _)).mpr h3
+  have hdec := hC t ht
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv] at hdec
+  exact le_trans hdec hsqrtCε
+
+end OSSelfAdj
+
+
 
 
 /-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975, pp. 282, 287):
