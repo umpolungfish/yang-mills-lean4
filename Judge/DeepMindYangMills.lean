@@ -2812,6 +2812,25 @@ structure OsterwalderSchraderYangMills (G : Type*) [TopologicalSpace G] [Group G
             (safeReflectConcatLabels (ops r) (ops s))
             (safeReflectConcatMixed (X r) (X s))).re
 
+  /-- (OS2 / E2, Hermitian half) The OS reflected-concatenation form is Hermitian:
+      $S_{n+m}(\Theta X^*, Y) = \overline{S_{m+n}(\Theta Y^*, X)}$.
+      OS I, p. 88 states the E2 quadratic form as real-and-nonnegative; the reality
+      half is exactly this symmetry (the anti-Hermitian part of the Gram matrix is
+      invisible to `.re`-positivity alone, and the GNS inner product needs it). -/
+  os2_hermitian :
+    ∀ (n m : ℕ)
+      (ops1 : Fin n → ObservableLabel G Curv)
+      (ops2 : Fin m → ObservableLabel G Curv)
+      (X : Fin n → EuclideanSpace4)
+      (Y : Fin m → EuclideanSpace4),
+      schwinger (n + m)
+        (safeReflectConcatLabels ops1 ops2)
+        (safeReflectConcatMixed X Y) =
+        starRingEnd ℂ
+          (schwinger (m + n)
+            (safeReflectConcatLabels ops2 ops1)
+            (safeReflectConcatMixed Y X))
+
   /-- (OS3 / E3) Permutation Symmetry under the symmetric group $\mathfrak{S}_n$ -/
   os3_permutation_symmetry : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n))
     (ops : Fin n → ObservableLabel G Curv) (x : Fin n → EuclideanSpace4),
@@ -2868,6 +2887,551 @@ structure OsterwalderSchraderYangMills (G : Type*) [TopologicalSpace G] [Group G
             schwinger 1 ![opP_conj] ![scale • x] * schwinger 1 ![opP] ![0]).re)
         (nhdsWithin 0 (Set.Ioi 0))
         (nhds (c_P / (‖x‖ ^ (2 * d))))
+
+/-! #### The OS GNS pre-Hilbert space (stage 8n7)
+
+From `OsterwalderSchraderYangMills` alone: the GNS pre-Hilbert space
+`(OSConfigPos G Curv →₀ ℂ) ⧸ osNull`, its inner product (Hermitian,
+positive semidefinite by the mixed-degree reflection positivity axiom E2,
+definite on the quotient by the null space), the GNS embedding of
+strictly time-ordered positive configurations, the bridge identity
+`⟨embed X, embed Y⟩ = S_{n+m}(Θ X*, Y)` matching the reconstruction
+clause [1], and the unit-norm vacuum matching clause [2].
+-/
+
+section OSGNS
+
+open scoped ComplexConjugate
+open BigOperators
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+
+
+/-- A labeled Euclidean configuration: degree, observable labels, points. -/
+structure OSConfig (G : Type*) [TopologicalSpace G] [Group G]
+    [CompactSimpleLieGroup G] (Curv : CurvaturePolynomialAlgebra G) where
+  deg : ℕ
+  ops : Fin deg → ObservableLabel G Curv
+  pts : Fin deg → EuclideanSpace4
+
+/-- The strictly positive-time cone of configurations. -/
+def OSConfigPos (G : Type*) [TopologicalSpace G] [Group G]
+    [CompactSimpleLieGroup G] (Curv : CurvaturePolynomialAlgebra G) :=
+  {c : OSConfig G Curv // ∀ i : Fin c.deg, 0 < toCoords (c.pts i) 0}
+
+/-! #### The OS Gram form -/
+
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-- The OS Gram form on finitely supported functionals on the positive-time cone:
+`Q(f, g) = Σ_{x,y} conj (f x) * g y * S_{deg x + deg y}(Θ ops_x*, ops_y ; Θ pts_x, pts_y)`,
+the algebraic form of the OS I, p. 88 pairing `⟨Θ f*, g⟩`. -/
+noncomputable def osGram (f g : OSConfigPos G Curv →₀ ℂ) : ℂ :=
+  Finsupp.sum f fun x a =>
+    Finsupp.sum g fun y b =>
+      starRingEnd ℂ a * b *
+        os.schwinger (x.1.deg + y.1.deg)
+          (safeReflectConcatLabels x.1.ops y.1.ops)
+          (safeReflectConcatMixed x.1.pts y.1.pts)
+
+theorem osGram_zero_left (g : OSConfigPos G Curv →₀ ℂ) : osGram os 0 g = 0 := by
+  simp [osGram]
+
+theorem osGram_zero_right (f : OSConfigPos G Curv →₀ ℂ) : osGram os f 0 = 0 := by
+  simp [osGram]
+
+/-- Unfolding of the Gram form to a double sum over supports. -/
+theorem osGram_eq (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f g =
+      ∑ x ∈ f.support, ∑ y ∈ g.support,
+        starRingEnd ℂ (f x) * (g y) *
+          os.schwinger (x.1.deg + y.1.deg)
+            (safeReflectConcatLabels x.1.ops y.1.ops)
+            (safeReflectConcatMixed x.1.pts y.1.pts) := by
+  simp only [osGram, Finsupp.sum]
+
+theorem osGram_add_left (f₁ f₂ g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (f₁ + f₂) g = osGram os f₁ g + osGram os f₂ g :=
+  Finsupp.sum_add_index'
+    (fun x => by simp)
+    (fun x a b => by
+      have hfn : (fun (y : OSConfigPos G Curv) (c : ℂ) =>
+              starRingEnd ℂ (a + b) * c *
+                os.schwinger (x.1.deg + y.1.deg)
+                  (safeReflectConcatLabels x.1.ops y.1.ops)
+                  (safeReflectConcatMixed x.1.pts y.1.pts))
+          = (fun (y : OSConfigPos G Curv) (c : ℂ) =>
+              starRingEnd ℂ a * c *
+                os.schwinger (x.1.deg + y.1.deg)
+                  (safeReflectConcatLabels x.1.ops y.1.ops)
+                  (safeReflectConcatMixed x.1.pts y.1.pts) +
+              starRingEnd ℂ b * c *
+                os.schwinger (x.1.deg + y.1.deg)
+                  (safeReflectConcatLabels x.1.ops y.1.ops)
+                  (safeReflectConcatMixed x.1.pts y.1.pts)) := by
+        funext y c
+        simp only [map_add, add_mul]
+      rw [hfn]
+      simp only [Finsupp.sum, Finset.sum_add_distrib])
+
+theorem osGram_add_right (f g₁ g₂ : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f (g₁ + g₂) = osGram os f g₁ + osGram os f g₂ := by
+  have hpt : ∀ (x : OSConfigPos G Curv) (a : ℂ),
+      Finsupp.sum (g₁ + g₂)
+          (fun y b => starRingEnd ℂ a * b *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed x.1.pts y.1.pts))
+        = Finsupp.sum g₁
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts)) +
+          Finsupp.sum g₂
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts)) :=
+    fun x a => Finsupp.sum_add_index' (fun y => by simp)
+      (fun y b b' => by ring)
+  rw [osGram]
+  have e : Finsupp.sum f
+      (fun x a => Finsupp.sum (g₁ + g₂)
+        (fun y b => starRingEnd ℂ a * b *
+          os.schwinger (x.1.deg + y.1.deg)
+            (safeReflectConcatLabels x.1.ops y.1.ops)
+            (safeReflectConcatMixed x.1.pts y.1.pts)))
+      = Finsupp.sum f
+          (fun x a => Finsupp.sum g₁
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts)) +
+            Finsupp.sum g₂
+              (fun y b => starRingEnd ℂ a * b *
+                os.schwinger (x.1.deg + y.1.deg)
+                  (safeReflectConcatLabels x.1.ops y.1.ops)
+                  (safeReflectConcatMixed x.1.pts y.1.pts))) :=
+    congrArg (Finsupp.sum f) (funext fun x => funext fun a => hpt x a)
+  rw [e, osGram, osGram]
+  simp only [Finsupp.sum, Finset.sum_add_distrib]
+
+theorem osGram_smul_left (r : ℂ) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (r • f) g = starRingEnd ℂ r * osGram os f g := by
+  have hpt : ∀ (x : OSConfigPos G Curv) (a : ℂ),
+      Finsupp.sum g
+          (fun y b => starRingEnd ℂ (r * a) * b *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed x.1.pts y.1.pts))
+        = starRingEnd ℂ r * Finsupp.sum g
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts)) := by
+    intro x a
+    have hfn : (fun (y : OSConfigPos G Curv) (b : ℂ) =>
+            starRingEnd ℂ (r * a) * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))
+        = (fun (y : OSConfigPos G Curv) (b : ℂ) =>
+            starRingEnd ℂ r * (starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))) := by
+      funext y b
+      simp only [map_mul, mul_assoc]
+    rw [hfn]
+    simp only [Finsupp.sum, Finset.mul_sum]
+  rw [osGram, Finsupp.sum_smul_index (fun x => by simp)]
+  have e : Finsupp.sum f
+      (fun x a => Finsupp.sum g
+        (fun y b => starRingEnd ℂ (r * a) * b *
+          os.schwinger (x.1.deg + y.1.deg)
+            (safeReflectConcatLabels x.1.ops y.1.ops)
+            (safeReflectConcatMixed x.1.pts y.1.pts)))
+      = Finsupp.sum f
+          (fun x a => starRingEnd ℂ r * Finsupp.sum g
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))) :=
+    congrArg (Finsupp.sum f) (funext fun x => funext fun a => hpt x a)
+  rw [e, osGram]
+  simp only [Finsupp.sum, Finset.mul_sum]
+
+theorem osGram_smul_right (r : ℂ) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f (r • g) = r * osGram os f g := by
+  have hpt : ∀ (x : OSConfigPos G Curv) (a : ℂ),
+      Finsupp.sum (r • g)
+          (fun y b => starRingEnd ℂ a * b *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed x.1.pts y.1.pts))
+        = r * Finsupp.sum g
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts)) := by
+    intro x a
+    rw [Finsupp.sum_smul_index (fun y => by simp)]
+    have hfn : (fun (y : OSConfigPos G Curv) (b : ℂ) =>
+            starRingEnd ℂ a * (r * b) *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))
+        = (fun (y : OSConfigPos G Curv) (b : ℂ) =>
+            r * (starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))) := by
+      funext y b
+      ring
+    rw [hfn]
+    simp only [Finsupp.sum, Finset.mul_sum]
+  rw [osGram]
+  have e : Finsupp.sum f
+      (fun x a => Finsupp.sum (r • g)
+        (fun y b => starRingEnd ℂ a * b *
+          os.schwinger (x.1.deg + y.1.deg)
+            (safeReflectConcatLabels x.1.ops y.1.ops)
+            (safeReflectConcatMixed x.1.pts y.1.pts)))
+      = Finsupp.sum f
+          (fun x a => r * Finsupp.sum g
+            (fun y b => starRingEnd ℂ a * b *
+              os.schwinger (x.1.deg + y.1.deg)
+                (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts y.1.pts))) :=
+    congrArg (Finsupp.sum f) (funext fun x => funext fun a => hpt x a)
+  rw [e, osGram]
+  simp only [Finsupp.sum, Finset.mul_sum]
+
+theorem osGram_neg_left (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (-f) g = -osGram os f g := by
+  have h : (-f : OSConfigPos G Curv →₀ ℂ) = (-1 : ℂ) • f := by simp
+  rw [h, osGram_smul_left, map_neg, map_one, neg_one_mul]
+
+theorem osGram_neg_right (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f (-g) = -osGram os f g := by
+  have h : (-g : OSConfigPos G Curv →₀ ℂ) = (-1 : ℂ) • g := by simp
+  rw [h, osGram_smul_right, neg_one_mul]
+
+/-! #### Hermitian symmetry -/
+
+/-- The Gram form is Hermitian: `Q(f, g) = conj (Q(g, f))`, from the `os2_hermitian`
+field (the reality half of OS I's E2). -/
+theorem osGram_hermitian (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f g = starRingEnd ℂ (osGram os g f) := by
+  have hS : ∀ (x y : OSConfigPos G Curv),
+      os.schwinger (x.1.deg + y.1.deg)
+          (safeReflectConcatLabels x.1.ops y.1.ops)
+          (safeReflectConcatMixed x.1.pts y.1.pts)
+        = starRingEnd ℂ (os.schwinger (y.1.deg + x.1.deg)
+            (safeReflectConcatLabels y.1.ops x.1.ops)
+            (safeReflectConcatMixed y.1.pts x.1.pts)) :=
+    fun x y => os.os2_hermitian x.1.deg y.1.deg x.1.ops y.1.ops x.1.pts y.1.pts
+  rw [osGram_eq, osGram_eq]
+  simp only [map_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun y _ =>
+    Finset.sum_congr rfl fun x _ => by
+      rw [hS x y]
+      simp only [map_mul, Complex.conj_conj]
+      ring
+
+/-! #### Positive semidefiniteness -/
+
+/-- The Gram form is positive semidefinite on the diagonal, from OS I E2
+(`os2_reflection_positivity`), reindexed over the support. -/
+theorem osGram_self_nonneg (f : OSConfigPos G Curv →₀ ℂ) :
+    0 ≤ (osGram os f f).re := by
+  classical
+  have hE2 := os.os2_reflection_positivity f.support.card
+    (fun r => ((f.support.equivFin.symm r : OSConfigPos G Curv).1.deg))
+    (fun r => ((f.support.equivFin.symm r : OSConfigPos G Curv).1.ops))
+    (fun r => ((f.support.equivFin.symm r : OSConfigPos G Curv).1.pts))
+    (fun r => f ((f.support.equivFin.symm r : OSConfigPos G Curv)))
+    (fun r i => ((f.support.equivFin.symm r : OSConfigPos G Curv)).2 i)
+  rw [osGram_eq]
+  have hEq : ∀ (F : OSConfigPos G Curv → ℂ),
+      ∑ x ∈ f.support, F x
+        = ∑ i : Fin f.support.card, F ((f.support.equivFin.symm i : OSConfigPos G Curv)) := by
+    intro F
+    rw [← Finset.sum_coe_sort]
+    exact Finset.sum_equiv f.support.equivFin (fun i => by simp)
+      (fun i _ => by simp)
+  simp only [hEq]
+  exact hE2
+
+/-! #### The null-space lemma -/
+
+/-- The Gram form vanishes in the first slot on null vectors:
+`Q(f, f) = 0 → Q(f, g) = 0`. Proof: the E2 bound applied to `g + c • f` for
+`c = -t • Q(f,g) / (Q(f,g) * conj (Q(f,g)))` gives `0 ≤ Re Q(g,g) - 2t` for all
+`t > 0`, forcing `Q(f,g) = 0`. -/
+theorem osGram_null_apply (f g : OSConfigPos G Curv →₀ ℂ)
+    (hf : osGram os f f = 0) : osGram os f g = 0 := by
+  by_contra hA
+  have hAnz : ‖osGram os f g‖ ≠ 0 := fun hA0 => hA (norm_eq_zero.mp hA0)
+  have hAcon : osGram os f g * starRingEnd ℂ (osGram os f g)
+      = Complex.ofReal (‖osGram os f g‖ ^ 2) := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have hAcnz : osGram os f g * starRingEnd ℂ (osGram os f g) ≠ 0 := by
+    rw [hAcon]
+    exact Complex.ofReal_ne_zero.mpr (pow_ne_zero 2 hAnz)
+  have hexp : ∀ c : ℂ, osGram os (g + c • f) (g + c • f)
+      = osGram os g g + c * starRingEnd ℂ (osGram os f g)
+        + starRingEnd ℂ c * osGram os f g := by
+    intro c
+    have h1 : osGram os (g + c • f) (g + c • f)
+        = osGram os g g + osGram os g (c • f) + osGram os (c • f) g
+          + osGram os (c • f) (c • f) := by
+      rw [osGram_add_left]
+      rw [osGram_add_right, osGram_add_right]
+      ring
+    rw [h1, osGram_smul_right, osGram_smul_left, osGram_smul_left,
+      osGram_smul_right, osGram_hermitian os g f, hf]
+    ring
+  have hpsd : ∀ c : ℂ, 0 ≤ (osGram os (g + c • f) (g + c • f)).re :=
+    fun c => osGram_self_nonneg os (g + c • f)
+  have hQgg : 0 ≤ (osGram os g g).re := osGram_self_nonneg os g
+  have hconj : ∀ c : ℂ, starRingEnd ℂ c * osGram os f g
+      = starRingEnd ℂ (c * starRingEnd ℂ (osGram os f g)) := by
+    intro c
+    rw [map_mul (starRingEnd ℂ), Complex.conj_conj]
+  have hkey : ∀ t : ℝ, 0 < t → (0:ℝ) ≤ (osGram os g g).re - 2 * t := by
+    intro t ht
+    have h2 := hpsd (Complex.ofReal (-t) * osGram os f g
+      / (osGram os f g * starRingEnd ℂ (osGram os f g)))
+    rw [hexp] at h2
+    have hc1 : (Complex.ofReal (-t) * osGram os f g
+          / (osGram os f g * starRingEnd ℂ (osGram os f g)))
+        * starRingEnd ℂ (osGram os f g) = Complex.ofReal (-t) := by
+      rw [div_mul_eq_mul_div, mul_assoc, mul_div_cancel_right₀ _ hAcnz]
+    have hc2 : starRingEnd ℂ (Complex.ofReal (-t) * osGram os f g
+          / (osGram os f g * starRingEnd ℂ (osGram os f g))) * osGram os f g
+        = Complex.ofReal (-t) := by
+      rw [hconj (Complex.ofReal (-t) * osGram os f g
+          / (osGram os f g * starRingEnd ℂ (osGram os f g))), hc1,
+        Complex.conj_ofReal]
+    rw [hc1, hc2, Complex.add_re, Complex.add_re, Complex.ofReal_re] at h2
+    linarith
+  have hnorm : ‖osGram os f g‖ = 0 := by
+    by_contra h
+    have hApos : 0 < ‖osGram os f g‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h)
+    have h1 := hkey ((osGram os g g).re + 1) (by linarith)
+    linarith
+  exact hA (norm_eq_zero.mp hnorm)
+
+/-! #### The null subspace and the GNS space -/
+
+/-- The OS null space: the vectors of vanishing Gram norm. It is a complex
+submodule: closure under addition is the bilinear expansion plus the null-space
+lemma, closure under scalar multiplication the sesquilinearity. -/
+def osNull (os : OsterwalderSchraderYangMills G Curv) :
+    Submodule ℂ (OSConfigPos G Curv →₀ ℂ) where
+  carrier := {f | osGram os f f = 0}
+  zero_mem' := osGram_zero_left os 0
+  add_mem' := fun {a} {b} ha hb => by
+    show osGram os (a + b) (a + b) = 0
+    rw [osGram_add_left, osGram_add_right, osGram_add_right,
+      osGram_null_apply os a b ha, osGram_null_apply os b a hb, ha, hb]
+    ring
+  smul_mem' := fun c {a} ha => by
+    show osGram os (c • a) (c • a) = 0
+    rw [osGram_smul_left, osGram_smul_right, ha]
+    ring
+
+theorem osNull_mem (os : OsterwalderSchraderYangMills G Curv)
+    {f : OSConfigPos G Curv →₀ ℂ} (h : f ∈ osNull os) :
+    osGram os f f = 0 := h
+
+/-- The OS GNS pre-Hilbert space: finitely supported functionals on the
+positive-time cone, modulo the null space of the OS Gram form. -/
+abbrev OSGNS (os : OsterwalderSchraderYangMills G Curv) :=
+  (OSConfigPos G Curv →₀ ℂ) ⧸ osNull os
+
+namespace OSGNS
+
+noncomputable instance : AddCommGroup (OSGNS os) := inferInstanceAs
+  (AddCommGroup ((OSConfigPos G Curv →₀ ℂ) ⧸ osNull os))
+
+noncomputable instance : Module ℂ (OSGNS os) := inferInstanceAs
+  (Module ℂ ((OSConfigPos G Curv →₀ ℂ) ⧸ osNull os))
+
+/-- The induced inner product on the quotient. -/
+noncomputable def osGNSInner (z w : OSGNS os) : ℂ :=
+  Quotient.lift₂ (fun f g => osGram os f g)
+    (fun f₁ g₁ f₂ g₂ (h₁ : (osNull os).quotientRel f₁ f₂)
+        (h₂ : (osNull os).quotientRel g₁ g₂) => by
+      have hN₁ : f₁ - f₂ ∈ osNull os := (Submodule.quotientRel_def (osNull os)).mp h₁
+      have hN₂ : g₁ - g₂ ∈ osNull os := (Submodule.quotientRel_def (osNull os)).mp h₂
+      have e₁ : osGram os (f₁ - f₂) g₁ = 0 :=
+        osGram_null_apply os (f₁ - f₂) g₁ (osNull_mem os hN₁)
+      have e₂ : osGram os f₂ (g₁ - g₂) = 0 := by
+        rw [osGram_hermitian os f₂ (g₁ - g₂),
+          osGram_null_apply os (g₁ - g₂) f₂ (osNull_mem os hN₂)]
+        simp
+      calc osGram os f₁ g₁
+          = osGram os (f₁ - f₂) g₁ + osGram os f₂ g₁ := by
+              conv_lhs =>
+                rw [show f₁ = (f₁ - f₂) + f₂ from by abel]
+              rw [osGram_add_left]
+        _ = osGram os f₂ g₁ := by rw [e₁, zero_add]
+        _ = osGram os f₂ g₂ := by
+              conv_lhs =>
+                rw [show g₁ = (g₁ - g₂) + g₂ from by abel]
+              rw [osGram_add_right, e₂, zero_add])
+    z w
+
+theorem osGNSInner_mk (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+      (@Quotient.mk _ (osNull os).quotientRel g) = osGram os f g := rfl
+
+/-- The GNS pairing as a `PreInnerProductSpace.Core`. -/
+noncomputable def osGNSCore : PreInnerProductSpace.Core ℂ (OSGNS os) where
+  inner := osGNSInner os
+  conj_inner_symm := by
+    intro z w
+    induction z, w using Quotient.inductionOn₂ with
+    | _ f g =>
+      rw [osGNSInner_mk, osGNSInner_mk]
+      exact (osGram_hermitian os f g).symm
+  re_inner_nonneg := by
+    intro z
+    induction z using Quotient.ind with
+    | _ f =>
+      rw [osGNSInner_mk]
+      exact osGram_self_nonneg os f
+  add_left := by
+    intro z w u
+    induction z, w, u using Quotient.inductionOn₃ with
+    | _ f g h =>
+      show osGNSInner os (@Quotient.mk _ (osNull os).quotientRel (f + g))
+          (@Quotient.mk _ (osNull os).quotientRel h)
+        = osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+            (@Quotient.mk _ (osNull os).quotientRel h)
+          + osGNSInner os (@Quotient.mk _ (osNull os).quotientRel g)
+              (@Quotient.mk _ (osNull os).quotientRel h)
+      rw [osGNSInner_mk, osGNSInner_mk, osGNSInner_mk]
+      exact osGram_add_left os f g h
+  smul_left := by
+    intro z w r
+    induction z, w using Quotient.inductionOn₂ with
+    | _ f g =>
+      show osGNSInner os (@Quotient.mk _ (osNull os).quotientRel (r • f))
+          (@Quotient.mk _ (osNull os).quotientRel g)
+        = starRingEnd ℂ r * osGNSInner os (@Quotient.mk _ (osNull os).quotientRel f)
+            (@Quotient.mk _ (osNull os).quotientRel g)
+      rw [osGNSInner_mk, osGNSInner_mk]
+      exact osGram_smul_left os r f g
+
+noncomputable instance : SeminormedAddCommGroup (OSGNS os) :=
+  InnerProductSpace.Core.toSeminormedAddCommGroup (c := osGNSCore os)
+
+noncomputable instance : InnerProductSpace ℂ (OSGNS os) :=
+  InnerProductSpace.ofCore (osGNSCore os)
+
+/-- Definiteness of the GNS inner product: the quotient by the null space kills
+exactly the null vectors. -/
+theorem inner_self_eq_zero {z : OSGNS os} (h : inner ℂ z z = 0) : z = 0 := by
+  induction z using Quotient.ind with
+  | _ f =>
+    have h' : osGram os f f = 0 := h
+    exact (Submodule.Quotient.mk_eq_zero (osNull os)).mpr h'
+
+/-! #### The GNS embedding of configurations -/
+
+/-- The Dirac delta at a configuration: a GNS basis vector. -/
+noncomputable def osDelta (x : OSConfigPos G Curv) : OSConfigPos G Curv →₀ ℂ :=
+  Finsupp.single x 1
+
+/-- The Gram form on delta-vectors. -/
+theorem osGram_delta (x y : OSConfigPos G Curv) :
+    osGram os (osDelta x) (osDelta y)
+      = os.schwinger (x.1.deg + y.1.deg)
+          (safeReflectConcatLabels x.1.ops y.1.ops)
+          (safeReflectConcatMixed x.1.pts y.1.pts) := by
+  rw [osDelta, osDelta, osGram]
+  have hz1 : (fun x' c => Finsupp.sum (Finsupp.single y 1)
+      (fun y' d => starRingEnd ℂ c * d *
+        os.schwinger (x'.1.deg + y'.1.deg)
+          (safeReflectConcatLabels x'.1.ops y'.1.ops)
+          (safeReflectConcatMixed x'.1.pts y'.1.pts))) x 0 = 0 := by
+    simp [Finsupp.sum]
+  rw [Finsupp.sum_single_index hz1]
+  show Finsupp.sum (Finsupp.single y 1)
+      (fun y' d => starRingEnd ℂ 1 * d *
+        os.schwinger (x.1.deg + y'.1.deg)
+          (safeReflectConcatLabels x.1.ops y'.1.ops)
+          (safeReflectConcatMixed x.1.pts y'.1.pts))
+    = os.schwinger (x.1.deg + y.1.deg)
+        (safeReflectConcatLabels x.1.ops y.1.ops)
+        (safeReflectConcatMixed x.1.pts y.1.pts)
+  have hz2 : (fun y' d => starRingEnd ℂ 1 * d *
+      os.schwinger (x.1.deg + y'.1.deg)
+        (safeReflectConcatLabels x.1.ops y'.1.ops)
+        (safeReflectConcatMixed x.1.pts y'.1.pts)) y 0 = 0 := by
+    simp
+  rw [Finsupp.sum_single_index hz2]
+  simp
+
+/-- The GNS image of a labeled configuration: the delta-vector at the
+configuration when its times are strictly positive, else the vacuum. -/
+noncomputable def osGNSEmbed (os : OsterwalderSchraderYangMills G Curv) {n : ℕ}
+    (ops : Fin n → ObservableLabel G Curv) (X : Fin n → EuclideanSpace4) : OSGNS os :=
+  @dite (OSGNS os) (∀ i : Fin n, 0 < toCoords (X i) 0) (Classical.propDecidable _)
+    (fun h => @Quotient.mk _ (osNull os).quotientRel
+      (osDelta ⟨OSConfig.mk n ops X, h⟩)) (fun _ => 0)
+
+/-- The bridge identity: the GNS inner product of embedded strictly-time-ordered
+configurations reproduces the Schwinger function on the concatenated labels and
+points. This is the lemma that ties the Euclidean OS side to the Hilbert-space
+side of the reconstruction. -/
+theorem osGNS_gram {n m : ℕ}
+    (ops1 : Fin n → ObservableLabel G Curv) (X : Fin n → EuclideanSpace4)
+    (ops2 : Fin m → ObservableLabel G Curv) (Y : Fin m → EuclideanSpace4)
+    (hX : StrictlyTimeOrderedPos X) (hY : StrictlyTimeOrderedPos Y) :
+    osGNSInner os (osGNSEmbed os ops1 X) (osGNSEmbed os ops2 Y)
+      = os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+          (safeReflectConcatMixed X Y) := by
+  simp only [osGNSEmbed]
+  rw [dif_pos hX.1, dif_pos hY.1, osGNSInner_mk, osGram_delta]
+
+/-- The vacuum: the empty configuration embeds to a unit vector. -/
+theorem osGNS_vacuum_norm :
+    ‖osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+        (Fin.elim0 : Fin 0 → EuclideanSpace4)‖ = 1 := by
+  have hSTO : StrictlyTimeOrderedPos (Fin.elim0 : Fin 0 → EuclideanSpace4) :=
+    ⟨fun i => absurd i.isLt (Nat.not_lt_zero _),
+      fun a b _ => absurd a.isLt (Nat.not_lt_zero _)⟩
+  have hgram := osGNS_gram os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+    (Fin.elim0 : Fin 0 → EuclideanSpace4)
+    (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+    (Fin.elim0 : Fin 0 → EuclideanSpace4) hSTO hSTO
+  have hre : RCLike.re (osGNSInner os (osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4))
+      (osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4))) = 1 := by
+    rw [hgram]
+    have hz : os.schwinger (0 + 0) (safeReflectConcatLabels Fin.elim0 Fin.elim0)
+        (safeReflectConcatMixed Fin.elim0 Fin.elim0) = 1 :=
+      os.schwinger_zero _ _
+    rw [hz]
+    exact Complex.one_re
+  have hnorm : ‖osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+      (Fin.elim0 : Fin 0 → EuclideanSpace4)‖
+      = Real.sqrt (RCLike.re (osGNSInner os (osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+        (Fin.elim0 : Fin 0 → EuclideanSpace4))
+        (osGNSEmbed os (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+        (Fin.elim0 : Fin 0 → EuclideanSpace4)))) := rfl
+  rw [hnorm, hre, Real.sqrt_one]
+
+end OSGNS
+
+end OSGNS
 
 /-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975, pp. 282, 287):
 Any Euclidean Yang–Mills theory `os : OsterwalderSchraderYangMills G Curv` satisfying the

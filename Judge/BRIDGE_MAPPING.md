@@ -68,18 +68,22 @@ The Judge tree contains a PRE-BUILT quantum bridge layer over
 
 ## COMPLETE sorry list (whole Judge tree)
 
+Declaration lines, as reported by `lake build Judge` warnings after the
+8n7 splice (sorry tokens sit a few lines below each declaration):
+
 ```
-Judge/Solution.lean:27,36           the two challenge theorems
-Judge/DeepMindSUNCompact.lean:2720  yang_mills_sun_mass_gap (N)
-Judge/DeepMindSUNCompact.lean:2730  SU2 variant
-Judge/DeepMindSUNCompact.lean:2740  SU3 variant
-Judge/DeepMindYangMills.lean:2953   OS reconstruction compatibility (§5, os_embed,
-                                    euclidean_contraction, mass_rate)
-Judge/DeepMindYangMills.lean:2974   universal yang_mills_existence_and_mass_gap
-Judge/Challenge.lean:38,48          judge's open copies (by design)
+Judge/Solution.lean:20,29           the two challenge theorems
+Judge/DeepMindSUNCompact.lean:2713  yang_mills_sun_mass_gap (N)
+Judge/DeepMindSUNCompact.lean:2723  SU2 variant
+Judge/DeepMindSUNCompact.lean:2733  SU3 variant
+Judge/DeepMindYangMills.lean:3453   osterwalder_schrader_reconstruction (the §5
+                                    os_embed / euclidean_contraction / mass_rate
+                                    compatibility is clauses [4] and [6] inside it)
+Judge/DeepMindYangMills.lean:3528   universal yang_mills_existence_and_mass_gap
+Judge/Challenge.lean:31,41          judge's open copies (by design)
 ```
 
-## Remaining work for yang_mills_sun_mass_gap (line 2720), in order
+## Remaining work for yang_mills_sun_mass_gap (DeepMindSUNCompact:2713, sorry at 2720), in order
 
 1. Curv : CurvaturePolynomialAlgebra (SUN N) instance. DONE: 8h Poly layer
    (35ff1e3), 8i bundling, 8j round 1 TracePairLayer (a02cfd0: 15 decls,
@@ -409,7 +413,7 @@ Bridge program B1-B4 (each field-level, comparator style):
   integral compatibility (regularity), E0' linear growth, E4 clustering at
   `mass_rate` (the Imscribing cluster_rate), asymptotic freedom from
   `suNCurvRecord` b0/uv_two_point data.
-- B3: prove `osterwalder_schrader_reconstruction` (DeepMindYangMills:2885,
+- B3: prove `osterwalder_schrader_reconstruction` (DeepMindYangMills:3453,
   the sorried one): Nelson GNS from the OS Gram matrix on strictly
   time-ordered positive configurations, contraction semigroup, concrete
   `PoincareGroup` rep (Imscribing's Poincare type is abstract; the rep must
@@ -433,11 +437,66 @@ generators with Stone derivatives, (iv) the Wilson-loop OVD block has no
 Imscribing counterpart. B3 is the load-bearing theorem; B1/B2 are structure
 translations; B4 is rfl.
 
-## Universal statement (DeepMindYangMills:2974) and §5 (2953)
+## Stage 8n7: OS GNS foundation (LANDED)
 
-Separate from the SU(N) capstone: 2974 needs a G-agnostic Curv construction;
-2953 (os_embed / euclidean_contraction / mass_rate OS compatibility) is a
-standalone theorem. Neither blocks 2720.
+DeepMindYangMills.lean 2892-3435 (section OSGNS, inside namespace
+DMYangMills, before `osterwalder_schrader_reconstruction` at 3453):
+sorry-free, 0 err / 0 warn, axiom probes exactly
+[propext, Classical.choice, Quot.sound] on all seven exported names
+(osGNS_gram, osGNS_vacuum_norm, inner_self_eq_zero, osGram_null_apply,
+osGram_hermitian, osGram_self_nonneg, suNCurvRecord_casimir). Probe
+`/tmp/probe8n7.lean` compiled EXIT:0 before the splice; the splice is
+verbatim modulo the header and the two opens, which the file's own
+section provides.
+
+Landed content, mapped to the reconstruction clauses:
+
+- `OSConfig` / `OSConfigPos`: labeled Euclidean configurations, the
+  strictly positive-time cone.
+- `osGram`: the OS I, p. 88 pairing on `(OSConfigPos G Curv →₀ ℂ)`,
+  `Q(f, g) = Σ conj(f x) g y S_{deg x + deg y}(Θ ops_x*, ops_y; Θ pts_x, pts_y)`,
+  the algebraic form of the Gram matrix.
+- Sesquilinearity (`osGram_add_left/right`, `osGram_smul_left/right`,
+  `osGram_neg_left/right`, `osGram_zero_left/right`), Hermitian
+  (`osGram_hermitian`, via the `os2_hermitian` field amendment:
+  `S_{d1+d2}(Θ A*, B) = conj S_{d1+d2}(Θ B*, A)` on mixed degrees),
+  PSD (`osGram_self_nonneg`, instantiating the E2 axiom
+  `os2_reflection_positivity` on `f.support` with the `equivFin`
+  reindexing), and the null lemma (`osGram_null_apply`:
+  `Q(f, f) = 0 → Q(f, g) = 0`, E2 applied at
+  `c = -t Q(f,g) / (Q(f,g) conj Q(f,g))`, `t > 0`).
+- `osNull` and `OSGNS := (OSConfigPos G Curv →₀ ℂ) ⧸ osNull`: the GNS
+  pre-Hilbert space; inner product via `PreInnerProductSpace.Core`
+  (`osGNSInner`, `osGNSCore`); definiteness `inner_self_eq_zero`
+  (the quotient kills exactly the null vectors).
+- `osDelta`, `osGram_delta` (Gram on delta-vectors = single Schwinger
+  term), `osGNSEmbed` (embedding of strictly time-ordered positive
+  configurations), and the two bridge identities:
+  - `osGNS_gram`: `⟨embed ops1 X, embed ops2 Y⟩ =
+    S_{n+m}(safeReflectConcatLabels ops1 ops2, safeReflectConcatMixed X Y)`,
+    clause [1] of `osterwalder_schrader_reconstruction` at the algebraic
+    pre-completion level;
+  - `osGNS_vacuum_norm`: `‖embed 0 ops₀ X₀‖ = 1`, clause [2] level.
+- `Judge.DeepMindSUNCurv.suNCurvRecord_casimir` (after the
+  `suNCurvRecord` instance): the record's `casimir_adjoint := N`
+  binding made literal, `= N := rfl`.
+
+Remaining for B3 (reconstruction) after 8n7, in order: 8n8
+separability/completeness, `UniformSpace.Completion` of `OSGNS`
+(`UniformSpace.Completion.innerProductSpace` exists; needs the
+`schwinger` continuity amendment and separability of the span of
+embedded configurations); then the contraction semigroup on the
+completion, the concrete `PoincareGroup` rep, Nelson generators,
+clause [5] fields, Wilson-loop block. Line refs elsewhere in this
+document predate the 8n7 splice: DeepMindYangMills line numbers below
+2892 are unchanged, above shift by +545.
+
+## Universal statement (DeepMindYangMills:3528) and the §5 clauses (3453)
+
+Separate from the SU(N) capstone: 3528 needs a G-agnostic Curv construction;
+the os_embed / euclidean_contraction / mass_rate compatibility is clauses [4]
+and [6] inside `osterwalder_schrader_reconstruction` (3453). Neither blocks
+the SUN mass-gap line (DeepMindSUNCompact:2713).
 
 ## Owner rules in force
 

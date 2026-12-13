@@ -8707,6 +8707,11 @@ noncomputable instance suNCurvRecord : CurvaturePolynomialAlgebra (SUN N) where
   ope_coeff := suNOpeCoeff N
   ope_coeff_scaling := suNOpeCoeff_scaling N
 
+/-- The SU(N) record binds `casimir_adjoint` literally: the adjoint Casimir
+eigenvalue of `SU(N)` is `N`. -/
+theorem suNCurvRecord_casimir (N : ℕ) [Fact (2 ≤ N)] :
+    (suNCurvRecord N).casimir_adjoint = N := rfl
+
 end RecordTransferLayer6
 
 end  -- noncomputable section
