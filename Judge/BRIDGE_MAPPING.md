@@ -361,6 +361,15 @@ Finsupp equality (Finsupp is a structure, not a Pi type); use the congrArg
 form. `split_ifs` closes branches whose split hypothesis is arithmetically
 contradictory on its own, so a trailing `<;> simp at h1` there is dead code
 emitting "never executed" / "does nothing" warnings.
+Comparator verdict after round 6 (`lake env comparator judge.json`): builds
+both modules, exports the two judged theorems, rejects with
+`Illegal axiom detected: 'sorryAx'` since Solution.lean's
+`yang_mills_existence_and_mass_gap` / `yang_mills_sun_mass_gap` still carry
+the open-conjecture sorries. Classical side is complete beneath them:
+`Curv := suNCurvRecord N` with `casimir_adjoint := N` bound literally, so
+the specialization obligation `Curv.casimir_adjoint = N` is rfl and every
+remaining tree sorry (DeepMindYangMills 2889/2964, DeepMindSUNCompact
+2720/2730/2740, Solution 20/29) is quantum-side Wightman/OS content.
 
 ## Universal statement (DeepMindYangMills:2974) and §5 (2953)
 
