@@ -491,11 +491,73 @@ clause [5] fields, Wilson-loop block. Line refs elsewhere in this
 document predate the 8n7 splice: DeepMindYangMills line numbers below
 2892 are unchanged, above shift by +545.
 
-## Universal statement (DeepMindYangMills:3528) and the §5 clauses (3453)
+## Stage 8n8: separable OS realization space, clauses [1][2][3] at the ℋ level (LANDED)
 
-Separate from the SU(N) capstone: 3528 needs a G-agnostic Curv construction;
+DeepMindYangMills.lean, section OSHilbert (opens at 3436, section body
+3441-3708, inside namespace DMYangMills, after the OSGNS block, before
+`osterwalder_schrader_reconstruction`, now at 3727): sorry-free,
+0 err / 0 warn, `lake build Judge` EXIT:0 (8069 jobs), axiom probes
+exactly [propext, Classical.choice, Quot.sound] on all nine exported
+names (osRealFun_inner, osRealFun_null, osQuotLin_inner,
+osQuotLin_injective, osHVec_eq', osH_gram, osH_vacuum,
+osH_coe_mem_span, osH_dense). Probe `/tmp/probe8n8.lean` compiled
+EXIT:0 before the splice; the splice is verbatim modulo the header and
+four opens (`open scoped ComplexConjugate`, `open BigOperators`,
+`open TopologicalSpace`, `open OSGNS`).
+
+Landed content, mapped to the reconstruction clauses:
+
+- Input hypothesis (the one structural assumption of this stage):
+  `v : OSConfigPos G Curv → ℋ₀` into a separable pre-Hilbert space
+  `ℋ₀` with `hreal : inner ℂ (v c) (v c') = osGram os (osDelta c)
+  (osDelta c')`. This is the standard OS-reconstruction realization
+  input; the OS axioms cannot supply separability because the
+  observable-label directions are unconstrained.
+- `osRealFun` / `osRealLin`: the linear realization of finitely
+  supported functionals, `V(f) = Σ_x f(x) • v(x)`;
+  `osRealFun_inner : ⟪V f, V g⟫ = Q(f, g)` (isometry on the free
+  module, proved by the `show` + Finset-sum route: `sum_inner` peels
+  the first-argument sum, `inner_sum` the second, per-term
+  `inner_smul_left/right` + `hreal` + `osGram_delta` + `mul_assoc`);
+  `osRealFun_null`: the null space lies in the kernel.
+- `osQuotLin` (via `Submodule.liftQ`; apply lemma through
+  `Submodule.liftQ_apply` with `exact`, since the statement's
+  `@Quotient.mk _ (osNull os).quotientRel f` form is defeq but not
+  syntactically equal to the `Submodule.Quotient.mk` pattern):
+  the isometric linear embedding `OSGNS os →ₗ[ℂ] ℋ₀`;
+  `osQuotLin_inner` (isometry), `osQuotLin_injective` (definiteness).
+- `osPreHilbert` (span of strictly-time-ordered configuration
+  vectors), `osH := ↥(osPreHilbert v).topologicalClosure`: complete
+  by construction, separable as a subspace of separable `ℋ₀`.
+- `osHVec` / `osHEmbed` / `osHVacuum` / `osHFamily`: the clause-shaped
+  total embedding `os_embed`-analog into `osH`; `osHVec_eq'`,
+  `osH_coe_mem_span` (span-membership transfer through the closure
+  coercion, via `Submodule.map_span` + `rfl`).
+- Clause [1] at the ℋ level: `osH_gram`: `⟪osHEmbed ops1 X,
+  osHEmbed ops2 Y⟫ = S_{n+m}(safeReflectConcatLabels ops1 ops2,
+  safeReflectConcatMixed X Y)` for strictly time-ordered X Y, matching
+  the judged clause-[1] shape `inner ℂ (os_embed n ops1 X : ℋ) ...`.
+- Clause [2] at the ℋ level: `osH_vacuum`: `(osHEmbed 0 ops₀ X₀ : ℋ)`
+  has norm 1 (empty-configuration embedding is the unit vector).
+- Clause [3] at the ℋ level: `osH_dense`: the complex linear span of
+  the embedded strictly time-ordered configurations is dense in `osH`.
+
+Remaining for B3 (reconstruction) after 8n8: the contraction semigroup
+`euclidean_contraction` on `ℋ` with E(0)=id, semigroup law, and the
+HasDerivWithinAt generator condition; the concrete `PoincareGroup`
+representation; clauses [4] (Euclidean invariance intertwining), [5]
+(local field insertion), [6] (spectral gap / HasMassGap); then the
+Wilson-loop block, B1/B2, and the B4 flip in Judge/Solution.lean.
+Line refs: DeepMindYangMills lines above the 8n8 splice point shift by
++274 relative to the 8n7 numbering: `osterwalder_schrader_reconstruction`
+3453 → 3727, `yang_mills_existence_and_mass_gap` 3528 → 3802; lines
+below 3432 (8n7 numbering) unchanged.
+
+## Universal statement (DeepMindYangMills:3802) and the §5 clauses (3727)
+
+Separate from the SU(N) capstone: 3802 needs a G-agnostic Curv construction;
 the os_embed / euclidean_contraction / mass_rate compatibility is clauses [4]
-and [6] inside `osterwalder_schrader_reconstruction` (3453). Neither blocks
+and [6] inside `osterwalder_schrader_reconstruction` (3727). Neither blocks
 the SUN mass-gap line (DeepMindSUNCompact:2713).
 
 ## Owner rules in force

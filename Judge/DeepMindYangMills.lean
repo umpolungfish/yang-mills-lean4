@@ -3433,6 +3433,280 @@ end OSGNS
 
 end OSGNS
 
+open scoped ComplexConjugate
+open BigOperators
+open TopologicalSpace
+open OSGNS
+
+section OSHilbert
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
+variable (v : OSConfigPos G Curv → ℋ₀)
+
+/-! #### A1: the linear realization of finitely supported functionals -/
+
+/-- The realization of a finitely supported functional: `V(f) = Σ_x f(x) • v(x)`. -/
+noncomputable def osRealFun (f : OSConfigPos G Curv →₀ ℂ) : ℋ₀ :=
+  Finsupp.sum f fun x a => a • v x
+
+theorem osRealFun_add (f g : OSConfigPos G Curv →₀ ℂ) :
+    osRealFun v (f + g) = osRealFun v f + osRealFun v g := by
+  simp only [osRealFun]
+  rw [Finsupp.sum_add_index' (fun x => by simp) (fun x b₁ b₂ => by rw [add_smul])]
+
+theorem osRealFun_smul (r : ℂ) (f : OSConfigPos G Curv →₀ ℂ) :
+    osRealFun v (r • f) = r • osRealFun v f := by
+  simp only [osRealFun]
+  rw [Finsupp.sum_smul_index (fun x => by simp)]
+  have hfn : (fun (x : OSConfigPos G Curv) (a : ℂ) => (r * a) • v x)
+      = (fun (x : OSConfigPos G Curv) (a : ℂ) => r • (a • v x)) := by
+    funext x a
+    rw [smul_smul]
+  rw [hfn, Finsupp.smul_sum]
+
+/-- The realization is a linear map. -/
+noncomputable def osRealLin : (OSConfigPos G Curv →₀ ℂ) →ₗ[ℂ] ℋ₀ where
+  toFun := osRealFun v
+  map_add' := osRealFun_add v
+  map_smul' := osRealFun_smul v
+
+/-- The realization is isometric on finitely supported functionals:
+`⟪V f, V g⟫ = Q(f, g)`. -/
+theorem osRealFun_inner (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    (f g : OSConfigPos G Curv →₀ ℂ) :
+    inner ℂ (osRealFun v f) (osRealFun v g) = osGram os f g := by
+  show inner ℂ (∑ x ∈ f.support, f x • v x) (∑ y ∈ g.support, g y • v y)
+      = ∑ x ∈ f.support, ∑ y ∈ g.support,
+          starRingEnd ℂ (f x) * g y *
+            os.schwinger (x.1.deg + y.1.deg) (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed x.1.pts y.1.pts)
+  rw [sum_inner]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [inner_sum]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [inner_smul_left, inner_smul_right, hreal x y, osGram_delta, mul_assoc]
+
+/-- The null space lies in the kernel of the realization. -/
+theorem osRealFun_null (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    (f : OSConfigPos G Curv →₀ ℂ) (hf : f ∈ osNull os) :
+    osRealFun v f = 0 := by
+  have hnorm : inner ℂ (osRealFun v f) (osRealFun v f) = 0 := by
+    rw [osRealFun_inner os v hreal f f]
+    exact hf
+  exact _root_.inner_self_eq_zero.mp hnorm
+
+/-! #### A2: the isometric embedding of the GNS space -/
+
+/-- The isometric linear embedding of the GNS space into the realization space. -/
+noncomputable def osQuotLin (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c')) : OSGNS os →ₗ[ℂ] ℋ₀ :=
+  Submodule.liftQ (osNull os) (osRealLin v)
+    (fun f hf => LinearMap.mem_ker.mpr (osRealFun_null os v hreal f hf))
+
+theorem osQuotLin_apply (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    (f : OSConfigPos G Curv →₀ ℂ) :
+    osQuotLin os v hreal (@Quotient.mk _ (osNull os).quotientRel f) = osRealFun v f := by
+  rw [osQuotLin]
+  exact Submodule.liftQ_apply (osNull os) (osRealLin v) f
+
+/-- The embedding is an isometry: it preserves the GNS pairing. -/
+theorem osQuotLin_inner (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    (z w : OSGNS os) :
+    inner ℂ (osQuotLin os v hreal z) (osQuotLin os v hreal w) = osGNSInner os z w := by
+  induction z, w using Quotient.inductionOn₂ with
+  | _ f g =>
+    rw [osQuotLin_apply, osQuotLin_apply, osRealFun_inner os v hreal f g, osGNSInner_mk]
+
+/-- The embedding is injective. -/
+theorem osQuotLin_injective (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c')) :
+    Function.Injective (osQuotLin os v hreal) := by
+  intro z w hzw
+  have h0 : inner ℂ (osQuotLin os v hreal (z - w)) (osQuotLin os v hreal (z - w)) = 0 := by
+    rw [map_sub, hzw, sub_self, inner_zero_left]
+  rw [osQuotLin_inner os v hreal (z - w) (z - w)] at h0
+  exact sub_eq_zero.mp (OSGNS.inner_self_eq_zero os h0)
+
+/-! #### A3: the completed separable realization space -/
+
+/-- Strictly time-ordered positive configurations. -/
+def OSConfigSTO (G : Type*) [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    (Curv : CurvaturePolynomialAlgebra G) :=
+  {c : OSConfigPos G Curv // StrictlyTimeOrderedPos c.1.pts}
+
+/-- The span of realization vectors of strictly time-ordered configurations. -/
+noncomputable def osPreHilbert : Submodule ℂ ℋ₀ :=
+  Submodule.span ℂ (Set.range fun c : OSConfigSTO G Curv => v c.1)
+
+/-- The completed realization space: the topological closure of the span. Complete by
+construction; separable as a subspace of the separable `ℋ₀`. -/
+abbrev osH := ↥(osPreHilbert v).topologicalClosure
+
+section OSHInstances
+
+variable [CompleteSpace ℋ₀] [SeparableSpace ℋ₀]
+
+example : NormedAddCommGroup (osH v) := inferInstance
+example : InnerProductSpace ℂ (osH v) := inferInstance
+example : CompleteSpace (osH v) := inferInstance
+example : SeparableSpace (osH v) := inferInstance
+
+end OSHInstances
+
+/-- The realization vector of a strictly time-ordered configuration, as an element
+of the completed space. -/
+noncomputable def osHVec (c : OSConfigSTO G Curv) : osH v :=
+  ⟨v c.1, Submodule.le_topologicalClosure (osPreHilbert v)
+    (Submodule.subset_span ⟨c, rfl⟩)⟩
+
+@[simp] theorem osHVec_coe (c : OSConfigSTO G Curv) : (osHVec v c : ℋ₀) = v c.1 := rfl
+
+/-- Linking identity: the realization vector is the image of the GNS configuration
+vector under the isometric embedding. -/
+theorem osHVec_eq' (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    {n : ℕ} (ops : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (h : StrictlyTimeOrderedPos X) :
+    (osHVec v ⟨⟨OSConfig.mk n ops X, h.1⟩, h⟩ : ℋ₀)
+      = osQuotLin os v hreal (osGNSEmbed os ops X) := by
+  rw [osHVec_coe, osGNSEmbed, dif_pos h.1, osQuotLin_apply]
+  show v (⟨OSConfig.mk n ops X, h.1⟩ : OSConfigPos G Curv)
+      = osRealFun v (osDelta ⟨OSConfig.mk n ops X, h.1⟩)
+  rw [osRealFun, osDelta, Finsupp.sum_single_index (by simp)]
+  exact (one_smul ℂ _).symm
+
+/-! #### A4: the clause-shaped embedding -/
+
+/-- The family of realization vectors in the completed space. -/
+noncomputable def osHFamily : Set (osH v) := Set.range (osHVec v)
+
+/-- The total embedding of configurations into the completed space: the realization
+vector on the strictly time-ordered cone, zero off it. -/
+noncomputable def osHEmbed {n : ℕ} (ops : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) : osH v :=
+  @dite (osH v) (StrictlyTimeOrderedPos X) (Classical.propDecidable _)
+    (fun h => osHVec v ⟨⟨OSConfig.mk n ops X, h.1⟩, h⟩) (fun _ => 0)
+
+/-- The vacuum vector: the embedding of the empty configuration. -/
+noncomputable def osHVacuum : osH v :=
+  osHEmbed v (Fin.elim0 : Fin 0 → ObservableLabel G Curv)
+    (Fin.elim0 : Fin 0 → EuclideanSpace4)
+
+/-! #### A5: clause [1] at the ℋ level -/
+
+/-- **Clause [1]** (OS Gram identity) at the level of the completed realization space:
+the inner product of embedded strictly time-ordered configurations reproduces the
+Schwinger function on the reflected concatenation. -/
+theorem osH_gram (hreal : ∀ (c c' : OSConfigPos G Curv),
+    inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    {n m : ℕ} (ops1 : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (ops2 : Fin m → ObservableLabel G Curv)
+    (Y : Fin m → EuclideanSpace4) (hX : StrictlyTimeOrderedPos X)
+    (hY : StrictlyTimeOrderedPos Y) :
+    inner ℂ ((osHEmbed v ops1 X : ℋ₀)) ((osHEmbed v ops2 Y : ℋ₀))
+      = os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+          (safeReflectConcatMixed X Y) := by
+  rw [osHEmbed, osHEmbed, dif_pos hX, dif_pos hY,
+    osHVec_eq' os v hreal ops1 X hX, osHVec_eq' os v hreal ops2 Y hY,
+    osQuotLin_inner os v hreal, osGNS_gram os ops1 X ops2 Y hX hY]
+
+/-! #### A6: clause [2] at the ℋ level -/
+
+/-- **Clause [2]** (vacuum identification): every zero-point configuration embeds to
+the same vector, the vacuum candidate. -/
+theorem osH_vacuum (ops0 : Fin 0 → ObservableLabel G Curv)
+    (X0 : Fin 0 → EuclideanSpace4) : osHEmbed v ops0 X0 = osHVacuum v := by
+  have hSTO : StrictlyTimeOrderedPos (Fin.elim0 : Fin 0 → EuclideanSpace4) :=
+    ⟨fun i => absurd i.isLt (Nat.not_lt_zero _),
+      fun a b _ => absurd a.isLt (Nat.not_lt_zero _)⟩
+  have hX0 : X0 = (Fin.elim0 : Fin 0 → EuclideanSpace4) :=
+    funext fun i => absurd i.isLt (Nat.not_lt_zero _)
+  have hops0 : ops0 = (Fin.elim0 : Fin 0 → ObservableLabel G Curv) :=
+    funext fun i => absurd i.isLt (Nat.not_lt_zero _)
+  rw [hX0, hops0]
+  rw [osHEmbed, dif_pos hSTO, osHVacuum, osHEmbed, dif_pos hSTO]
+
+/-! #### A7: clause [3] at the ℋ level -/
+
+/-- Span-membership transfer: every element of the pre-Hilbert span, viewed in the
+completed space, lies in the span of the clause-[3] family. -/
+theorem osH_coe_mem_span (y : ℋ₀) (hy : y ∈ osPreHilbert v) :
+    (⟨y, Submodule.le_topologicalClosure (osPreHilbert v) hy⟩ : osH v)
+      ∈ Submodule.span ℂ (osHFamily v) := by
+  have himg : (Submodule.subtype (osPreHilbert v).topologicalClosure) '' (osHFamily v)
+      = Set.range (fun c : OSConfigSTO G Curv => v c.1) := by
+    rw [osHFamily]
+    ext z
+    constructor
+    · rintro ⟨c, ⟨c₀, rfl⟩, hcz⟩
+      exact ⟨c₀, (osHVec_coe v c₀).symm.trans hcz⟩
+    · rintro ⟨c, rfl⟩
+      exact ⟨osHVec v c, ⟨c, rfl⟩, rfl⟩
+  have hmap : (Submodule.span ℂ (osHFamily v)).map
+      (Submodule.subtype (osPreHilbert v).topologicalClosure) = osPreHilbert v := by
+    rw [Submodule.map_span, himg]
+    rfl
+  have hymap : y ∈ (Submodule.span ℂ (osHFamily v)).map
+      (Submodule.subtype (osPreHilbert v).topologicalClosure) := by
+    rw [hmap]
+    exact hy
+  obtain ⟨z, hz, hzv⟩ := Submodule.mem_map.mp hymap
+  rw [show (⟨y, Submodule.le_topologicalClosure (osPreHilbert v) hy⟩ : osH v) = z from
+    Subtype.ext hzv.symm]
+  exact hz
+
+/-- **Clause [3]** (cyclicity / density): the complex linear span of the embedded
+strictly time-ordered configurations is dense in the completed realization space. -/
+theorem osH_dense :
+    Dense (Submodule.span ℂ
+      {ψ : osH v | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+        (X : Fin n → EuclideanSpace4), StrictlyTimeOrderedPos X ∧
+        ψ = osHEmbed v ops X} : Set (osH v)) := by
+  have hseteq : {ψ : osH v | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+      (X : Fin n → EuclideanSpace4), StrictlyTimeOrderedPos X ∧
+      ψ = osHEmbed v ops X} = Set.range (osHVec v) := by
+    ext ψ
+    constructor
+    · rintro ⟨n, ops, X, hX, rfl⟩
+      exact ⟨⟨⟨OSConfig.mk n ops X, hX.1⟩, hX⟩, by rw [osHEmbed, dif_pos hX]⟩
+    · rintro ⟨c, rfl⟩
+      refine ⟨c.1.1.deg, c.1.1.ops, c.1.1.pts, c.2, ?_⟩
+      rw [osHEmbed, dif_pos c.2]
+      have he : (osHVec v ⟨⟨OSConfig.mk c.1.1.deg c.1.1.ops c.1.1.pts, c.2.1⟩, c.2⟩
+          : osH v) = osHVec v c := rfl
+      rw [he]
+  rw [hseteq]
+  intro ψ
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  have hx : (ψ : ℋ₀) ∈ closure ((osPreHilbert v : Submodule ℂ ℋ₀) : Set ℋ₀) := ψ.2
+  rw [Metric.mem_closure_iff] at hx
+  obtain ⟨y, hy, hdy⟩ := hx ε hε
+  refine ⟨⟨y, Submodule.le_topologicalClosure (osPreHilbert v) hy⟩, ?_, ?_⟩
+  · exact osH_coe_mem_span v y hy
+  · exact hdy
+
+/-! #### A8: axiom probes -/
+
+#print axioms osRealFun_inner
+#print axioms osRealFun_null
+#print axioms osQuotLin_inner
+#print axioms osQuotLin_injective
+#print axioms osHVec_eq'
+#print axioms osH_gram
+#print axioms osH_vacuum
+#print axioms osH_coe_mem_span
+#print axioms osH_dense
+
+end OSHilbert
+
 /-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975, pp. 282, 287):
 Any Euclidean Yang–Mills theory `os : OsterwalderSchraderYangMills G Curv` satisfying the
 uniform linear growth condition ($\text{E}0'$), multilinearity, Euclidean invariance (E1), mixed-degree reflection
