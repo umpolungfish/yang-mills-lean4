@@ -3707,6 +3707,1158 @@ theorem osH_dense :
 
 end OSHilbert
 
+section OSShift
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+
+/-! #### Coordinate helpers on the four-dimensional euclidean space -/
+
+/-- Equality of points in `EuclideanSpace4` is pointwise equality of `toCoords`. -/
+theorem coords_ext {z w : EuclideanSpace4}
+    (h : ∀ μ : Fin 4, toCoords z μ = toCoords w μ) : z = w := by
+  have h' : toCoords z = toCoords w := funext h
+  calc z = ofCoords (toCoords z) := by simp [ofCoords, toCoords]
+    _ = ofCoords (toCoords w) := by rw [h']
+    _ = w := by simp [ofCoords, toCoords]
+
+theorem toCoords_ofCoords (w : Fin 4 → ℝ) (μ : Fin 4) :
+    toCoords (ofCoords w) μ = w μ := by simp [toCoords, ofCoords]
+
+theorem toCoords_vec4 (t x y z : ℝ) (μ : Fin 4) :
+    toCoords (vec4 t x y z) μ = (![t, x, y, z] μ) := by
+  have h : vec4 t x y z = ofCoords (![t, x, y, z]) := rfl
+  rw [h]
+  exact toCoords_ofCoords ![t, x, y, z] μ
+
+theorem toCoords_zero (μ : Fin 4) : toCoords (0 : EuclideanSpace4) μ = 0 := by
+  simp [toCoords]
+
+theorem timeReflect_coords (z : EuclideanSpace4) (μ : Fin 4) :
+    toCoords (timeReflect z) μ = if μ = 0 then -toCoords z 0 else toCoords z μ := by
+  have h : timeReflect z = vec4 (-toCoords z 0) (toCoords z 1) (toCoords z 2)
+      (toCoords z 3) := rfl
+  rw [h, toCoords_vec4]
+  fin_cases μ <;> simp
+
+theorem euclideanTransform_one_coords (v z : EuclideanSpace4) (μ : Fin 4) :
+    toCoords (euclideanTransform 1 v z) μ = toCoords v μ + toCoords z μ := by
+  have h : euclideanTransform 1 v z
+      = ofCoords (fun μ' => toCoords v μ'
+          + (1 : Matrix (Fin 4) (Fin 4) ℝ).mulVec (toCoords z) μ') := rfl
+  rw [h, toCoords_ofCoords, Matrix.one_mulVec]
+
+theorem toCoords_vec4_time (s : ℝ) (μ : Fin 4) :
+    toCoords (vec4 s 0 0 0) μ = (if μ = 0 then s else 0) := by
+  rw [toCoords_vec4]
+  fin_cases μ <;> simp
+
+theorem euclideanShift_zero_coords (s : ℝ) {n : ℕ} (X : Fin n → EuclideanSpace4)
+    (i : Fin n) (μ : Fin 4) :
+    toCoords ((euclideanShift s 0 X) i) μ
+      = toCoords (X i) μ + (if μ = 0 then s else 0) := by
+  have h : (euclideanShift s 0 X) i
+      = vec4 (toCoords (X i) 0 + s) (toCoords (X i) 1 + toCoords (0 : MinkowskiSpace) 1)
+          (toCoords (X i) 2 + toCoords (0 : MinkowskiSpace) 2)
+          (toCoords (X i) 3 + toCoords (0 : MinkowskiSpace) 3) := by
+    simp only [euclideanShift]
+  rw [h, toCoords_vec4]
+  fin_cases μ <;> simp [toCoords_zero]
+
+theorem euclideanShift_zero_time (s : ℝ) {n : ℕ} (X : Fin n → EuclideanSpace4)
+    (i : Fin n) :
+    toCoords ((euclideanShift s 0 X) i) 0 = toCoords (X i) 0 + s := by
+  rw [euclideanShift_zero_coords s X i 0]
+  simp
+
+/-- Time translations compose: shifting by `s₁` then `s₂` is shifting by `s₁ + s₂`. -/
+theorem euclideanShift_zero_add (s₁ s₂ : ℝ) {n : ℕ} (X : Fin n → EuclideanSpace4) :
+    euclideanShift (s₁ + s₂) 0 X = euclideanShift s₂ 0 (euclideanShift s₁ 0 X) := by
+  funext i
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_zero_coords, euclideanShift_zero_coords, euclideanShift_zero_coords]
+  fin_cases μ <;> (simp; try ring)
+
+/-- The doubled nonnegative time bound, named so that rewrite patterns are stable. -/
+theorem two_mul_nonneg (t : ℝ) (ht : 0 ≤ t) : (0:ℝ) ≤ 2 * t := by linarith
+
+theorem euclideanShift_zero_zero {n : ℕ} (X : Fin n → EuclideanSpace4) :
+    euclideanShift 0 0 X = X := by
+  funext i
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_zero_coords]
+  fin_cases μ <;> simp
+
+/-! #### The time shift on configurations -/
+
+/-- The reverse time shift at the raw point level (no cone constraint). -/
+def revShiftCoords (t : ℝ) (w : EuclideanSpace4) : EuclideanSpace4 :=
+  vec4 (toCoords w 0 - t) (toCoords w 1) (toCoords w 2) (toCoords w 3)
+
+theorem revShiftCoords_coords (t : ℝ) (w : EuclideanSpace4) (μ : Fin 4) :
+    toCoords (revShiftCoords t w) μ = toCoords w μ - (if μ = 0 then t else 0) := by
+  have h : revShiftCoords t w
+      = vec4 (toCoords w 0 - t) (toCoords w 1) (toCoords w 2) (toCoords w 3) := rfl
+  rw [h, toCoords_vec4]
+  fin_cases μ <;> simp
+
+/-- Time shift of a raw configuration. -/
+def shiftOS (t : ℝ) (c : OSConfig G Curv) : OSConfig G Curv :=
+  ⟨c.deg, c.ops, euclideanShift t 0 c.pts⟩
+
+/-- The reconstituting map: subtracts the time shift back off. -/
+def unshiftOS (t : ℝ) (c : OSConfig G Curv) : OSConfig G Curv :=
+  ⟨c.deg, c.ops, fun i => revShiftCoords t (c.pts i)⟩
+
+theorem unshiftOS_shiftOS (t : ℝ) (c : OSConfig G Curv) :
+    unshiftOS t (shiftOS t c) = c := by
+  show (⟨c.deg, c.ops, fun i => revShiftCoords t ((euclideanShift t 0 c.pts) i)⟩ :
+      OSConfig G Curv) = c
+  have hpts : (fun i => revShiftCoords t ((euclideanShift t 0 c.pts) i)) = c.pts := by
+    funext i
+    apply coords_ext
+    intro μ
+    rw [revShiftCoords_coords, euclideanShift_zero_coords]
+    fin_cases μ <;> simp
+  rw [hpts]
+
+/-- Pointwise time translation of a positive-time ordered configuration; the cone
+is forward-invariant for `t ≥ 0`. -/
+def osTimeShiftPos (t : ℝ) (ht : 0 ≤ t) (c : OSConfigPos G Curv) : OSConfigPos G Curv :=
+  ⟨⟨c.1.deg, c.1.ops, euclideanShift t 0 c.1.pts⟩, fun i => by
+    rw [euclideanShift_zero_time]
+    linarith [c.2 i]⟩
+
+theorem unshift_shift_val (t : ℝ) (ht : 0 ≤ t) (c : OSConfigPos G Curv) :
+    unshiftOS t (osTimeShiftPos t ht c).1 = c.1 := by
+  show unshiftOS t (shiftOS t c.1) = c.1
+  exact unshiftOS_shiftOS t c.1
+
+/-- Time translation preserves strict time ordering for `t ≥ 0`. -/
+theorem osTimeShiftPos_sto {n : ℕ} (t : ℝ) (ht : 0 ≤ t) {X : Fin n → EuclideanSpace4}
+    (hX : StrictlyTimeOrderedPos X) :
+    StrictlyTimeOrderedPos (euclideanShift t 0 X) := by
+  refine ⟨fun i => ?_, fun a b hab => ?_⟩
+  · rw [euclideanShift_zero_time]
+    linarith [hX.1 i]
+  · show toCoords ((euclideanShift t 0 X) a) 0 < toCoords ((euclideanShift t 0 X) b) 0
+    rw [euclideanShift_zero_time, euclideanShift_zero_time]
+    have hlt : toCoords (X a) 0 < toCoords (X b) 0 := hX.2 hab
+    linarith
+
+/-- The configuration time shift is injective: the reconstituting map `unshiftOS`
+recovers the original configuration. -/
+theorem osTimeShiftPos_inj (t : ℝ) (ht : 0 ≤ t) :
+    Function.Injective (osTimeShiftPos (G := G) (Curv := Curv) t ht) := by
+  intro c₁ c₂ heq
+  have h := congrArg Subtype.val heq
+  have h2 := congrArg (unshiftOS t) h
+  rw [unshift_shift_val t ht c₁, unshift_shift_val t ht c₂] at h2
+  exact Subtype.ext h2
+
+/-- Time shifts add: shifting by `t₂` then `t₁` is shifting by `t₁ + t₂`, matching the
+semigroup composition order `E(t₁) ∘ E(t₂) = E(t₁ + t₂)`. -/
+theorem osTimeShiftPos_add (t₁ t₂ : ℝ) (ht₁ : 0 ≤ t₁) (ht₂ : 0 ≤ t₂)
+    (c : OSConfigPos G Curv) :
+    osTimeShiftPos t₁ ht₁ (osTimeShiftPos t₂ ht₂ c)
+      = osTimeShiftPos (t₁ + t₂) (add_nonneg ht₁ ht₂) c := by
+  refine Subtype.ext ?_
+  show (⟨c.1.deg, c.1.ops,
+        euclideanShift t₁ 0 (euclideanShift t₂ 0 c.1.pts)⟩ : OSConfig G Curv)
+      = (⟨c.1.deg, c.1.ops, euclideanShift (t₁ + t₂) 0 c.1.pts⟩ : OSConfig G Curv)
+  have hF : euclideanShift t₁ 0 (euclideanShift t₂ 0 c.1.pts)
+      = euclideanShift (t₁ + t₂) 0 c.1.pts := by
+    funext i
+    apply coords_ext
+    intro μ
+    rw [euclideanShift_zero_coords, euclideanShift_zero_coords, euclideanShift_zero_coords]
+    fin_cases μ <;> (simp; try ring)
+  rw [hF]
+
+theorem osTimeShiftPos_zero (c : OSConfigPos G Curv) :
+    osTimeShiftPos 0 (le_refl 0) c = c := by
+  refine Subtype.ext ?_
+  show (⟨c.1.deg, c.1.ops, euclideanShift 0 0 c.1.pts⟩ : OSConfig G Curv) = c.1
+  rw [euclideanShift_zero_zero]
+
+/-- The zero-degree configuration is fixed by every time shift. -/
+theorem osTimeShiftPos_empty (t : ℝ) (ht : 0 ≤ t) :
+    osTimeShiftPos t ht
+        (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+          OSConfigPos G Curv)
+      = (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+          OSConfigPos G Curv) := by
+  refine Subtype.ext ?_
+  show (⟨(0 : ℕ), Fin.elim0, euclideanShift t 0 (Fin.elim0 : Fin 0 → EuclideanSpace4)⟩ :
+      OSConfig G Curv)
+      = (⟨(0 : ℕ), Fin.elim0, (Fin.elim0 : Fin 0 → EuclideanSpace4)⟩ : OSConfig G Curv)
+  have h0 : (euclideanShift t 0 (Fin.elim0 : Fin 0 → EuclideanSpace4))
+      = (Fin.elim0 : Fin 0 → EuclideanSpace4) := by
+    funext i
+    exact absurd i.isLt (Nat.not_lt_zero _)
+  rw [h0]
+
+/-! #### The per-term Schwinger shift identity -/
+
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-- Per-term content of Gram shift-invariance: shifting both factors' points by `t`
+equals shifting only the second factor by `2t`, labels untouched.  This is
+Euclidean invariance E1 at the identity rotation with translation `-t·e₀`
+(reflection conjugates the translation, so the reflected block shifts by `+t`
+while the unreflected block shifts by `2t`).  Holds for every real `t`. -/
+theorem schwinger_shift_pair (t : ℝ) {n m : ℕ}
+    (ops1 : Fin n → ObservableLabel G Curv) (ops2 : Fin m → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4) :
+    os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+        (safeReflectConcatMixed (euclideanShift t 0 X) (euclideanShift t 0 Y))
+      = os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+          (safeReflectConcatMixed X (euclideanShift (2 * t) 0 Y)) := by
+  have hR : (1 : Matrix (Fin 4) (Fin 4) ℝ).transpose * (1 : Matrix (Fin 4) (Fin 4) ℝ)
+      = 1 := by simp
+  have hdet : Matrix.det (1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 := by simp
+  have hE1 := os.os1_euclidean_invariance (n + m) (safeReflectConcatLabels ops1 ops2)
+    (1 : Matrix (Fin 4) (Fin 4) ℝ) (vec4 (-t) 0 0 0)
+    (safeReflectConcatMixed X (euclideanShift (2 * t) 0 Y)) hR hdet
+  have hpts : (fun k => euclideanTransform (1 : Matrix (Fin 4) (Fin 4) ℝ)
+        (vec4 (-t) 0 0 0) (safeReflectConcatMixed X (euclideanShift (2 * t) 0 Y) k))
+      = safeReflectConcatMixed (euclideanShift t 0 X) (euclideanShift t 0 Y) := by
+    funext k
+    by_cases hk : k.val < n
+    · have hpk : (safeReflectConcatMixed X (euclideanShift (2 * t) 0 Y) k)
+          = timeReflect (X ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift t 0 X)
+            (euclideanShift t 0 Y) k)
+          = timeReflect ((euclideanShift t 0 X) ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      rw [hpk, hpk']
+      apply coords_ext
+      intro μ
+      rw [euclideanTransform_one_coords]
+      fin_cases μ <;>
+        simp [timeReflect_coords, euclideanShift_zero_coords, toCoords_vec4_time]
+    · have hpk : (safeReflectConcatMixed X (euclideanShift (2 * t) 0 Y) k)
+          = (euclideanShift (2 * t) 0 Y) ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift t 0 X)
+            (euclideanShift t 0 Y) k)
+          = (euclideanShift t 0 Y) ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      rw [hpk, hpk']
+      apply coords_ext
+      intro μ
+      rw [euclideanTransform_one_coords]
+      fin_cases μ <;> simp [euclideanShift_zero_coords, toCoords_vec4_time]
+      ring
+  rw [← hE1]
+  refine congr (congrArg (os.schwinger (n + m)) ?_) ?_
+  · funext k
+    by_cases hk : k.val < n
+    · simp only [safeReflectConcatLabels, dif_pos hk]
+      cases hl : ops1 ⟨n - 1 - k.val, by omega⟩ with
+      | localCurv P =>
+        simp only [ObservableLabel.conj, Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+    · simp only [safeReflectConcatLabels, dif_neg hk]
+      cases hl : ops2 ⟨k.val - n, by omega⟩ with
+      | localCurv P => simp only [Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+  · exact hpts.symm
+
+/-! #### The shifted functional and Gram shift-invariance -/
+
+/-- The time-shifted functional: pullback along the configuration shift. -/
+noncomputable def osShiftFinsupp (t : ℝ) (ht : 0 ≤ t) (f : OSConfigPos G Curv →₀ ℂ) :
+    OSConfigPos G Curv →₀ ℂ :=
+  Finsupp.mapDomain (osTimeShiftPos t ht) f
+
+/-- Gram form with both factors shifted: the double sum reindexes through the
+injective configuration shift, and the per-term Schwinger identity closes. -/
+theorem osGram_shift_left (t : ℝ) (ht : 0 ≤ t) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osShiftFinsupp t ht f) (osShiftFinsupp t ht g)
+      = ∑ x ∈ f.support, ∑ y ∈ g.support,
+          starRingEnd ℂ (f x) * (g y) *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed (euclideanShift t 0 x.1.pts)
+                (euclideanShift t 0 y.1.pts)) := by
+  haveI : DecidableEq (OSConfigPos G Curv) := Classical.decEq _
+  have hσ : Function.Injective (osTimeShiftPos (G := G) (Curv := Curv) t ht) :=
+    osTimeShiftPos_inj t ht
+  simp only [osShiftFinsupp, osGram_eq,
+    Finsupp.mapDomain_support_of_injective hσ,
+    Finset.sum_image (s := f.support) (g := osTimeShiftPos t ht)
+      (Function.Injective.injOn hσ),
+    Finset.sum_image (s := g.support) (g := osTimeShiftPos t ht)
+      (Function.Injective.injOn hσ)]
+  simp only [Finsupp.mapDomain_apply hσ]
+  simp only [osTimeShiftPos]
+
+/-- Gram form with only the second factor shifted by `2t`. -/
+theorem osGram_shift_right (t : ℝ) (ht : 0 ≤ t) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os f (osShiftFinsupp (2 * t) (two_mul_nonneg t ht) g)
+      = ∑ x ∈ f.support, ∑ y ∈ g.support,
+          starRingEnd ℂ (f x) * (g y) *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts)) := by
+  haveI : DecidableEq (OSConfigPos G Curv) := Classical.decEq _
+  have hσ₂ : Function.Injective
+      (osTimeShiftPos (G := G) (Curv := Curv) (2 * t) (two_mul_nonneg t ht)) :=
+    osTimeShiftPos_inj _ (two_mul_nonneg t ht)
+  simp only [osShiftFinsupp, osGram_eq,
+    Finsupp.mapDomain_support_of_injective hσ₂,
+    Finset.sum_image (s := g.support)
+      (g := osTimeShiftPos (2 * t) (two_mul_nonneg t ht))
+      (Function.Injective.injOn hσ₂)]
+  simp only [Finsupp.mapDomain_apply hσ₂]
+  simp only [osTimeShiftPos]
+
+/-- Gram shift-invariance: `⟨E(t)f, E(t)g⟩ = ⟨f, E(2t)g⟩`.  This is the algebraic
+identity that makes the descended shift compatible with the GNS inner product. -/
+theorem osGram_shift_shift (t : ℝ) (ht : 0 ≤ t) (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osShiftFinsupp t ht f) (osShiftFinsupp t ht g)
+      = osGram os f (osShiftFinsupp (2 * t) (two_mul_nonneg t ht) g) := by
+  rw [osGram_shift_left, osGram_shift_right os t ht]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  simp only [schwinger_shift_pair]
+
+/-! #### The descended shift on the GNS space -/
+
+/-- The null ideal is stable under the time shift: this is where the radical
+property (from reflection positivity, 8n7) closes the descent. -/
+theorem osShiftQ_mem (t : ℝ) (ht : 0 ≤ t) {f : OSConfigPos G Curv →₀ ℂ}
+    (hf : f ∈ osNull os) : osShiftFinsupp t ht f ∈ osNull os := by
+  show osGram os (osShiftFinsupp t ht f) (osShiftFinsupp t ht f) = 0
+  rw [osGram_shift_shift]
+  exact osGram_null_apply os f _ hf
+
+/-- The descended time shift on the GNS space: the algebraic core of the Euclidean
+contraction semigroup `e^{-tH}` demanded by DeepMind's `euclidean_contraction`. -/
+noncomputable def osShiftQ (t : ℝ) (ht : 0 ≤ t) : OSGNS os →ₗ[ℂ] OSGNS os :=
+  Submodule.mapQ (osNull os) (osNull os) (Finsupp.lmapDomain ℂ ℂ (osTimeShiftPos t ht))
+    (by
+      rw [← Submodule.map_le_iff_le_comap]
+      rintro f ⟨x, hx, rfl⟩
+      rw [Finsupp.lmapDomain_apply]
+      exact osShiftQ_mem os t ht hx)
+
+theorem osShiftQ_apply (t : ℝ) (ht : 0 ≤ t) (f : OSConfigPos G Curv →₀ ℂ) :
+    osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel f)
+      = @Quotient.mk _ (osNull os).quotientRel (osShiftFinsupp t ht f) := by
+  rw [osShiftQ]
+  exact Submodule.mapQ_apply _ _ _ f
+
+/-- `E(0) = id`. -/
+theorem osShiftQ_zero : osShiftQ os 0 (le_refl 0) = LinearMap.id := by
+  refine LinearMap.ext (fun z => ?_)
+  refine Quotient.inductionOn z (fun f => ?_)
+  rw [osShiftQ_apply]
+  simp only [osShiftFinsupp]
+  have hσ : osTimeShiftPos (G := G) (Curv := Curv) 0 (le_refl 0) = id := by
+    funext c
+    exact osTimeShiftPos_zero c
+  rw [hσ, Finsupp.mapDomain_id]
+  rfl
+
+/-- Semigroup law: `E(t₁ + t₂) = E(t₁) ∘ E(t₂)`. -/
+theorem osShiftQ_add (t₁ t₂ : ℝ) (ht₁ : 0 ≤ t₁) (ht₂ : 0 ≤ t₂) :
+    osShiftQ os (t₁ + t₂) (add_nonneg ht₁ ht₂)
+      = (osShiftQ os t₁ ht₁).comp (osShiftQ os t₂ ht₂) := by
+  refine LinearMap.ext (fun z => ?_)
+  refine Quotient.inductionOn z (fun f => ?_)
+  rw [osShiftQ_apply, LinearMap.comp_apply, osShiftQ_apply, osShiftQ_apply]
+  simp only [osShiftFinsupp]
+  have hfn : (osTimeShiftPos (G := G) (Curv := Curv) t₁ ht₁
+        ∘ osTimeShiftPos (G := G) (Curv := Curv) t₂ ht₂)
+      = osTimeShiftPos (G := G) (Curv := Curv) (t₁ + t₂)
+          (add_nonneg ht₁ ht₂) := by
+    funext c
+    exact osTimeShiftPos_add t₁ t₂ ht₁ ht₂ c
+  rw [← Finsupp.mapDomain_comp, hfn]
+
+/-- Shift-invariance of the GNS inner product: `⟨E(t)z, E(t)w⟩ = ⟨z, E(2t)w⟩`.
+On the reconstruction side this is the stationarity of the vacuum and the
+`E(0) = id` compatibility of the contraction family. -/
+theorem osGNSInner_shift (t : ℝ) (ht : 0 ≤ t) (z w : OSGNS os) :
+    osGNSInner os (osShiftQ os t ht z) (osShiftQ os t ht w)
+      = osGNSInner os z (osShiftQ os (2 * t) (two_mul_nonneg t ht) w) := by
+  refine Quotient.inductionOn z (fun f => ?_)
+  refine Quotient.inductionOn w (fun g => ?_)
+  rw [osShiftQ_apply, osShiftQ_apply, osShiftQ_apply, osGNSInner_mk, osGNSInner_mk]
+  exact osGram_shift_shift os t ht f g
+
+/-- The descended shift fixes the vacuum vector. -/
+theorem osShiftQ_vacuum (t : ℝ) (ht : 0 ≤ t) :
+    osShiftQ os t ht (@Quotient.mk _ (osNull os).quotientRel
+        (osDelta (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+          OSConfigPos G Curv)))
+      = @Quotient.mk _ (osNull os).quotientRel
+        (osDelta (⟨⟨0, Fin.elim0, Fin.elim0⟩, fun i => absurd i.isLt (Nat.not_lt_zero _)⟩ :
+          OSConfigPos G Curv)) := by
+  rw [osShiftQ_apply, osShiftFinsupp, osDelta, Finsupp.mapDomain_single,
+    osTimeShiftPos_empty]
+
+end OSShift
+
+section OSUnitary
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-! ### A. The unit Euclidean time direction -/
+
+/-- The unit Euclidean time direction `e0 = (1, 0, 0, 0)`. -/
+def osUnitTime : EuclideanSpace4 := vec4 1 0 0 0
+
+theorem toCoords_osUnitTime (μ : Fin 4) :
+    toCoords (osUnitTime : EuclideanSpace4) μ = if μ = 0 then 1 else 0 := by
+  have h : (osUnitTime : EuclideanSpace4) = ofCoords ![1, 0, 0, 0] := rfl
+  rw [h, toCoords_ofCoords]
+  fin_cases μ <;> simp
+
+theorem norm_osUnitTime : ‖(osUnitTime : EuclideanSpace4)‖ = 1 := by
+  rw [EuclideanSpace.norm_eq, Fin.sum_univ_four]
+  have h2 : ∀ i : Fin 4, (osUnitTime : EuclideanSpace4) i
+      = toCoords (osUnitTime : EuclideanSpace4) i := fun i => rfl
+  have h0 : ‖toCoords (osUnitTime : EuclideanSpace4) 0‖ ^ 2 = 1 := by
+    rw [toCoords_osUnitTime]
+    simp
+  have hr : ∀ i : Fin 4, i ≠ 0 → ‖toCoords (osUnitTime : EuclideanSpace4) i‖ ^ 2 = 0 := by
+    intro i hi
+    rw [toCoords_osUnitTime]
+    simp [hi]
+  rw [h2 0, h0, h2 1, hr 1 (by simp), h2 2, hr 2 (by simp), h2 3, hr 3 (by simp)]
+  norm_num
+
+theorem toCoords_smul (s : ℝ) (a : EuclideanSpace4) (μ : Fin 4) :
+    toCoords (s • a) μ = s * toCoords a μ := by
+  rfl
+
+theorem translateConfig_osUnitTime (s : ℝ) {m : ℕ} (Y : Fin m → EuclideanSpace4) :
+    translateConfig (s • (osUnitTime : EuclideanSpace4)) Y = euclideanShift s 0 Y := by
+  funext j
+  apply coords_ext
+  intro μ
+  have hA : toCoords (s • (osUnitTime : EuclideanSpace4)) μ = if μ = 0 then s else 0 := by
+    rw [toCoords_smul, toCoords_osUnitTime]
+    by_cases hμ : μ = 0 <;> simp [hμ]
+  have hL : toCoords (translateConfig (s • (osUnitTime : EuclideanSpace4)) Y j) μ
+      = toCoords (Y j) μ + toCoords (s • (osUnitTime : EuclideanSpace4)) μ := rfl
+  rw [hL, hA, euclideanShift_zero_coords]
+
+/-- Proof-irrelevance congruence for the descended time shift: all variations
+in the nonnegativity proofs are transported for free. -/
+theorem osShiftQ_congr (t₁ t₂ : ℝ) (h : t₁ = t₂) (p₁ : 0 ≤ t₁) (p₂ : 0 ≤ t₂)
+    (z : OSGNS os) : osShiftQ os t₁ p₁ z = osShiftQ os t₂ p₂ z := by
+  subst h
+  rfl
+
+/-! ### B. Clustering of the autocorrelation -/
+
+/-- Per-pair E4 clustering along the unit Euclidean time direction, with time
+parameter `2t` and a pair-constant `C` uniform in `t`. -/
+theorem schwinger_cluster_pair (x y : OSConfigPos G Curv) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ), 0 ≤ t →
+      ‖os.schwinger (x.1.deg + y.1.deg)
+          (safeReflectConcatLabels x.1.ops y.1.ops)
+          (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts))
+        - starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+            (reverseReflectConfig x.1.pts))
+          * os.schwinger y.1.deg y.1.ops y.1.pts‖
+        ≤ C * Real.exp (-os.mass_rate * (2 * t)) := by
+  obtain ⟨C, hC0, hC⟩ := os.os4_exponential_clustering x.1.deg y.1.deg x.1.ops y.1.ops
+    x.1.pts y.1.pts (osUnitTime : EuclideanSpace4) x.2 y.2
+    (by rw [toCoords_osUnitTime]; simp) norm_osUnitTime
+  refine ⟨C, hC0, fun t ht => ?_⟩
+  have h2 := hC (2 * t) (two_mul_nonneg t ht)
+  rw [translateConfig_osUnitTime] at h2
+  exact h2
+
+private theorem double_sum_sub {α : Type*} [DecidableEq α] (s : Finset α)
+    (U V : α → α → ℂ) :
+    (∑ x ∈ s, ∑ y ∈ s, U x y) - (∑ x ∈ s, ∑ y ∈ s, V x y)
+      = ∑ x ∈ s, ∑ y ∈ s, (U x y - V x y) := by
+  rw [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun x _ =>
+    (Finset.sum_sub_distrib (f := fun y => U x y) (g := fun y => V x y)).symm
+
+/-- **Clustering of the shifted autocorrelation.**  Uniformly in `t ≥ 0`, the
+shifted Gram value `Q(f, E(2t)f)` sits within `C * exp(-mass_rate * 2t)` of the
+factorized reference `(Σx conj(f x) conj(S(rev x))) * (Σy f(y) S(y))`, with `C`
+independent of `t`. -/
+theorem osGram_shift_cluster (f : OSConfigPos G Curv →₀ ℂ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (t : ℝ) (ht : 0 ≤ t),
+      ‖osGram os f (osShiftFinsupp (2 * t) (two_mul_nonneg t ht) f)
+        - (∑ x ∈ f.support, starRingEnd ℂ (f x) *
+            starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+              (reverseReflectConfig x.1.pts)))
+          * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+        ≤ C * Real.exp (-os.mass_rate * (2 * t)) := by
+  haveI : DecidableEq (OSConfigPos G Curv) := Classical.decEq _
+  choose Cxy hCxy using fun (x y : OSConfigPos G Curv) => schwinger_cluster_pair os x y
+  refine ⟨∑ x ∈ f.support, ∑ y ∈ f.support, ‖f x‖ * ‖f y‖ * Cxy x y,
+    Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ =>
+      mul_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (hCxy x y).1, ?_⟩
+  intro t ht
+  have hfact : (∑ x ∈ f.support, starRingEnd ℂ (f x) *
+        starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+          (reverseReflectConfig x.1.pts)))
+      * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)
+      = ∑ x ∈ f.support, ∑ y ∈ f.support, starRingEnd ℂ (f x) * f y *
+          (starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+              (reverseReflectConfig x.1.pts))
+            * os.schwinger y.1.deg y.1.ops y.1.pts) := by
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun x _ => by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun y _ => by ring
+  calc ‖osGram os f (osShiftFinsupp (2 * t) (two_mul_nonneg t ht) f)
+        - (∑ x ∈ f.support, starRingEnd ℂ (f x) *
+            starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+              (reverseReflectConfig x.1.pts)))
+          * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+      = ‖∑ x ∈ f.support, ∑ y ∈ f.support,
+          (starRingEnd ℂ (f x) * f y *
+              os.schwinger (x.1.deg + y.1.deg) (safeReflectConcatLabels x.1.ops y.1.ops)
+                (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts))
+            - starRingEnd ℂ (f x) * f y *
+              (starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts))
+                * os.schwinger y.1.deg y.1.ops y.1.pts))‖ := by
+          rw [osGram_shift_right os t ht f f, hfact,
+            double_sum_sub f.support
+              (fun x y => starRingEnd ℂ (f x) * f y *
+                os.schwinger (x.1.deg + y.1.deg)
+                  (safeReflectConcatLabels x.1.ops y.1.ops)
+                  (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts)))
+              (fun x y => starRingEnd ℂ (f x) * f y *
+                (starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                    (reverseReflectConfig x.1.pts))
+                  * os.schwinger y.1.deg y.1.ops y.1.pts))]
+    _ ≤ ∑ x ∈ f.support, ∑ y ∈ f.support,
+          (‖f x‖ * ‖f y‖ * Cxy x y) * Real.exp (-os.mass_rate * (2 * t)) := by
+          refine le_trans (norm_sum_le _ _) (Finset.sum_le_sum fun x _ => ?_)
+          refine le_trans (norm_sum_le _ _) (Finset.sum_le_sum fun y _ => ?_)
+          calc ‖starRingEnd ℂ (f x) * f y *
+                  os.schwinger (x.1.deg + y.1.deg)
+                    (safeReflectConcatLabels x.1.ops y.1.ops)
+                    (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts))
+              - starRingEnd ℂ (f x) * f y *
+                (starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                    (reverseReflectConfig x.1.pts))
+                  * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+              = (‖f x‖ * ‖f y‖) * ‖os.schwinger (x.1.deg + y.1.deg)
+                    (safeReflectConcatLabels x.1.ops y.1.ops)
+                    (safeReflectConcatMixed x.1.pts (euclideanShift (2 * t) 0 y.1.pts))
+                  - starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                      (reverseReflectConfig x.1.pts))
+                    * os.schwinger y.1.deg y.1.ops y.1.pts‖ := by
+                rw [← mul_sub, norm_mul, norm_mul,
+                  show ‖starRingEnd ℂ (f x)‖ = ‖f x‖ from Complex.norm_conj (f x)]
+          _ ≤ (‖f x‖ * ‖f y‖) * (Cxy x y * Real.exp (-os.mass_rate * (2 * t))) :=
+              mul_le_mul_of_nonneg_left ((hCxy x y).2 t ht)
+                (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+          _ = (‖f x‖ * ‖f y‖ * Cxy x y) * Real.exp (-os.mass_rate * (2 * t)) := by ring
+    _ = (∑ x ∈ f.support, ∑ y ∈ f.support, ‖f x‖ * ‖f y‖ * Cxy x y)
+          * Real.exp (-os.mass_rate * (2 * t)) := by
+          exact Eq.trans (Finset.sum_congr rfl fun x _ =>
+            (Finset.sum_mul f.support (fun y => ‖f x‖ * ‖f y‖ * Cxy x y)
+              (Real.exp (-os.mass_rate * (2 * t)))).symm)
+            (Finset.sum_mul f.support
+              (fun x => ∑ y ∈ f.support, ‖f x‖ * ‖f y‖ * Cxy x y)
+              (Real.exp (-os.mass_rate * (2 * t)))).symm
+
+/-! ### C. Contractivity -/
+
+/-- Bernoulli-type growth: `(1 + ε)^k ≥ 1 + k * ε` for `ε ≥ 0`. -/
+private theorem one_add_pow_ge (ε : ℝ) (hε : 0 ≤ ε) (k : ℕ) :
+    (1 + ε) ^ k ≥ 1 + (k:ℝ) * ε := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.cast_add, Nat.cast_one]
+    have h2 : (0:ℝ) ≤ 1 + ε := by linarith
+    have h1 : (1 + ε) ^ (k + 1) = (1 + ε) ^ k * (1 + ε) := pow_succ _ _
+    have h3 := mul_le_mul_of_nonneg_right ih h2
+    have h4 : (1 + (k:ℝ) * ε) * (1 + ε) = 1 + ((k:ℝ) + 1) * ε + (k:ℝ) * ε ^ 2 := by ring
+    have h5 : (0:ℝ) ≤ (k:ℝ) * ε ^ 2 := mul_nonneg (Nat.cast_nonneg _) (sq_nonneg ε)
+    rw [h1]
+    calc (1 + ε) ^ k * (1 + ε)
+        ≥ (1 + (k:ℝ) * ε) * (1 + ε) := h3
+      _ = 1 + ((k:ℝ) + 1) * ε + (k:ℝ) * ε ^ 2 := h4
+      _ ≥ 1 + ((k:ℝ) + 1) * ε := by linarith
+
+private theorem two_pow_ge_succ (n : ℕ) : ((n:ℕ) + 1 : ℝ) ≤ (2:ℝ) ^ n := by
+  induction n with
+  | zero => norm_num
+  | succ k ih =>
+    rw [Nat.cast_add, Nat.cast_one]
+    have h : (2:ℝ) ^ (k + 1) = 2 * (2:ℝ) ^ k := by ring
+    rw [h]
+    linarith
+
+private theorem osGNS_norm_sq (os : OsterwalderSchraderYangMills G Curv)
+    (z : OSGNS os) : ‖z‖ ^ 2 = RCLike.re (osGNSInner os z z) := by
+  have h0 : ‖z‖ = Real.sqrt (RCLike.re (osGNSInner os z z)) := rfl
+  have hnn : 0 ≤ RCLike.re (osGNSInner os z z) := by
+    induction z using Quotient.ind with
+    | _ f => exact osGram_self_nonneg os f
+  rw [h0, Real.sq_sqrt hnn]
+
+/-- **Contractivity**: the descended time shift is a contraction on the GNS
+space: `‖E(t)z‖ ≤ ‖z‖` for every `t ≥ 0`.  This is the boundedness core of
+DeepMind's clause [4] (`euclidean_contraction`). -/
+theorem osShiftQ_norm_le (t : ℝ) (ht : 0 ≤ t) (z : OSGNS os) :
+    ‖osShiftQ os t ht z‖ ≤ ‖z‖ := by
+  induction z using Quotient.ind with
+  | _ f =>
+    set g : OSGNS os := @Quotient.mk _ (osNull os).quotientRel f with hg
+    -- Cauchy-Schwarz recursion along the doubling orbit
+    have hcs : ∀ (s : ℝ) (hs : 0 ≤ s),
+        ‖osShiftQ os s hs g‖ ^ 2
+          ≤ ‖g‖ * ‖osShiftQ os (2 * s) (two_mul_nonneg s hs) g‖ := by
+      intro s hs
+      have h1 := osGNS_norm_sq os (osShiftQ os s hs g)
+      rw [osGNSInner_shift os s hs g g] at h1
+      rw [h1]
+      exact re_inner_le_norm (𝕜 := ℂ) g _
+    by_cases hv0 : ‖g‖ = 0
+    · have hz := hcs t ht
+      rw [hv0, zero_mul] at hz
+      have h1 : ‖osShiftQ os t ht g‖ ^ 2 = 0 := le_antisymm hz (sq_nonneg _)
+      have h2 : ‖osShiftQ os t ht g‖ = 0 := sq_eq_zero_iff.mp h1
+      rw [h2, hv0]
+    · have hvp : 0 < ‖g‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hv0)
+      by_contra hle
+      have hgt : ‖g‖ < ‖osShiftQ os t ht g‖ := lt_of_not_ge hle
+      set ε : ℝ := ‖osShiftQ os t ht g‖ / ‖g‖ - 1 with hεdef
+      have hεpos : 0 < ε := by
+        rw [hεdef]
+        have h1 : 1 < ‖osShiftQ os t ht g‖ / ‖g‖ := by
+          rw [one_lt_div hvp]
+          exact hgt
+        linarith
+      have hkey : ‖g‖ * (1 + ε) = ‖osShiftQ os t ht g‖ := by
+        rw [hεdef]
+        field_simp
+        ring
+      -- the uniform ceiling from clustering
+      obtain ⟨Cf, hCf0, hCf⟩ := osGram_shift_cluster os f
+      set By : ℝ := ∑ y ∈ f.support, ‖f y‖ *
+        ‖os.schwinger y.1.deg y.1.ops y.1.pts‖ with hBydef
+      set A : ℝ := (∑ x ∈ f.support, ‖f x‖ *
+          ‖starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+            (reverseReflectConfig x.1.pts))‖) * By with hAdef
+      have hBy0 : (0:ℝ) ≤ By := by
+        rw [hBydef]
+        exact Finset.sum_nonneg fun y _ => mul_nonneg (norm_nonneg _) (norm_nonneg _)
+      have hrefA : ‖(∑ x ∈ f.support, starRingEnd ℂ (f x) *
+            starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+              (reverseReflectConfig x.1.pts)))
+          * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖ ≤ A := by
+        rw [hAdef]
+        have h2 : ‖∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts‖ ≤ By := by
+          rw [hBydef]
+          exact le_trans (norm_sum_le _ _) (Finset.sum_le_sum fun y _ => norm_mul_le _ _)
+        have h1 : ‖∑ x ∈ f.support, starRingEnd ℂ (f x) *
+              starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                (reverseReflectConfig x.1.pts))‖
+            ≤ ∑ x ∈ f.support, ‖f x‖ *
+              ‖starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                (reverseReflectConfig x.1.pts))‖ := by
+          refine le_trans (norm_sum_le _ _) ?_
+          exact Finset.sum_le_sum fun x _ => by
+            rw [norm_mul, show ‖starRingEnd ℂ (f x)‖ = ‖f x‖ from Complex.norm_conj (f x)]
+        calc ‖(∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts)))
+              * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+            ≤ ‖∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts))‖ *
+              ‖∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts‖ :=
+              norm_mul_le _ _
+          _ ≤ ‖∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts))‖ * By :=
+              mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
+          _ ≤ (∑ x ∈ f.support, ‖f x‖ *
+                ‖starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts))‖) * By :=
+              mul_le_mul_of_nonneg_right h1 hBy0
+      have hup : ∀ (s : ℝ) (hs : 0 ≤ s), ‖osShiftQ os s hs g‖ ^ 2 ≤ A + Cf := by
+        intro s hs
+        have h2 : RCLike.re (osGNSInner os g
+              (osShiftQ os (2 * s) (two_mul_nonneg s hs) g))
+            ≤ ‖osGNSInner os g (osShiftQ os (2 * s) (two_mul_nonneg s hs) g)‖ :=
+          le_trans (le_abs_self _) (RCLike.abs_re_le_norm _)
+        have h3 : ‖osGNSInner os g (osShiftQ os (2 * s) (two_mul_nonneg s hs) g)‖
+            = ‖osGram os f (osShiftFinsupp (2 * s) (two_mul_nonneg s hs) f)‖ := by
+          rw [hg, osShiftQ_apply, osGNSInner_mk]
+        have htri : ‖osGram os f (osShiftFinsupp (2 * s) (two_mul_nonneg s hs) f)‖
+            ≤ ‖(∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                  starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                    (reverseReflectConfig x.1.pts)))
+              * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+              + Cf * Real.exp (-os.mass_rate * (2 * s)) := by
+          have hsplit : osGram os f (osShiftFinsupp (2 * s) (two_mul_nonneg s hs) f)
+              = (osGram os f (osShiftFinsupp (2 * s) (two_mul_nonneg s hs) f)
+                  - (∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                      starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                        (reverseReflectConfig x.1.pts)))
+                    * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts))
+                + (∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                    starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                      (reverseReflectConfig x.1.pts)))
+                  * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts) := by ring
+          rw [hsplit]
+          exact le_trans (norm_add_le _ _)
+            (le_trans (add_le_add (hCf s hs) le_rfl) (add_comm _ _).le)
+        have hexp1 : Real.exp (-os.mass_rate * (2 * s)) ≤ 1 := by
+          rw [Real.exp_le_one_iff]
+          have hprod : 0 ≤ os.mass_rate * (2 * s) :=
+            mul_nonneg (le_of_lt os.mass_rate_pos) (two_mul_nonneg s hs)
+          linarith
+        have hcf1 : Cf * Real.exp (-os.mass_rate * (2 * s)) ≤ Cf := by
+          rw [mul_comm]
+          exact (mul_le_mul_of_nonneg_right hexp1 hCf0).trans (one_mul Cf).le
+        calc ‖osShiftQ os s hs g‖ ^ 2
+            = RCLike.re (osGNSInner os g
+                (osShiftQ os (2 * s) (two_mul_nonneg s hs) g)) := by
+              have h1 := osGNS_norm_sq os (osShiftQ os s hs g)
+              rw [osGNSInner_shift os s hs g g] at h1
+              exact h1
+          _ ≤ ‖osGNSInner os g (osShiftQ os (2 * s) (two_mul_nonneg s hs) g)‖ := h2
+          _ = ‖osGram os f (osShiftFinsupp (2 * s) (two_mul_nonneg s hs) f)‖ := h3
+          _ ≤ ‖(∑ x ∈ f.support, starRingEnd ℂ (f x) *
+                starRingEnd ℂ (os.schwinger x.1.deg (reverseConjLabels x.1.ops)
+                  (reverseReflectConfig x.1.pts)))
+              * (∑ y ∈ f.support, f y * os.schwinger y.1.deg y.1.ops y.1.pts)‖
+              + Cf * Real.exp (-os.mass_rate * (2 * s)) := htri
+          _ ≤ A + Cf * Real.exp (-os.mass_rate * (2 * s)) :=
+              add_le_add_left hrefA (Cf * Real.exp (-os.mass_rate * (2 * s)))
+          _ ≤ A + Cf := add_le_add_right hcf1 A
+      have hM : ∀ n : ℕ,
+          ‖osShiftQ os ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht) g‖
+            ≤ Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) := by
+        intro n
+        have h1 := hcs ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)
+        have h2 := hup ((2:ℝ) ^ (n+1) * t) (mul_nonneg (by positivity) ht)
+        have h3 : ‖osShiftQ os ((2:ℝ) ^ (n+1) * t) (mul_nonneg (by positivity) ht) g‖
+            ≤ Real.sqrt (A + Cf) := by
+          have h4 := Real.sqrt_le_sqrt h2
+          rwa [Real.sqrt_sq (norm_nonneg _)] at h4
+        have hnext : ‖osShiftQ os (((2:ℝ) ^ (n+1)) * t)
+                (mul_nonneg (by positivity) ht) g‖
+              = ‖osShiftQ os (2 * ((2:ℝ) ^ n * t))
+                  (two_mul_nonneg ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)) g‖ :=
+          congrArg (fun w : OSGNS os => ‖w‖)
+            (osShiftQ_congr os (((2:ℝ) ^ (n+1)) * t) (2 * ((2:ℝ) ^ n * t)) (by ring)
+              (mul_nonneg (by positivity) ht)
+              (two_mul_nonneg ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)) g)
+        calc ‖osShiftQ os ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht) g‖
+            = Real.sqrt (‖osShiftQ os ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht) g‖
+                ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+          _ ≤ Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) := by
+              refine Real.sqrt_le_sqrt ?_
+              have h5 : ‖g‖ * ‖osShiftQ os (2 * ((2:ℝ) ^ n * t))
+                  (two_mul_nonneg ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)) g‖
+                  ≤ ‖g‖ * Real.sqrt (A + Cf) := by
+                have h6 : ‖g‖ * ‖osShiftQ os (((2:ℝ) ^ (n+1)) * t)
+                    (mul_nonneg (by positivity) ht) g‖
+                    ≤ ‖g‖ * Real.sqrt (A + Cf) :=
+                  mul_le_mul_of_nonneg_left h3 (norm_nonneg _)
+                rw [hnext] at h6
+                exact h6
+              linarith
+      have hgrow : ∀ n : ℕ,
+          ‖g‖ * (1 + ε) ^ (2 ^ n)
+            ≤ ‖osShiftQ os ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht) g‖ := by
+        intro n
+        induction n with
+        | zero =>
+          have hbase : ‖osShiftQ os ((2:ℝ) ^ 0 * t) (mul_nonneg (by positivity) ht) g‖
+              = ‖osShiftQ os t ht g‖ :=
+            congrArg (fun w : OSGNS os => ‖w‖)
+              (osShiftQ_congr os ((2:ℝ) ^ 0 * t) t (by simp)
+                (mul_nonneg (by positivity) ht) ht g)
+          rw [hbase]
+          simp only [pow_zero, pow_one]
+          rw [← hkey]
+        | succ n ih =>
+          have hε0 : (0:ℝ) ≤ 1 + ε := by linarith
+          have hw : (0:ℝ) ≤ (1 + ε) ^ (2 ^ n) := pow_nonneg hε0 _
+          have h6 : (‖g‖ * (1 + ε) ^ (2 ^ n)) ^ 2
+              ≤ ‖osShiftQ os ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht) g‖ ^ 2 :=
+            pow_le_pow_left₀ (mul_nonneg (norm_nonneg _) hw) ih 2
+          have hcsn := hcs ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)
+          have hnext : ‖osShiftQ os (((2:ℝ) ^ (n+1)) * t)
+                (mul_nonneg (by positivity) ht) g‖
+              = ‖osShiftQ os (2 * ((2:ℝ) ^ n * t))
+                  (two_mul_nonneg ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)) g‖ :=
+            congrArg (fun w : OSGNS os => ‖w‖)
+              (osShiftQ_congr os (((2:ℝ) ^ (n+1)) * t) (2 * ((2:ℝ) ^ n * t)) (by ring)
+                (mul_nonneg (by positivity) ht)
+                (two_mul_nonneg ((2:ℝ) ^ n * t) (mul_nonneg (by positivity) ht)) g)
+          rw [← hnext] at hcsn
+          have hAB : ‖g‖ * ((1 + ε) ^ (2 ^ n) * (1 + ε) ^ (2 ^ n))
+              ≤ ‖osShiftQ os (((2:ℝ) ^ (n+1)) * t) (mul_nonneg (by positivity) ht) g‖ := by
+            have hstep := h6.trans hcsn
+            have h1 : ‖g‖ * (‖g‖ * ((1 + ε) ^ (2 ^ n) * (1 + ε) ^ (2 ^ n)))
+                = (‖g‖ * (1 + ε) ^ (2 ^ n)) ^ 2 := by
+              rw [sq]
+              ring
+            rw [← h1] at hstep
+            exact le_of_mul_le_mul_left hstep hvp
+          have hpow : (1 + ε) ^ (2 ^ (n+1))
+              = (1 + ε) ^ (2 ^ n) * (1 + ε) ^ (2 ^ n) := by
+            rw [show (2 ^ (n+1) : ℕ) = (2 ^ n : ℕ) + (2 ^ n : ℕ) from by ring, pow_add]
+          rw [hpow]
+          exact hAB
+      -- Archimedean contradiction
+      have hbound : ∀ n : ℕ,
+          ‖g‖ * (1 + ε) ^ (2 ^ n) ≤ Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) :=
+        fun n => (hgrow n).trans (hM n)
+      obtain ⟨n₀, hn₀⟩ := exists_nat_gt
+        ((Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) / ‖g‖ - 1) / ε)
+      have h2n : ((2 ^ n₀ : ℕ) : ℝ) = (2:ℝ) ^ n₀ := by
+        rw [Nat.cast_pow]
+        norm_num
+      have hn1 : (n₀:ℝ) ≤ (2:ℝ) ^ n₀ := by
+        have htw := two_pow_ge_succ n₀
+        linarith
+      have h1n : Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) / ‖g‖ - 1 < (n₀:ℝ) * ε :=
+        (div_lt_iff₀ hεpos).mp hn₀
+      have h3n : (n₀:ℝ) * ε ≤ ((2 ^ n₀ : ℕ) : ℝ) * ε := by
+        rw [h2n]
+        exact mul_le_mul_of_nonneg_right hn1 hεpos.le
+      have h4n : (1:ℝ) + ((2 ^ n₀ : ℕ) : ℝ) * ε ≤ (1 + ε) ^ (2 ^ n₀) :=
+        one_add_pow_ge ε hεpos.le _
+      have h5n : Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) / ‖g‖ < (1 + ε) ^ (2 ^ n₀) := by
+        linarith
+      have h6n : Real.sqrt (‖g‖ * Real.sqrt (A + Cf)) < ‖g‖ * (1 + ε) ^ (2 ^ n₀) := by
+        have h7 := (div_lt_iff₀ hvp).mp h5n
+        rwa [mul_comm ((1 + ε) ^ (2 ^ n₀)) ‖g‖] at h7
+      exact absurd (hbound n₀) (not_le.2 h6n)
+
+end OSUnitary
+
+section OSSpatial
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-! ### D. General shift coordinates and the spatial unitary -/
+
+theorem toCoords_neg (a : EuclideanSpace4) (μ : Fin 4) :
+    toCoords (-a) μ = -toCoords a μ := by
+  have h : (-a) = (-1:ℝ) • a := by rw [neg_one_smul]
+  rw [h, toCoords_smul]
+  ring
+
+theorem toCoords_neg_zero (a : EuclideanSpace4) (ha : toCoords a 0 = 0) :
+    toCoords (-a) 0 = 0 := by
+  rw [toCoords_neg, ha]
+  simp
+
+theorem euclideanShift_coords (t : ℝ) (a : MinkowskiSpace) {n : ℕ}
+    (X : Fin n → EuclideanSpace4) (i : Fin n) (μ : Fin 4) :
+    toCoords ((euclideanShift t a X) i) μ
+      = toCoords (X i) μ + (if μ = 0 then t else toCoords a μ) := by
+  have h : (euclideanShift t a X) i
+      = vec4 (toCoords (X i) 0 + t) (toCoords (X i) 1 + toCoords a 1)
+          (toCoords (X i) 2 + toCoords a 2) (toCoords (X i) 3 + toCoords a 3) := by
+    simp only [euclideanShift]
+  rw [h, toCoords_vec4]
+  fin_cases μ <;> simp
+
+theorem euclideanShift_spatial_time (a : EuclideanSpace4) {n : ℕ}
+    (X : Fin n → EuclideanSpace4) (i : Fin n) :
+    toCoords ((euclideanShift 0 a X) i) 0 = toCoords (X i) 0 := by
+  rw [euclideanShift_coords]
+  simp
+
+theorem euclideanShift_spatial_point (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    {n : ℕ} (X : Fin n → EuclideanSpace4) (i : Fin n) :
+    (euclideanShift 0 a X) i = euclideanTransform 1 a (X i) := by
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_coords, euclideanTransform_one_coords]
+  by_cases hμ : μ = 0
+  · subst hμ; simp [ha]
+  · simp only [if_neg hμ]; ring
+
+theorem euclideanShift_spatial_inv (a : EuclideanSpace4) {n : ℕ}
+    (X : Fin n → EuclideanSpace4) :
+    euclideanShift 0 (-a) (euclideanShift 0 a X) = X := by
+  funext i
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_coords, euclideanShift_coords]
+  by_cases hμ : μ = 0
+  · subst hμ; simp
+  · rw [toCoords_neg]
+    simp only [if_neg hμ]
+    ring
+
+theorem euclideanShift_split (t : ℝ) (a : MinkowskiSpace) {n : ℕ}
+    (X : Fin n → EuclideanSpace4) :
+    euclideanShift t a X = euclideanShift t 0 (euclideanShift 0 a X) := by
+  funext i
+  apply coords_ext
+  intro μ
+  rw [euclideanShift_coords, euclideanShift_coords, euclideanShift_coords]
+  by_cases hμ : μ = 0
+  · subst hμ; simp
+  · simp only [if_neg hμ, toCoords_zero]
+    ring
+
+/-- Spatial translation of a positive-time configuration; the time coordinate is
+untouched, so positivity is preserved for every translation vector.  The
+purely-spatial constraint `ha` is carried by the theorems that need it. -/
+def osSpatialShiftPos (a : EuclideanSpace4)
+    (c : OSConfigPos G Curv) : OSConfigPos G Curv :=
+  ⟨⟨c.1.deg, c.1.ops, euclideanShift 0 a c.1.pts⟩, fun i => by
+    rw [euclideanShift_spatial_time a]
+    exact c.2 i⟩
+
+theorem osSpatialShiftPos_inv (a : EuclideanSpace4) (c : OSConfigPos G Curv) :
+    osSpatialShiftPos (-a) (osSpatialShiftPos a c) = c := by
+  refine Subtype.ext ?_
+  show (⟨c.1.deg, c.1.ops, euclideanShift 0 (-a) (euclideanShift 0 a c.1.pts)⟩ :
+      OSConfig G Curv) = c.1
+  rw [euclideanShift_spatial_inv]
+
+theorem osSpatialShiftPos_inj (a : EuclideanSpace4) :
+    Function.Injective (osSpatialShiftPos (G := G) (Curv := Curv) a) := by
+  intro c₁ c₂ heq
+  have h1 : osSpatialShiftPos (-a) (osSpatialShiftPos a c₁) = c₁ :=
+    osSpatialShiftPos_inv a c₁
+  have h2 : osSpatialShiftPos (-a) (osSpatialShiftPos a c₂) = c₂ :=
+    osSpatialShiftPos_inv a c₂
+  rw [← h1, ← h2, heq]
+
+/-- Per-term content of spatial covariance: shifting both factors' points by the
+purely spatial vector `a` is Euclidean invariance E1 at the identity rotation
+with translation `a`.  Holds for every purely spatial `a`. -/
+theorem schwinger_spatial_pair (a : EuclideanSpace4) (ha : toCoords a 0 = 0) {n m : ℕ}
+    (ops1 : Fin n → ObservableLabel G Curv) (ops2 : Fin m → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4) :
+    os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+        (safeReflectConcatMixed (euclideanShift 0 a X) (euclideanShift 0 a Y))
+      = os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+          (safeReflectConcatMixed X Y) := by
+  have hR : (1 : Matrix (Fin 4) (Fin 4) ℝ).transpose * (1 : Matrix (Fin 4) (Fin 4) ℝ)
+      = 1 := by simp
+  have hdet : Matrix.det (1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 := by simp
+  have hE1 := os.os1_euclidean_invariance (n + m) (safeReflectConcatLabels ops1 ops2)
+    (1 : Matrix (Fin 4) (Fin 4) ℝ) a (safeReflectConcatMixed X Y) hR hdet
+  have hpts : (fun k => euclideanTransform (1 : Matrix (Fin 4) (Fin 4) ℝ)
+        a (safeReflectConcatMixed X Y k))
+      = safeReflectConcatMixed (euclideanShift 0 a X) (euclideanShift 0 a Y) := by
+    funext k
+    by_cases hk : k.val < n
+    · have hpk : (safeReflectConcatMixed X Y k)
+          = timeReflect (X ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift 0 a X)
+            (euclideanShift 0 a Y) k)
+          = timeReflect ((euclideanShift 0 a X) ⟨n - 1 - k.val, by omega⟩) := by
+        simp only [safeReflectConcatMixed, dif_pos hk]
+      rw [hpk, hpk']
+      apply coords_ext
+      intro μ
+      rw [timeReflect_coords, euclideanTransform_one_coords, euclideanShift_coords,
+        euclideanShift_coords, timeReflect_coords]
+      by_cases hμ : μ = 0
+      · subst hμ; simp [ha]
+      · simp only [if_neg hμ]; ring
+    · have hpk : (safeReflectConcatMixed X Y k)
+          = Y ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      have hpk' : (safeReflectConcatMixed (euclideanShift 0 a X)
+            (euclideanShift 0 a Y) k)
+          = (euclideanShift 0 a Y) ⟨k.val - n, by omega⟩ := by
+        simp only [safeReflectConcatMixed, dif_neg hk]
+      rw [hpk, hpk', euclideanShift_spatial_point a ha]
+  rw [← hE1]
+  refine congr (congrArg (os.schwinger (n + m)) ?_) ?_
+  · funext k
+    by_cases hk : k.val < n
+    · simp only [safeReflectConcatLabels, dif_pos hk]
+      cases hl : ops1 ⟨n - 1 - k.val, by omega⟩ with
+      | localCurv P =>
+        simp only [ObservableLabel.conj, Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+    · simp only [safeReflectConcatLabels, dif_neg hk]
+      cases hl : ops2 ⟨k.val - n, by omega⟩ with
+      | localCurv P => simp only [Curv.transform_id, LinearMap.id_apply]
+      | wilsonChar chi => rfl
+  · exact hpts.symm
+
+/-- The spatially shifted functional. -/
+noncomputable def osSpatialFinsupp (a : EuclideanSpace4)
+    (f : OSConfigPos G Curv →₀ ℂ) : OSConfigPos G Curv →₀ ℂ :=
+  Finsupp.mapDomain (osSpatialShiftPos a) f
+
+/-- Gram form with both factors spatially shifted. -/
+theorem osGram_spatial (a : EuclideanSpace4)
+    (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osSpatialFinsupp a f) (osSpatialFinsupp a g)
+      = ∑ x ∈ f.support, ∑ y ∈ g.support,
+          starRingEnd ℂ (f x) * (g y) *
+            os.schwinger (x.1.deg + y.1.deg)
+              (safeReflectConcatLabels x.1.ops y.1.ops)
+              (safeReflectConcatMixed (euclideanShift 0 a x.1.pts)
+                (euclideanShift 0 a y.1.pts)) := by
+  haveI : DecidableEq (OSConfigPos G Curv) := Classical.decEq _
+  have hσ : Function.Injective (osSpatialShiftPos (G := G) (Curv := Curv) a) :=
+    osSpatialShiftPos_inj a
+  simp only [osSpatialFinsupp, osGram_eq,
+    Finsupp.mapDomain_support_of_injective hσ,
+    Finset.sum_image (s := f.support) (g := osSpatialShiftPos a)
+      (Function.Injective.injOn hσ),
+    Finset.sum_image (s := g.support) (g := osSpatialShiftPos a)
+      (Function.Injective.injOn hσ)]
+  simp only [Finsupp.mapDomain_apply hσ]
+  simp only [osSpatialShiftPos]
+
+/-- Spatial Gram invariance: the spatial shift is a Gram isometry. -/
+theorem osGram_spatial_iso (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (f g : OSConfigPos G Curv →₀ ℂ) :
+    osGram os (osSpatialFinsupp a f) (osSpatialFinsupp a g) = osGram os f g := by
+  rw [osGram_spatial os a f g, osGram_eq]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  exact congrArg (fun w : ℂ => starRingEnd ℂ (f x) * g y * w)
+    (schwinger_spatial_pair os a ha x.1.ops y.1.ops x.1.pts y.1.pts)
+
+/-- The null ideal is stable under the spatial shift. -/
+theorem osSpatialQ_mem (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    {f : OSConfigPos G Curv →₀ ℂ} (hf : f ∈ osNull os) :
+    osSpatialFinsupp a f ∈ osNull os := by
+  show osGram os (osSpatialFinsupp a f) (osSpatialFinsupp a f) = 0
+  rw [osGram_spatial_iso os a ha]
+  exact osGram_null_apply os f _ hf
+
+/-- The descended spatial translation on the GNS space: the unitary `U(a)` of the
+Euclidean contraction intertwining (DeepMind clause [4], spatial part). -/
+noncomputable def osSpatialQ (a : EuclideanSpace4) (ha : toCoords a 0 = 0) :
+    OSGNS os →ₗ[ℂ] OSGNS os :=
+  Submodule.mapQ (osNull os) (osNull os)
+    (Finsupp.lmapDomain ℂ ℂ (osSpatialShiftPos a))
+    (by
+      rw [← Submodule.map_le_iff_le_comap]
+      rintro f ⟨x, hx, rfl⟩
+      rw [Finsupp.lmapDomain_apply]
+      exact osSpatialQ_mem os a ha hx)
+
+theorem osSpatialQ_apply (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (f : OSConfigPos G Curv →₀ ℂ) :
+    osSpatialQ os a ha (@Quotient.mk _ (osNull os).quotientRel f)
+      = @Quotient.mk _ (osNull os).quotientRel (osSpatialFinsupp a f) := by
+  rw [osSpatialQ]
+  exact Submodule.mapQ_apply _ _ _ f
+
+/-- The spatial shift preserves the GNS inner product. -/
+theorem osSpatialQ_inner (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (z w : OSGNS os) :
+    osGNSInner os (osSpatialQ os a ha z) (osSpatialQ os a ha w) = osGNSInner os z w := by
+  refine Quotient.inductionOn z (fun f => ?_)
+  refine Quotient.inductionOn w (fun g => ?_)
+  rw [osSpatialQ_apply, osSpatialQ_apply, osGNSInner_mk, osGNSInner_mk]
+  exact osGram_spatial_iso os a ha f g
+
+/-- The spatial shift is norm-preserving, hence unitary on the GNS space. -/
+theorem osSpatialQ_norm (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (z : OSGNS os) :
+    ‖osSpatialQ os a ha z‖ = ‖z‖ := by
+  have h1 : ‖osSpatialQ os a ha z‖
+      = Real.sqrt (RCLike.re (osGNSInner os (osSpatialQ os a ha z)
+        (osSpatialQ os a ha z))) := rfl
+  have h2 : ‖z‖ = Real.sqrt (RCLike.re (osGNSInner os z z)) := rfl
+  rw [h1, h2, osSpatialQ_inner]
+
+/-- The spatial shift is invertible on the GNS space, with inverse the shift by
+`-a`. -/
+theorem osSpatialQ_comp_inv (a : EuclideanSpace4) (ha : toCoords a 0 = 0)
+    (z : OSGNS os) :
+    osSpatialQ os (-a) (toCoords_neg_zero a ha) (osSpatialQ os a ha z) = z := by
+  refine Quotient.inductionOn z (fun f => ?_)
+  rw [osSpatialQ_apply, osSpatialQ_apply]
+  simp only [osSpatialFinsupp]
+  have hfn : (osSpatialShiftPos (G := G) (Curv := Curv) (-a)
+        ∘ osSpatialShiftPos a) = id := by
+    funext c
+    exact osSpatialShiftPos_inv a c
+  rw [← Finsupp.mapDomain_comp, hfn]
+  exact congrArg (@Quotient.mk _ (osNull os).quotientRel) Finsupp.mapDomain_id
+
+/-! ### E. Intertwining of the contraction with the spatial unitary -/
+
+/-- The time shift fixes embedded positive-time configurations. -/
+theorem osShiftQ_GNSEmbed (t : ℝ) (ht : 0 ≤ t) {n : ℕ}
+    (ops : Fin n → ObservableLabel G Curv) (X : Fin n → EuclideanSpace4)
+    (hX : ∀ i : Fin n, 0 < toCoords (X i) 0) :
+    osShiftQ os t ht (osGNSEmbed os ops X)
+      = osGNSEmbed os ops (euclideanShift t 0 X) := by
+  have hX' : ∀ i : Fin n, 0 < toCoords ((euclideanShift t 0 X) i) 0 := by
+    intro i
+    rw [euclideanShift_zero_time]
+    linarith [hX i]
+  rw [osGNSEmbed, dif_pos hX, osShiftQ_apply, osShiftFinsupp, osDelta,
+    Finsupp.mapDomain_single, osGNSEmbed, dif_pos hX', osDelta]
+  have hc : (osTimeShiftPos t ht (⟨OSConfig.mk n ops X, hX⟩ : OSConfigPos G Curv))
+      = (⟨OSConfig.mk n ops (euclideanShift t 0 X), hX'⟩ : OSConfigPos G Curv) := by
+    refine Subtype.ext ?_
+    show (⟨n, ops, euclideanShift t 0 X⟩ : OSConfig G Curv)
+      = (⟨n, ops, euclideanShift t 0 X⟩ : OSConfig G Curv)
+    rfl
+  rw [hc]
+
+/-- The spatial shift fixes embedded positive-time configurations. -/
+theorem osSpatialQ_GNSEmbed (a : EuclideanSpace4) (ha : toCoords a 0 = 0) {n : ℕ}
+    (ops : Fin n → ObservableLabel G Curv) (X : Fin n → EuclideanSpace4)
+    (hX : ∀ i : Fin n, 0 < toCoords (X i) 0) :
+    osSpatialQ os a ha (osGNSEmbed os ops X)
+      = osGNSEmbed os ops (euclideanShift 0 a X) := by
+  have hX' : ∀ i : Fin n, 0 < toCoords ((euclideanShift 0 a X) i) 0 := by
+    intro i
+    rw [euclideanShift_spatial_time a]
+    exact hX i
+  rw [osGNSEmbed, dif_pos hX, osSpatialQ_apply, osSpatialFinsupp, osDelta,
+    Finsupp.mapDomain_single, osGNSEmbed, dif_pos hX', osDelta]
+  have hc : (osSpatialShiftPos a (⟨OSConfig.mk n ops X, hX⟩ : OSConfigPos G Curv))
+      = (⟨OSConfig.mk n ops (euclideanShift 0 a X), hX'⟩ : OSConfigPos G Curv) := by
+    refine Subtype.ext ?_
+    show (⟨n, ops, euclideanShift 0 a X⟩ : OSConfig G Curv)
+      = (⟨n, ops, euclideanShift 0 a X⟩ : OSConfig G Curv)
+    rfl
+  rw [hc]
+
+/-- **Intertwining**: the Euclidean time contraction and the spatial unitary
+satisfy `embed(X + (t, a)) = e^{-tH} U(0, a) embed(X)` on the GNS side, the
+operator identity demanded by DeepMind's clause [4]. -/
+theorem osShiftQ_spatial_shift (t : ℝ) (ht : 0 ≤ t) (a : EuclideanSpace4)
+    (ha : toCoords a 0 = 0) {n : ℕ} (ops : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (hX : ∀ i : Fin n, 0 < toCoords (X i) 0) :
+    osGNSEmbed os ops (euclideanShift t a X)
+      = osShiftQ os t ht (osSpatialQ os a ha (osGNSEmbed os ops X)) := by
+  have hXa : ∀ i : Fin n, 0 < toCoords ((euclideanShift 0 a X) i) 0 := by
+    intro i
+    rw [euclideanShift_spatial_time a]
+    exact hX i
+  rw [osSpatialQ_GNSEmbed os a ha ops X hX,
+    osShiftQ_GNSEmbed os t ht ops (euclideanShift 0 a X) hXa,
+    euclideanShift_split t a X]
+
+end OSSpatial
+
+
+
 /-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975, pp. 282, 287):
 Any Euclidean Yang–Mills theory `os : OsterwalderSchraderYangMills G Curv` satisfying the
 uniform linear growth condition ($\text{E}0'$), multilinearity, Euclidean invariance (E1), mixed-degree reflection

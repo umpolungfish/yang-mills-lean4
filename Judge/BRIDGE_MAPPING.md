@@ -553,11 +553,11 @@ Line refs: DeepMindYangMills lines above the 8n8 splice point shift by
 3453 → 3727, `yang_mills_existence_and_mass_gap` 3528 → 3802; lines
 below 3432 (8n7 numbering) unchanged.
 
-## Universal statement (DeepMindYangMills:3802) and the §5 clauses (3727)
+## Universal statement (DeepMindYangMills:4200) and the §5 clauses (4125)
 
-Separate from the SU(N) capstone: 3802 needs a G-agnostic Curv construction;
+Separate from the SU(N) capstone: 4200 needs a G-agnostic Curv construction;
 the os_embed / euclidean_contraction / mass_rate compatibility is clauses [4]
-and [6] inside `osterwalder_schrader_reconstruction` (3727). Neither blocks
+and [6] inside `osterwalder_schrader_reconstruction` (4125). Neither blocks
 the SUN mass-gap line (DeepMindSUNCompact:2713).
 
 ## Owner rules in force
@@ -569,3 +569,140 @@ commit only when told; NO push. No emdashes, no "honest", no trade-off
 framing. Lean identifier quirks: identifiers cannot end in `*`; h∇ invalid
 (use hcv); tuple ascription needs double parens. Mathlib v4.28.0.
 p4rakernel/organism off-limits.
+
+## 8n9 landed: contraction semigroup layer (section OSShift, 3710-4105)
+
+New splice after `end OSHilbert`: 396 lines, namespace `DMYangMills`, own
+`variable {G} [insts] {Curv}` + `variable (os)`, own opens (already in file
+scope). Probe: /tmp/probe8n9.lean, 0 err / 0 warn, EXIT:0, all 18 printed
+declarations on exactly [propext, Classical.choice, Quot.sound].
+`lake build Judge` succeeds; the only DeepMindYangMills warnings remain the
+two pre-existing reconstruction sorries (4125, 4200), shifted +337.
+
+Content (all names collision-checked, 0 hits):
+- Coordinate layer: `coords_ext`, `toCoords_ofCoords`, `toCoords_vec4`,
+  `toCoords_zero`, `timeReflect_coords`, `euclideanTransform_one_coords`,
+  `toCoords_vec4_time`, `euclideanShift_zero_coords/_time/_zero/_add`,
+  `two_mul_nonneg`, `euclideanShift_zero_zero`, `revShiftCoords_coords`,
+  `unshiftOS_shiftOS`, `unshift_shift_val`.
+- Configuration shift: `osTimeShiftPos` (pointwise `t ≥ 0` time translation;
+  stays in the positive cone), `osTimeShiftPos_sto` (strict time order
+  preserved), `osTimeShiftPos_inj` (injective, reconstitution inverse),
+  `osTimeShiftPos_add` (composition-order matching: shift `t₂` then `t₁` is
+  shift `t₁ + t₂`, so `E(t₁) ∘ E(t₂) = E(t₁ + t₂)` needs no add_comm),
+  `osTimeShiftPos_zero`, `osTimeShiftPos_empty` (vacuum config fixed).
+- Per-term Schwinger shift: `schwinger_shift_pair`:
+  `S(Θ ops*; shift_t X, shift_t Y) = S(Θ ops*; X, shift_{2t} Y)` from Euclidean
+  invariance E1 at rotation `1`, translation `-t·e₀` (reflection conjugates the
+  translation: reflected block `+t`, unreflected block `2t`); no positivity
+  hypothesis; closed by `rw [← hE1]` + `refine congr (congrArg
+  (os.schwinger (n+m)) ?_) ?_` so the record field's foreign match-lambda is
+  never written syntactically.
+- Gram invariance: `osShiftFinsupp` (`Finsupp.mapDomain` of the config shift),
+  `osGram_shift_left/right` (double sum reindexed via
+  `mapDomain_support_of_injective` + `Finset.sum_image`, STAGED as three
+  separate `simp only` passes so `mapDomain_apply` fires before the
+  `osTimeShiftPos` unfold), `osGram_shift_shift`:
+  `⟨E(t)f, E(t)g⟩ = ⟨f, E(2t)g⟩`.
+- Descent: `osShiftQ_mem` (null ideal stable: radical property closes),
+  `osShiftQ t : OSGNS os →ₗ[ℂ] OSGNS os` via `Submodule.mapQ`,
+  `osShiftQ_apply`, `osShiftQ_zero : E(0) = id`, `osShiftQ_add`:
+  `E(t₁ + t₂) = E(t₁) ∘ E(t₂)`, `osGNSInner_shift`:
+  `⟨E(t)z, E(t)w⟩ = ⟨z, E(2t)w⟩`, `osShiftQ_vacuum` (vacuum fixed).
+This is the algebraic core of DeepMind's `euclidean_contraction t` with
+dom-compat, `E(0) = id`, semigroup law, and the vacuum-stationarity input to
+the generator condition (clause for `e^{-tH}`, judged clauses at 4085+).
+
+Key elaboration facts for future stages (8n10-8n12): `os`/`Curv` are explicit
+first/section binders, so partial applications need them passed
+(`osGram_shift_right os t ht`); this Mathlib's `Submodule.mapQ_apply` is
+`(p) (q) (f) {h} (x)` (h implicit, `Quotient.mk` not mk''); this toolchain's
+`add_lt_add_right (h) (c)` produces `c + a < c + b` (left-addition), so
+right-addition strict-monotone steps go through `have hlt := ...; linarith`;
+statement-level proof args must be named helpers (`two_mul_nonneg`,
+`add_nonneg`) because `by linarith` blocks in lemma statements create
+uneliminable side goals when the lemma is used as a rewrite pattern with
+unassigned proof mvars.
+
+Line refs after 8n9: `osterwalder_schrader_reconstruction` 3727 → 4125,
+`yang_mills_existence_and_mass_gap` 3802 → 4200; section OSShift 3710-4105;
+lines above 3708 unchanged.
+
+Remaining after 8n9: 8n10 (Poincare representation + clause [4] intertwining
+`os_embed (X + (t,a)) = e^{-tH} U(0,a) os_embed X` via `toCoords a 0 = 0`),
+8n11 (spectral gap clause [6] via `os.mass_rate`), 8n12 (clause [5] field
+insertion + reconstruction assembly, flipping 4125 and 4200), then
+Wilson-loop block, B1/B2, B4 in Judge/Solution.lean.
+
+---
+
+## Stage 8n10: contractivity of the OS time shift (DeepMind clause [4] core,
+spatial part, and intertwining)
+
+Landed. Probe: /tmp/probe8n10.lean, 0 err / 0 warn, EXIT:0, headline
+`osShiftQ_norm_le` and `osShiftQ_spatial_shift` both on exactly
+[propext, Classical.choice, Quot.sound]. Spliced into Judge after
+`end OSShift` (new sections `OSUnitary` 4107-4482, `OSSpatial` 4484-4858;
+752 lines, all 36 names collision-checked, 0 hits). `lake build
+Judge.DeepMindYangMills` succeeds (78s); the only warnings remain the two
+pre-existing sorries, now at 4940 (`osterwalder_schrader_reconstruction`)
+and 4961 (`yang_mills_existence_and_mass_gap`).
+
+Content:
+- Part A, unit time direction: `osUnitTime = vec4 1 0 0 0`,
+  `toCoords_osUnitTime`, `norm_osUnitTime`, `toCoords_smul` (rfl),
+  `translateConfig_osUnitTime` (translation by `s e0` adds `s` to each time
+  coordinate), `osShiftQ_congr` (proof-irrelevance transport of `osShiftQ`
+  across its `hs` argument: all args explicit, `Subtype.ext` + `rfl`).
+- Part B, clustering: `schwinger_cluster_pair` (E4 used VERBATIM at scale
+  `2t` along `osUnitTime`, uniform constant `C` in `t`),
+  `double_sum_sub` (private, `Finset.sum_sub_distrib`),
+  `osGram_shift_cluster`: uniform-in-`t` additive ceiling `A + C f'` for
+  `|⟨f, E(2t) f⟩ - |Ω_f|²|`.
+- Part C, contractivity headline: `one_add_pow_ge` (Bernoulli:
+  `(1+ε)^(k+1) ≥ 1+(k+1)ε`), `two_pow_ge_succ`, `osGNS_norm_sq`
+  (`‖E(t)g‖² = ⟨g, E(2t)g⟩` via C-S recursion `hcs` along the doubling
+  orbit), `osShiftQ_norm_le`: `‖E(t) z‖ ≤ ‖z‖` for all `t ≥ 0`, all `z`.
+  Mechanism: Cauchy-Schwarz recursion `‖E(s)g‖² ≤ ‖g‖·‖E(2s)g‖`, uniform
+  ceiling `A + Cf` from E4 at scale `2s` (`hup`), doubling-orbit growth
+  `‖E(2^n t)g‖ ≥ ‖g‖(1+ε)^(2^n)` (`hgrow`), Archimedean contradiction via
+  `exists_nat_gt`. The vacuum-pairing route is dead (0+m ≢ m); the ceiling
+  value `A := Bx * By` never matters, only its existence.
+- Part D, spatial layer: `toCoords_neg`, `toCoords_neg_zero`,
+  `euclideanShift_coords`, `euclideanShift_spatial_time` (no `ha` arg: the
+  time coordinate is untouched by `euclideanShift 0 a` for ANY `a`),
+  `euclideanShift_spatial_point`, `euclideanShift_spatial_inv`,
+  `euclideanShift_split` (`t a X = euclideanShift t 0 (euclideanShift 0 a X)`),
+  `osSpatialShiftPos` (total in `a`; positivity preserved since the time
+  coordinate is fixed), `osSpatialShiftPos_inv` (no `ha`/`hna`), 
+  `osSpatialShiftPos_inj` (no `ha`: injectivity is unconditional; the
+  inverse is), `schwinger_spatial_pair` (E1 at identity rotation with
+  translation `a`, needs `ha`, mirrors `schwinger_shift_pair`),
+  `osSpatialFinsupp`, `osGram_spatial` (no `ha`), `osGram_spatial_iso`
+  (needs `ha`), `osSpatialQ_mem`, `osSpatialQ` (mapQ descent; needs `ha`),
+  `osSpatialQ_apply`, `osSpatialQ_inner`, `osSpatialQ_norm` (spatial unitary:
+  `‖U(a)z‖ = ‖z‖`), `osSpatialQ_comp_inv` (`U(-a) = U(a)⁻¹`).
+- Part E, intertwining headline: `osShiftQ_GNSEmbed`
+  (`embed(shift_t X) = E(t) embed(X)` on embedded positive configs),
+  `osSpatialQ_GNSEmbed` (`embed(shift_a X) = U(a) embed(X)`),
+  `osShiftQ_spatial_shift`: `embed(X + (t,a)) = e^{-tH} U(0,a) embed(X)`
+  with order spatial FIRST then time, via `euclideanShift_split`. This is
+  the operator identity demanded by DeepMind clause [4].
+
+Key elaboration facts added: `rw` with a theorem carrying an unassigned
+explicit proof-arg leaves that arg as a side goal (`case ha`): instantiate
+explicitly (`rw [osGram_spatial_iso os a ha]`); dropping an unused explicit
+arg from a DEF is safe when the time-coordinate argument is untouched, but
+every downstream `rw` call site must then be updated; `_inv` after dropping
+`ha`/`hna` is used as `osSpatialShiftPos_inv a c`.
+
+Line refs after 8n10: `osterwalder_schrader_reconstruction` 4125 → 4879
+(sorry at 4940), `yang_mills_existence_and_mass_gap` sorry at 4961; sections
+OSUnitary 4107-4482, OSSpatial 4484-4858; lines above 4105 unchanged.
+
+Remaining after 8n10: 8n11 (spectral gap clause [6] via `os.mass_rate`
+bound vs `‖theory.Hamiltonian ψ‖`), 8n12 (clause [5] field insertion +
+reconstruction assembly, flipping 4879 and 4961; needs this contractivity
+plus a continuous-extension mechanism, grep candidates
+`ContinuousLinearMap.extend` / `DenseInducing.extend` or manual limit ~80
+lines), then Wilson-loop block, B1/B2, B4 in Judge/Solution.lean.
