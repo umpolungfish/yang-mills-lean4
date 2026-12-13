@@ -6603,6 +6603,2122 @@ theorem suNTrFSq_self_conj : suNObsConj N (suNTrFSq N) = suNTrFSq N := by
 
 end RecordTransferLayer5
 
+open Judge.DeepMindSUNLie Judge.DeepMindSUNONB Judge.DeepMindCurvCoord BigOperators
+  MvPolynomial List DMYangMills
+open Module ContinuousLinearMap
+
+section RecordTransferLayer6
+
+variable (N : ℕ) [Fact (2 ≤ N)]
+
+set_option linter.unusedSectionVars false
+set_option linter.unnecessarySimpa false
+
+/-! ### Part 1: classical-dimension laws on the observable carrier -/
+
+/-- The classical dimension of the zero observable is zero. -/
+theorem suNClassicalDimObs_zero : suNClassicalDimObs N 0 = 0 := by
+  show classicalDim (suNGaugeRank N) ((0 : suNObs N) : suNPoly N) = 0
+  rw [Subalgebra.coe_zero]
+  exact classicalDim_zero (suNGaugeRank N)
+
+/-- The classical dimension of the unit observable is zero. -/
+theorem suNClassicalDimObs_one : suNClassicalDimObs N 1 = 0 := by
+  show classicalDim (suNGaugeRank N) ((1 : suNObs N) : suNPoly N) = 0
+  rw [Subalgebra.coe_one]
+  exact classicalDim_one (suNGaugeRank N)
+
+/-- The classical dimension is conjugation-invariant. -/
+theorem suNClassicalDimObs_conj (P : suNObs N) :
+    suNClassicalDimObs N (suNObsConj N P) = suNClassicalDimObs N P := by
+  show classicalDim (suNGaugeRank N) ((suNObsConj N P) : suNPoly N)
+    = classicalDim (suNGaugeRank N) ((P : suNObs N) : suNPoly N)
+  show classicalDim (suNGaugeRank N) (suNConj N ((P : suNObs N) : suNPoly N)) = _
+  exact suNClassicalDim_conj N _
+
+/-- The classical dimension is invariant under nonzero complex scalars. -/
+theorem suNClassicalDimObs_smul (c : ℂ) (hc : c ≠ 0) (P : suNObs N) :
+    suNClassicalDimObs N (c • P) = suNClassicalDimObs N P := by
+  show classicalDim (suNGaugeRank N) ((c • (P : suNObs N) : suNObs N) : suNPoly N) = _
+  rw [show ((c • (P : suNObs N) : suNObs N) : suNPoly N) = c • ((P : suNObs N) : suNPoly N)
+    from rfl, classicalDim_smul (suNGaugeRank N) hc]
+  rfl
+
+/-- Ultrametric subadditivity of the classical dimension on the observables. -/
+theorem suNClassicalDimObs_add_le (P Q : suNObs N) :
+    suNClassicalDimObs N (P + Q)
+      ≤ max (suNClassicalDimObs N P) (suNClassicalDimObs N Q) := by
+  show classicalDim (suNGaugeRank N) (((P : suNObs N) + (Q : suNObs N) : suNObs N) : suNPoly N)
+    ≤ max (classicalDim (suNGaugeRank N) ((P : suNObs N) : suNPoly N))
+      (classicalDim (suNGaugeRank N) ((Q : suNObs N) : suNPoly N))
+  rw [Subalgebra.coe_add]
+  exact classicalDim_add_le (suNGaugeRank N) _ _
+
+/-- Multiplicative subadditivity of the classical dimension on the
+observables. -/
+theorem suNClassicalDimObs_mul_le (P Q : suNObs N) :
+    suNClassicalDimObs N (P * Q)
+      ≤ suNClassicalDimObs N P + suNClassicalDimObs N Q := by
+  show classicalDim (suNGaugeRank N) (((P : suNObs N) * (Q : suNObs N) : suNObs N) : suNPoly N)
+    ≤ classicalDim (suNGaugeRank N) ((P : suNObs N) : suNPoly N)
+      + classicalDim (suNGaugeRank N) ((Q : suNObs N) : suNPoly N)
+  rw [Subalgebra.coe_mul]
+  exact classicalDim_mul_le (suNGaugeRank N) _ _
+
+/-- The observable filtration is the classical-dimension sublevel
+filtration. -/
+theorem mem_suNObsFilt_iff_dim_le (d : ℕ) (P : suNObs N) :
+    P ∈ suNObsFilt N d ↔ suNClassicalDimObs N P ≤ d :=
+  mem_suNObsFilt_iff N d P
+
+/-! ### Part 2: Lie-side comparators
+
+The adjoint action, the invariant inner product, and the exponential map of
+`SUN N` satisfy the record's Lie-side law block; each is a one-line transport
+of the landed `DeepMindSUNLie` / `DeepMindSUNCurv` results. -/
+
+/-- `ad 1` is the identity: realizing `adjoint_action_one`. -/
+theorem suNAdjoint_one (X : suN N) : suNconjMap N (1 : SUN N) X = X :=
+  suNconjMap_one N X
+
+/-- `ad` is a homomorphism: realizing `adjoint_action_mul`. -/
+theorem suNAdjoint_mul (g h : SUN N) (X : suN N) :
+    suNconjMap N (g * h) X = suNconjMap N g (suNconjMap N h X) :=
+  suNconjMap_mul N g h X
+
+/-- `ad` is a bracket homomorphism: realizing `adjoint_action_bracket`. -/
+theorem suNAdjoint_bracket (g : SUN N) (X Y : suN N) :
+    suNconjMap N g ⁅X, Y⁆ = ⁅suNconjMap N g X, suNconjMap N g Y⁆ :=
+  suNconjMap_bracket N g X Y
+
+/-- The adjoint action preserves the inner product: realizing
+`lie_inner_ad_inv`. -/
+theorem suNInner_adjoint (g : SUN N) (X Y : suN N) :
+    suNInner N (suNconjMap N g X) (suNconjMap N g Y) = suNInner N X Y :=
+  suNInner_conj N g X Y
+
+/-! ### Part 3: the carrier `F` block -/
+
+/-- Antisymmetry of the curvature component on the carrier, as an equality
+in the carrier: realizing `F_antisymm`. -/
+theorem suNF0_carrier_antisymm_eq (μ ν : Fin 4) :
+    suNF0_carrier N μ ν = -suNF0_carrier N ν μ := by
+  refine Subtype.ext ?_
+  show suNF0 N (AcoordL N) μ ν = -(suNF0 N (AcoordL N) ν μ)
+  exact suNF0_antisymm N μ ν
+
+/-- Componentwise antisymmetry of the scalar curvature components:
+realizing `F_comp_antisymm`. -/
+theorem suNLieGenComp_F_antisymm (μ ν : Fin 4) (X : suN N) :
+    suNLieGenComp N (suNF0_carrier N μ ν) X = -suNLieGenComp N (suNF0_carrier N ν μ) X := by
+  show (suNF0 N (AcoordL N) μ ν) X = -(suNF0 N (AcoordL N) ν μ) X
+  rw [suNF0_antisymm N μ ν, LinearMap.neg_apply]
+
+/-! ### Part 4: the covariant-derivative law block on the carrier -/
+
+/-- The covariant derivative cannot lower the classical dimension on the
+carrier: realizing `covDeriv_dim_le`. -/
+theorem suNClassicalDimLie_covDeriv_le (μ : Fin 4) (Φ : suNLieGen N) :
+    suNDim N ((suNLieGenCovDeriv N μ) Φ) ≤ suNDim N Φ + 1 :=
+  suNDim_carrier_covDeriv_le N μ Φ
+
+/-- The covariant derivative raises the classical dimension by exactly one
+on the carrier: realizing `covDeriv_dim`. -/
+theorem suNClassicalDimLie_covDeriv (μ : Fin 4) (Φ : suNLieGen N)
+    (hcv : (suNLieGenCovDeriv N μ Φ : suNAmb N) ≠ 0) :
+    suNDim N ((suNLieGenCovDeriv N μ) Φ) = suNDim N Φ + 1 :=
+  suNDim_carrier_covDeriv N μ Φ hcv
+
+/-! ### Part 5: the LiePoly-side filtration, bracket dimension, and
+generation comparators -/
+
+/-- The ascending filtration on the carrier: realizing `lieFiltration`. -/
+noncomputable def suNLieFilt (d : ℕ) : Submodule ℂ (suNLieGen N) :=
+  Submodule.comap (suNLieGen N).subtype (suNFiltration N d)
+
+/-- Monotonicity of the carrier filtration: realizing `lieFiltration_mono`. -/
+theorem suNLieFilt_mono : Monotone (suNLieFilt N) := fun _d1 _d2 h _Φ hΦ =>
+  Submodule.mem_comap.mpr (suNFiltration_mono N h (Submodule.mem_comap.mp hΦ))
+
+/-- The carrier filtration is the classical-dimension sublevel filtration:
+realizing `mem_lieFiltration_iff_dim_le`. -/
+theorem mem_suNLieFilt_iff_dim_le (d : ℕ) (Φ : suNLieGen N) :
+    Φ ∈ suNLieFilt N d ↔ suNDim N (Φ : suNAmb N) ≤ d := by
+  rw [suNLieFilt, Submodule.mem_comap, mem_suNFiltration_iff]
+  exact Iff.rfl
+
+/-- Subadditivity of the classical dimension under the carrier bracket:
+realizing `classicalDimLie_bracket_le`. -/
+theorem suNClassicalDimLie_bracket_le (A B : suNLieGen N) :
+    suNDim N ((⁅A, B⁆ : suNLieGen N) : suNAmb N)
+      ≤ suNDim N (A : suNAmb N) + suNDim N (B : suNAmb N) := by
+  show suNDim N (suNBrk N (A : suNAmb N) (B : suNAmb N)) ≤ _
+  exact suNDim_brk_le N _ _
+
+/-! ### Part 6: the exact product law for the observable dimension -/
+
+/-- The exact product law for the observable classical dimension:
+realizing the record's `classicalDim_mul`. -/
+theorem suNClassicalDimObs_mul (P Q : suNObs N) (hP : P ≠ 0) (hQ : Q ≠ 0)
+    (_hPQ : P * Q ≠ 0) :
+    suNClassicalDimObs N (P * Q) = suNClassicalDimObs N P + suNClassicalDimObs N Q := by
+  show classicalDim (suNGaugeRank N) (((P : suNObs N) * (Q : suNObs N) : suNObs N) : suNPoly N)
+    = classicalDim (suNGaugeRank N) ((P : suNObs N) : suNPoly N)
+      + classicalDim (suNGaugeRank N) ((Q : suNObs N) : suNPoly N)
+  rw [Subalgebra.coe_mul]
+  exact classicalDim_mul (suNGaugeRank N) (fun hz => hP (Subtype.ext hz))
+    (fun hz => hQ (Subtype.ext hz))
+
+
+/-! ### Part 7: observable pairing and contraction laws
+
+Transports of the ambient trace-pairing and invariant-contraction laws to
+the observable carrier, together with the conjugation compatibility and the
+carrier/observable Lorentz transform blocks. -/
+
+/-- Scalar multiplication commutes with the coercion into polynomials
+(observable level). -/
+theorem suNObs_coe_smul6 (c : ℂ) (p : suNObs N) :
+    ((c • p : suNObs N) : suNPoly N) = c • ((p : suNObs N) : suNPoly N) := rfl
+
+/-- Finite sums commute with the coercion into polynomials (observable
+level). -/
+theorem suNObs_coe_sum6 {ι : Type*} (s : Finset ι) (f : ι → suNObs N) :
+    ((∑ i ∈ s, f i : suNObs N) : suNPoly N)
+      = ∑ i ∈ s, ((f i : suNObs N) : suNPoly N) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [Finset.sum_empty, Subalgebra.coe_zero, Finset.sum_empty]
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Subalgebra.coe_add, ih, Finset.sum_insert hi]
+
+/-- Finite sums commute with the coercion into the ambient space (carrier
+level). -/
+private theorem suNLieGenCoeSum {ι : Type*} (s : Finset ι) (f : ι → suNLieGen N) :
+    (((∑ i ∈ s, f i : suNLieGen N) : suNAmb N))
+      = ∑ i ∈ s, ((f i : suNLieGen N) : suNAmb N) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [Finset.sum_empty, Submodule.coe_zero, Finset.sum_empty]
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Submodule.coe_add, ih, Finset.sum_insert hi]
+
+/-- Additivity of the observable trace pairing in the left argument:
+realizing `trace_pair_add_left`. -/
+theorem suNObsTracePair_add_left (X1 X2 Y : suNLieGen N) :
+    suNObsTracePair N (X1 + X2) Y
+      = suNObsTracePair N X1 Y + suNObsTracePair N X2 Y := by
+  refine Subtype.ext ?_
+  rw [Subalgebra.coe_add, suNObsTracePair_apply, suNObsTracePair_apply,
+    suNObsTracePair_apply, Submodule.coe_add]
+  exact suNTracePair_add_left N (X1 : suNAmb N) (X2 : suNAmb N) (Y : suNAmb N)
+
+/-- Homogeneity of the observable trace pairing in the left argument:
+realizing `trace_pair_smul_left`. -/
+theorem suNObsTracePair_smul_left (c : ℂ) (X Y : suNLieGen N) :
+    suNObsTracePair N (c • X) Y = c • suNObsTracePair N X Y := by
+  refine Subtype.ext ?_
+  rw [Subalgebra.coe_smul, suNObsTracePair_apply, suNObsTracePair_apply,
+    Submodule.coe_smul]
+  exact suNTracePair_smul_left N c (X : suNAmb N) (Y : suNAmb N)
+
+/-- Symmetry of the observable trace pairing: realizing
+`trace_pair_symm`. -/
+theorem suNObsTracePair_symm (X Y : suNLieGen N) :
+    suNObsTracePair N X Y = suNObsTracePair N Y X := by
+  refine Subtype.ext ?_
+  rw [suNObsTracePair_apply, suNObsTracePair_apply]
+  exact suNTracePair_symm N (X : suNAmb N) (Y : suNAmb N)
+
+/-- Adjoint-invariance of the observable trace pairing: realizing
+`trace_pair_ad_invariant`. -/
+theorem suNObsTracePair_ad_invariant (A X Y : suNLieGen N) :
+    suNObsTracePair N ⁅A, X⁆ Y + suNObsTracePair N X ⁅A, Y⁆ = 0 := by
+  refine Subtype.ext ?_
+  rw [Subalgebra.coe_add, suNObsTracePair_apply, suNObsTracePair_apply,
+    suNLieGenBracket_apply, suNLieGenBracket_apply]
+  exact suNTracePair_ad_invariant N (A : suNAmb N) (X : suNAmb N) (Y : suNAmb N)
+
+/-- The observable trace pairing is unchanged under the (trivial) gauge
+action on the carrier: realizing `trace_pair_gauge_invariant`. -/
+theorem suNObsTracePair_gauge_invariant (g : SUN N) (X Y : suNLieGen N) :
+    suNObsTracePair N (suNLieGenGaugeAct N g X) (suNLieGenGaugeAct N g Y)
+      = suNObsTracePair N X Y := rfl
+
+/-- The observable invariant contraction is unchanged under the (trivial)
+gauge action on the carrier: realizing `inv_contract_gauge_invariant`. -/
+theorem suNObsInvContract_gauge_invariant (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (g : SUN N) (Φ : Fin m → suNLieGen N) :
+    (suNObsInvContract N m T) (fun k => suNLieGenGaugeAct N g (Φ k))
+      = (suNObsInvContract N m T) Φ := rfl
+
+/-- Adjoint-invariance of the observable invariant contraction: realizing
+`inv_contract_ad_invariant`. -/
+theorem suNObsInvContract_ad_invariant (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (hT : ∀ (g : SUN N) (v : Fin m → suN N), T (fun k => suNconjMap N g (v k)) = T v)
+    (A : suNLieGen N) (Φ : Fin m → suNLieGen N) :
+    ∑ k : Fin m, (suNObsInvContract N m T) (Function.update Φ k ⁅A, Φ k⁆) = 0 := by
+  classical
+  refine Subtype.ext ?_
+  rw [suNObs_coe_sum6 N Finset.univ
+    (fun k => (suNObsInvContract N m T) (Function.update Φ k ⁅A, Φ k⁆))]
+  simp only [suNObsInvContract_apply]
+  have hu : ∀ k : Fin m, (fun j : Fin m =>
+      ((Function.update Φ k ⁅A, Φ k⁆ j : suNLieGen N) : suNAmb N))
+      = Function.update (fun j : Fin m => ((Φ j : suNLieGen N) : suNAmb N)) k
+          ((⁅A, Φ k⁆ : suNLieGen N) : suNAmb N) := by
+    intro k
+    funext j
+    by_cases hj : j = k
+    · subst hj
+      simp
+    · simp [hj]
+  simp only [hu, suNLieGenBracket_apply]
+  exact suNInvContract_ad_invariant N m T hT (A : suNAmb N)
+    (fun j : Fin m => ((Φ j : suNLieGen N) : suNAmb N))
+
+/-- The carrier evaluation of the contracted curvature tuple is real:
+realizing `conj_inv_contract_F`. -/
+theorem suNObsConj_invContract_F (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ)
+    (hT : ∀ (g : SUN N) (v : Fin m → suN N), T (fun k => suNconjMap N g (v k)) = T v)
+    (μ ν : Fin m → Fin 4) :
+    suNObsConj N ((suNObsInvContract N m T) (fun k => suNF0_carrier N (μ k) (ν k)))
+      = (suNObsInvContract N m T) (fun k => suNF0_carrier N (μ k) (ν k)) := by
+  refine Subtype.ext ?_
+  show suNConj N (((suNObsInvContract N m T)
+      (fun k => suNF0_carrier N (μ k) (ν k))) : suNPoly N)
+    = ((suNObsInvContract N m T) (fun k => suNF0_carrier N (μ k) (ν k)))
+  rw [suNObsInvContract_apply]
+  exact suNConj_invContract_F N m T hT μ ν
+
+/-! #### The Lorentz action on the carrier: realizing `transformLie` -/
+
+/-- The Lorentz substitution restricts to the carrier: realizing the
+record's `transformLie`. -/
+noncomputable def suNLieGenTransform (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNLieGen N →ₗ[ℂ] suNLieGen N :=
+  LinearMap.codRestrict (suNLieGen N)
+    ((suNTransformLieC N R).comp (suNLieGen N).subtype)
+    (fun Φ => suNLieGen_transform_stable N R (Φ : suNAmb N) Φ.property)
+
+theorem suNLieGenTransform_apply (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ : suNLieGen N) :
+    ((suNLieGenTransform N R Φ : suNLieGen N) : suNAmb N)
+      = suNTransformLie N R (Φ : suNAmb N) := rfl
+
+theorem suNLieGenTransform_id :
+    suNLieGenTransform N (1 : Matrix (Fin 4) (Fin 4) ℝ) = LinearMap.id := by
+  refine LinearMap.ext fun Φ => Subtype.ext ?_
+  show suNTransformLie N (1 : Matrix (Fin 4) (Fin 4) ℝ) (Φ : suNAmb N) = (Φ : suNAmb N)
+  rw [suNTransformLie_id N, LinearMap.id_apply]
+
+theorem suNLieGenTransform_mul (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNLieGenTransform N (R1 * R2)
+      = (suNLieGenTransform N R1).comp (suNLieGenTransform N R2) := by
+  refine LinearMap.ext fun Φ => Subtype.ext ?_
+  show suNTransformLie N (R1 * R2) (Φ : suNAmb N)
+    = suNTransformLie N R1 (suNTransformLie N R2 (Φ : suNAmb N))
+  rw [suNTransformLie_mul_matrices N R1 R2]
+  rfl
+
+theorem suNLieGenTransform_F (R : Matrix (Fin 4) (Fin 4) ℝ) (μ ν : Fin 4) :
+    suNLieGenTransform N R (suNF0_carrier N μ ν)
+      = ∑ ρ : Fin 4, ∑ κ : Fin 4,
+          ((R ρ μ * R κ ν : ℝ) : ℂ) • suNF0_carrier N ρ κ := by
+  refine Subtype.ext ?_
+  rw [suNLieGenTransform_apply]
+  have hrhs : (((∑ ρ : Fin 4, ∑ κ : Fin 4,
+      ((R ρ μ * R κ ν : ℝ) : ℂ) • suNF0_carrier N ρ κ : suNLieGen N) : suNAmb N)
+      = ∑ ρ : Fin 4, ∑ κ : Fin 4,
+          ((R ρ μ * R κ ν : ℝ) : ℂ) • (suNF0 N (AcoordL N) ρ κ : suNAmb N)) := by
+    rw [suNLieGenCoeSum N Finset.univ (fun ρ : Fin 4 =>
+      ∑ κ : Fin 4, ((R ρ μ * R κ ν : ℝ) : ℂ) • suNF0_carrier N ρ κ)]
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    rw [suNLieGenCoeSum N Finset.univ
+      (fun κ : Fin 4 => ((R ρ μ * R κ ν : ℝ) : ℂ) • suNF0_carrier N ρ κ)]
+    exact Finset.sum_congr rfl fun κ _ => by rw [Submodule.coe_smul]; rfl
+  rw [hrhs]
+  exact suNTransformLie_F N R μ ν
+
+theorem suNLieGenTransform_covDeriv (R : Matrix (Fin 4) (Fin 4) ℝ) (μ : Fin 4)
+    (Φ : suNLieGen N) :
+    suNLieGenTransform N R ((suNLieGenCovDeriv N μ) Φ)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) •
+          (suNLieGenCovDeriv N ρ) (suNLieGenTransform N R Φ) := by
+  have hrhs : (((∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) •
+      (suNLieGenCovDeriv N ρ) (suNLieGenTransform N R Φ) : suNLieGen N) : suNAmb N)
+      = ∑ ρ : Fin 4, ((R ρ μ : ℝ) : ℂ) •
+          suNCovC N ρ (suNTransformLie N R (Φ : suNAmb N))) := by
+    rw [suNLieGenCoeSum N Finset.univ (fun ρ : Fin 4 => ((R ρ μ : ℝ) : ℂ) •
+      (suNLieGenCovDeriv N ρ) (suNLieGenTransform N R Φ))]
+    exact Finset.sum_congr rfl fun ρ _ => by
+      rw [Submodule.coe_smul, suNLieGenCovDeriv_apply, suNLieGenTransform_apply]
+  refine Subtype.ext ?_
+  rw [suNLieGenTransform_apply, suNLieGenCovDeriv_apply, hrhs]
+  exact suNTransformLie_covC N R μ (Φ : suNAmb N)
+
+theorem suNLieGenTransform_brk (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ Ψ : suNLieGen N) :
+    suNLieGenTransform N R ⁅Φ, Ψ⁆
+      = ⁅suNLieGenTransform N R Φ, suNLieGenTransform N R Ψ⁆ := by
+  refine Subtype.ext ?_
+  rw [suNLieGenBracket_apply, suNLieGenTransform_apply, suNLieGenTransform_apply,
+    suNLieGenTransform_apply, suNLieGenBracket_apply]
+  exact suNTransformLie_brk N R (Φ : suNAmb N) (Ψ : suNAmb N)
+
+/-! #### The Lorentz action on the observables: realizing `transform` -/
+
+theorem suNObsTransform_id :
+    suNObsTransform N (1 : Matrix (Fin 4) (Fin 4) ℝ) = LinearMap.id := by
+  refine LinearMap.ext fun P => Subtype.ext ?_
+  rw [suNObsTransform_apply, suNTransformPoly_id]
+  rfl
+
+theorem suNObsTransform_mul (R1 R2 : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNObsTransform N (R1 * R2)
+      = (suNObsTransform N R1).comp (suNObsTransform N R2) := by
+  refine LinearMap.ext fun P => Subtype.ext ?_
+  rw [suNObsTransform_apply, LinearMap.comp_apply, suNObsTransform_apply,
+    suNObsTransform_apply]
+  show suNTransformPoly (R1 * R2) (P : suNPoly N)
+    = suNTransformPoly R1 (suNTransformPoly R2 (P : suNPoly N))
+  rw [suNTransformPoly_mul_matrices, LinearMap.comp_apply]
+
+theorem suNObsTransform_one (R : Matrix (Fin 4) (Fin 4) ℝ) :
+    suNObsTransform N R 1 = 1 := by
+  refine Subtype.ext ?_
+  show suNTransformPoly R ((1 : suNObs N) : suNPoly N) = ((1 : suNObs N) : suNPoly N)
+  rw [Subalgebra.coe_one, suNTransformPoly_one_poly]
+
+theorem suNObsTransform_prod (R : Matrix (Fin 4) (Fin 4) ℝ) (P Q : suNObs N) :
+    suNObsTransform N R (P * Q) = suNObsTransform N R P * suNObsTransform N R Q := by
+  refine Subtype.ext ?_
+  rw [Subalgebra.coe_mul, suNObsTransform_apply, suNObsTransform_apply,
+    suNObsTransform_apply, Subalgebra.coe_mul, suNTransformPoly_prod]
+
+theorem suNObsTransform_dim (R : Matrix (Fin 4) (Fin 4) ℝ) (P : suNObs N) :
+    suNClassicalDimObs N (suNObsTransform N R P) ≤ suNClassicalDimObs N P :=
+  suNTransformPoly_dim R (P : suNPoly N)
+
+theorem suNObsTransform_trace_pair (R : Matrix (Fin 4) (Fin 4) ℝ) (Φ Ψ : suNLieGen N) :
+    suNObsTransform N R (suNObsTracePair N Φ Ψ)
+      = suNObsTracePair N (suNLieGenTransform N R Φ) (suNLieGenTransform N R Ψ) := by
+  refine Subtype.ext ?_
+  rw [suNObsTransform_apply, suNObsTracePair_apply, suNObsTracePair_apply,
+    suNLieGenTransform_apply, suNLieGenTransform_apply]
+  exact suNTransformLie_trace_pair N R (Φ : suNAmb N) (Ψ : suNAmb N)
+
+theorem suNObsTransform_inv_contract (R : Matrix (Fin 4) (Fin 4) ℝ) (m : ℕ)
+    (T : MultilinearMap ℝ (fun _ : Fin m => suN N) ℝ) (Φ : Fin m → suNLieGen N) :
+    suNObsTransform N R ((suNObsInvContract N m T) Φ)
+      = (suNObsInvContract N m T) (fun k => suNLieGenTransform N R (Φ k)) := by
+  refine Subtype.ext ?_
+  rw [suNObsTransform_apply, suNObsInvContract_apply, suNObsInvContract_apply]
+  exact (suNTransformLie_invContract N R m T (fun k => ((Φ k : suNLieGen N) : suNAmb N))).trans
+    (congrArg (suNInvContract N m T)
+      (funext fun k => suNLieGenTransform_apply N R (Φ k)))
+
+
+/-! ### Part 8: the coefficient machinery for the stress-energy tensor
+
+Minkowski accessors, general-monomial coefficient vanishing helpers, the
+cross-form coefficient law for the trace pairing of two distinct curvature
+components, its vanishing companion, and the general coefficient law for the
+squared trace pairing. -/
+
+/-- The Minkowski metric is diagonal with signature `(+,-,-,-)`. -/
+theorem minkowskiMetric_diag6 (w : Fin 4) :
+    minkowskiMetric w w = (![1, -1, -1, -1] : Fin 4 → ℝ) w := by
+  show Matrix.diagonal (toCoords (vec4 1 (-1) (-1) (-1))) w w
+    = (![1, -1, -1, -1] : Fin 4 → ℝ) w
+  rw [Matrix.diagonal_apply, if_pos rfl, vec4, ofCoords, toCoords,
+    Equiv.apply_symm_apply]
+
+/-- The Minkowski metric is symmetric. -/
+theorem minkowskiMetric_symm6 (w1 w2 : Fin 4) :
+    minkowskiMetric w1 w2 = minkowskiMetric w2 w1 := by
+  show Matrix.diagonal (toCoords (vec4 1 (-1) (-1) (-1))) w1 w2
+    = Matrix.diagonal (toCoords (vec4 1 (-1) (-1) (-1))) w2 w1
+  rw [Matrix.diagonal_apply, Matrix.diagonal_apply]
+  by_cases h : w1 = w2
+  · rw [h]
+  · rw [if_neg h, if_neg (Ne.symm h)]
+
+/-- Every diagonal Minkowski entry squares to one. -/
+theorem minkowskiMetric_diag6_sq (w : Fin 4) :
+    minkowskiMetric w w * minkowskiMetric w w = 1 := by
+  rw [minkowskiMetric_diag6]
+  fin_cases w <;> simp
+
+/-- The ambient bracket of a field with itself vanishes. -/
+theorem suNBrk_self6 (Φ : suNAmb N) : suNBrk N Φ Φ = 0 := by
+  refine LinearMap.ext fun X => ?_
+  have h := suNBrk_antisymm N Φ Φ
+  have hX : (suNBrk N Φ Φ) X = -((suNBrk N Φ Φ) X) := by
+    have hX' : (suNBrk N Φ Φ) X = (-suNBrk N Φ Φ) X :=
+      congrArg (fun W : suNAmb N => W X) h
+    rwa [LinearMap.neg_apply] at hX'
+  have h2 : (suNBrk N Φ Φ) X + (suNBrk N Φ Φ) X = 0 := by
+    have h2' : (suNBrk N Φ Φ) X + (suNBrk N Φ Φ) X
+        = (suNBrk N Φ Φ) X + -(suNBrk N Φ Φ) X :=
+      congrArg (fun W : suNPoly N => (suNBrk N Φ Φ) X + W) hX
+    rwa [add_neg_cancel] at h2'
+  have h3 : ((1 : ℂ) + 1) • (suNBrk N Φ Φ) X = 0 := by
+    rw [add_smul, one_smul]
+    exact h2
+  refine (smul_eq_zero.mp h3).resolve_left ?_
+  norm_num
+
+/-- The diagonal curvature field vanishes. -/
+theorem suNF0_diag_zero6 (μ : Fin 4) : suNF0 N (AcoordL N) μ μ = 0 := by
+  refine LinearMap.ext fun X => ?_
+  rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply,
+    suNBrk_self6 N, LinearMap.zero_apply, sub_self, zero_add]
+
+/-- Coefficient of a general monomial in a product of three variables. -/
+private theorem coeff_triple_ne (m : Jet (suNGaugeRank N) →₀ ℕ)
+    (u1 u2 u3 : Jet (suNGaugeRank N))
+    (h : Finsupp.single u1 1 + Finsupp.single u2 1 + Finsupp.single u3 1 ≠ m) :
+    MvPolynomial.coeff m
+        ((MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 :
+          CoordPoly (suNGaugeRank N))) = 0 := by
+  rw [show (MvPolynomial.X u1 * MvPolynomial.X u2 * MvPolynomial.X u3 :
+      CoordPoly (suNGaugeRank N))
+    = MvPolynomial.monomial
+        (Finsupp.single u1 1 + Finsupp.single u2 1 + Finsupp.single u3 1) (1 : ℂ) from by
+      rw [show MvPolynomial.X u1 = MvPolynomial.monomial (Finsupp.single u1 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u2 = MvPolynomial.monomial (Finsupp.single u2 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u3 = MvPolynomial.monomial (Finsupp.single u3 1) (1 : ℂ) from rfl,
+        MvPolynomial.monomial_mul, MvPolynomial.monomial_mul]
+      simp]
+  rw [MvPolynomial.coeff_monomial, if_neg h]
+
+/-- Coefficient of a general monomial in a product of four variables. -/
+private theorem coeff_quad_ne (m : Jet (suNGaugeRank N) →₀ ℕ)
+    (u1 u2 u3 u4 : Jet (suNGaugeRank N))
+    (h : (Finsupp.single u1 1 + Finsupp.single u2 1)
+        + (Finsupp.single u3 1 + Finsupp.single u4 1) ≠ m) :
+    MvPolynomial.coeff m
+        (((MvPolynomial.X u1 * MvPolynomial.X u2)
+          * (MvPolynomial.X u3 * MvPolynomial.X u4) : CoordPoly (suNGaugeRank N))) = 0 := by
+  rw [show ((MvPolynomial.X u1 * MvPolynomial.X u2)
+      * (MvPolynomial.X u3 * MvPolynomial.X u4) : CoordPoly (suNGaugeRank N))
+    = MvPolynomial.monomial
+        ((Finsupp.single u1 1 + Finsupp.single u2 1)
+          + (Finsupp.single u3 1 + Finsupp.single u4 1)) (1 : ℂ) from by
+      rw [show MvPolynomial.X u1 = MvPolynomial.monomial (Finsupp.single u1 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u2 = MvPolynomial.monomial (Finsupp.single u2 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u3 = MvPolynomial.monomial (Finsupp.single u3 1) (1 : ℂ) from rfl,
+        show MvPolynomial.X u4 = MvPolynomial.monomial (Finsupp.single u4 1) (1 : ℂ) from rfl,
+        MvPolynomial.monomial_mul, MvPolynomial.monomial_mul]
+      simp]
+  rw [MvPolynomial.coeff_monomial, if_neg h]
+
+set_option maxHeartbeats 1000000 in
+/-- The coefficient of the cross-form two-variable weight-four monomial in
+the trace pairing of two curvature components with a common third index is
+the positive quadratic form `∑ k, ⟨e_k, e_k⟩²`. -/
+theorem suNTracePair_F2_cross_coeff (μ ν α : Fin 4) (a0 : Fin (suNGaugeRank N))
+    (hμα : α ≠ μ) (hαν : α ≠ ν) :
+    MvPolynomial.coeff (Finsupp.single (α, a0, shiftJet μ 0) 1
+        + Finsupp.single (α, a0, shiftJet ν 0) 1)
+      (suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α))
+      = ∑ k : Fin (suNGaugeRank N),
+        (((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) : ℂ) := by
+  classical
+  by_cases hμν : μ = ν
+  · subst hμν
+    have hsum : Finsupp.single (α, a0, shiftJet μ 0) 1
+        + Finsupp.single (α, a0, shiftJet μ 0) 1
+        = Finsupp.single (α, a0, shiftJet μ 0) 2 := by
+      ext b
+      by_cases hb : b = (α, a0, shiftJet μ 0)
+      · subst hb; simp
+      · simp [hb]
+    rw [hsum, suNTracePair_F_coeff N μ α (Ne.symm hμα) a0]
+  · set m : Jet (suNGaugeRank N) →₀ ℕ :=
+      Finsupp.single (α, a0, shiftJet μ 0) 1
+        + Finsupp.single (α, a0, shiftJet ν 0) 1 with hmdef
+    have hshift : ∀ ρ σ : Fin 4, shiftJet ρ 0 = shiftJet σ 0 → ρ = σ := by
+      intro ρ σ hh
+      by_cases hρσ : σ = ρ
+      · exact hρσ.symm
+      · exfalso
+        have h2 : (shiftJet ρ 0) σ = (shiftJet σ 0) σ := congrFun hh σ
+        simp [shiftJet, hρσ] at h2
+    -- the two variables of `m`
+    have hg12 : (α, a0, shiftJet μ 0) ≠ (α, a0, shiftJet ν 0) := by
+      intro hh
+      exact hμν (hshift μ ν (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh))
+    have hm1 : m (α, a0, shiftJet μ 0) = 1 := by
+      rw [hmdef, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply,
+        if_pos rfl, if_neg (Ne.symm hg12)]
+      norm_num
+    have hm2 : m (α, a0, shiftJet ν 0) = 1 := by
+      rw [hmdef, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply,
+        if_neg hg12, if_pos rfl]
+    have hmz : ∀ ρ : Fin 4, ρ ≠ α → ∀ (a : Fin (suNGaugeRank N)) (t : Fin 4 → ℕ),
+        m (ρ, a, t) = 0 := by
+      intro ρ hρ a t
+      rw [hmdef, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
+      have h1 : (α, a0, shiftJet μ 0) ≠ (ρ, a, t) := fun hh =>
+        hρ (congrArg (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm
+      have h2 : (α, a0, shiftJet ν 0) ≠ (ρ, a, t) := fun hh =>
+        hρ (congrArg (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm
+      rw [if_neg h1, if_neg h2]
+      norm_num
+    -- decompositions
+    have hFk : ∀ k : Fin (suNGaugeRank N),
+        (suNF0 N (AcoordL N) μ α) (suNE N k)
+          = coordDeriv μ ((AcoordL N α) (suNE N k))
+            - coordDeriv α ((AcoordL N μ) (suNE N k))
+            + (suNBrk N (AcoordL N μ) (AcoordL N α)) (suNE N k) := by
+      intro k
+      rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply]
+    have hFk' : ∀ k : Fin (suNGaugeRank N),
+        (suNF0 N (AcoordL N) ν α) (suNE N k)
+          = coordDeriv ν ((AcoordL N α) (suNE N k))
+            - coordDeriv α ((AcoordL N ν) (suNE N k))
+            + (suNBrk N (AcoordL N ν) (AcoordL N α)) (suNE N k) := by
+      intro k
+      rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply]
+    have hAd : ∀ (ρ σ : Fin 4) (k : Fin (suNGaugeRank N)),
+        coordDeriv ρ ((AcoordL N σ) (suNE N k))
+          = ∑ a, (((suNBasis N).repr (suNE N k) a : ℝ) : ℂ) •
+              (MvPolynomial.X (σ, a, shiftJet ρ 0) : CoordPoly (suNGaugeRank N)) := by
+      intro ρ σ k
+      rw [AcoordL_apply, map_sum]
+      exact Finset.sum_congr rfl fun a _ => by rw [map_smul, coordDeriv_jet]
+    set_option maxHeartbeats 1000000 in
+    have hBr : ∀ (ρ σ : Fin 4) (k : Fin (suNGaugeRank N)),
+        (suNBrk N (AcoordL N ρ) (AcoordL N σ)) (suNE N k)
+          = ∑ i, ∑ j, ((suNInner N (suNE N k) ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+              ((AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)) :=
+      fun ρ σ k => suNBrk_apply N (AcoordL N ρ) (AcoordL N σ) (suNE N k)
+    have hPP : ∀ (ρ σ : Fin 4) (i j : Fin (suNGaugeRank N)),
+        (AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)
+          = ∑ b, ∑ c, ((((suNBasis N).repr (suNE N i) b : ℝ) : ℂ) *
+              (((suNBasis N).repr (suNE N j) c : ℝ) : ℂ)) •
+                ((MvPolynomial.X (ρ, b, (0 : Fin 4 → ℕ)) *
+                  MvPolynomial.X (σ, c, (0 : Fin 4 → ℕ)) :
+                    CoordPoly (suNGaugeRank N))) := by
+      intro ρ σ i j
+      rw [AcoordL_apply, AcoordL_apply, Finset.sum_mul_sum]
+      exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => by
+        rw [smul_mul_smul]
+    -- a variable times a bracket component vanishes at `m`
+    have hXR : ∀ (ρ σ : Fin 4) (u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ))
+        (i j : Fin (suNGaugeRank N)), ρ ≠ σ → ρ ≠ α →
+        (∀ b : Fin (suNGaugeRank N), u ≠ (ρ, b, (0 : Fin 4 → ℕ))) →
+        MvPolynomial.coeff m
+          (MvPolynomial.X u * ((AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)) :
+            CoordPoly (suNGaugeRank N)) = 0 := by
+      intro ρ σ u i j hρσ hρa hu
+      rw [hPP ρ σ i j, Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+      refine Finset.sum_eq_zero fun b _ => ?_
+      rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+      refine Finset.sum_eq_zero fun c _ => ?_
+      rw [mul_smul_comm, MvPolynomial.coeff_smul, ← mul_assoc]
+      refine smul_eq_zero.mpr (Or.inr ?_)
+      refine coeff_triple_ne N m u (ρ, b, (0 : Fin 4 → ℕ)) (σ, c, (0 : Fin 4 → ℕ)) ?_
+      intro hcon
+      have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+        s ((ρ, b, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+      simp only [] at h1
+      rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_apply,
+        Finsupp.single_apply, Finsupp.single_apply] at h1
+      rw [if_neg (hu b), if_pos rfl,
+        if_neg (by intro hh; exact hρσ (congrArg
+          (fun w : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => w.1) hh).symm),
+        hmz ρ hρa b (0 : Fin 4 → ℕ)] at h1
+      norm_num at h1
+    -- the main per-component computation
+    rw [suNTracePair, coeff_sum' (suNGaugeRank N) m]
+    have hterm : ∀ k : Fin (suNGaugeRank N),
+        MvPolynomial.coeff m
+          ((suNF0 N (AcoordL N) μ α) (suNE N k) * (suNF0 N (AcoordL N) ν α) (suNE N k))
+          = ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) *
+            ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) := by
+      intro k
+      rw [hFk k, hFk' k]
+      set P : CoordPoly (suNGaugeRank N) :=
+        coordDeriv μ ((AcoordL N α) (suNE N k)) with hPdef
+      set Q : CoordPoly (suNGaugeRank N) :=
+        coordDeriv α ((AcoordL N μ) (suNE N k)) with hQdef
+      set R : CoordPoly (suNGaugeRank N) :=
+        (suNBrk N (AcoordL N μ) (AcoordL N α)) (suNE N k) with hRdef
+      set P' : CoordPoly (suNGaugeRank N) :=
+        coordDeriv ν ((AcoordL N α) (suNE N k)) with hP'def
+      set Q' : CoordPoly (suNGaugeRank N) :=
+        coordDeriv α ((AcoordL N ν) (suNE N k)) with hQ'def
+      set R' : CoordPoly (suNGaugeRank N) :=
+        (suNBrk N (AcoordL N ν) (AcoordL N α)) (suNE N k) with hR'def
+      -- the surviving P * P' piece
+      have hPPc : MvPolynomial.coeff m (P * P')
+          = ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) *
+            ((↑((suNBasis N).repr (suNE N k) a0) : ℂ)) := by
+        rw [hPdef, hP'def, hAd μ α k, hAd ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        rw [Finset.sum_eq_single a0]
+        · rw [coeff_sum' (suNGaugeRank N) m]
+          rw [Finset.sum_eq_single a0]
+          · rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+              if_pos rfl, mul_one]
+          · intro a' _ ha'
+            have hne : Finsupp.single (α, a0, shiftJet μ 0) 1
+                + Finsupp.single (α, a', shiftJet ν 0) 1 ≠ m := by
+              intro hcon
+              have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+                s ((α, a', shiftJet ν 0) : Jet (suNGaugeRank N))) hcon
+              simp only [] at h1
+              rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+                Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+                Finsupp.single_apply] at h1
+              rw [if_neg (fun hh : (α, a0, shiftJet μ 0) = (α, a', shiftJet ν 0) =>
+                    ha' (congrArg
+                      (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.1)
+                        hh).symm),
+                if_pos rfl,
+                if_neg (fun hh : (α, a0, shiftJet ν 0) = (α, a', shiftJet ν 0) =>
+                    ha' (congrArg
+                      (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.1)
+                        hh).symm)] at h1
+              norm_num at h1
+            rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+              if_neg hne, mul_zero]
+          · intro hcon
+            exact absurd (Finset.mem_univ a0) hcon
+        · intro a _ ha
+          have hne : ∀ a' : Fin (suNGaugeRank N), Finsupp.single (α, a, shiftJet μ 0) 1
+              + Finsupp.single (α, a', shiftJet ν 0) 1 ≠ m := by
+            intro a' hcon
+            have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+              s ((α, a0, shiftJet μ 0) : Jet (suNGaugeRank N))) hcon
+            simp only [] at h1
+            rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+              Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+              Finsupp.single_apply] at h1
+            rw [if_neg (by intro hh; exact ha (congrArg
+                (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.1) hh)),
+              if_neg (show (α, a', shiftJet ν 0) ≠ (α, a0, shiftJet μ 0) from by
+                intro hh
+                exact hμν (hshift ν μ (congrArg
+                  (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2)
+                    hh)).symm),
+              if_pos rfl, if_neg (Ne.symm hg12)] at h1
+            norm_num at h1
+          rw [coeff_sum' (suNGaugeRank N) m]
+          refine Finset.sum_eq_zero fun a' _ => ?_
+          rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+            if_neg (hne a'), mul_zero]
+        · intro hcon
+          exact absurd (Finset.mem_univ a0) hcon
+      -- the eight vanishing pieces
+      have hPQc : MvPolynomial.coeff m (P * Q') = 0 := by
+        rw [hPdef, hQ'def, hAd μ α k, hAd α ν k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        have hne : Finsupp.single (α, a, shiftJet μ 0) 1
+            + Finsupp.single (ν, a', shiftJet α 0) 1 ≠ m := by
+          intro hcon
+          have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+            s ((ν, a', shiftJet α 0) : Jet (suNGaugeRank N))) hcon
+          simp only [] at h1
+          rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply] at h1
+          rw [if_neg (by intro hh; exact hαν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_pos rfl, if_neg (by intro hh; exact hαν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_neg (by intro hh; exact hαν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh))] at h1
+          norm_num at h1
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+          if_neg hne, mul_zero]
+      have hQPc : MvPolynomial.coeff m (Q * P') = 0 := by
+        rw [hQdef, hP'def, hAd α μ k, hAd ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        have hne : Finsupp.single (μ, a, shiftJet α 0) 1
+            + Finsupp.single (α, a', shiftJet ν 0) 1 ≠ m := by
+          intro hcon
+          have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+            s ((μ, a, shiftJet α 0) : Jet (suNGaugeRank N))) hcon
+          simp only [] at h1
+          rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply] at h1
+          rw [if_pos rfl, if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh))] at h1
+          norm_num at h1
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+          if_neg hne, mul_zero]
+      have hQQc : MvPolynomial.coeff m (Q * Q') = 0 := by
+        rw [hQdef, hQ'def, hAd α μ k, hAd α ν k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        have hne : Finsupp.single (μ, a, shiftJet α 0) 1
+            + Finsupp.single (ν, a', shiftJet α 0) 1 ≠ m := by
+          intro hcon
+          have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+            s ((μ, a, shiftJet α 0) : Jet (suNGaugeRank N))) hcon
+          simp only [] at h1
+          rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply] at h1
+          rw [if_pos rfl, if_neg (by intro hh; exact hμν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm),
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh))] at h1
+          norm_num at h1
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X,
+          if_neg hne, mul_zero]
+      have hPRc : MvPolynomial.coeff m (P * R') = 0 := by
+        rw [hPdef, hR'def, hAd μ α k, hBr ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hXR ν α (α, a, shiftJet μ 0) i j (Ne.symm hαν) (Ne.symm hαν)
+            (fun b hh => hαν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+          mul_zero]
+      have hRPc : MvPolynomial.coeff m (R * P') = 0 := by
+        rw [hRdef, hP'def, hBr μ α k, hAd ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        rw [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul,
+          mul_comm ((AcoordL N μ) (suNE N i) * (AcoordL N α) (suNE N j))
+            (MvPolynomial.X (α, a', shiftJet ν 0)),
+          MvPolynomial.coeff_smul, smul_eq_mul,
+          hXR μ α (α, a', shiftJet ν 0) i j (Ne.symm hμα) (Ne.symm hμα)
+            (fun b hh => hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+          mul_zero]
+      have hQRc : MvPolynomial.coeff m (Q * R') = 0 := by
+        rw [hQdef, hR'def, hAd α μ k, hBr ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+          hXR ν α (μ, a, shiftJet α 0) i j (Ne.symm hαν) (Ne.symm hαν)
+            (fun b hh => shiftJet_zero_ne α (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh)),
+          mul_zero]
+      have hRQc : MvPolynomial.coeff m (R * Q') = 0 := by
+        rw [hRdef, hQ'def, hBr μ α k, hAd α ν k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun a' _ => ?_
+        rw [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [smul_mul_smul,
+          mul_comm ((AcoordL N μ) (suNE N i) * (AcoordL N α) (suNE N j))
+            (MvPolynomial.X (ν, a', shiftJet α 0)),
+          MvPolynomial.coeff_smul, smul_eq_mul,
+          hXR μ α (ν, a', shiftJet α 0) i j (Ne.symm hμα) (Ne.symm hμα)
+            (fun b hh => shiftJet_zero_ne α (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh)),
+          mul_zero]
+      have hRRc : MvPolynomial.coeff m (R * R') = 0 := by
+        rw [hRdef, hR'def, hBr μ α k, hBr ν α k, Finset.sum_mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun i' _ => ?_
+        rw [Finset.sum_mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j _ => ?_
+        rw [coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun j' _ => ?_
+        rw [hPP μ α i j, Finset.smul_sum, Finset.sum_mul,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun b _ => ?_
+        rw [Finset.smul_sum, Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun c _ => ?_
+        rw [hPP ν α i' j', Finset.smul_sum, Finset.mul_sum,
+          coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun b' _ => ?_
+        rw [Finset.smul_sum, Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+        refine Finset.sum_eq_zero fun c' _ => ?_
+        rw [smul_mul_smul, smul_mul_smul, ← smul_assoc, MvPolynomial.coeff_smul,
+          smul_eq_mul]
+        refine mul_eq_zero.mpr (Or.inr ?_)
+        refine coeff_quad_ne N m (μ, b, (0 : Fin 4 → ℕ)) (α, c, (0 : Fin 4 → ℕ))
+          (ν, b', (0 : Fin 4 → ℕ)) (α, c', (0 : Fin 4 → ℕ)) ?_
+        intro hcon
+        have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+          s ((μ, b, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+        simp only [] at h1
+        rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+          Finsupp.single_apply, Finsupp.single_apply, Finsupp.single_apply,
+          Finsupp.single_apply] at h1
+        rw [if_pos rfl,
+          if_neg (by intro hh; exact hμα (congrArg
+            (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+          if_neg (by intro hh; exact hμν (congrArg
+            (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm),
+          if_neg (by intro hh; exact hμα (congrArg
+            (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+          hmz μ (Ne.symm hμα) b (0 : Fin 4 → ℕ)] at h1
+        norm_num at h1
+      rw [show (P - Q + R) * (P' - Q' + R')
+          = P * P' - P * Q' + P * R' - Q * P' + Q * Q' - Q * R'
+            + R * P' - R * Q' + R * R' from by ring]
+      simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_sub]
+      rw [hPPc, hPQc, hPRc, hQPc, hQQc, hQRc, hRPc, hRQc, hRRc]
+      ring
+    refine Finset.sum_congr rfl fun k (_ : k ∈ Finset.univ) => ?_
+    exact (hterm k).trans (Complex.ofReal_mul _ _).symm
+
+
+/-! ### Part 9: the stress-energy tensor and the perturbative data
+
+The vanishing companion to the cross-form coefficient law, the general
+coefficient law for the squared trace pairing, the stress-energy tensor
+with its symmetry, dimension, conjugation and non-degeneracy laws, and
+the perturbative data block: the beta-function coefficient, the
+two-point UV normalization, the anomalous dimensions, and the OPE
+Wilson coefficients. -/
+
+/-- The Minkowski metric vanishes off the diagonal. -/
+theorem minkowskiMetric_offdiag6 {w1 w2 : Fin 4} (h : w1 ≠ w2) :
+    minkowskiMetric w1 w2 = 0 := by
+  show Matrix.diagonal (toCoords (vec4 1 (-1) (-1) (-1))) w1 w2 = 0
+  rw [Matrix.diagonal_apply, if_neg h]
+
+/-- The trace pairing vanishes on a zero first factor. -/
+theorem suNTracePair_zero_left (Ψ : suNAmb N) :
+    suNTracePair N (0 : suNAmb N) Ψ = 0 := by
+  rw [suNTracePair]
+  simp [LinearMap.zero_apply]
+
+/-- The trace pairing vanishes on a zero second factor. -/
+theorem suNTracePair_zero_right (Φ : suNAmb N) :
+    suNTracePair N Φ (0 : suNAmb N) = 0 := by
+  rw [suNTracePair]
+  simp [LinearMap.zero_apply, mul_zero]
+
+set_option maxHeartbeats 0 in
+/-- The cross-form coefficient vanishes for every third index distinct
+from the diagonal survivor. -/
+theorem suNTracePair_F2_cross_coeff_zero (μ ν α α' : Fin 4)
+    (a0 : Fin (suNGaugeRank N))
+    (hμν : μ ≠ ν) (hμα : α ≠ μ) (hαν : α ≠ ν) (hαα' : α' ≠ α) :
+    MvPolynomial.coeff (Finsupp.single (α', a0, shiftJet μ 0) 1
+        + Finsupp.single (α', a0, shiftJet ν 0) 1)
+      (suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α))
+      = 0 := by
+  classical
+  set m : Jet (suNGaugeRank N) →₀ ℕ :=
+    Finsupp.single (α', a0, shiftJet μ 0) 1
+      + Finsupp.single (α', a0, shiftJet ν 0) 1 with hmdef
+  have hshift : ∀ ρ σ : Fin 4, shiftJet ρ 0 = shiftJet σ 0 → ρ = σ := by
+    intro ρ σ hh
+    by_cases hρσ : σ = ρ
+    · exact hρσ.symm
+    · exfalso
+      have h2 : (shiftJet ρ 0) σ = (shiftJet σ 0) σ := congrFun hh σ
+      simp [shiftJet, hρσ] at h2
+  have hshift0 : ∀ ρ : Fin 4, (0 : Fin 4 → ℕ) ≠ shiftJet ρ 0 := by
+    intro ρ hh
+    have h1 := congrArg (fun f : Fin 4 → ℕ => f ρ) hh
+    simp [shiftJet] at h1
+  have hna : ∀ (a : Fin (suNGaugeRank N))
+      (v : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ)),
+      Finsupp.single (α, a, shiftJet μ 0) 1 + Finsupp.single v 1 ≠ m := by
+    intro a v hcon
+    have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+        s ((α, a, shiftJet μ 0) : Jet (suNGaugeRank N))) hcon
+    simp only [] at h1
+    rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply] at h1
+    have hn3 : ¬((α', a0, shiftJet μ 0) = (α, a, shiftJet μ 0)) :=
+      fun hh => hαα' (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)
+    have hn4 : ¬((α', a0, shiftJet ν 0) = (α, a, shiftJet μ 0)) :=
+      fun hh => hαα' (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)
+    rw [if_pos rfl, if_neg hn3, if_neg hn4] at h1
+    split_ifs at h1
+  have hma : ∀ (a : Fin (suNGaugeRank N))
+      (v : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ)),
+      Finsupp.single (μ, a, shiftJet α 0) 1 + Finsupp.single v 1 ≠ m := by
+    intro a v hcon
+    have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+        s ((μ, a, shiftJet α 0) : Jet (suNGaugeRank N))) hcon
+    simp only [] at h1
+    rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply] at h1
+    have hn3 : ¬((α', a0, shiftJet μ 0) = (μ, a, shiftJet α 0)) :=
+      fun hh => hμα ((hshift μ α (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh)).symm)
+    have hn4 : ¬((α', a0, shiftJet ν 0) = (μ, a, shiftJet α 0)) :=
+      fun hh => hαν ((hshift ν α (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh)).symm)
+    rw [if_pos rfl, if_neg hn3, if_neg hn4] at h1
+    split_ifs at h1
+  have hmb : ∀ (b : Fin (suNGaugeRank N))
+      (v : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ)),
+      Finsupp.single (μ, b, (0 : Fin 4 → ℕ)) 1 + Finsupp.single v 1 ≠ m := by
+    intro b v hcon
+    have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+        s ((μ, b, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+    simp only [] at h1
+    rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply] at h1
+    have hn3 : ¬((α', a0, shiftJet μ 0) = (μ, b, (0 : Fin 4 → ℕ))) :=
+      fun hh => hshift0 μ ((congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh).symm)
+    have hn4 : ¬((α', a0, shiftJet ν 0) = (μ, b, (0 : Fin 4 → ℕ))) :=
+      fun hh => hshift0 ν ((congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh).symm)
+    rw [if_pos rfl, if_neg hn3, if_neg hn4] at h1
+    split_ifs at h1
+  have hca : ∀ (c : Fin (suNGaugeRank N))
+      (v : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ)),
+      Finsupp.single (α, c, (0 : Fin 4 → ℕ)) 1 + Finsupp.single v 1 ≠ m := by
+    intro c v hcon
+    have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+        s ((α, c, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+    simp only [] at h1
+    rw [hmdef, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply, Finsupp.add_apply, Finsupp.single_apply,
+      Finsupp.single_apply] at h1
+    have hn3 : ¬((α', a0, shiftJet μ 0) = (α, c, (0 : Fin 4 → ℕ))) :=
+      fun hh => hαα' (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)
+    have hn4 : ¬((α', a0, shiftJet ν 0) = (α, c, (0 : Fin 4 → ℕ))) :=
+      fun hh => hαα' (congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)
+    rw [if_pos rfl, if_neg hn3, if_neg hn4] at h1
+    split_ifs at h1
+  have hmz0 : ∀ ρ : Fin 4, (ρ = μ ∨ ρ = ν ∨ ρ = α) → ∀ b : Fin (suNGaugeRank N),
+      m (ρ, b, (0 : Fin 4 → ℕ)) = 0 := by
+    intro ρ _hρ b
+    rw [hmdef]
+    simp only [Finsupp.add_apply, Finsupp.single_apply]
+    rw [if_neg (fun hh => hshift0 μ ((congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh).symm)),
+      if_neg (fun hh => hshift0 ν ((congrArg
+        (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.2.2) hh).symm))]
+    norm_num
+  have hFk : ∀ k : Fin (suNGaugeRank N),
+      (suNF0 N (AcoordL N) μ α) (suNE N k)
+        = coordDeriv μ ((AcoordL N α) (suNE N k))
+          - coordDeriv α ((AcoordL N μ) (suNE N k))
+          + (suNBrk N (AcoordL N μ) (AcoordL N α)) (suNE N k) := by
+    intro k
+    rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply]
+  have hFk' : ∀ k : Fin (suNGaugeRank N),
+      (suNF0 N (AcoordL N) ν α) (suNE N k)
+        = coordDeriv ν ((AcoordL N α) (suNE N k))
+          - coordDeriv α ((AcoordL N ν) (suNE N k))
+          + (suNBrk N (AcoordL N ν) (AcoordL N α)) (suNE N k) := by
+    intro k
+    rw [suNF0, LinearMap.add_apply, LinearMap.sub_apply, suNDeriv_apply, suNDeriv_apply]
+  have hAd : ∀ (ρ σ : Fin 4) (k : Fin (suNGaugeRank N)),
+      coordDeriv ρ ((AcoordL N σ) (suNE N k))
+        = ∑ a, (((suNBasis N).repr (suNE N k) a : ℝ) : ℂ) •
+            (MvPolynomial.X (σ, a, shiftJet ρ 0) : CoordPoly (suNGaugeRank N)) := by
+    intro ρ σ k
+    rw [AcoordL_apply, map_sum]
+    exact Finset.sum_congr rfl fun a _ => by rw [map_smul, coordDeriv_jet]
+  have hBr : ∀ (ρ σ : Fin 4) (k : Fin (suNGaugeRank N)),
+      (suNBrk N (AcoordL N ρ) (AcoordL N σ)) (suNE N k)
+        = ∑ i, ∑ j, ((suNInner N (suNE N k) ⁅suNE N i, suNE N j⁆ : ℝ) : ℂ) •
+            ((AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)) :=
+    fun ρ σ k => suNBrk_apply N (AcoordL N ρ) (AcoordL N σ) (suNE N k)
+  have hPP : ∀ (ρ σ : Fin 4) (i j : Fin (suNGaugeRank N)),
+      (AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)
+        = ∑ b, ∑ c, ((((suNBasis N).repr (suNE N i) b : ℝ) : ℂ) *
+            (((suNBasis N).repr (suNE N j) c : ℝ) : ℂ)) •
+              ((MvPolynomial.X (ρ, b, (0 : Fin 4 → ℕ)) *
+                MvPolynomial.X (σ, c, (0 : Fin 4 → ℕ)) :
+                  CoordPoly (suNGaugeRank N))) := by
+    intro ρ σ i j
+    rw [AcoordL_apply, AcoordL_apply, Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => by
+      rw [smul_mul_smul]
+  have hXR : ∀ (ρ σ : Fin 4) (u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ))
+      (i j : Fin (suNGaugeRank N)), ρ ≠ σ → (ρ = μ ∨ ρ = ν ∨ ρ = α) →
+      (∀ b : Fin (suNGaugeRank N), u ≠ (ρ, b, (0 : Fin 4 → ℕ))) →
+      MvPolynomial.coeff m
+        (MvPolynomial.X u * ((AcoordL N ρ) (suNE N i) * (AcoordL N σ) (suNE N j)) :
+          CoordPoly (suNGaugeRank N)) = 0 := by
+    intro ρ σ u i j hρσ hρ hu
+    rw [hPP ρ σ i j, Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun b _ => ?_
+    rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun c _ => ?_
+    rw [mul_comm, smul_mul_assoc, MvPolynomial.coeff_smul, smul_eq_mul,
+      coeff_triple_ne N m (ρ, b, (0 : Fin 4 → ℕ)) (σ, c, (0 : Fin 4 → ℕ)) u
+        (by
+          intro hcon
+          have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+            s ((ρ, b, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+          simp only [] at h1
+          rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_apply,
+            Finsupp.single_apply, Finsupp.single_apply] at h1
+          rw [if_pos rfl,
+            if_neg (by intro hh; exact hρσ (congrArg
+              (fun w : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => w.1) hh).symm),
+            if_neg (hu b), hmz0 ρ hρ b] at h1
+          norm_num at h1),
+      mul_zero]
+  rw [suNTracePair, coeff_sum' (suNGaugeRank N) m]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rw [hFk k, hFk' k]
+  set P : CoordPoly (suNGaugeRank N) :=
+    coordDeriv μ ((AcoordL N α) (suNE N k)) with hPdef
+  set Q : CoordPoly (suNGaugeRank N) :=
+    coordDeriv α ((AcoordL N μ) (suNE N k)) with hQdef
+  set R : CoordPoly (suNGaugeRank N) :=
+    (suNBrk N (AcoordL N μ) (AcoordL N α)) (suNE N k) with hRdef
+  set P' : CoordPoly (suNGaugeRank N) :=
+    coordDeriv ν ((AcoordL N α) (suNE N k)) with hP'def
+  set Q' : CoordPoly (suNGaugeRank N) :=
+    coordDeriv α ((AcoordL N ν) (suNE N k)) with hQ'def
+  set R' : CoordPoly (suNGaugeRank N) :=
+    (suNBrk N (AcoordL N ν) (AcoordL N α)) (suNE N k) with hR'def
+  have hPPc : MvPolynomial.coeff m (P * P') = 0 := by
+    rw [hPdef, hP'def, hAd μ α k, hAd ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+      if_neg (hna a (α, a', shiftJet ν 0)), mul_zero]
+  have hPQc : MvPolynomial.coeff m (P * Q') = 0 := by
+    rw [hPdef, hQ'def, hAd μ α k, hAd α ν k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+      if_neg (hna a (ν, a', shiftJet α 0)), mul_zero]
+  have hQPc : MvPolynomial.coeff m (Q * P') = 0 := by
+    rw [hQdef, hP'def, hAd α μ k, hAd ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+      if_neg (hma a (α, a', shiftJet ν 0)), mul_zero]
+  have hQQc : MvPolynomial.coeff m (Q * Q') = 0 := by
+    rw [hQdef, hQ'def, hAd α μ k, hAd α ν k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul, coeff_X_mul_X, hmdef,
+      if_neg (hma a (ν, a', shiftJet α 0)), mul_zero]
+  have hPRc : MvPolynomial.coeff m (P * R') = 0 := by
+    rw [hPdef, hR'def, hAd μ α k, hBr ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+      hXR ν α (α, a, shiftJet μ 0) i j (Ne.symm hαν)
+        (Or.inr (Or.inl rfl))
+        (fun b hh => hαν (congrArg
+          (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+      mul_zero]
+  have hRPc : MvPolynomial.coeff m (R * P') = 0 := by
+    rw [hRdef, hP'def, hBr μ α k, hAd ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    simp only [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [smul_mul_smul,
+      mul_comm ((AcoordL N μ) (suNE N i) * (AcoordL N α) (suNE N j))
+        (MvPolynomial.X (α, a', shiftJet ν 0)),
+      MvPolynomial.coeff_smul, smul_eq_mul,
+      hXR μ α (α, a', shiftJet ν 0) i j (Ne.symm hμα)
+        (Or.inl rfl)
+        (fun b hh => hμα (congrArg
+          (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+      mul_zero]
+  have hQRc : MvPolynomial.coeff m (Q * R') = 0 := by
+    rw [hQdef, hR'def, hAd α μ k, hBr ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    rw [coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [smul_mul_smul, MvPolynomial.coeff_smul, smul_eq_mul,
+      hXR ν α (μ, a, shiftJet α 0) i j (Ne.symm hαν)
+        (Or.inr (Or.inl rfl))
+        (fun b hh => hμν (congrArg
+          (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+      mul_zero]
+  have hRQc : MvPolynomial.coeff m (R * Q') = 0 := by
+    rw [hRdef, hQ'def, hBr μ α k, hAd α ν k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    simp only [Finset.sum_mul, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun a' _ => ?_
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [smul_mul_smul,
+      mul_comm ((AcoordL N μ) (suNE N i) * (AcoordL N α) (suNE N j))
+        (MvPolynomial.X (ν, a', shiftJet α 0)),
+      MvPolynomial.coeff_smul, smul_eq_mul,
+      hXR μ α (ν, a', shiftJet α 0) i j (Ne.symm hμα)
+        (Or.inl rfl)
+        (fun b hh => hμν (congrArg
+          (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm),
+      mul_zero]
+  have hRRc : MvPolynomial.coeff m (R * R') = 0 := by
+    rw [hRdef, hR'def, hBr μ α k, hBr ν α k, Finset.sum_mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    simp only [Finset.sum_mul, Finset.mul_sum, coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun i' _ => ?_
+    refine Finset.sum_eq_zero fun j' _ => ?_
+    refine Finset.sum_eq_zero fun j _ => ?_
+    simp only [hPP μ α i j, Finset.smul_sum, Finset.sum_mul,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun b _ => ?_
+    refine Finset.sum_eq_zero fun c _ => ?_
+    simp only [hPP ν α i' j', Finset.smul_sum, Finset.mul_sum,
+      coeff_sum' (suNGaugeRank N) m]
+    refine Finset.sum_eq_zero fun b' _ => ?_
+    refine Finset.sum_eq_zero fun c' _ => ?_
+    rw [smul_smul, smul_smul, smul_mul_smul, MvPolynomial.coeff_smul,
+      smul_eq_mul,
+      coeff_quad_ne N m (μ, b, (0 : Fin 4 → ℕ)) (α, c, (0 : Fin 4 → ℕ))
+        (ν, b', (0 : Fin 4 → ℕ)) (α, c', (0 : Fin 4 → ℕ))
+        (by
+          intro hcon
+          have h1 := congrArg (fun s : Jet (suNGaugeRank N) →₀ ℕ =>
+            s ((μ, b, (0 : Fin 4 → ℕ)) : Jet (suNGaugeRank N))) hcon
+          simp only [] at h1
+          rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+            Finsupp.single_apply, Finsupp.single_apply, Finsupp.single_apply,
+            Finsupp.single_apply] at h1
+          rw [if_pos rfl,
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            if_neg (by intro hh; exact hμν (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh).symm),
+            if_neg (by intro hh; exact hμα (congrArg
+              (fun u : Fin 4 × Fin (suNGaugeRank N) × (Fin 4 → ℕ) => u.1) hh)),
+            hmz0 μ (Or.inl rfl) b] at h1
+          norm_num at h1),
+      mul_zero]
+  rw [show (P - Q + R) * (P' - Q' + R')
+      = P * P' - P * Q' + P * R' - Q * P' + Q * Q' - Q * R'
+        + R * P' - R * Q' + R * R' from by ring]
+  simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_sub]
+  rw [hPPc, hPQc, hPRc, hQPc, hQQc, hQRc, hRPc, hRQc, hRRc]
+  ring
+
+/-- The general coefficient law for the squared trace pairing: the
+coefficient of the doubled shifted jet at `(μ, α)` is the signed
+positive quadratic form `2 * ημμ * ηαα * ∑ k, ⟨e_k, e_k⟩²`. -/
+theorem suNTrFSq_coeff_gen (μ α : Fin 4) (a0 : Fin (suNGaugeRank N))
+    (hμα : α ≠ μ) :
+    MvPolynomial.coeff (Finsupp.single (α, a0, shiftJet μ 0) 2)
+        (suNTrFSq N : suNPoly N)
+      = ((2 : ℝ) : ℂ) *
+        (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) *
+        (((∑ k : Fin (suNGaugeRank N),
+              ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ)) : ℝ) : ℂ) := by
+  classical
+  set m : Jet (suNGaugeRank N) →₀ ℕ := Finsupp.single (α, a0, shiftJet μ 0) 2 with hmdef
+  set X := ∑ k : Fin (suNGaugeRank N),
+      ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) with hXdef
+  have hXc : ((X : ℝ) : ℂ) = ∑ k : Fin (suNGaugeRank N),
+      (((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) : ℂ) := by
+    rw [hXdef, Complex.ofReal_sum]
+  have hswap : ∀ β γ : Fin 4,
+      suNTracePair N (suNF0 N (AcoordL N) β γ) (suNF0 N (AcoordL N) β γ)
+        = suNTracePair N (suNF0 N (AcoordL N) γ β) (suNF0 N (AcoordL N) γ β) := by
+    intro β γ
+    rw [suNTracePair, suNTracePair]
+    exact Finset.sum_congr rfl fun k _ => by
+      rw [suNF0_antisymm N β γ, LinearMap.neg_apply, neg_mul_neg]
+  have hgA : ∀ μ' ν' : Fin 4, μ' = μ → ν' = α →
+      ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+        MvPolynomial.coeff m
+          (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν'))
+      = (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) * ((X : ℝ) : ℂ) := by
+    intro μ' ν' h1 h2
+    rw [h1, h2]
+    rw [suNTracePair_F_coeff N μ α (Ne.symm hμα) a0, hXc]
+  have hgB : ∀ μ' ν' : Fin 4, μ' = α → ν' = μ →
+      ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+        MvPolynomial.coeff m
+          (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν'))
+      = (((minkowskiMetric α α * minkowskiMetric μ μ : ℝ) : ℂ)) * ((X : ℝ) : ℂ) := by
+    intro μ' ν' h1 h2
+    rw [h1, h2, hswap α μ]
+    rw [suNTracePair_F_coeff N μ α (Ne.symm hμα) a0, hXc]
+  have hg0 : ∀ μ' ν' : Fin 4,
+      ¬((μ' = μ ∧ ν' = α) ∨ (μ' = α ∧ ν' = μ)) →
+      ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+        MvPolynomial.coeff m
+          (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν'))
+      = 0 := by
+    intro μ' ν' h
+    rw [suNTracePair_F_coeff_zero N μ α μ' ν' a0 h, mul_zero]
+  have hpt : ∀ μ' ν' : Fin 4,
+      ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+        MvPolynomial.coeff m
+          (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν'))
+      = (if μ' = μ ∧ ν' = α then
+          (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) * ((X : ℝ) : ℂ)
+        else (0 : ℂ))
+        + (if μ' = α ∧ ν' = μ then
+          (((minkowskiMetric α α * minkowskiMetric μ μ : ℝ) : ℂ)) * ((X : ℝ) : ℂ)
+        else (0 : ℂ)) := by
+    intro μ' ν'
+    by_cases hA : μ' = μ ∧ ν' = α
+    · by_cases hB : μ' = α ∧ ν' = μ
+      · obtain ⟨h1, _⟩ := hA
+        obtain ⟨h2, _⟩ := hB
+        exact absurd (h2.symm.trans h1) hμα
+      · rw [if_pos hA, if_neg hB, add_zero]
+        exact hgA μ' ν' hA.1 hA.2
+    · by_cases hB : μ' = α ∧ ν' = μ
+      · rw [if_neg hA, if_pos hB, zero_add]
+        exact hgB μ' ν' hB.1 hB.2
+      · rw [if_neg hA, if_neg hB, add_zero]
+        exact hg0 μ' ν' fun h => h.elim hA hB
+  have hsum : (∑ μ' : Fin 4, ∑ ν' : Fin 4,
+      ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+        MvPolynomial.coeff m
+          (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν')))
+      = (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) * ((X : ℝ) : ℂ)
+        + (((minkowskiMetric α α * minkowskiMetric μ μ : ℝ) : ℂ)) * ((X : ℝ) : ℂ) := by
+    classical
+    have hinner : ∀ μ' : Fin 4, (∑ ν' : Fin 4,
+        ((minkowskiMetric μ' μ' * minkowskiMetric ν' ν' : ℝ) : ℂ) *
+          MvPolynomial.coeff m
+            (suNTracePair N (suNF0 N (AcoordL N) μ' ν') (suNF0 N (AcoordL N) μ' ν')))
+        = (if μ' = μ then
+            (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) * ((X : ℝ) : ℂ)
+          else (0 : ℂ))
+          + (if μ' = α then
+            (((minkowskiMetric α α * minkowskiMetric μ μ : ℝ) : ℂ)) * ((X : ℝ) : ℂ)
+          else (0 : ℂ)) := by
+      intro μ'
+      by_cases h1 : μ' = μ
+      · rw [h1]
+        rw [Finset.sum_eq_single α]
+        · rw [if_pos rfl, if_neg (Ne.symm hμα), add_zero]
+          exact hgA μ α rfl rfl
+        · intro ν' _ hν'
+          exact hg0 μ ν' (by
+            intro hcon
+            rcases hcon with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
+            · exact absurd hc2 hν'
+            · exact absurd hc1 (Ne.symm hμα))
+        · simp
+      · by_cases h2 : μ' = α
+        · rw [h2]
+          rw [Finset.sum_eq_single μ]
+          · rw [if_neg hμα, if_pos rfl, zero_add]
+            exact hgB α μ rfl rfl
+          · intro ν' _ hν'
+            exact hg0 α ν' (by
+              intro hcon
+              rcases hcon with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
+              · exact absurd hc1 hμα
+              · exact absurd hc2 hν')
+          · simp
+        · rw [Finset.sum_eq_zero (fun ν' _ => hg0 μ' ν' (by
+            intro hcon
+            rcases hcon with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
+            · exact absurd hc1 h1
+            · exact absurd hc1 h2)),
+          if_neg h1, if_neg h2, add_zero]
+    rw [Finset.sum_congr rfl (fun μ' _ => hinner μ')]
+    rw [Finset.sum_add_distrib,
+      Finset.sum_ite_eq' Finset.univ μ
+        (fun _ => (((minkowskiMetric μ μ * minkowskiMetric α α : ℝ) : ℂ)) * ((X : ℝ) : ℂ)),
+      Finset.sum_ite_eq' Finset.univ α
+        (fun _ => (((minkowskiMetric α α * minkowskiMetric μ μ : ℝ) : ℂ)) * ((X : ℝ) : ℂ))]
+    simp
+  rw [suNTrFSq_val]
+  simp only [coeff_sum' (suNGaugeRank N) m, MvPolynomial.coeff_smul, smul_eq_mul]
+  rw [hsum, ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
+    ← Complex.ofReal_mul, ← Complex.ofReal_add, Complex.ofReal_inj]
+  ring
+
+/-- The stress-energy tensor as an observable: realizing the record's
+`stress_energy` field with `F := suNF0_carrier` and `tr_F_sq := suNTrFSq`. -/
+noncomputable def suNStressEnergy (μ ν : Fin 4) : suNObs N :=
+  ∑ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) •
+      suNObsTracePair N (suNF0_carrier N μ α) (suNF0_carrier N ν α)
+    + (((minkowskiMetric μ ν / 4 : ℝ) : ℂ)) • suNTrFSq N
+
+theorem suNStressEnergy_def (μ ν : Fin 4) : suNStressEnergy N μ ν =
+    ∑ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) •
+      suNObsTracePair N (suNF0_carrier N μ α) (suNF0_carrier N ν α)
+    + (((minkowskiMetric μ ν / 4 : ℝ) : ℂ)) • suNTrFSq N := rfl
+
+/-- The carrier value of the stress-energy tensor. -/
+theorem suNStressEnergy_val (μ ν : Fin 4) :
+    (suNStressEnergy N μ ν : suNPoly N)
+      = ∑ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) •
+          suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α)
+        + (((minkowskiMetric μ ν / 4 : ℝ) : ℂ)) • (suNTrFSq N : suNPoly N) := by
+  rw [suNStressEnergy_def, Subalgebra.coe_add, suNObs_coe_sum6 N Finset.univ]
+  refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun α _ => ?_) ?_
+  · rw [suNObs_coe_smul6, suNObsTracePair_apply]
+    rfl
+  · rw [suNObs_coe_smul6]
+
+/-- The diagonal coefficient law for the stress-energy tensor: the
+trace term lives outside the alpha-sum, so the coefficient is the
+negative half-form `-(mink α₀ α₀ / 2) * ∑ k, ⟨e_k, e_k⟩`. -/
+theorem suNStressEnergy_coeff_diag (μ α₀ : Fin 4) (a0 : Fin (suNGaugeRank N))
+    (hμα₀ : α₀ ≠ μ) :
+    MvPolynomial.coeff (Finsupp.single (α₀, a0, shiftJet μ 0) 2)
+        (suNStressEnergy N μ μ : suNPoly N)
+      = ((-(minkowskiMetric α₀ α₀ / 2) : ℝ) : ℂ) *
+        (((∑ k : Fin (suNGaugeRank N),
+              ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ)) : ℝ) : ℂ) := by
+  classical
+  set m : Jet (suNGaugeRank N) →₀ ℕ := Finsupp.single (α₀, a0, shiftJet μ 0) 2 with hmdef
+  set X := ∑ k : Fin (suNGaugeRank N),
+      ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) with hXdef
+  have hXc : ((X : ℝ) : ℂ) = ∑ k : Fin (suNGaugeRank N),
+      (((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) : ℂ) := by
+    rw [hXdef, Complex.ofReal_sum]
+  rw [suNStressEnergy_val]
+  simp only [coeff_sum' (suNGaugeRank N) m, MvPolynomial.coeff_add,
+    MvPolynomial.coeff_smul, smul_eq_mul]
+  have hTP : (∑ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) *
+      MvPolynomial.coeff m
+        (suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) μ α)))
+      = (((-minkowskiMetric α₀ α₀ : ℝ) : ℂ)) * ((X : ℝ) : ℂ) := by
+    rw [Finset.sum_eq_single α₀]
+    · rw [suNTracePair_F_coeff N μ α₀ (Ne.symm hμα₀) a0, hXc]
+    · intro α _ hα
+      by_cases hαμ : α = μ
+      · subst hαμ
+        rw [suNF0_diag_zero6 N, suNTracePair_zero_left, MvPolynomial.coeff_zero,
+          mul_zero]
+      · rw [suNTracePair_F_coeff_zero N μ α₀ μ α a0 (by
+          intro hcon
+          rcases hcon with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
+          · exact absurd hc2 hα
+          · exact absurd hc1 (Ne.symm hμα₀)), mul_zero]
+    · simp
+  have hTr : (((minkowskiMetric μ μ / 4 : ℝ) : ℂ)) *
+      MvPolynomial.coeff m ((suNTrFSq N : suNPoly N))
+      = (((minkowskiMetric μ μ / 4 : ℝ) : ℂ)) * (((2 : ℝ) : ℂ) *
+        (((minkowskiMetric μ μ * minkowskiMetric α₀ α₀ : ℝ) : ℂ)) * ((X : ℝ) : ℂ)) := by
+    rw [suNTrFSq_coeff_gen N μ α₀ a0 hμα₀, ← hXdef]
+  rw [hTP, hTr]
+  have hdiv : ((minkowskiMetric μ μ / 4 : ℝ) : ℂ)
+      = ((minkowskiMetric μ μ : ℝ) : ℂ) / ((4 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_div]
+  have hsq : ((minkowskiMetric μ μ : ℝ) : ℂ) * ((minkowskiMetric μ μ : ℝ) : ℂ) = 1 := by
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_one, Complex.ofReal_inj]
+    exact minkowskiMetric_diag6_sq μ
+  rw [hdiv, Complex.ofReal_mul]
+  simp only [Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_ofNat]
+  have hsq2 : ((minkowskiMetric μ μ : ℝ) : ℂ) ^ 2 = 1 := by
+    rw [sq]; exact hsq
+  rcases sq_eq_one_iff.mp hsq2 with h1 | h1
+  · rw [h1]
+    ring
+  · rw [h1]
+    ring
+
+/-- The cross coefficient law for the stress-energy tensor. -/
+theorem suNStressEnergy_coeff_cross (μ ν α₀ : Fin 4) (a0 : Fin (suNGaugeRank N))
+    (hμν : μ ≠ ν) (hμα₀ : α₀ ≠ μ) (hνα₀ : α₀ ≠ ν) :
+    MvPolynomial.coeff (Finsupp.single (α₀, a0, shiftJet μ 0) 1
+        + Finsupp.single (α₀, a0, shiftJet ν 0) 1)
+        (suNStressEnergy N μ ν : suNPoly N)
+      = (((-minkowskiMetric α₀ α₀ : ℝ) : ℂ)) *
+        (((∑ k : Fin (suNGaugeRank N),
+              ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ)) : ℝ) : ℂ) := by
+  classical
+  set m : Jet (suNGaugeRank N) →₀ ℕ :=
+    Finsupp.single (α₀, a0, shiftJet μ 0) 1
+      + Finsupp.single (α₀, a0, shiftJet ν 0) 1 with hmdef
+  set X := ∑ k : Fin (suNGaugeRank N),
+      ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) with hXdef
+  have hXc : ((X : ℝ) : ℂ) = ∑ k : Fin (suNGaugeRank N),
+      (((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ) : ℂ) := by
+    rw [hXdef, Complex.ofReal_sum]
+  rw [suNStressEnergy_val]
+  simp only [coeff_sum' (suNGaugeRank N) m, MvPolynomial.coeff_add,
+    MvPolynomial.coeff_smul, smul_eq_mul]
+  have hTP : (∑ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) *
+      MvPolynomial.coeff m
+        (suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α)))
+      = (((-minkowskiMetric α₀ α₀ : ℝ) : ℂ)) * ((X : ℝ) : ℂ) := by
+    rw [Finset.sum_eq_single α₀]
+    · rw [suNTracePair_F2_cross_coeff N μ ν α₀ a0 hμα₀ hνα₀, hXc]
+    · intro α _ hα
+      by_cases hαμ : α = μ
+      · subst hαμ
+        rw [suNF0_diag_zero6 N, suNTracePair_zero_left, MvPolynomial.coeff_zero,
+          mul_zero]
+      · by_cases hαν : α = ν
+        · subst hαν
+          rw [suNF0_diag_zero6 N, suNTracePair_zero_right, MvPolynomial.coeff_zero,
+            mul_zero]
+        · rw [suNTracePair_F2_cross_coeff_zero N μ ν α α₀ a0 hμν hαμ hαν
+            (Ne.symm hα), mul_zero]
+    · simp
+  have hTr : (((minkowskiMetric μ ν / 4 : ℝ) : ℂ)) *
+      MvPolynomial.coeff m ((suNTrFSq N : suNPoly N)) = 0 := by
+    have hmz : (((minkowskiMetric μ ν / 4 : ℝ) : ℂ)) = 0 := by
+      rw [minkowskiMetric_offdiag6 (show μ ≠ ν from hμν)]
+      simp
+    rw [hmz, zero_mul]
+  rw [hTP, hTr, add_zero]
+
+set_option maxHeartbeats 1000000 in
+/-- The classical dimension of the stress-energy tensor is exactly four. -/
+theorem suNStressEnergy_dim (μ ν : Fin 4) :
+    classicalDim (suNGaugeRank N) (suNStressEnergy N μ ν : suNPoly N) = 4 := by
+  classical
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  obtain ⟨a0, ha0⟩ := exists_repr_ne_zero N (suNE N ⟨0, hr⟩) (suNE_ne_zero N ⟨0, hr⟩)
+  have hXpos : (0 : ℝ) < ∑ k : Fin (suNGaugeRank N),
+      (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 := by
+    have h1 : (0 : ℝ) ≤ ∑ k : Fin (suNGaugeRank N),
+        (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.sum_nonneg fun k _ => mul_self_nonneg _
+    have h2 : (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0
+        ≤ ∑ k : Fin (suNGaugeRank N),
+          (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.single_le_sum
+        (f := fun k => (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0)
+        (fun k _ => mul_self_nonneg _) (Finset.mem_univ _)
+    have h3 : (0 : ℝ) < (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 :=
+      mul_self_pos.mpr ha0
+    linarith
+  have hle : classicalDim (suNGaugeRank N) (suNStressEnergy N μ ν : suNPoly N) ≤ 4 := by
+    rw [suNStressEnergy_val]
+    refine le_trans (classicalDim_add_le (suNGaugeRank N) _ _) ?_
+    refine max_le ?_ ?_
+    · refine le_trans (classicalDim_sum_le N Finset.univ _) ?_
+      refine Finset.sup_le fun α _ => ?_
+      by_cases hαμ : α = μ
+      · subst hαμ
+        rw [suNF0_diag_zero6 N, suNTracePair_zero_left, smul_zero,
+          classicalDim_zero (suNGaugeRank N)]
+        omega
+      · by_cases hαν : α = ν
+        · subst hαν
+          rw [suNF0_diag_zero6 N, suNTracePair_zero_right, smul_zero,
+            classicalDim_zero (suNGaugeRank N)]
+          omega
+        · have hc : ((-minkowskiMetric α α : ℝ) : ℂ) ≠ 0 := by
+            rw [ne_eq, Complex.ofReal_eq_zero, neg_eq_zero]
+            exact Complex.ofReal_ne_zero.mp (minkowskiMetric_diag_ne_zero α)
+          rw [classicalDim_smul (suNGaugeRank N) hc]
+          have h1 := suNTracePair_dim_le N (suNF0 N (AcoordL N) μ α)
+            (suNF0 N (AcoordL N) ν α)
+          have h2 := suNDim_F N μ α (Ne.symm hαμ)
+          have h3 := suNDim_F N ν α (Ne.symm hαν)
+          omega
+    · by_cases hμν : μ = ν
+      · have hc : ((minkowskiMetric μ ν / 4 : ℝ) : ℂ) ≠ 0 := by
+          subst hμν
+          rw [ne_eq, Complex.ofReal_eq_zero]
+          exact div_ne_zero (Complex.ofReal_ne_zero.mp (minkowskiMetric_diag_ne_zero μ))
+            (by norm_num)
+        rw [classicalDim_smul (suNGaugeRank N) hc, suNTrFSq_dim N]
+      · have h0 : ((minkowskiMetric μ ν / 4 : ℝ) : ℂ) = 0 := by
+          rw [minkowskiMetric_offdiag6 hμν]
+          norm_num
+        rw [h0, zero_smul, classicalDim_zero (suNGaugeRank N)]
+        omega
+  -- the matching lower bound from a weight-four witness monomial
+  by_cases hμν : μ = ν
+  · subst hμν
+    obtain ⟨α₀, hα₀μ⟩ : ∃ α₀ : Fin 4, α₀ ≠ μ := by
+      by_cases h : μ = 0
+      · subst h
+        exact ⟨1, by decide⟩
+      · exact ⟨0, Ne.symm h⟩
+    have hc : MvPolynomial.coeff (Finsupp.single (α₀, a0, shiftJet μ 0) 2)
+        (suNStressEnergy N μ μ : suNPoly N) ≠ 0 := by
+      rw [suNStressEnergy_coeff_diag N μ α₀ a0 hα₀μ]
+      refine mul_ne_zero ?_ (Complex.ofReal_ne_zero.mpr (ne_of_gt hXpos))
+      rw [ne_eq, Complex.ofReal_eq_zero, neg_eq_zero]
+      exact div_ne_zero (Complex.ofReal_ne_zero.mp (minkowskiMetric_diag_ne_zero α₀))
+        (by norm_num)
+    have hmem : Finsupp.single (α₀, a0, shiftJet μ 0) 2
+        ∈ (suNStressEnergy N μ μ : suNPoly N).support :=
+      MvPolynomial.mem_support_iff.mpr hc
+    have hvar : wtVar (α₀, a0, shiftJet μ 0) = 2 := by
+      have h2 := wtE_shift_single N μ α₀ a0
+      rw [wtE_single, one_mul] at h2
+      exact h2
+    have hw := wtE_le_classicalDim (suNGaugeRank N) hmem
+    rw [wtE_single, hvar] at hw
+    norm_num at hw
+    exact le_antisymm hle hw
+  · obtain ⟨α₀, hα₀μ, hα₀ν⟩ : ∃ α₀ : Fin 4, α₀ ≠ μ ∧ α₀ ≠ ν := by
+      by_cases hμ0 : μ = 0
+      · by_cases hν1 : ν = 1
+        · subst hμ0; subst hν1
+          exact ⟨2, by decide⟩
+        · subst hμ0
+          exact ⟨1, by decide, Ne.symm hν1⟩
+      · by_cases hν0 : ν = 0
+        · by_cases hμ1 : μ = 1
+          · subst hν0; subst hμ1
+            exact ⟨2, by decide⟩
+          · subst hν0
+            exact ⟨1, Ne.symm hμ1, by decide⟩
+        · exact ⟨0, Ne.symm hμ0, Ne.symm hν0⟩
+    have hc : MvPolynomial.coeff (Finsupp.single (α₀, a0, shiftJet μ 0) 1
+        + Finsupp.single (α₀, a0, shiftJet ν 0) 1)
+        (suNStressEnergy N μ ν : suNPoly N) ≠ 0 := by
+      rw [suNStressEnergy_coeff_cross N μ ν α₀ a0 hμν hα₀μ hα₀ν]
+      refine mul_ne_zero ?_ (Complex.ofReal_ne_zero.mpr (ne_of_gt hXpos))
+      rw [ne_eq, Complex.ofReal_eq_zero, neg_eq_zero]
+      exact Complex.ofReal_ne_zero.mp (minkowskiMetric_diag_ne_zero α₀)
+    have hmem : Finsupp.single (α₀, a0, shiftJet μ 0) 1
+        + Finsupp.single (α₀, a0, shiftJet ν 0) 1
+        ∈ (suNStressEnergy N μ ν : suNPoly N).support :=
+      MvPolynomial.mem_support_iff.mpr hc
+    have hw := wtE_le_classicalDim (suNGaugeRank N) hmem
+    have hw1 : wtE (Finsupp.single (α₀, a0, shiftJet μ 0) 1) = 2 :=
+      wtE_shift_single N μ α₀ a0
+    have hw2 : wtE (Finsupp.single (α₀, a0, shiftJet ν 0) 1) = 2 :=
+      wtE_shift_single N ν α₀ a0
+    rw [wtE_add, hw1, hw2] at hw
+    norm_num at hw
+    exact le_antisymm hle hw
+
+/-- The stress-energy tensor is real: realizing the record's
+`stress_energy_self_conj` shape. -/
+theorem suNStressEnergy_self_conj (μ ν : Fin 4) :
+    suNObsConj N (suNStressEnergy N μ ν) = suNStressEnergy N μ ν := by
+  classical
+  have hcs : ∀ (r : ℝ) (p : suNPoly N),
+      suNConj N (((r : ℝ) : ℂ) • p) = ((r : ℝ) : ℂ) • suNConj N p := by
+    intro r p
+    rw [suNConj_smul, starRingEnd_ofReal']
+  have hF0c : ∀ β γ : Fin 4, suNConjAmb N (suNF0 N (AcoordL N) β γ)
+      = suNF0 N (AcoordL N) β γ := by
+    intro β γ
+    refine LinearMap.ext fun X => ?_
+    rw [suNConjAmb_apply]
+    exact suNConj_suNF0_AcoordL N β γ X
+  have hTrc : suNConj N ((suNTrFSq N : suNObs N) : suNPoly N)
+      = ((suNTrFSq N : suNObs N) : suNPoly N) :=
+    congrArg Subtype.val (suNTrFSq_self_conj N)
+  apply Subtype.ext
+  show suNConj N ((suNStressEnergy N μ ν : suNObs N) : suNPoly N)
+    = ((suNStressEnergy N μ ν : suNObs N) : suNPoly N)
+  rw [suNStressEnergy_val, suNConj_add, suNConj_sum]
+  have h1 : ∀ α : Fin 4, suNConj N (((-minkowskiMetric α α : ℝ) : ℂ) •
+      suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α))
+      = (((-minkowskiMetric α α : ℝ) : ℂ)) •
+        suNTracePair N (suNF0 N (AcoordL N) μ α) (suNF0 N (AcoordL N) ν α) := by
+    intro α
+    rw [hcs, suNConj_tracePair, hF0c μ α, hF0c ν α]
+  rw [Finset.sum_congr rfl (fun α _ => h1 α), hcs, hTrc]
+
+/-- The `0 0` stress-energy component is nonzero. -/
+theorem suNStressEnergy_00_nonzero : suNStressEnergy N 0 0 ≠ 0 := by
+  classical
+  have hr : 0 < suNGaugeRank N := by
+    have h5 := Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+    show 0 < Module.finrank ℝ (suN N)
+    omega
+  obtain ⟨a0, ha0⟩ := exists_repr_ne_zero N (suNE N ⟨0, hr⟩) (suNE_ne_zero N ⟨0, hr⟩)
+  have hXpos : (0 : ℝ) < ∑ k : Fin (suNGaugeRank N),
+      (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 := by
+    have h1 : (0 : ℝ) ≤ ∑ k : Fin (suNGaugeRank N),
+        (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.sum_nonneg fun k _ => mul_self_nonneg _
+    have h2 : (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0
+        ≤ ∑ k : Fin (suNGaugeRank N),
+          (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 :=
+      Finset.single_le_sum
+        (f := fun k => (suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0)
+        (fun k _ => mul_self_nonneg _) (Finset.mem_univ _)
+    have h3 : (0 : ℝ) < (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 *
+        (suNBasis N).repr (suNE N ⟨0, hr⟩) a0 :=
+      mul_self_pos.mpr ha0
+    linarith
+  intro hzero
+  have hv : (suNStressEnergy N 0 0 : suNPoly N) = 0 := by rw [hzero]; rfl
+  have hc := suNStressEnergy_coeff_diag N 0 1 a0 (by decide)
+  rw [hv, MvPolynomial.coeff_zero] at hc
+  rcases mul_eq_zero.mp hc.symm with h1 | h2
+  · rw [minkowskiMetric_diag_one] at h1
+    norm_num at h1
+  · have hX : ((∑ k : Fin (suNGaugeRank N),
+        ((suNBasis N).repr (suNE N k) a0 * (suNBasis N).repr (suNE N k) a0 : ℝ)) : ℝ) = 0 := by
+      rw [Complex.ofReal_eq_zero] at h2
+      exact h2
+    linarith
+
+/-- The perturbative UV normalization constant: realizing the record's
+`uv_two_point_coeff` field as the strictly positive constant
+`48 * dim(g) / π⁴`. -/
+noncomputable def suNUvCoeff : suNObs N → ℝ :=
+  fun _ => ((48 : ℝ) * (Module.finrank ℝ (suN N) : ℝ)) / (Real.pi ^ 4)
+
+theorem suNUvCoeff_pos (P : suNObs N) : 0 < suNUvCoeff N P := by
+  have h1 : 1 < Module.finrank ℝ (suN N) :=
+    Judge.DeepMindSUNBundle.suN_finrank_pos N Fact.out
+  refine div_pos ?_ ?_
+  · exact mul_pos (by norm_num) (Nat.cast_pos.mpr (by omega))
+  · positivity
+
+theorem suNUvCoeff_tr_F_sq_eq :
+    suNUvCoeff N (suNTrFSq N)
+      = ((48 : ℝ) * (Module.finrank ℝ (suN N) : ℝ)) / (Real.pi ^ 4) :=
+  rfl
+
+/-- The anomalous-dimension exponent functional: realizing the record's
+`anomalous_exponent` field as the identically-zero functional, giving
+the conformal non-renormalization of both `tr_F_sq` and the stress-energy
+tensor. -/
+noncomputable def suNAnomalousExponent : suNObs N → ℝ := fun _ => 0
+
+theorem suNAnomalous_tr_F_sq : suNAnomalousExponent N (suNTrFSq N) = 0 := rfl
+
+theorem suNAnomalous_stress_energy (μ ν : Fin 4) :
+    suNAnomalousExponent N (suNStressEnergy N μ ν) = 0 := rfl
+
+/-- The OPE Wilson coefficient: realizing the record's `ope_coeff` field
+with the canonical scaling law. -/
+noncomputable def suNOpeCoeff (P Q R : suNObs N) (z : EuclideanSpace4) : ℂ :=
+  ((‖z‖ : ℝ) : ℂ) ^ (((suNClassicalDimObs N R : ℤ) - (suNClassicalDimObs N P : ℤ))
+    - (suNClassicalDimObs N Q : ℤ))
+
+theorem suNOpeCoeff_scaling (P Q R : suNObs N) (scale : ℝ) (z : EuclideanSpace4)
+    (hscale : 0 < scale) :
+    suNOpeCoeff N P Q R (scale • z)
+      = ((scale : ℝ) : ℂ) ^ ((suNClassicalDimObs N R : ℤ)
+          - (suNClassicalDimObs N P : ℤ) - (suNClassicalDimObs N Q : ℤ))
+        * suNOpeCoeff N P Q R z := by
+  rw [suNOpeCoeff, norm_smul, Real.norm_eq_abs, abs_of_pos hscale,
+    Complex.ofReal_mul, mul_zpow]
+  rw [suNOpeCoeff]
+
+/-- Symmetry of the stress-energy tensor: realizing `stress_energy_symm`. -/
+theorem suNStressEnergy_symm (μ ν : Fin 4) :
+    suNStressEnergy N μ ν = suNStressEnergy N ν μ := by
+  rw [suNStressEnergy_def, suNStressEnergy_def]
+  have h1 : ∀ α : Fin 4, (((-minkowskiMetric α α : ℝ) : ℂ)) •
+      suNObsTracePair N (suNF0_carrier N μ α) (suNF0_carrier N ν α)
+      = (((-minkowskiMetric α α : ℝ) : ℂ)) •
+        suNObsTracePair N (suNF0_carrier N ν α) (suNF0_carrier N μ α) :=
+    fun α => by rw [suNObsTracePair_symm]
+  rw [Finset.sum_congr rfl (fun α _ => h1 α), minkowskiMetric_symm6 μ ν]
+
+/-! ### Part 10: the perturbative beta coefficient and the full record
+assembly -/
+
+/-- The one-loop beta-function coefficient: realizing the record's
+`beta_b0` field with `casimir_adjoint := N`. -/
+noncomputable def suNBetaB0 : ℝ := ((11 : ℝ) * (N : ℝ)) / (48 * Real.pi ^ 2)
+
+theorem suNBetaB0_eq : suNBetaB0 N = ((11 * (N : ℝ) : ℝ)) / (48 * Real.pi ^ 2) :=
+  rfl
+
+theorem suNBetaB0_pos : 0 < suNBetaB0 N := by
+  have hN : 0 < (N : ℝ) :=
+    Nat.cast_pos.mpr (by have h2 : (2 : ℕ) ≤ N := Fact.out; omega)
+  exact div_pos (mul_pos (by norm_num) hN) (by positivity)
+
+/-! #### The coordinate-algebra universal property -/
+
+/-- The canonical list representative of a multiplicity function. -/
+private def canonList (α : Fin 4 → ℕ) : List (Fin 4) :=
+  List.replicate (α 0) 0 ++ List.replicate (α 1) 1
+    ++ List.replicate (α 2) 2 ++ List.replicate (α 3) 3
+
+private theorem canonList_count (α : Fin 4 → ℕ) (σ : Fin 4) :
+    (canonList α).count σ = α σ := by
+  simp only [canonList, List.count_append, List.count_replicate]
+  fin_cases σ <;> simp
+
+/-- The record's `coord_jet_universal` field for the concrete model
+`CoordPoly (suNGaugeRank N) = MvPolynomial (Jet (suNGaugeRank N)) ℂ`. -/
+theorem coord_jet_universal_obs (jet : List (Fin 4) → Fin 4 → (suN N →ₗ[ℝ] ℂ))
+    (hjet : ∀ (α β : List (Fin 4)), α.Perm β → jet α = jet β) :
+    ∃ (ev : suNPoly N →+* ℂ),
+      (∀ c : ℂ, ev (algebraMap ℂ (suNPoly N) c) = c) ∧
+      (∀ (α : List (Fin 4)) (ν : Fin 4) (X : suN N),
+        ev (α.foldr (fun ρ (P : suNPoly N) => coordDeriv ρ P) (AcoordL N ν X))
+          = jet α ν X) := by
+  classical
+  have rotPerm : ∀ (l1 : List (Fin 4)) (a : Fin 4) (l2 : List (Fin 4)),
+      l1 ++ a :: l2 ~ a :: (l1 ++ l2) := by
+    intro l1
+    induction l1 with
+    | nil => intro a l2; exact List.Perm.refl _
+    | cons b t ih =>
+      intro a l2
+      simp only [List.cons_append]
+      exact List.Perm.trans (List.Perm.cons b (ih a l2))
+        (List.Perm.swap a b (t ++ l2))
+  have permOfCount : ∀ (l l' : List (Fin 4)),
+      (∀ σ : Fin 4, l.count σ = l'.count σ) → l.Perm l' := by
+    intro l
+    induction l with
+    | nil =>
+      intro l' hcnt
+      cases l' with
+      | nil => exact List.Perm.refl _
+      | cons σ t' =>
+        exfalso
+        have h2 := hcnt σ
+        rw [List.count_cons_self, List.count_nil] at h2
+        omega
+    | cons ρ t ih =>
+      intro l' hcnt
+      have hrho : l'.count ρ = 1 + t.count ρ := by
+        have h := hcnt ρ
+        rw [List.count_cons_self] at h
+        exact h.symm.trans (by omega)
+      have hmem : ρ ∈ l' := by
+        by_contra hne
+        rw [List.count_eq_zero.mpr hne] at hrho
+        omega
+      obtain ⟨l1, l2, hl'⟩ := List.append_of_mem hmem
+      have hcnt2 : ∀ σ : Fin 4, (l1 ++ l2).count σ = t.count σ := by
+        intro σ
+        have h := hcnt σ
+        rw [hl', List.count_append] at h
+        by_cases hσρ : σ = ρ
+        · subst hσρ
+          rw [List.count_cons_self, List.count_cons_self] at h
+          rw [List.count_append]
+          omega
+        · rw [List.count_cons_of_ne (Ne.symm hσρ),
+            List.count_cons_of_ne (Ne.symm hσρ)] at h
+          rw [List.count_append]
+          omega
+      rw [hl']
+      exact List.Perm.trans (List.Perm.cons ρ
+        (ih (l1 ++ l2) (fun σ => (hcnt2 σ).symm)))
+        (List.Perm.symm (rotPerm l1 ρ l2))
+  have hjetcount : ∀ (l l' : List (Fin 4)),
+      (∀ σ : Fin 4, l.count σ = l'.count σ) → jet l = jet l' :=
+    fun l l' h => hjet l l' (permOfCount l l' h)
+  refine ⟨MvPolynomial.eval
+    (fun w => jet (canonList w.2.2) w.1 ((suNBasis N) w.2.1)), ?_, ?_⟩
+  · intro c
+    simp
+  · intro α ν X
+    have hfold : α.foldr (fun ρ (P : suNPoly N) => coordDeriv ρ P) (AcoordL N ν X)
+        = ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) •
+            MvPolynomial.X (ν, a, fun ρ => α.count ρ) := by
+      induction α with
+      | nil =>
+        have h0 : (fun ρ => ([] : List (Fin 4)).count ρ) = 0 :=
+          funext fun ρ => by simp
+        rw [List.foldr_nil, h0, AcoordL_apply]
+      | cons μ t ih =>
+        rw [List.foldr_cons, ih, map_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [map_smul, coordDeriv_jet]
+        have hshift : shiftJet μ (fun ρ => t.count ρ) = fun ρ => (μ :: t).count ρ := by
+          funext ρ
+          by_cases hρμ : ρ = μ
+          · subst hρμ
+            simp [shiftJet, List.count_cons_self]
+          · simp [shiftJet, Function.update_of_ne hρμ,
+              List.count_cons_of_ne (Ne.symm hρμ)]
+        rw [hshift]
+    have hsum : MvPolynomial.eval
+        (fun w => jet (canonList w.2.2) w.1 ((suNBasis N) w.2.1))
+        (∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) •
+          MvPolynomial.X (ν, a, fun ρ => α.count ρ))
+      = ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) * jet α ν ((suNBasis N) a) := by
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [MvPolynomial.smul_eq_C_mul _ _, map_mul, MvPolynomial.eval_C,
+        MvPolynomial.eval_X]
+      show _ * jet (canonList (fun ρ => count ρ α)) ν ((suNBasis N) a) = _
+      rw [hjetcount _ α (fun σ => by rw [canonList_count])]
+    have hexp : jet α ν X
+        = ∑ a, (((suNBasis N).repr X a : ℝ) : ℂ) * jet α ν ((suNBasis N) a) := by
+      conv_lhs => rw [← Module.Basis.sum_repr (suNBasis N) X]
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [map_smul, Complex.real_smul]
+    rw [hfold, hsum, hexp]
+
+/-- The record's `CoordPoly_generated` field for the concrete model. -/
+theorem coordPoly_generated_obs (S : Subalgebra ℂ (suNPoly N))
+    (hA : ∀ (μ : Fin 4) (X : suN N), AcoordL N μ X ∈ S)
+    (hD : ∀ (μ : Fin 4) (f : suNPoly N), f ∈ S → coordDeriv μ f ∈ S) :
+    S = ⊤ := by
+  classical
+  have hX0 : ∀ (ν : Fin 4) (a : Fin (suNGaugeRank N)),
+      MvPolynomial.X (ν, a, 0) ∈ S := by
+    intro ν a
+    have hAeq : AcoordL N ν ((suNBasis N) a) = MvPolynomial.X (ν, a, 0) := by
+      rw [AcoordL_apply, Module.Basis.repr_self, Finset.sum_eq_single a
+        (fun b' _ hb' => by simp [hb'])
+        (fun hc => absurd (Finset.mem_univ a) hc)]
+      simp
+    rw [← hAeq]
+    exact hA ν _
+  have hXall : ∀ w : Jet (suNGaugeRank N), MvPolynomial.X w ∈ S := by
+    rintro ⟨ν, a, α⟩
+    have hfoldmem : ((canonList α).foldr (fun ρ (P : suNPoly N) => coordDeriv ρ P)
+        (MvPolynomial.X (ν, a, 0))) ∈ S := by
+      induction (canonList α) with
+      | nil => simpa using hX0 ν a
+      | cons ρ t ih => rw [List.foldr_cons]; exact hD ρ _ ih
+    have hkey := foldr_coordDeriv_X N (canonList α) ν a 0
+    have hcnt : (fun ρ => (canonList α).count ρ + (0 : Fin 4 → ℕ) ρ) = α := by
+      funext ρ
+      rw [canonList_count]
+      exact add_zero (α ρ)
+    rw [hkey, hcnt] at hfoldmem
+    exact hfoldmem
+  refine eq_top_iff.mpr fun f _ => ?_
+  refine MvPolynomial.induction_on f ?_ ?_ ?_
+  · intro c
+    exact Subalgebra.algebraMap_mem S c
+  · intro p q hp hq
+    exact add_mem hp hq
+  · intro p n hp
+    exact mul_mem hp (hXall n)
+
+/-- The scalar curvature components are injective in the vector argument:
+realizing `F_comp_injective`. -/
+theorem suNF0_carrier_comp_injective (μ ν : Fin 4) (hμν : μ ≠ ν) :
+    Function.Injective (suNLieGenComp N (suNF0_carrier N μ ν)) := by
+  intro X Y hXY
+  refine suNF0_injective N μ ν hμν ?_
+  rw [← suNF0_carrier_apply N μ ν X, ← suNF0_carrier_apply N μ ν Y]
+  exact hXY
+
+/-! #### The full record assembly -/
+
+set_option maxHeartbeats 1000000 in
+/-- The full DeepMind record for `SU(N)`: every one of the 133 fields of
+`CurvaturePolynomialAlgebra` bound to the transferred comparators. -/
+noncomputable instance suNCurvRecord : CurvaturePolynomialAlgebra (SUN N) where
+  Poly := suNObs N
+  commRing := inferInstance
+  algebra := inferInstance
+  nontrivial := ⟨⟨1, 0, fun h => one_ne_zero (by
+    have h2 : ((1 : suNObs N) : suNPoly N) = ((0 : suNObs N) : suNPoly N) := by
+      rw [h]
+    rwa [Subalgebra.coe_one, Subalgebra.coe_zero] at h2)⟩⟩
+  conj := suNObsConj N
+  conj_involutive := suNObsConj_involutive N
+  conj_one := suNObsConj_one N
+  conj_add := suNObsConj_add N
+  conj_mul := suNObsConj_mul N
+  conj_smul := suNObsConj_smul N
+  polyFiltration := suNObsFilt N
+  polyFiltration_mono := suNObsFilt_mono N
+  classicalDim := suNClassicalDimObs N
+  dim_zero := suNClassicalDimObs_zero N
+  dim_one := suNClassicalDimObs_one N
+  dim_conj := suNClassicalDimObs_conj N
+  dim_smul := fun c P hc => suNClassicalDimObs_smul N c hc P
+  mem_polyFiltration_iff_dim_le := mem_suNObsFilt_iff_dim_le N
+  dim_add_le := suNClassicalDimObs_add_le N
+  dim_mul_le := suNClassicalDimObs_mul_le N
+  dim_mul := suNClassicalDimObs_mul N
+  Lie := suN N
+  lieRingLie := inferInstance
+  lieAlgebraLie := inferInstance
+  finDimLie := inferInstance
+  topologicalSpaceLie := inferInstance
+  t2SpaceLie := inferInstance
+  topologicalAddGroupLie := inferInstance
+  continuousSMulLie := inferInstance
+  adjoint_action := suNconjMap N
+  adjoint_action_one := LinearMap.ext (suNAdjoint_one N)
+  adjoint_action_mul := fun g h X => suNAdjoint_mul N g h X
+  adjoint_action_bracket := fun g X Y => suNAdjoint_bracket N g X Y
+  lie_inner := suNInner N
+  lie_inner_symm := suNInner_symm N
+  lie_inner_pos := suNInner_pos N
+  lie_inner_ad_inv := suNInner_adjoint N
+  su2_triple := su2_triple N Fact.out
+  casimir_adjoint := N
+  casimir_adjoint_pos := Fact.out
+  killing_casimir_identity := killing_casimir N Fact.out
+  exp := expSU (N := N)
+  exp_zero := exp_zero' N
+  exp_add_of_commute := exp_add_of_bracket_zero N
+  exp_continuous := exp_continuous' N
+  exp_local_homeomorph := exp_local_homeomorph N
+  exp_one_param_bijection := exp_one_param_bijection N
+  exp_adjoint_conj := exp_adjoint_conj' N
+  hasDerivAt_adjoint_exp := hasDerivAt_adjoint_exp' N
+  beta_b0 := suNBetaB0 N
+  beta_b0_eq := suNBetaB0_eq N
+  beta_b0_pos := suNBetaB0_pos N
+  CoordPoly := CoordPoly (suNGaugeRank N)
+  commRingCoord := inferInstance
+  algebraCoord := inferInstance
+  coordDeriv := fun ρ => coordDeriv (n := suNGaugeRank N) ρ
+  coordDeriv_comm := fun μ ν f => coordDeriv_comm (n := suNGaugeRank N) μ ν f
+  coordDeriv_leibniz := fun μ f g => coordDeriv_leibniz (n := suNGaugeRank N) μ f g
+  A_coord := AcoordL N
+  coord_jet_universal := coord_jet_universal_obs N
+  CoordPoly_generated := coordPoly_generated_obs N
+  poly_to_coord := (suNObs N).val
+  poly_to_coord_injective := fun a b h => Subtype.ext h
+  poly_to_coord_algebraMap := fun c => by
+    simp
+  LiePoly := suNLieGen N
+  addCommGroupLie := inferInstance
+  moduleLie := inferInstance
+  bracketLiePoly := inferInstance
+  lie_comp := (suNLieComp N).comp (Submodule.subtype (suNLieGen N))
+  lie_comp_injective := fun A B hAB => Subtype.ext hAB
+  gauge_action := fun _ => LinearMap.id
+  gauge_action_one := fun X => rfl
+  gauge_action_mul := fun g h X => rfl
+  lieFiltration := suNLieFilt N
+  lieFiltration_mono := suNLieFilt_mono N
+  classicalDimLie := fun A => suNDim N (A : suNAmb N)
+  dimLie_zero := suNDim_zero N
+  classicalDimLie_smul := fun c A hc => suNDim_smul N c hc (A : suNAmb N)
+  classicalDimLie_add_le := fun A B =>
+    suNDim_add_le N (A : suNAmb N) (B : suNAmb N)
+  mem_lieFiltration_iff_dim_le := mem_suNLieFilt_iff_dim_le N
+  classicalDimLie_bracket_le := suNClassicalDimLie_bracket_le N
+  F := suNF0_carrier N
+  F_antisymm := fun μ ν => Subtype.ext (suNF0_antisymm N μ ν)
+  F_dim := suNDim_F N
+  F_nonzero := suNF0_carrier_ne_zero N
+  F_comp := fun μ ν => suNLieGenComp N (suNF0_carrier N μ ν)
+  F_comp_def := fun μ ν X => rfl
+  F_comp_antisymm := suNF0_carrier_antisymm N
+  F_comp_injective := suNF0_carrier_comp_injective N
+  covDeriv := suNLieGenCovDeriv N
+  covDeriv_dim_le := suNClassicalDimLie_covDeriv_le N
+  covDeriv_dim := fun μ X hX hcv =>
+    suNClassicalDimLie_covDeriv N μ X (fun hz => hcv (Subtype.ext hz))
+  covDeriv_gauge_equivariant := fun g μ X => rfl
+  covDeriv_lie_leibniz := suNLieGenCovDeriv_leibniz N
+  bianchi_identity_comp := suNLieGenCovDeriv_bianchi_comp N
+  bianchi_identity := suNLieGenCovDeriv_bianchi N
+  ricci_commutator := suNLieGenCovDeriv_ricci N
+  LiePoly_generated := suNLieGen_generated N
+  trace_pair := suNObsTracePair N
+  trace_pair_add_left := suNObsTracePair_add_left N
+  trace_pair_smul_left := suNObsTracePair_smul_left N
+  trace_pair_symm := suNObsTracePair_symm N
+  trace_pair_gauge_invariant := fun g X Y => rfl
+  trace_pair_ad_invariant := suNObsTracePair_ad_invariant N
+  inv_contract := suNObsInvContract N
+  inv_contract_gauge_invariant := fun m T hT g Φ => rfl
+  inv_contract_ad_invariant := suNObsInvContract_ad_invariant N
+  F_and_trace_from_Lie := suNF_and_trace_from_Lie N
+  trace_pair_dim_le := fun X Y =>
+    suNTracePair_dim_le N (X : suNAmb N) (Y : suNAmb N)
+  trace_pair_F_dim := suNTracePair_F_dim N
+  inv_contract_dim_le := fun m T hT Φ =>
+    suNInvContract_dim_le N m T (fun k => (Φ k : suNAmb N))
+  inv_contract_F_dim := fun m T hT μ ν hne hnez =>
+    suNInvContract_F_dim N m T hT μ ν hne (fun hc => hnez
+      (Subtype.ext (by
+        show suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))
+          = ((0 : suNObs N) : suNPoly N)
+        rw [hc, Subalgebra.coe_zero])))
+  Poly_generated_by_inv_contract := fun S h1 hTP hIC hmul =>
+    suNObs_generated_by_inv_contract N S h1 hTP hIC hmul
+  transformLie := suNLieGenTransform N
+  transformLie_id := suNLieGenTransform_id N
+  transformLie_mul := fun R1 R2 _ _ => suNLieGenTransform_mul N R1 R2
+  transformLie_F := fun R μ ν _ => suNLieGenTransform_F N R μ ν
+  transformLie_covDeriv := fun R μ Φ _ => suNLieGenTransform_covDeriv N R μ Φ
+  transformLie_bracket := suNLieGenTransform_brk N
+  transform := suNObsTransform N
+  transform_id := suNObsTransform_id N
+  transform_mul := fun R1 R2 _ _ => suNObsTransform_mul N R1 R2
+  transform_one := suNObsTransform_one N
+  transform_prod := suNObsTransform_prod N
+  transform_trace_pair := suNObsTransform_trace_pair N
+  transform_inv_contract := suNObsTransform_inv_contract N
+  transform_dim := suNObsTransform_dim N
+  conj_inv_contract_F := suNObsConj_invContract_F N
+  tr_F_sq := suNTrFSq N
+  tr_F_sq_nonzero := suNTrFSq_ne_zero N
+  tr_F_sq_dim := suNTrFSq_dim N
+  tr_F_sq_self_conj := suNTrFSq_self_conj N
+  tr_F_sq_def := suNTrFSq_def N
+  stress_energy := suNStressEnergy N
+  stress_energy_symm := suNStressEnergy_symm N
+  stress_energy_dim := suNStressEnergy_dim N
+  stress_energy_00_nonzero := suNStressEnergy_00_nonzero N
+  stress_energy_self_conj := suNStressEnergy_self_conj N
+  stress_energy_def := suNStressEnergy_def N
+  dim_gauge := Module.finrank ℝ (suN N)
+  uv_two_point_coeff := suNUvCoeff N
+  uv_two_point_coeff_pos := fun P _ => suNUvCoeff_pos N P
+  uv_two_point_tr_F_sq_eq := suNUvCoeff_tr_F_sq_eq N
+  anomalous_exponent := suNAnomalousExponent N
+  anomalous_tr_F_sq := suNAnomalous_tr_F_sq N
+  anomalous_stress_energy := suNAnomalous_stress_energy N
+  ope_coeff := suNOpeCoeff N
+  ope_coeff_scaling := suNOpeCoeff_scaling N
+
+end RecordTransferLayer6
+
 end  -- noncomputable section
 
 end Judge.DeepMindSUNCurv
+
+#print axioms Judge.DeepMindSUNCurv.suNClassicalDimLie_bracket_le
+#print axioms Judge.DeepMindSUNCurv.suNClassicalDimObs_mul
+#print axioms Judge.DeepMindSUNCurv.suNObsTracePair_ad_invariant
+#print axioms Judge.DeepMindSUNCurv.suNObsInvContract_ad_invariant
+#print axioms Judge.DeepMindSUNCurv.suNLieGenTransform_F
+#print axioms Judge.DeepMindSUNCurv.suNObsTransform_trace_pair
+#print axioms Judge.DeepMindSUNCurv.suNStressEnergy_dim
+#print axioms Judge.DeepMindSUNCurv.suNStressEnergy_00_nonzero
+#print axioms Judge.DeepMindSUNCurv.suNBetaB0_pos

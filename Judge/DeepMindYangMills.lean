@@ -2072,18 +2072,17 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
       in `Poly` (Jaffe–Witten §4, p. 6). -/
   inv_contract :
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ),
-      (∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v) →
       MultilinearMap ℂ (fun _ : Fin m => LiePoly) Poly
   inv_contract_gauge_invariant :
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (g : G) (Φ : Fin m → LiePoly),
-      inv_contract m T hT (fun k => gauge_action g (Φ k)) = inv_contract m T hT Φ
+      inv_contract m T (fun k => gauge_action g (Φ k)) = inv_contract m T Φ
   inv_contract_ad_invariant :
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (A : LiePoly) (Φ : Fin m → LiePoly),
-      ∑ k : Fin m, inv_contract m T hT (Function.update Φ k ⁅A, Φ k⁆) = 0
+      ∑ k : Fin m, inv_contract m T (Function.update Φ k ⁅A, Φ k⁆) = 0
 
   /-- Exact classical identification of `F`, `covDeriv`, `⁅·, ·⁆`, `trace_pair`, and `inv_contract`
       with the connection differential-polynomial algebra `CoordPoly` and $(\mathrm{Lie}(G), \mathrm{lie\_inner})$
@@ -2092,7 +2091,7 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
       2. `covDeriv μ Φ` has coordinate components $\partial_\mu \Phi + [A_\mu, \Phi]$,
       3. `⁅Φ, Ψ⁆` has coordinate components given by the Lie bracket on `Lie`,
       4. `trace_pair Φ Ψ` is the metric contraction $\sum_{i,j} \langle B_i, B_j \rangle_{\mathfrak{g}} \Phi^{B_i} \Psi^{B_j} = \sum_i \Phi^{B_i} \Psi^{B_i}$, and
-      5. `inv_contract m T hT Φ` is the multilinear invariant tensor contraction
+      5. `inv_contract m T Φ` is the multilinear invariant tensor contraction
          $\sum_{i_1, \dots, i_m} T(B_{i_1}, \dots, B_{i_m}) \prod_{k=1}^m \Phi_k^{B_{i_k}}$. -/
   F_and_trace_from_Lie : ∃ (d : ℕ) (B : Fin d → Lie),
     0 < d ∧
@@ -2119,7 +2118,7 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
     (∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
        (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
        (Φ : Fin m → LiePoly),
-      poly_to_coord (inv_contract m T hT Φ) =
+      poly_to_coord (inv_contract m T Φ) =
         ∑ idx : Fin m → Fin d,
           ((T (fun k => B (idx k)) : ℝ) : ℂ) • ∏ k : Fin m, lie_comp (Φ k) (B (idx k)))
   trace_pair_dim_le : ∀ X Y : LiePoly,
@@ -2130,14 +2129,14 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (Φ : Fin m → LiePoly),
-      classicalDim (inv_contract m T hT Φ) ≤ ∑ k : Fin m, classicalDimLie (Φ k)
+      classicalDim (inv_contract m T Φ) ≤ ∑ k : Fin m, classicalDimLie (Φ k)
   inv_contract_F_dim :
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (μ ν : Fin m → Fin 4),
       (∀ k : Fin m, μ k ≠ ν k) →
-      inv_contract m T hT (fun k => F (μ k) (ν k)) ≠ 0 →
-      classicalDim (inv_contract m T hT (fun k => F (μ k) (ν k))) = 2 * m
+      inv_contract m T (fun k => F (μ k) (ν k)) ≠ 0 →
+      classicalDim (inv_contract m T (fun k => F (μ k) (ν k))) = 2 * m
   /-- The invariant observable algebra `Poly` is generated as a `ℂ`-algebra by the quadratic
       trace pairings `trace_pair` and the higher $\mathrm{Ad}(G)$-invariant multilinear
       contractions `inv_contract` -/
@@ -2145,9 +2144,8 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
     (1 ∈ S) →
     (∀ X Y : LiePoly, trace_pair X Y ∈ S) →
     (∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
-       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
        (Φ : Fin m → LiePoly),
-       inv_contract m T hT Φ ∈ S) →
+       inv_contract m T Φ ∈ S) →
     (∀ P Q : Poly, P ∈ S → Q ∈ S → P * Q ∈ S) →
     S = ⊤
 
@@ -2183,17 +2181,16 @@ structure CurvaturePolynomialAlgebra (G : Type*) [TopologicalSpace G] [Group G]
     transform R (trace_pair Φ Ψ) = trace_pair (transformLie R Φ) (transformLie R Ψ)
   transform_inv_contract :
     ∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
-      (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (Φ : Fin m → LiePoly),
-      transform R (inv_contract m T hT Φ) = inv_contract m T hT (fun k => transformLie R (Φ k))
+      transform R (inv_contract m T Φ) = inv_contract m T (fun k => transformLie R (Φ k))
   transform_dim : ∀ (R : Matrix (Fin 4) (Fin 4) ℝ) (P : Poly),
     classicalDim (transform R P) ≤ classicalDim P
   conj_inv_contract_F :
     ∀ (m : ℕ) (T : MultilinearMap ℝ (fun _ : Fin m => Lie) ℝ)
       (hT : ∀ (g : G) (v : Fin m → Lie), T (fun k => adjoint_action g (v k)) = T v)
       (μ ν : Fin m → Fin 4),
-      conj (inv_contract m T hT (fun k => F (μ k) (ν k))) =
-        inv_contract m T hT (fun k => F (μ k) (ν k))
+      conj (inv_contract m T (fun k => F (μ k) (ν k))) =
+        inv_contract m T (fun k => F (μ k) (ν k))
 
   /-- Distinguished scalar Lagrangian density $\mathrm{Tr}(F_{\mu\nu} F^{\mu\nu})$ of scaling dimension $4$ -/
   tr_F_sq : Poly
