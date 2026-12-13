@@ -8,6 +8,7 @@ import Judge.DeepMindSmoothDomain
 import Judge.DeepMindSpectral
 import Imscribing.YangMills.OSCompletion
 import Imscribing.YangMills.ClayStatement
+import Imscribing.YangMills.NelsonStoneGeneratorDerivative
 
 /-!
 # DeepMind Wightman assembly, stage A: the Poincare group bridge
@@ -253,6 +254,98 @@ lemma clayU_timeAdd (Q : ClaySpec.WightmanQFT4D) (s t : ℝ) :
 
 end StageB
 
+/-! ### Stage C1: momentum generators from Nelson analytic cores -/
+
+section StageC1
+
+open Imscribing.YangMills.AnalyticVectorExp Imscribing.YangMills.PoincareUnitary
+  Imscribing.YangMills.NelsonStoneDeriv
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Nelson momentum data: three mutually commuting symmetric generators on a
+dense invariant core of uniform analytic vectors. -/
+structure NelsonMomentumData (D : Submodule ℂ H) (hD : Dense (D : Set H)) where
+  A : Fin 3 → (D →ₗ[ℂ] H)
+  hA : ∀ (i : Fin 3) (ψ : D), A i ψ ∈ D
+  h_symm : ∀ (i : Fin 3) (ψ φ : D), ⟪(ψ : H), A i φ⟫_ℂ = ⟪A i ψ, (φ : H)⟫_ℂ
+  h_comm : ∀ (i j : Fin 3) (ψ : D), A i ⟨A j ψ, hA j ψ⟩ = A j ⟨A i ψ, hA i ψ⟩
+  r : ℝ
+  hr : 0 < r
+  h_unif : ∀ (i : Fin 3) (ψ : D), IsAnalyticVector D (A i) (hA i) ψ r
+
+/-- The Nelson spatial-momentum generators: DeepMind's `Momentum i`. -/
+noncomputable def nelsonMomentum {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD) (i : Fin 3) : D →ₗ[ℂ] H := data.A i
+
+lemma nelsonMomentum_invariant {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD) (i : Fin 3) (ψ : D) :
+    nelsonMomentum data i ψ ∈ D := data.hA i ψ
+
+lemma nelsonMomentum_symmetric {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD) (i : Fin 3) (ψ φ : D) :
+    ⟪(ψ : H), nelsonMomentum data i φ⟫_ℂ = ⟪nelsonMomentum data i ψ, (φ : H)⟫_ℂ :=
+  data.h_symm i ψ φ
+
+lemma nelsonMomentum_commute {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD) (i j : Fin 3) (ψ : D) :
+    nelsonMomentum data i ⟨nelsonMomentum data j ψ, data.hA j ψ⟩
+      = nelsonMomentum data j ⟨nelsonMomentum data i ψ, data.hA i ψ⟩ :=
+  data.h_comm i j ψ
+
+/-- DeepMind's `momentum_generator`: the Stone law at the origin, from the
+Nelson derivative theorem, whenever the spatial part of the representation is
+the Nelson group of the data. -/
+theorem momentum_generator_of_nelson {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD)
+    (rep : PoincareGroup → (H →L[ℂ] H))
+    (h_rep_space : ∀ (i : Fin 3) (s : ℝ),
+      (rep (PoincareGroup.ofTranslation (spatialVec i s)) : H → H)
+        = ((nelson_global_unitary_group D hD (data.A i) (data.hA i) (data.h_symm i)
+            data.hr (data.h_unif i)).1 s : H → H))
+    (i : Fin 3) (ψ : D) :
+    HasDerivAt (fun s : ℝ => rep (PoincareGroup.ofTranslation (spatialVec i s)) (ψ : H))
+      (Complex.I • (nelsonMomentum data i ψ : H)) 0 := by
+  have hlaw := nelson_unitary_hasDerivAt_all D hD (data.A i) (data.hA i) (data.h_symm i)
+    data.hr (data.h_unif i) ψ 0
+  dsimp only at hlaw
+  rw [(nelson_global_unitary_group D hD (data.A i) (data.hA i) (data.h_symm i)
+    data.hr (data.h_unif i)).2.1] at hlaw
+  have hfun : (fun s : ℝ => rep (PoincareGroup.ofTranslation (spatialVec i s)) (ψ : H))
+      = fun s : ℝ => (nelson_global_unitary_group D hD (data.A i) (data.hA i)
+          (data.h_symm i) data.hr (data.h_unif i)).1 s (ψ : H) := by
+    funext s
+    exact congrFun (h_rep_space i s) (ψ : H)
+  rw [← hfun] at hlaw
+  exact hlaw
+
+/-- Vacuum annihilation: a translation-invariant vacuum has vanishing momentum. -/
+theorem nelsonMomentum_vacuum {D : Submodule ℂ H} {hD : Dense (D : Set H)}
+    (data : NelsonMomentumData D hD) (Ω : H) (hΩD : Ω ∈ D)
+    (h_inv : ∀ (i : Fin 3) (s : ℝ),
+      ((nelson_global_unitary_group D hD (data.A i) (data.hA i) (data.h_symm i)
+        data.hr (data.h_unif i)).1 s) Ω = Ω)
+    (i : Fin 3) :
+    nelsonMomentum data i ⟨Ω, hΩD⟩ = 0 := by
+  have hlaw := nelson_unitary_hasDerivAt_all D hD (data.A i) (data.hA i) (data.h_symm i)
+    data.hr (data.h_unif i) ⟨Ω, hΩD⟩ 0
+  dsimp only at hlaw
+  rw [(nelson_global_unitary_group D hD (data.A i) (data.hA i) (data.h_symm i)
+    data.hr (data.h_unif i)).2.1] at hlaw
+  have hconst : (fun s : ℝ => ((nelson_global_unitary_group D hD (data.A i) (data.hA i)
+      (data.h_symm i) data.hr (data.h_unif i)).1 s) ((⟨Ω, hΩD⟩ : D) : H))
+      = fun _ => ((⟨Ω, hΩD⟩ : D) : H) := by
+    funext s
+    exact h_inv i s
+  rw [hconst] at hlaw
+  have hzerod : HasDerivAt (fun _ : ℝ => ((⟨Ω, hΩD⟩ : D) : H)) 0 0 :=
+    hasDerivAt_const 0 _
+  have hzero := hlaw.unique hzerod
+  have hs0 : Complex.I • (nelsonMomentum data i (⟨Ω, hΩD⟩ : D) : H) = 0 := hzero
+  exact (smul_eq_zero.mp hs0).resolve_left Complex.I_ne_zero
+
+end StageC1
+
 end Judge.DeepMindAssembly
 
 #print axioms Judge.DeepMindAssembly.poincare4Of_mul
@@ -268,3 +361,5 @@ end Judge.DeepMindAssembly
 #print axioms Judge.DeepMindAssembly.clayU_vac
 #print axioms Judge.DeepMindAssembly.clayU_inner
 #print axioms Judge.DeepMindAssembly.clayU_timeAdd
+#print axioms Judge.DeepMindAssembly.momentum_generator_of_nelson
+#print axioms Judge.DeepMindAssembly.nelsonMomentum_vacuum

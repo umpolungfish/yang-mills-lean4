@@ -1091,3 +1091,82 @@ not from the ClaySpec record alone. The chain's `poincare_and_fields` bundle
 (BorchersContinuumReconstruction.lean:102) carries U_vac, U_time_zero,
 U_time_add; full IsProduct multiplicativity and strong continuity of U have to
 come from the OS reconstruction machinery (OSBorchers) downstream.
+
+### 8n14 momentum-sector reconnaissance (committed state: a158170)
+
+Precise scope of the translation stub, corrected against the ConcreteBalaban
+chain: `poincare_from_semigroup_and_iso3`
+(SemigroupToUnitaryGroupCFC.lean:101) returns `U g = U_lor g.lorentz`, so all
+translations act trivially. This is SUFFICIENT for the ClaySpec statements
+(ClaySpec never demands more of U than U_vac/U_time_zero/U_time_add, and the
+mass gap/kernel/excitation/locality/2pt facts are carried by T and the fields,
+not by the translation action), and INSUFFICIENT for DeepMind's momentum Stone
+laws. The momentum sector is the genuine remaining DeepMind-layer build.
+
+Non-degenerate blocks already proved in the repo, on the same completion
+H = Completion(BorchersPos/N0):
+
+- `spatialTranslationUnitaryGroup` (SpatialISO3UnitariesOnOS.lean:159): full
+  additive unitary rep U_space : (Fin 3 → ℝ) → H →ₗᵢ[ℂ] H with
+  U_space 0 = id, U_space (u+v) x = U_space u (U_space v x), U_space v Ω = Ω,
+  and explicit dense-domain action U_space v ⟪F⟫ = ⟪borchersSpaceShift v F⟫.
+- `spatialTranslation_commutes_with_os_semigroup`: U_space v (T t x) =
+  T t (U_space v x), given θ-commutation of the shifts.
+- `unitaryGroup` (SemigroupToUnitaryGroupCFC.lean:37): one-parameter unitary
+  group exp(i t H) with zero/add/norm lemmas (time-translation side).
+- `nelson_unitary_hasDerivAt_all` (NelsonStoneGeneratorDerivative.lean:126):
+  full Stone law `HasDerivAt (fun t => U t ψ) (U s (i • A ψ)) s` from a dense
+  submodule D, symmetric invariant A : D →ₗ D, and uniform analytic vectors.
+- `operator_eq_of_dense_submodule` (SemigroupToUnitaryGroupCFC.lean:91):
+  operator equality from dense agreement.
+
+Stage-C plan (momentum operators): D := the analytic core on the
+band-limited positive-type Schwartz subquotient (band-limited data have
+geometric derivative growth, hence are analytic vectors with uniform r;
+density of band-limited data in Schwartz gives density of D); A_i from the
+derivative of the one-parameter shift flow F ↦ borchersSpaceShift
+(Pi.single (Fin.succ i) s) F, symmetric by `h_space_inv`; agreement lemma
+exp(i s A_i)⟪F⟫ = ⟪shift F⟫ from the Taylor/expseries identity for Schwartz
+translations under the B-pairing; then Momentum i := A_i, and DeepMind's
+`momentum_generator` follows from `nelson_unitary_hasDerivAt_all` at s = 0.
+For the full `IsProduct` multiplicativity of the merged Poincare rep,
+U(g) := U_time(g.trans time) ∘ U_space(g.trans space) ∘ U_lor(g.lorentz)
+needs: space-time shift commutation, Lorentz covariance of the shift action
+(borchersSpaceShift (Λv) intertwining U_lor Λ), and U_lor multiplicativity on
+Lorentz products; these are the three sub-lemmas of stage C2.
+
+### 8n14 stage C1: momentum generators from Nelson analytic cores (LANDED)
+
+New `StageC1` section in Judge/DeepMindAssembly.lean, builds clean, audits on
+exactly [propext, Classical.choice, Quot.sound]:
+
+- `NelsonMomentumData D hD`: three mutually commuting symmetric generators
+  `A : Fin 3 → (D →ₗ[ℂ] H)`, invariant core `hA`, uniform analytic vectors at
+  a common radius r (the `hA i` reindexing inside `IsAnalyticVector` matters:
+  the predicate takes the single-operator invariance proof).
+- `nelsonMomentum data i := data.A i` with `_invariant`, `_symmetric`,
+  `_commute` re-packaging.
+- `momentum_generator_of_nelson`: DeepMind's `momentum_generator` Stone law,
+  from `nelson_unitary_hasDerivAt_all` at s = 0, given that the spatial part
+  of the representation agrees with the Nelson group
+  (`h_rep_space : rep (ofTranslation (spatialVec i s)) = NelsonU_i s`
+  at function level). Proof shape: apply the Nelson derivative law at 0, rw
+  `U 0 = LinearIsometry.id` inside it, then transport the function along
+  `h_rep_space` via a funext-level `hfun` and `rw [← hfun] at hlaw`
+  (DIRECTION: hlaw carries the Nelson form, the goal the rep form).
+- `nelsonMomentum_vacuum`: a translation-invariant vacuum has vanishing
+  momentum, by uniqueness of the derivative (`HasDerivAt.unique`,
+  Deriv/Basic.lean:387) against `hasDerivAt_const`, then
+  `smul_eq_zero` + `Complex.I_ne_zero`.
+
+Remaining for the momentum sector (stage C2/C3):
+1. The concrete inhabitant of `NelsonMomentumData` on the Borchers quotient:
+   D := band-limited positive-type Schwartz subquotient (band-limited data
+   have geometric derivative growth, hence uniform analytic vectors;
+   density from density of band-limited data in Schwartz), A_i from the
+   derivative of the one-parameter shift flow, symmetry from `h_space_inv`,
+   commutation from shift commutativity in the coordinates.
+2. The agreement lemma `exp(i s A_i)⟪F⟫ = ⟪borchersSpaceShift (Pi.single i s) F⟫`
+   (Taylor expansion of Schwartz translations under the B-pairing).
+3. Merged Poincare multiplicativity (stage C2 sub-lemmas: space-time shift
+   commutation, Lorentz covariance of shifts, U_lor multiplicativity).
