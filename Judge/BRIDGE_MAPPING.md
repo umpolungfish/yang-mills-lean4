@@ -1170,3 +1170,146 @@ Remaining for the momentum sector (stage C2/C3):
    (Taylor expansion of Schwartz translations under the B-pairing).
 3. Merged Poincare multiplicativity (stage C2 sub-lemmas: space-time shift
    commutation, Lorentz covariance of shifts, U_lor multiplicativity).
+
+### 8n15+8n16: the kinematics module (Imscribing/YangMills/YMKinematics.lean, untracked) (LANDED)
+
+New module `Imscribing.YangMills.YMKinematics` (registered in lakefile.toml),
+namespace YM, builds clean (0 errors/0 warnings, 8026 jobs), all declarations
+audited on exactly [propext, Classical.choice, Quot.sound]. Contents:
+
+- 8n15 kinematic chain on `Λ : Matrix (Fin 4) (Fin 4) ℝ` with
+  `hLor : Λᵀ * eta * Λ = eta`, `hu : IsUnit Λ.det`, `hdet : Λ.det = 1`,
+  `ht00 : 0 < Λ 0 0`: quadratic-form lemmas (`quad_eta_apply`, `eta_sq`),
+  row law `lorentz_row_law'`, the shell map `Tv Λ p := fun i => (Λ *ᵥ shellVec p) i.succ`
+  with `shellVec`, `omega`, `omega_sq`, `omega_ne_zero`, Gram/Jacobian block
+  algebra (`AtA_apply`, `Atu_apply`, `invA3`, `Ainv_u`), Schur determinants
+  (`det_I_add_outer`: `det(I₃ + w ⊗ v) = 1 + v ⬝ᵥ w`), `detA_eq_t00`,
+  `det_Jm` (the Jacobian determinant of `Tv Λ`), `t0_pos`,
+  `omega_Tv_eq_t0` (ω(T_Λ p) = Λ₀₀ ω p + r4 Λ ⬝ᵥ p).
+- 8n16 mass-shell measure invariance (section ShellMassShell): gradient CLMs
+  (`dotGrad`, `omegaGrad`), differentiability of `x ↦ x ⬝ᵥ x` and
+  `p ↦ ω p` (`hasFDerivAt_dotSelf`, `hasFDerivAt_omega`), the CLM differential
+  `Jc Λ` of `Tv Λ` with `Jc_det : LinearMap.det (Jc Λ) = Λ.det` (route:
+  `Matrix.mulVecLin = Matrix.toLin'`, `LinearMap.det_toMatrix'`),
+  the Lorentz dual matrix `eta * Λᵀ * eta` (`lorentz_dual_det/00/lorentz`),
+  `Tv_injective`/`Tv_surjective` (surjectivity via the dual matrix action),
+  `shellDensity_Tv` ((ω(T_Λ p)/ω p) · (2 ω T_Λ p)⁻¹ = (2 ω p)⁻¹), and the
+  headline `lintegral_shell_Tv`:
+  `∫⁻ q, g q * (2 ω q)⁻¹ ∂volume = ∫⁻ p, g (Tv Λ p) * (2 ω p)⁻¹ ∂volume`
+  via `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul` with
+  `MeasureTheory.isAddHaarMeasure_volume_pi (ι := Fin 3)`; complex corollary
+  `lintegral_shell_Tv_complex` (norm-squared weight transports invariantly).
+
+Downstream role: `lintegral_shell_Tv` is exactly the Lorentz-invariance of
+d³p/(2ω) needed to prove the Poincare representation on Fock space is unitary
+(YMFock.lean carries `omega1`/`shellDensity`/`shellMeasure` on
+`Mom3 := EuclideanSpace ℝ (Fin 3)`, no name collisions).
+
+### 8n17: Mom3 mass-shell transport layer (YMFock.lean section ShellTransport) (LANDED)
+
+Bridges the Fock one-particle space (`Mom3 := EuclideanSpace ℝ (Fin 3)`,
+`shellMeasure := volume.withDensity shellDensity`) to the YMKinematics CoV.
+Key fact: `WithLp` is a structure in this Mathlib, so `Mom3` is not a bare
+synonym of `Fin 3 → ℝ`; the bridge goes through `MeasurableEquiv.toLp 2`:
+volume on Mom3 is `(PiLp.volume_preserving_toLp).map_eq.symm`, and arbitrary
+integrand lintegrals transport via `MeasurableEmbedding.lintegral_map`.
+
+Landed (build clean, 0 errors/0 warnings, all audited on exactly
+[propext, Classical.choice, Quot.sound]):
+
+- `omega1_eq_omega` (Fock dispersion = kinematics dispersion under `ofLp`),
+  `volumeEuclidean_eq_map`, `lintegral_mom_toLp` (arbitrary-integrand
+  transport), `ofLp_inj`.
+- `TvM Λ p := toLp 2 (Tv Λ (ofLp p))` with `ofLp_TvM` (rfl), measurability
+  (componentwise via `mulVec_shellVec` + `Finset.stronglyMeasurable_fun_sum`),
+  `TvM_injective`/`TvM_surjective` (from the Pi-side lemmas).
+- `lintegral_shell_Tv_mom`: the raw-weight CoV on `Mom3`
+  (`∫⁻ q, g q * (2 ω (ofLp q))⁻¹ ∂volume = ∫⁻ p, g (TvM p) * (2 ω (ofLp p))⁻¹ ∂volume`).
+- `shellDensity_eq` and the headline `lintegral_shellMeasure_Tv_mom`:
+  `∫⁻ q, F q ∂shellMeasure = ∫⁻ p, F (TvM Λ p) ∂shellMeasure` — the Lorentz
+  invariance of `d³p/2ω` in exactly the form the Fock-space Poincare
+  unitarity needs (route: withDensity unfolding + `shellDensity_Tv` compensation).
+
+Next: the one-particle unitary `U_Λ f := f ∘ TvM⁻¹` on `SectorL2 1` with
+unitarity from `lintegral_shellMeasure_Tv_mom`, then translation phases, the
+multiplicativity cocycle, and the CCR layer (a, a† with symmetrized
+n+1-embedding; the CCR holds on the FULL Fock space with the symmetrizing
+definitions, giving symmetric Wick sums automatically).
+
+### 8n18: one-particle Lorentz operator on the mass shell (YMFock.lean
+section LorInv) (LANDED)
+
+The Lorentz-side closure and the one-particle operator `U_Λ f := f ∘ TvM Λ⁻¹`
+of the plan paragraph above, all inside `namespace YM`.
+
+Landed (build clean, 0 errors/0 warnings, all 18 audited on exactly
+[propext, Classical.choice, Quot.sound]):
+
+- Matrix-inverse helpers: `isUnit_det_inv`, `matrix_mul_inv` ((XY)⁻¹ = Y⁻¹X⁻¹),
+  `matrix_inv_inv`, `matrix_inv_transpose`, `eta_inv_self` (η⁻¹ = η).
+- Lorentz inverse: `lorentz_step` (Λᵀη = ηΛ⁻¹), `lorentz_inv_eq`
+  (Λ⁻¹ = ηΛᵀη), the Gram laws `lorentz_row_sq`/`lorentz_col_sq`
+  (Λ00² − ΣΛ0k² = 1, row and column versions via `lorentz_row_law'` and
+  `hLor_entry` instantiated at the conjugated matrix), multiplication closure
+  `lorentz_good_mul`, strict positivity `lorentz_mul_t00` (route: Lagrange
+  identity + Cauchy–Schwarz on the 1-3 block, `nlinarith`; 1 ≤ Λ00 from the
+  row law + `Real.sqrt_le_sqrt`), and the package `lorentz_inv_good`
+  ((Λ⁻¹)ᵀη(Λ⁻¹) = η ∧ IsUnit (Λ⁻¹).det ∧ (Λ⁻¹).det = 1 ∧ 0 < (Λ⁻¹) 0 0).
+- Shell transport: `tvM_shell_measurePreserving`
+  (`Measure.ext_of_lintegral` + `lintegral_shellMeasure_Tv_mom`),
+  `Tv_comp`/`TvM_comp` (Tv Λ1 ∘ Tv Λ2 = Tv (Λ1Λ2), transported through
+  `WithLp.toLp` by `congrArg`), and the operator
+  `lorU1mom Λ := Lp.compMeasurePreserving (TvM Λ⁻¹) (measure-preservation of
+  TvM Λ⁻¹)` with `lorU1mom_isometry` (`Lp.isometry_compMeasurePreserving`) and
+  `lorU1mom_mul` (lorU1mom (Λ1Λ2) g = lorU1mom Λ1 (lorU1mom Λ2 g)).
+
+Technical notes for later stages: this Mathlib's `MeasurePreserving` has
+fields `measurable`/`map_eq` (no `map_preserves`), and the a.e.-composition
+bridge for the multiplicativity proof goes through
+`MeasureTheory.ae_of_ae_map` (needs only `AEMeasurable` of the transport map,
+no measurability of the functions); function equalities enter the a.e. chain
+as typed `Filter.Eventually.of_forall (congrFun h)` haves so the filter stays
+pinned. `lorU1mom_mul` exceeds the default heartbeat budget (the repeated
+`↑↑`-coercion elaborations over the Lp/WithLp machinery); the file-wide
+`maxHeartbeats 4000000` in YMFock.lean covers it.
+
+Unit block landed (all nine results audit [propext, Classical.choice,
+Quot.sound]): `Tv_one`, `TvM_one` (`TvM 1 = id` via `Matrix.one_mulVec` +
+`Fin.cons_succ`, not via `TvM_comp`), `lorU1mom_one` (pointwise, needs the
+`have h1 : (1 : Matrix (Fin 4) (Fin 4) ℝ)⁻¹ = 1 := by simp` rewrite inside the
+coeFn chain), `lorU1mom_inv_left`/`lorU1mom_inv_right` (cancellation both ways
+through `TvM Λ⁻¹ ∘ TvM Λ = TvM (Λ⁻¹ * Λ)` / `TvM Λ ∘ TvM Λ⁻¹ = TvM (Λ * Λ⁻¹)`,
+`Matrix.nonsing_inv_mul`/`mul_nonsing_inv`, `TvM_one`), `lorU1mom_bijective`
+(both directions from the cancellations), `lorU1mom_smul` (ℂ-linearity:
+`Lp.coeFn_smul` transported through the measure-preserving `TvM Λ⁻¹` with the
+`ae_of_ae_map` pattern; note `rw [hx]` under `c • ·` needs
+`simp only [Pi.smul_apply]` first since `(c • F) x` does not reduce
+syntactically), and the packaging `lorU1momEquiv : SectorL2 1 ≃ₗᵢ[ℂ] SectorL2 1`
+(manual `where`-construction: this Mathlib's `LinearEquiv` carries an explicit
+`map_add'` field; `norm_map'` from `Lp.norm_compMeasurePreserving`) with the
+function-level `lorU1momEquiv_mul` (composition order: `lorU1momEquiv (Λ1 * Λ2)
+g = lorU1momEquiv Λ1 (lorU1momEquiv Λ2 g)`; `LinearEquiv.ofBijective` was
+avoided, the equiv's `invFun` is `lorU1mom Λ⁻¹` outright).
+
+Next: translation phases `e^{i a·p}` on `SectorL2 1` and the phase cocycle,
+then the Poincare rep packaging for the Wightman structure (8n18 proper), then
+8n19/8n20/8n21: general-G Curv, field family, HasMassGap (Δ := 1, M := 2),
+B4 assembly, Judge/Solution.lean wiring, comparator run.
+
+### Hilbert12 Judge bridge repair (separate from the 8n18 momentum chain)
+
+`Judge/Hilbert12Bridge.lean` types the current `artinMap` on the adele unit
+group `(AdeleRing (𝓞 K) K)ˣ`, so the former zero obstruction does not apply to
+`Hilbert12Contract` or `ShtukaReconstructionCore`. `Judge/Hilbert12Emptiness.lean`
+now audits only the explicit superseded `LegacyRingHilbert12Contract`, whose
+`artinMap` has the adele ring as its domain. Its `artin_eq_one`,
+`legacy_rayField_eq_bot`, and `legacyRingHilbert12Contract_empty` results prove
+that this old formulation is empty. Both Hilbert12 modules are registered in
+the Judge library globs.
+
+Verification: `lake build Judge.Hilbert12Emptiness` succeeds, and `#print axioms`
+reports only `[propext, Classical.choice, Quot.sound]` for the three legacy
+results. No SICs dependency was added to this project: the checked-out SICs
+sources import Mathlib modules absent at the shared Mathlib revision
+`8f9d9cff6bd728b17a24e163c9402775d9e6a365`, and neither Mathlib checkout defines
+`NumberField.IdeleGroup`.
