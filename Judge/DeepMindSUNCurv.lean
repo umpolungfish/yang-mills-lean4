@@ -8712,6 +8712,257 @@ eigenvalue of `SU(N)` is `N`. -/
 theorem suNCurvRecord_casimir (N : ℕ) [Fact (2 ≤ N)] :
     (suNCurvRecord N).casimir_adjoint = N := rfl
 
+/-! #### The homogeneity-fixed UV coefficient
+
+`short_distance_asymptotic_freedom` and `wightman_two_point_smeared_compatibility`
+jointly force `uv (c • P) = ‖c‖ ^ 2 * uv P` on any `WightmanQuantumYangMills`
+inhabitant: `smeared_field` is ℂ-linear in the polynomial, so the vacuum two-point
+is ℂ-bilinear, the disjoint-support compatibility pins the a.e.-class of
+`wightman_two_point`, and the Tendsto in the asymptotic law quantifies over all
+scales, which makes the ray-limits invariants of the a.e.-class. The constant
+`suNUvCoeff` violates this scaling, so no theory inhabits `suNCurvRecord`. The
+quadratic form below restores degree-2 homogeneity. -/
+
+/-- Separating positive quadratic form on the observable algebra: the sum of
+squared coefficient norms over the monomial support of the underlying
+coordinate polynomial. Strictly positive on nonzero observables and homogeneous
+of degree 2 under complex scaling. -/
+noncomputable def suNQuadForm (N : ℕ) [Fact (2 ≤ N)] (P : suNObs N) : ℝ :=
+  ∑ j ∈ P.val.support, ‖P.val.coeff j‖ ^ 2
+
+theorem suNQuadForm_pos (N : ℕ) [Fact (2 ≤ N)] (P : suNObs N) (hP : P ≠ 0) :
+    0 < suNQuadForm N P := by
+  have hval : P.val ≠ 0 := fun h => hP (Subtype.ext h)
+  have hsup : P.val.support ≠ ∅ := by
+    intro hempty
+    refine hval ?_
+    have has := MvPolynomial.as_sum P.val
+    rw [has, hempty]
+    simp
+  obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hsup
+  have hcoeff : P.val.coeff j ≠ 0 := (MvPolynomial.mem_support_iff).mp hj
+  have hterm : 0 < ‖P.val.coeff j‖ ^ 2 := pow_pos (norm_pos_iff.mpr hcoeff) 2
+  have hle := Finset.single_le_sum
+    (f := fun i : Jet (suNGaugeRank N) →₀ ℕ => ‖P.val.coeff i‖ ^ 2)
+    (fun i _ => pow_nonneg (norm_nonneg _) 2) hj
+  exact lt_of_lt_of_le hterm hle
+
+theorem suNQuadForm_smul (N : ℕ) [Fact (2 ≤ N)] (c : ℂ) (hc : c ≠ 0) (P : suNObs N) :
+    suNQuadForm N (c • P) = ‖c‖ ^ 2 * suNQuadForm N P := by
+  have hcoe : ((c • P : suNObs N) : suNPoly N) = c • P.val :=
+    Subalgebra.coe_smul (suNObs N) c P
+  have hsup : ((c • P : suNObs N) : suNPoly N).support = P.val.support := by
+    rw [hcoe, MvPolynomial.support_smul_eq hc]
+  have hq : ∀ j : Jet (suNGaugeRank N) →₀ ℕ,
+      ((c • P : suNObs N) : suNPoly N).coeff j = c * P.val.coeff j := by
+    intro j
+    rw [hcoe, MvPolynomial.coeff_smul, smul_eq_mul]
+  calc suNQuadForm N (c • P)
+      = ∑ j ∈ ((c • P : suNObs N) : suNPoly N).support,
+          ‖((c • P : suNObs N) : suNPoly N).coeff j‖ ^ 2 := rfl
+    _ = ∑ j ∈ P.val.support, (‖c‖ ^ 2 * ‖P.val.coeff j‖ ^ 2) := by
+          refine Finset.sum_congr hsup fun j _ => ?_
+          rw [hq j, norm_mul]
+          ring
+    _ = ‖c‖ ^ 2 * ∑ j ∈ P.val.support, ‖P.val.coeff j‖ ^ 2 :=
+        Eq.symm (Finset.mul_sum _ _ _)
+
+/-- The homogeneity-fixed UV coefficient: `48 * dim(g) / π⁴` times the
+separating positive quadratic form `suNQuadForm`, normalized by its value on
+`tr_F_sq`. Satisfies `uv (c • P) = ‖c‖ ^ 2 * uv P` by `suNQuadForm_smul`. -/
+noncomputable def suNUvCoeffH (N : ℕ) [Fact (2 ≤ N)] : suNObs N → ℝ :=
+  fun P => suNUvCoeff N P * (suNQuadForm N P / suNQuadForm N (suNTrFSq N))
+
+theorem suNUvCoeffH_pos (N : ℕ) [Fact (2 ≤ N)] (P : suNObs N) (hP : P ≠ 0) :
+    0 < suNUvCoeffH N P :=
+  mul_pos (suNUvCoeff_pos N P)
+    (div_pos (suNQuadForm_pos N P hP)
+      (suNQuadForm_pos N (suNTrFSq N) (suNTrFSq_ne_zero N)))
+
+theorem suNUvCoeffH_tr_F_sq_eq (N : ℕ) [Fact (2 ≤ N)] :
+    suNUvCoeffH N (suNTrFSq N)
+      = ((48 : ℝ) * (Module.finrank ℝ (suN N) : ℝ)) / (Real.pi ^ 4) := by
+  have hq : suNQuadForm N (suNTrFSq N) ≠ 0 :=
+    ne_of_gt (suNQuadForm_pos N (suNTrFSq N) (suNTrFSq_ne_zero N))
+  have h1 : suNUvCoeffH N (suNTrFSq N)
+      = suNUvCoeff N (suNTrFSq N)
+        * (suNQuadForm N (suNTrFSq N) / suNQuadForm N (suNTrFSq N)) := rfl
+  rw [h1, suNUvCoeff_tr_F_sq_eq, div_self hq, mul_one]
+
+set_option maxHeartbeats 1000000 in
+/-- The full DeepMind record for `SU(N)` with the homogeneity-fixed UV
+coefficient: field-for-field identical to `suNCurvRecord` except
+`uv_two_point_coeff`, which is the normalized quadratic form `suNUvCoeffH`.
+This is the record the SUN-side theory inhabitant must be typed against. -/
+noncomputable def suNCurvRecordH : CurvaturePolynomialAlgebra (SUN N) where
+  Poly := suNObs N
+  commRing := inferInstance
+  algebra := inferInstance
+  nontrivial := ⟨⟨1, 0, fun h => one_ne_zero (by
+    have h2 : ((1 : suNObs N) : suNPoly N) = ((0 : suNObs N) : suNPoly N) := by
+      rw [h]
+    rwa [Subalgebra.coe_one, Subalgebra.coe_zero] at h2)⟩⟩
+  conj := suNObsConj N
+  conj_involutive := suNObsConj_involutive N
+  conj_one := suNObsConj_one N
+  conj_add := suNObsConj_add N
+  conj_mul := suNObsConj_mul N
+  conj_smul := suNObsConj_smul N
+  polyFiltration := suNObsFilt N
+  polyFiltration_mono := suNObsFilt_mono N
+  classicalDim := suNClassicalDimObs N
+  dim_zero := suNClassicalDimObs_zero N
+  dim_one := suNClassicalDimObs_one N
+  dim_conj := suNClassicalDimObs_conj N
+  dim_smul := fun c P hc => suNClassicalDimObs_smul N c hc P
+  mem_polyFiltration_iff_dim_le := mem_suNObsFilt_iff_dim_le N
+  dim_add_le := suNClassicalDimObs_add_le N
+  dim_mul_le := suNClassicalDimObs_mul_le N
+  dim_mul := suNClassicalDimObs_mul N
+  Lie := suN N
+  lieRingLie := inferInstance
+  lieAlgebraLie := inferInstance
+  finDimLie := inferInstance
+  topologicalSpaceLie := inferInstance
+  t2SpaceLie := inferInstance
+  topologicalAddGroupLie := inferInstance
+  continuousSMulLie := inferInstance
+  adjoint_action := suNconjMap N
+  adjoint_action_one := LinearMap.ext (suNAdjoint_one N)
+  adjoint_action_mul := fun g h X => suNAdjoint_mul N g h X
+  adjoint_action_bracket := fun g X Y => suNAdjoint_bracket N g X Y
+  lie_inner := suNInner N
+  lie_inner_symm := suNInner_symm N
+  lie_inner_pos := suNInner_pos N
+  lie_inner_ad_inv := suNInner_adjoint N
+  su2_triple := su2_triple N Fact.out
+  casimir_adjoint := N
+  casimir_adjoint_pos := Fact.out
+  killing_casimir_identity := killing_casimir N Fact.out
+  exp := expSU (N := N)
+  exp_zero := exp_zero' N
+  exp_add_of_commute := exp_add_of_bracket_zero N
+  exp_continuous := exp_continuous' N
+  exp_local_homeomorph := exp_local_homeomorph N
+  exp_one_param_bijection := exp_one_param_bijection N
+  exp_adjoint_conj := exp_adjoint_conj' N
+  hasDerivAt_adjoint_exp := hasDerivAt_adjoint_exp' N
+  beta_b0 := suNBetaB0 N
+  beta_b0_eq := suNBetaB0_eq N
+  beta_b0_pos := suNBetaB0_pos N
+  CoordPoly := CoordPoly (suNGaugeRank N)
+  commRingCoord := inferInstance
+  algebraCoord := inferInstance
+  coordDeriv := fun ρ => coordDeriv (n := suNGaugeRank N) ρ
+  coordDeriv_comm := fun μ ν f => coordDeriv_comm (n := suNGaugeRank N) μ ν f
+  coordDeriv_leibniz := fun μ f g => coordDeriv_leibniz (n := suNGaugeRank N) μ f g
+  A_coord := AcoordL N
+  coord_jet_universal := coord_jet_universal_obs N
+  CoordPoly_generated := coordPoly_generated_obs N
+  poly_to_coord := (suNObs N).val
+  poly_to_coord_injective := fun a b h => Subtype.ext h
+  poly_to_coord_algebraMap := fun c => by
+    simp
+  LiePoly := suNLieGen N
+  addCommGroupLie := inferInstance
+  moduleLie := inferInstance
+  bracketLiePoly := inferInstance
+  lie_comp := (suNLieComp N).comp (Submodule.subtype (suNLieGen N))
+  lie_comp_injective := fun A B hAB => Subtype.ext hAB
+  gauge_action := fun _ => LinearMap.id
+  gauge_action_one := fun X => rfl
+  gauge_action_mul := fun g h X => rfl
+  lieFiltration := suNLieFilt N
+  lieFiltration_mono := suNLieFilt_mono N
+  classicalDimLie := fun A => suNDim N (A : suNAmb N)
+  dimLie_zero := suNDim_zero N
+  classicalDimLie_smul := fun c A hc => suNDim_smul N c hc (A : suNAmb N)
+  classicalDimLie_add_le := fun A B =>
+    suNDim_add_le N (A : suNAmb N) (B : suNAmb N)
+  mem_lieFiltration_iff_dim_le := mem_suNLieFilt_iff_dim_le N
+  classicalDimLie_bracket_le := suNClassicalDimLie_bracket_le N
+  F := suNF0_carrier N
+  F_antisymm := fun μ ν => Subtype.ext (suNF0_antisymm N μ ν)
+  F_dim := suNDim_F N
+  F_nonzero := suNF0_carrier_ne_zero N
+  F_comp := fun μ ν => suNLieGenComp N (suNF0_carrier N μ ν)
+  F_comp_def := fun μ ν X => rfl
+  F_comp_antisymm := suNF0_carrier_antisymm N
+  F_comp_injective := suNF0_carrier_comp_injective N
+  covDeriv := suNLieGenCovDeriv N
+  covDeriv_dim_le := suNClassicalDimLie_covDeriv_le N
+  covDeriv_dim := fun μ X hX hcv =>
+    suNClassicalDimLie_covDeriv N μ X (fun hz => hcv (Subtype.ext hz))
+  covDeriv_gauge_equivariant := fun g μ X => rfl
+  covDeriv_lie_leibniz := suNLieGenCovDeriv_leibniz N
+  bianchi_identity_comp := suNLieGenCovDeriv_bianchi_comp N
+  bianchi_identity := suNLieGenCovDeriv_bianchi N
+  ricci_commutator := suNLieGenCovDeriv_ricci N
+  LiePoly_generated := suNLieGen_generated N
+  trace_pair := suNObsTracePair N
+  trace_pair_add_left := suNObsTracePair_add_left N
+  trace_pair_smul_left := suNObsTracePair_smul_left N
+  trace_pair_symm := suNObsTracePair_symm N
+  trace_pair_gauge_invariant := fun g X Y => rfl
+  trace_pair_ad_invariant := suNObsTracePair_ad_invariant N
+  inv_contract := suNObsInvContract N
+  inv_contract_gauge_invariant := fun m T hT g Φ => rfl
+  inv_contract_ad_invariant := suNObsInvContract_ad_invariant N
+  F_and_trace_from_Lie := suNF_and_trace_from_Lie N
+  trace_pair_dim_le := fun X Y =>
+    suNTracePair_dim_le N (X : suNAmb N) (Y : suNAmb N)
+  trace_pair_F_dim := suNTracePair_F_dim N
+  inv_contract_dim_le := fun m T hT Φ =>
+    suNInvContract_dim_le N m T (fun k => (Φ k : suNAmb N))
+  inv_contract_F_dim := fun m T hT μ ν hne hnez =>
+    suNInvContract_F_dim N m T hT μ ν hne (fun hc => hnez
+      (Subtype.ext (by
+        show suNInvContract N m T (fun k => suNF0 N (AcoordL N) (μ k) (ν k))
+          = ((0 : suNObs N) : suNPoly N)
+        rw [hc, Subalgebra.coe_zero])))
+  Poly_generated_by_inv_contract := fun S h1 hTP hIC hmul =>
+    suNObs_generated_by_inv_contract N S h1 hTP hIC hmul
+  transformLie := suNLieGenTransform N
+  transformLie_id := suNLieGenTransform_id N
+  transformLie_mul := fun R1 R2 _ _ => suNLieGenTransform_mul N R1 R2
+  transformLie_F := fun R μ ν _ => suNLieGenTransform_F N R μ ν
+  transformLie_covDeriv := fun R μ Φ _ => suNLieGenTransform_covDeriv N R μ Φ
+  transformLie_bracket := suNLieGenTransform_brk N
+  transform := suNObsTransform N
+  transform_id := suNObsTransform_id N
+  transform_mul := fun R1 R2 _ _ => suNObsTransform_mul N R1 R2
+  transform_one := suNObsTransform_one N
+  transform_prod := suNObsTransform_prod N
+  transform_trace_pair := suNObsTransform_trace_pair N
+  transform_inv_contract := suNObsTransform_inv_contract N
+  transform_dim := suNObsTransform_dim N
+  conj_inv_contract_F := suNObsConj_invContract_F N
+  tr_F_sq := suNTrFSq N
+  tr_F_sq_nonzero := suNTrFSq_ne_zero N
+  tr_F_sq_dim := suNTrFSq_dim N
+  tr_F_sq_self_conj := suNTrFSq_self_conj N
+  tr_F_sq_def := suNTrFSq_def N
+  stress_energy := suNStressEnergy N
+  stress_energy_symm := suNStressEnergy_symm N
+  stress_energy_dim := suNStressEnergy_dim N
+  stress_energy_00_nonzero := suNStressEnergy_00_nonzero N
+  stress_energy_self_conj := suNStressEnergy_self_conj N
+  stress_energy_def := suNStressEnergy_def N
+  dim_gauge := Module.finrank ℝ (suN N)
+  uv_two_point_coeff := suNUvCoeffH N
+  uv_two_point_coeff_pos := fun P hP => suNUvCoeffH_pos N P hP
+  uv_two_point_tr_F_sq_eq := suNUvCoeffH_tr_F_sq_eq N
+  anomalous_exponent := suNAnomalousExponent N
+  anomalous_tr_F_sq := suNAnomalous_tr_F_sq N
+  anomalous_stress_energy := suNAnomalous_stress_energy N
+  ope_coeff := suNOpeCoeff N
+  ope_coeff_scaling := suNOpeCoeff_scaling N
+
+/-- The `SU(N)` homogeneity-fixed record binds `casimir_adjoint` literally,
+matching `suNCurvRecord`. -/
+theorem suNCurvRecordH_casimir (N : ℕ) [Fact (2 ≤ N)] :
+    (suNCurvRecordH N).casimir_adjoint = N := rfl
+
 end RecordTransferLayer6
 
 end  -- noncomputable section
