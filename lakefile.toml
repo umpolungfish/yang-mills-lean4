@@ -130,6 +130,7 @@ globs = [
   "Imscribing.YangMills.WilsonHaarCompactness4D",
   "Imscribing.YangMills.WilsonLattice4D",
   "Imscribing.YangMills.YMFock",
+  "Imscribing.YangMills.YMField",
   "Imscribing.YangMills.YMKinematics",
   "Imscribing.TrilatticeYM.AssignedModel",
   "Imscribing.TrilatticeYM.CatalanRecoupling",
@@ -144,6 +145,7 @@ globs = [
   "Imscribing.TrilatticeYM.UnconditionalMassGap",
   "Imscribing.TrilatticeYM.YM_Closure_Bridge",
   "Imscribing.TrilatticeYM.YM_MassGap_Engine",
+  "Imscribing.Millennium.AbsoluteShtukaTower",
 ]
 
 # Comparator judging targets (leanprover/comparator). Not built by default.
@@ -153,4 +155,4 @@ globs = [
 [[lean_lib]]
 name = "Judge"
 globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges", "Judge.DeepMindAssembly",
-  "Judge.DeepMindMomentum", "Judge.DeepMindSpectral", "Judge.DeepMindSemigroup", "Judge.DeepMindPoincare", "Judge.DeepMindJointDomain", "Judge.DeepMindInvariance", "Judge.DeepMindSmoothDomain", "Judge.DeepMindHamiltonian", "Judge.DeepMindFields", "Judge.DeepMindPoincareCov", "Judge.DeepMindLieExtract", "Judge.DeepMindLieConsequences", "Judge.DeepMindLieTopology", "Judge.DeepMindLieAdCont", "Judge.DeepMindLieHaar", "Judge.DeepMindLieBracket", "Judge.DeepMindCurvCoord", "Judge.DeepMindSUNLie", "Judge.DeepMindSUNONB", "Judge.DeepMindSUNBundle", "Judge.DeepMindSUNCompact", "Judge.DeepMindSUNCurv", "Judge.Hilbert12Bridge", "Judge.Hilbert12Emptiness", "Judge.DeepMindLorentzSpectral", "Judge.DeepMindGarding", "Judge.ShtukaHilbert12Construction", "Judge.BSDBridge", "Judge.UnifiedThreefoldBridge"]
+  "Judge.DeepMindMomentum", "Judge.DeepMindSpectral", "Judge.DeepMindSemigroup", "Judge.DeepMindPoincare", "Judge.DeepMindJointDomain", "Judge.DeepMindInvariance", "Judge.DeepMindSmoothDomain", "Judge.DeepMindHamiltonian", "Judge.DeepMindFields", "Judge.DeepMindPoincareCov", "Judge.DeepMindLieExtract", "Judge.DeepMindLieConsequences", "Judge.DeepMindLieTopology", "Judge.DeepMindLieAdCont", "Judge.DeepMindLieHaar", "Judge.DeepMindLieBracket", "Judge.DeepMindCurvCoord", "Judge.DeepMindSUNLie", "Judge.DeepMindSUNONB", "Judge.DeepMindSUNBundle", "Judge.DeepMindSUNCompact", "Judge.DeepMindSUNCurv", "Judge.DeepMindSUNTopCurv", "Judge.DeepMindYMFockGap", "Judge.DeepMindOSBridge", "Judge.Hilbert12Bridge", "Judge.Hilbert12Emptiness", "Judge.DeepMindLorentzSpectral", "Judge.DeepMindGarding", "Judge.BSDBridge", "Judge.UnifiedThreefoldBridge"]

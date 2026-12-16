@@ -138,6 +138,8 @@ theorem hilb_add_apply (u w : YMHilb) (k : ℕ) : (u + w) k = u k + w k := rfl
 
 theorem hilb_smul_apply (c : ℂ) (u : YMHilb) (k : ℕ) : (c • u) k = c • u k := rfl
 
+theorem hilb_neg_apply (u : YMHilb) (k : ℕ) : (-u) k = -u k := rfl
+
 /-! ### Scalar-series helpers -/
 
 theorem re_hasSum {K : Type*} [RCLike K] {a : ℕ → K} {s : K} (ha : HasSum a s) :
@@ -2159,8 +2161,8 @@ theorem slope_scalar_bound (n : ℕ) (g : (Fin n → Mom3) → ℝ)
               _ ≤ 2 * hamWeight n p ^ 2 := by
                     rw [sq_abs (g p)]
                     exact mul_le_mul_of_nonneg_left h1 (by norm_num)
-        _ ≤ 2 * hamWeight n p ^ 2 + 3 * hamWeight n p :=
-            le_add_of_nonneg_left (mul_nonneg (by norm_num) (hamWeight_nonneg n p))
+        _ ≤ 2 * hamWeight n p ^ 2 + 3 * hamWeight n p := by
+            linarith [hamWeight_nonneg n p]
   · push_neg at hA
     have hgp : (0 : ℝ) < |g p| := by
       by_contra hcon
@@ -2252,7 +2254,7 @@ theorem eLpNorm_rBound_le (n : ℕ) (ψ : SectorL2 n)
       = fun p => ((2 : ℂ)) * (((hamWeight n p ^ 2 : ℂ)) * ((ψ : (Fin n → Mom3) → ℂ) p))
         + ((3 : ℂ)) * (((hamWeight n p : ℂ)) * ((ψ : (Fin n → Mom3) → ℂ) p)) := by
     funext p
-    rw [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_pow]
+    push_cast
     ring
   rw [hsplit]
   have h2e : ‖(2 : ℂ)‖ₑ = (2 : ℝ≥0∞) := by rw [enorm_eq_nnnorm]; norm_num
@@ -2319,9 +2321,16 @@ theorem norm_sq_sector (n : ℕ) (ψ : SectorL2 n) :
     inner_self_eq_norm_sq_to_K _
   refine Complex.ofReal_injective ?_
   rw [Complex.ofReal_pow, ← h2, h1]
-  refine (MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall
-    fun p => (Complex.ofReal_pow).symm)).trans ?_
-  exact integral_ofReal
+  calc ∫ p, ((‖(ψ : (Fin n → Mom3) → ℂ) p‖ : ℝ) : ℂ) ^ 2 ∂(sectorMeasure n)
+      = ∫ p, (((‖(ψ : (Fin n → Mom3) → ℂ) p‖ ^ 2 : ℝ)) : ℂ) ∂(sectorMeasure n) :=
+        MeasureTheory.integral_congr_ae
+          (Filter.Eventually.of_forall fun p => (Complex.ofReal_pow _ _).symm)
+    _ = ((∫ p, ‖(ψ : (Fin n → Mom3) → ℂ) p‖ ^ 2 ∂(sectorMeasure n) : ℝ) : ℂ) := by
+        first
+          | exact integral_ofReal
+          | exact integral_ofReal (𝕜 := ℂ)
+          | exact integral_complex_ofReal
+          | norm_cast
 
 /-- The squared pointwise bound is integrable (feeds dominated convergence). -/
 theorem rBound_sq_integrable (n : ℕ) (ψ : SectorL2 n)
@@ -2341,7 +2350,7 @@ theorem rBound_sq_integrable (n : ℕ) (ψ : SectorL2 n)
         ‖(ψ : (Fin n → Mom3) → ℂ) p‖) ^ 2
   have h2r : ((2 : ℝ≥0∞)).toReal = 2 := by simp
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (rBound_nonneg n p) (norm_nonneg _)),
-    h2r]
+    h2r, Real.rpow_two]
 
 theorem eLpNorm_genWeight_le (n : ℕ) (g : (Fin n → Mom3) → ℝ)
     (hgb : ∀ p : Fin n → Mom3, |g p| ≤ hamWeight n p) (ψ : SectorL2 n) :
@@ -2395,34 +2404,32 @@ theorem sector_slope_norm_eq (n : ℕ) (g : (Fin n → Mom3) → ℝ) (hg : Meas
     Matrix.det_one (by simp) n ψ
   have hinv : ((1 : Matrix (Fin 4) (Fin 4) ℝ))⁻¹ = 1 := by simp
   rw [hinv, Pn_one] at hU
-  have hcoe : (fun p => ‖↑↑(((s : ℂ)⁻¹) • (Usector (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ)
+  have hcoe : (fun p => ‖((((s : ℂ)⁻¹) • (Usector (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ)
         oneLor oneUnit Matrix.det_one (by simp) n ψ - ψ)
       + (Complex.I : ℂ) • (MemLp.toLp (fun p => ((g p : ℂ)) *
-        ((ψ : (Fin n → Mom3) → ℂ) p)) (memLp_genWeight n g hg ψ h1)) : SectorL2 n) p‖ ^ 2)
+        ((ψ : (Fin n → Mom3) → ℂ) p)) (memLp_genWeight n g hg ψ h1)) : SectorL2 n) : (Fin n → Mom3) → ℂ) p‖ ^ 2)
       =ᶠ[ae (sectorMeasure n)]
       fun p => ‖(((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) - 1) / (s : ℂ)
         + (Complex.I : ℂ) * ((g p : ℂ))) * ((ψ : (Fin n → Mom3) → ℂ) p))‖ ^ 2 := by
     filter_upwards [hU, Lp.coeFn_sub (Usector (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ) oneLor
         oneUnit Matrix.det_one (by simp) n ψ) ψ,
       Lp.coeFn_add ((((s : ℂ)⁻¹) • (Usector (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ) oneLor
-          oneUnit Matrix.det_one (by simp) n ψ - ψ))
-        ((Complex.I : ℂ) • (MemLp.toLp (fun p => ((g p : ℂ)) *
-          ((ψ : (Fin n → Mom3) → ℂ) p)) (memLp_genWeight n g hg ψ h1)))),
+          oneUnit Matrix.det_one (by simp) n ψ - ψ) : SectorL2 n))
+        (((Complex.I : ℂ) • (MemLp.toLp (fun p => ((g p : ℂ)) *
+          ((ψ : (Fin n → Mom3) → ℂ) p)) (memLp_genWeight n g hg ψ h1)) : SectorL2 n)),
       Lp.coeFn_smul ((s : ℂ)⁻¹) (Usector (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ) oneLor
         oneUnit Matrix.det_one (by simp) n ψ - ψ),
       Lp.coeFn_smul (Complex.I : ℂ) (MemLp.toLp (fun p => ((g p : ℂ)) *
         ((ψ : (Fin n → Mom3) → ℂ) p)) (memLp_genWeight n g hg ψ h1)),
       MemLp.coeFn_toLp (memLp_genWeight n g hg ψ h1)] with p hp hp2 hadd hsm1 hsm2 hmem
-    rw [hadd, hsm1, hsm2, hp2]
-    simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    rw [inv_eq_one_div, hp, hPh p, id_eq, hmem]
-    have harg : ((s : ℂ)⁻¹) * ((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) *
+    rw [hadd, Pi.add_apply, hsm1, hsm2]
+    simp only [Pi.smul_apply, hp2, Pi.sub_apply, smul_eq_mul]
+    rw [hp, hPh p, id_eq, hmem]
+    have harg : ((s : ℂ)⁻¹) * (Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) *
           ((ψ : (Fin n → Mom3) → ℂ) p) - ((ψ : (Fin n → Mom3) → ℂ) p))
-        + (Complex.I : ℂ) * (((g p : ℂ)) * ((ψ : (Fin n → Mom3) → ℂ) p)))
+        + (Complex.I : ℂ) * (((g p : ℂ)) * ((ψ : (Fin n → Mom3) → ℂ) p))
       = (((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) - 1) / (s : ℂ)
         + (Complex.I : ℂ) * ((g p : ℂ))) * ((ψ : (Fin n → Mom3) → ℂ) p)) := by
-      rw [inv_eq_one_div]
-      field_simp
       ring
     exact congrArg (fun z => ‖z‖ ^ 2) harg
   exact MeasureTheory.integral_congr_ae hcoe
@@ -2451,7 +2458,7 @@ theorem sector_slope_tendsto (n : ℕ) (g : (Fin n → Mom3) → ℝ) (hg : Meas
       3 * hamWeight n p) * ‖(ψ : (Fin n → Mom3) → ℂ) p‖) ^ 2) (sectorMeasure n) :=
     rBound_sq_integrable n ψ h1 h2
   have hFmeas : ∀ s : ℝ, AEStronglyMeasurable (fun p =>
-      ‖((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ)) - 1)) / (s : ℂ)
+      ‖((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) - 1) / (s : ℂ)
         + (Complex.I : ℂ) * ((g p : ℂ))) * ((ψ : (Fin n → Mom3) → ℂ) p)‖ ^ 2)
       (sectorMeasure n) := by
     intro s
@@ -2493,7 +2500,7 @@ theorem sector_slope_tendsto (n : ℕ) (g : (Fin n → Mom3) → ℝ) (hg : Meas
       (Metric.eventually_nhds_iff_ball.mpr ⟨2, by norm_num, fun x hx hmem => by
         rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hx
         exact le_of_lt hx⟩)
-  have hbound : ∀ᶠ s : ℝ in 𝓝[≠] (0 : ℝ), ∀ᵐ p,
+  have hbound : ∀ᶠ s : ℝ in 𝓝[≠] (0 : ℝ), ∀ᵐ p ∂sectorMeasure n,
       ‖(‖((Complex.exp (Complex.I * ((-(s * g p : ℝ) : ℂ))) - 1) / (s : ℂ)
         + (Complex.I : ℂ) * ((g p : ℂ))) * ((ψ : (Fin n → Mom3) → ℂ) p)‖ ^ 2 : ℝ)‖
       ≤ ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
@@ -2575,39 +2582,50 @@ theorem memlp_weightedFamily (w : GenWeight) (u : YMHilb) (hu : genDomProp u) :
       = eLpNorm (fun p => ((hamWeight n p) ^ 1 : ℂ) *
         (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) :=
     eLpNorm_congr_ae (Filter.Eventually.of_forall fun p => by simp)
-  have hx : (0 : ℝ) ≤ ‖weightedSector w u hu n‖ := norm_nonneg _
-  refine Real.rpow_le_rpow hx ?_ (by norm_num)
   have h1 := norm_weightedSector_le w u hu n
-  rwa [hcongr] at h1
+  rw [hcongr] at h1
+  have hx : (0 : ℝ) ≤ ‖weightedSector w u hu n‖ := norm_nonneg _
+  rw [Real.rpow_two]
+  exact pow_le_pow_left₀ hx h1 2
+
+noncomputable def ymWeightVec (w : GenWeight) (u : genDomain) : YMHilb :=
+  ⟨fun n => weightedSector w u.1 u.2 n, memlp_weightedFamily w u.1 u.2⟩
+
+theorem ymWeightVec_coeFn (w : GenWeight) (u : genDomain) (n : ℕ) :
+    (((ymWeightVec w u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ)
+      =ᵐ[sectorMeasure n] fun p => ((w.weight n p : ℂ)) *
+        (((u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p :=
+  MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham u.1 u.2 n)
 
 /-- Multiplication by a `GenWeight` on the generator domain. -/
 noncomputable def ymWeightOp (w : GenWeight) : genDomain →ₗ[ℂ] YMHilb where
-  toFun u := ⟨fun n => weightedSector w u.1 u.2 n, memlp_weightedFamily w u.1 u.2⟩
+  toFun u := ymWeightVec w u
   map_add' u v := by
+    show ymWeightVec w (u + v) = ymWeightVec w u + ymWeightVec w v
     refine lp.ext (funext fun n => ?_)
     rw [Lp.ext_iff]
-    filter_upwards [MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham
-      (u + v).1 (u + v).2 n),
-      Filter.EventuallyEq.add
-        (MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham u.1 u.2 n))
-        (MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham v.1 v.2 n)),
-      Lp.coeFn_add (u.1 n) (v.1 n)] with p hp1 hadd2 hp3
-    rw [hp1, hadd2]
+    have hco : ((u + v : genDomain) : YMHilb) = (u : YMHilb) + (v : YMHilb) :=
+      Submodule.coe_add u v
+    filter_upwards [ymWeightVec_coeFn w (u + v) n, ymWeightVec_coeFn w u n,
+      ymWeightVec_coeFn w v n, Lp.coeFn_add ((u : YMHilb) n) ((v : YMHilb) n),
+      Lp.coeFn_add (ymWeightVec w u n) (ymWeightVec w v n)] with p h1 h2 h3 h4 h5
+    rw [h1, hco, hilb_add_apply (u : YMHilb) (v : YMHilb) n, h4,
+      hilb_add_apply (ymWeightVec w u) (ymWeightVec w v) n, h5]
     simp only [Pi.add_apply]
-    rw [hp3]
+    rw [h2, h3]
     ring
   map_smul' c u := by
+    show ymWeightVec w (c • u) = c • ymWeightVec w u
     refine lp.ext (funext fun n => ?_)
     rw [Lp.ext_iff]
-    refine (MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham
-      (c • u).1 (genDomProp_smul c u.1 u.2) n)).trans ?_
-    refine (Filter.Eventually.of_forall fun p => ?_).trans
-      (Lp.coeFn_smul c ((ymWeightOp w u : YMHilb) n)).symm
-    intro p
-    have hp : ((((c • u).1 n : SectorL2 n) : (Fin n → Mom3) → ℂ) p)
-        = (c : ℂ) * ((((u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p) :=
-      Lp.coeFn_smul c (u.1 n)
-    rw [hp, smul_eq_mul]
+    have hcs : ((c • u : genDomain) : YMHilb) = c • (u : YMHilb) := Submodule.coe_smul c u
+    filter_upwards [ymWeightVec_coeFn w (c • u) n, ymWeightVec_coeFn w u n,
+      Lp.coeFn_smul c (ymWeightVec w u n), Lp.coeFn_smul c ((u : YMHilb) n)]
+      with p h1 h2 h3 h4
+    rw [h1, hcs, hilb_smul_apply c (u : YMHilb) n, h4,
+      hilb_smul_apply c (ymWeightVec w u) n, h3]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    rw [h2]
     ring
 
 theorem ymWeightOp_dom (w : GenWeight) (u : genDomain) : ymWeightOp w u ∈ genDomain := by
@@ -2625,40 +2643,30 @@ theorem ymWeightOp_dom (w : GenWeight) (u : genDomain) : ymWeightOp w u ∈ genD
       exact congrArg (fun z => ((hamWeight n p) ^ k : ℂ) * z) hp
     · refine Filter.Eventually.of_forall fun p => ?_
       rw [norm_mul, norm_mul, norm_mul, norm_pow, norm_pow, norm_ofReal_eq_abs,
-        norm_ofReal_eq_abs, norm_ofReal_eq_abs, abs_of_nonneg (hamWeight_nonneg n p)]
+        norm_ofReal_eq_abs, abs_of_nonneg (hamWeight_nonneg n p)]
       calc hamWeight n p ^ k * (|w.weight n p| * ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p‖)
           ≤ hamWeight n p ^ k *
             (hamWeight n p * ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p‖) :=
-              mul_le_mul_of_nonneg_left (w.abs_le_ham n p)
+              mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_right (w.abs_le_ham n p) (norm_nonneg _))
                 (pow_nonneg (hamWeight_nonneg n p) k)
         _ = hamWeight n p ^ (k + 1) * ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p‖ := by
               rw [pow_succ]
               ring
   intro k
-  refine ⟨fun k => ⟨fun n => ne_top_of_lt (lt_of_le_of_lt (hpt k n)
-    (lt_top_iff_ne_top.mpr ((hu (k + 1)).1 n))), fun n => ?_⟩, fun k => ?_⟩
-  · refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) ((hu (k + 1)).2)
-    have hA0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ k : ℂ) *
-        (((ymWeightOp w u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
-      ENNReal.toReal_nonneg _
-    have hB0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ (k + 1) : ℂ) *
-        (((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
-      ENNReal.toReal_nonneg _
-    have h1 := ENNReal.toReal_le_toReal
-      (ne_top_of_lt (lt_of_le_of_lt (hpt k n) (lt_top_iff_ne_top.mpr ((hu (k + 1)).1 n))))
-      ((hu (k + 1)).1 n)
-    nlinarith [h1, hA0, hB0]
-  · refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) ((hu (k + 1)).2)
-    have hA0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ k : ℂ) *
-        (((ymWeightOp w u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
-      ENNReal.toReal_nonneg _
-    have hB0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ (k + 1) : ℂ) *
-        (((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
-      ENNReal.toReal_nonneg _
-    have h1 := ENNReal.toReal_le_toReal
-      (ne_top_of_lt (lt_of_le_of_lt (hpt k n) (lt_top_iff_ne_top.mpr ((hu (k + 1)).1 n))))
-      ((hu (k + 1)).1 n)
-    nlinarith [h1, hA0, hB0]
+  refine ⟨fun n => ne_top_of_lt (lt_of_le_of_lt (hpt k n)
+    (lt_top_iff_ne_top.mpr ((hu (k + 1)).1 n))), ?_⟩
+  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) ((hu (k + 1)).2)
+  have hA0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ k : ℂ) *
+      (((ymWeightOp w u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
+    ENNReal.toReal_nonneg
+  have hB0 : (0 : ℝ) ≤ (eLpNorm (fun p => ((hamWeight n p) ^ (k + 1) : ℂ) *
+      (((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p) 2 (sectorMeasure n)).toReal :=
+    ENNReal.toReal_nonneg
+  have h1 := (ENNReal.toReal_le_toReal
+    (ne_top_of_lt (lt_of_le_of_lt (hpt k n) (lt_top_iff_ne_top.mpr ((hu (k + 1)).1 n))))
+    ((hu (k + 1)).1 n)).mpr (hpt k n)
+  exact pow_le_pow_left₀ hA0 h1 2
 
 theorem ymWeightOp_symm (w : GenWeight) (u v : genDomain) (n : ℕ) :
     inner ℂ ((ymWeightOp w u) n) ((v : YMHilb) n)
@@ -2679,20 +2687,22 @@ theorem weightedSector_eq_zero_of_weight (w : GenWeight) (u : YMHilb) (hu : genD
   have hcoe : (((weightedSector w u hu n : SectorL2 n) : (Fin n → Mom3) → ℂ)) p
       = (w.weight n p : ℂ) * (((u n : SectorL2 n) : (Fin n → Mom3) → ℂ) p) := hp1
   rw [hcoe, hw p, Complex.ofReal_zero, zero_mul, hp2]
+  simp
 
 theorem weightedSector_eq_zero_of_vec (w : GenWeight) (u : YMHilb) (hu : genDomProp u) (n : ℕ)
     (h : ((u n : SectorL2 n) : (Fin n → Mom3) → ℂ) =ᶠ[ae (sectorMeasure n)] fun _ => (0 : ℂ)) :
     weightedSector w u hu n = 0 := by
   rw [Lp.ext_iff]
   filter_upwards [MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham
-    u hu n), h] with p hp1 hp2
+    u hu n), h, Lp.coeFn_zero ℂ 2 (sectorMeasure n)] with p hp1 hp2 hp3
   have hcoe : (((weightedSector w u hu n : SectorL2 n) : (Fin n → Mom3) → ℂ)) p
       = (w.weight n p : ℂ) * (((u n : SectorL2 n) : (Fin n → Mom3) → ℂ) p) := hp1
-  rw [hcoe, hp2]
-  show (w.weight n p : ℂ) * (0:ℂ) = ((0 : (Fin n → Mom3) → ℂ) p)
-  ring
+  rw [hcoe, hp2, hp3]
+  simp
 
-theorem hamWeight_zero (p : Fin 0 → Mom3) : hamWeight 0 p = 0 := by simp [hamWeight]
+theorem hamWeight_zero (p : Fin 0 → Mom3) : hamWeight 0 p = 0 := by
+  show (∑ j : Fin 0, omega1 (p j)) = 0
+  exact Finset.sum_eq_zero fun j _ => absurd j.isLt (Nat.not_lt_zero _)
 
 theorem genDomProp_vacuumF : genDomProp vacuumF := by
   have hzero : ∀ (k n : ℕ), n ≠ 0 → eLpNorm (fun p => ((hamWeight n p) ^ k : ℂ) *
@@ -2721,12 +2731,12 @@ theorem genDomProp_vacuumF : genDomProp vacuumF := by
     · subst hk
       by_cases hn : n = 0
       · subst hn
-        refine ne_top_of_lt ?_
         have hcongr : eLpNorm (fun p => ((hamWeight 0 p) ^ 0 : ℂ) *
             ((vacuumF 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p) 2 (sectorMeasure 0)
             = eLpNorm ((vacuumF 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) 2 (sectorMeasure 0) :=
-          eLpNorm_congr_ae (Filter.Eventually.of_forall fun p => by rw [pow_zero, one_mul])
-        exact lt_of_eq_of_lt hcongr (MeasureTheory.Lp.memLp (vacuumF 0)).2
+          eLpNorm_congr_ae (Filter.Eventually.of_forall fun p => by simp)
+        exact ne_top_of_lt (b := ⊤)
+          (lt_of_eq_of_lt hcongr (MeasureTheory.Lp.memLp (vacuumF 0)).2)
       · rw [hzero 0 n hn]
         exact ENNReal.zero_ne_top
     · by_cases hn : n = 0
@@ -2737,15 +2747,16 @@ theorem genDomProp_vacuumF : genDomProp vacuumF := by
         exact ENNReal.zero_ne_top
   · by_cases hk : k = 0
     · subst hk
-      refine Summable.congr ?_ fun n => ?_
-      · exact (hasSum_ite_eq (0 : ℕ)
+      refine Summable.congr
+        (⟨_, hasSum_ite_eq (0 : ℕ)
           ((eLpNorm (fun p => ((hamWeight 0 p) ^ 0 : ℂ) *
-            ((vacuumF 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p) 2 (sectorMeasure 0)).toReal ^ 2)).hasSum
-      · by_cases hn : n = 0
-        · subst hn
-          simp
-        · rw [if_neg hn, hzero 0 n hn]
-          simp
+            ((vacuumF 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p) 2 (sectorMeasure 0)).toReal ^ 2)⟩)
+        fun n => ?_
+      by_cases hn : n = 0
+      · subst hn
+        simp
+      · rw [if_neg hn, hzero 0 n hn]
+        simp
     · refine Summable.congr summable_zero fun n => ?_
       by_cases hn : n = 0
       · subst hn
@@ -2771,24 +2782,29 @@ theorem ymWeightOp_vacuum (w : GenWeight) :
         (show ((vacuumF n : SectorL2 n) : (Fin n → Mom3) → ℂ)
           = ((0 : SectorL2 n) : (Fin n → Mom3) → ℂ) from by simp [vacuumF, sectorVec, hn]) p,
       Lp.coeFn_zero ℂ 2 (sectorMeasure n)] with p hp1 h2 hp3
-    show ((w.weight n p : ℂ)) * ((vacuumF n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
-      = ((0 : (Fin n → Mom3) → ℂ) p)
-    rw [h2]
-    exact (congrArg (fun z => ((w.weight n p : ℂ)) * z) hp3).trans (mul_zero _)
+    have hzc : ((0 : YMHilb) n : SectorL2 n) = (0 : Lp ℂ 2 (sectorMeasure n)) := rfl
+    have hz : ⇑(⇑(0 : YMHilb) n) p = (0 : ℂ) := by rw [hzc, hp3, Pi.zero_apply]
+    have hcoe : (((ymWeightOp w (⟨vacuumF, genDomProp_vacuumF⟩ : genDomain) : YMHilb) n :
+        SectorL2 n) : (Fin n → Mom3) → ℂ) p
+      = ((w.weight n p : ℂ)) * (((vacuumF n : SectorL2 n) : (Fin n → Mom3) → ℂ) p) := hp1
+    rw [hcoe, h2, hz, hp3, Pi.zero_apply, mul_zero]
 
 theorem ymWeightOp_neg (w : GenWeight) (u : genDomain) :
     ymWeightOp (negGenWeight w) u = -(ymWeightOp w u) := by
   refine lp.ext (funext fun n => ?_)
-  rw [Lp.ext_iff]
-  refine (MemLp.coeFn_toLp (memLp_mulWeight (negGenWeight w).weight
-    (negGenWeight w).measurable' (negGenWeight w).abs_le_ham u.1 u.2 n)).trans ?_
-  refine (Filter.Eventually.of_forall fun p => ?_).trans
-    (MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham
-      u.1 u.2 n)).symm
-  intro p
-  show ((-(w.weight n p : ℝ) : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p
-    = -(((w.weight n p : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ)) p)
-  rw [Complex.ofReal_neg]
+  rw [Lp.ext_iff, hilb_neg_apply (ymWeightOp w u) n]
+  filter_upwards [MemLp.coeFn_toLp (memLp_mulWeight (negGenWeight w).weight
+      (negGenWeight w).measurable' (negGenWeight w).abs_le_ham u.1 u.2 n),
+    MemLp.coeFn_toLp (memLp_mulWeight w.weight w.measurable' w.abs_le_ham u.1 u.2 n),
+    Lp.coeFn_neg ((ymWeightOp w u : YMHilb) n)] with p h1 h2 h3
+  have hcoe : (((ymWeightOp (negGenWeight w) u : YMHilb) n : SectorL2 n) :
+      (Fin n → Mom3) → ℂ) p
+    = (((negGenWeight w).weight n p : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p) := h1
+  have hb2 : (((ymWeightOp w u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
+    = ((w.weight n p : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p) := h2
+  have hwneg : ((negGenWeight w).weight n p : ℂ) = (-(w.weight n p : ℝ) : ℂ) := by
+    simp [negGenWeight]
+  rw [hcoe, h3, Pi.neg_apply, hb2, hwneg]
   ring
 
 theorem ymWeightOp_comm (w1 w2 : GenWeight) (u : genDomain) :
@@ -2805,10 +2821,19 @@ theorem ymWeightOp_comm (w1 w2 : GenWeight) (u : genDomain) :
   have e4 := MemLp.coeFn_toLp (memLp_mulWeight w1.weight w1.measurable' w1.abs_le_ham
     u.1 u.2 n)
   filter_upwards [e1, e2, e3, e4] with p h1 h2 h3 h4
-  show ((w1.weight n p : ℂ)) * (((w2.weight n p : ℂ)) *
-      (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))
-    = ((w2.weight n p : ℂ)) * (((w1.weight n p : ℂ)) *
-      (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))
+  have hc1 : (((ymWeightOp w1 (⟨ymWeightOp w2 u, ymWeightOp_dom w2 u⟩ : genDomain) :
+      YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
+    = ((w1.weight n p : ℂ)) * (((ymWeightOp w2 u : YMHilb) n : SectorL2 n) :
+      (Fin n → Mom3) → ℂ) p := h1
+  have hc2 : (((ymWeightOp w2 (⟨ymWeightOp w1 u, ymWeightOp_dom w1 u⟩ : genDomain) :
+      YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
+    = ((w2.weight n p : ℂ)) * (((ymWeightOp w1 u : YMHilb) n : SectorL2 n) :
+      (Fin n → Mom3) → ℂ) p := h2
+  have hc3 : (((ymWeightOp w2 u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
+    = ((w2.weight n p : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p) := h3
+  have hc4 : (((ymWeightOp w1 u : YMHilb) n : SectorL2 n) : (Fin n → Mom3) → ℂ) p
+    = ((w1.weight n p : ℂ)) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p) := h4
+  rw [hc1, hc3, hc2, hc4]
   ring
 
 /-- The Hamiltonian operator on the generator domain. -/
@@ -2887,27 +2912,31 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
   have hE1sum : Summable fun n : ℕ => (eLpNorm (fun p => ((w.weight n p : ℂ)) *
       (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal ^ 2 := by
     refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) (hu 1).2
-    have h2r : ((2 : ℝ≥0∞)).toReal = 2 := by simp
-    rw [h2r]
-    refine Real.rpow_le_rpow (ENNReal.toReal_nonneg _) ?_ (by norm_num)
     have h1 := eLpNorm_genWeight_le n (w.weight n) (w.abs_le_ham n) ((u : YMHilb) n)
     rw [eLpNorm_hamWeight_one (u : YMHilb) hu n] at h1
-    exact (ENNReal.toReal_le_toReal
-      (ne_top_of_lt (lt_of_le_of_lt h1 (lt_top_iff_ne_top.mpr ((hu 1).1 n))))
-      ((hu 1).1 n)).mpr h1
+    refine pow_le_pow_left₀ ENNReal.toReal_nonneg
+      ((ENNReal.toReal_le_toReal
+        (ne_top_of_lt (lt_of_le_of_lt h1 (lt_top_iff_ne_top.mpr ((hu 1).1 n))))
+        ((hu 1).1 n)).mpr h1) 2
   have hE2sum : Summable fun n : ℕ => (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
       (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal ^ 2 := (hu 2).2
   have hw1 : ∀ n : ℕ, eLpNorm (fun p => ((w.weight n p : ℂ)) *
       (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) ≠ ⊤ := fun n =>
     ne_top_of_lt (lt_of_le_of_lt (eLpNorm_genWeight_le n (w.weight n) (w.abs_le_ham n)
       ((u : YMHilb) n)) (lt_top_iff_ne_top.mpr (genDom_one_nontop u hu n)))
+  have hu1 : ∀ n : ℕ, eLpNorm (fun p => ((hamWeight n p : ℂ)) *
+      (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) ≠ ⊤ := by
+    intro n
+    have h1 := (hu 1).1 n
+    rw [← eLpNorm_hamWeight_one (u : YMHilb) hu n] at h1
+    exact h1
   have hterm : ∀ (n : ℕ) (s : ℝ), s ≠ 0 → |s| ≤ 2 →
       ‖(((s : ℂ)⁻¹) • ((Ufock (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ) oneLor oneUnit
           Matrix.det_one (by simp)) (u : YMHilb) n - (u : YMHilb) n)
         + (Complex.I : ℂ) • ((ymWeightOp w u : YMHilb) n))‖ ^ 2
         ≤ (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
             (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-          + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+          + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
             (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2 := by
     intro n s hs h2s
     have hUse : ((Ufock (avec s) (1 : Matrix (Fin 4) (Fin 4) ℝ) oneLor oneUnit
@@ -2926,39 +2955,41 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
     have hexp : Measurable fun p : Fin n → Mom3 =>
         Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) :=
       Complex.measurable_exp.comp (measurable_const.mul
-        (Measurable.neg (Complex.measurable_ofReal.comp ((w.measurable' n).const_mul s))))
+        (Measurable.neg (measurable_const.mul
+          (Complex.measurable_ofReal.comp (w.measurable' n)))))
     have hφ : Measurable fun p : Fin n → Mom3 =>
         (Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
           + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) :=
       Measurable.add ((hexp.sub measurable_const).div_const ((s : ℂ)))
         (measurable_const.mul hwC)
     have hzmeas : AEStronglyMeasurable (fun p =>
-        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
-          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) *
-          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))‖ ^ 2) (sectorMeasure n) := by
+        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
+          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ))) *
+          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖ ^ 2) (sectorMeasure n) := by
       have hX : AEStronglyMeasurable (fun p =>
-          ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
-            + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) *
-            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))‖) (sectorMeasure n) :=
+          ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
+            + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ))) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) (sectorMeasure n) :=
         (hφ.aestronglyMeasurable.mul
           (MeasureTheory.Lp.memLp ((u : YMHilb) n)).aestronglyMeasurable).norm
       exact hX.mul hX |>.congr (Filter.Eventually.of_forall fun p => by
         simp only [Pi.mul_apply, pow_two])
     have hrB2 : MeasureTheory.Integrable (fun p => ((2 * hamWeight n p ^ 2 +
         3 * hamWeight n p) * ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) ^ 2)
-        (sectorMeasure n) := rBound_sq_integrable n ((u : YMHilb) n) ((hu 1).1 n) ((hu 2).1 n)
+        (sectorMeasure n) := rBound_sq_integrable n ((u : YMHilb) n) (hu1 n) ((hu 2).1 n)
     have hperp : ∀ p : Fin n → Mom3,
-        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
-          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) *
-          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))‖ ^ 2
+        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
+          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ))) *
+          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖ ^ 2
         ≤ ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
           ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) ^ 2 := by
       intro p
       have hsc := slope_scalar_bound n (w.weight n) (w.abs_le_ham n) s hs h2s p
-      calc ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
-            + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) *
-            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))‖ ^ 2
-          = ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
+      simp only [Complex.ofReal_mul] at hsc ⊢
+      calc ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
+            + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ))) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖ ^ 2
+          = ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
               + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)))‖ ^ 2 *
               ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖ ^ 2 := by
               rw [norm_mul, mul_pow]
@@ -2970,45 +3001,74 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
               ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) ^ 2 := by
               rw [← mul_pow]
     have hzint : MeasureTheory.Integrable (fun p =>
-        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ)) - 1)) / (s : ℂ)
-          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ)) *
-          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p))‖ ^ 2) (sectorMeasure n) :=
-      MeasureTheory.Integrable.mono hrB2
+        ‖((Complex.exp (Complex.I * ((-(s * (w.weight n p : ℝ)) : ℂ))) - 1) / (s : ℂ)
+          + (Complex.I : ℂ) * (((w.weight n p : ℝ) : ℂ))) *
+          (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖ ^ 2) (sectorMeasure n) :=
+      MeasureTheory.Integrable.mono hrB2 hzmeas
         (Filter.Eventually.of_forall fun p => by
           rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _),
             abs_of_nonneg (sq_nonneg _)]
-          exact hperp p) hzmeas
-    refine le_trans (MeasureTheory.integral_mono hzint hrB2 fun p => hperp p) ?_
+          exact hperp p)
+    refine le_trans (MeasureTheory.integral_mono
+      (by simpa only [← Complex.ofReal_mul, Complex.ofReal_neg] using hzint) hrB2
+      (fun p => by simpa only [← Complex.ofReal_mul, Complex.ofReal_neg] using hperp p)) ?_
     · have hrBm : MemLp (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
           ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n) :=
-        memLp_rBound n ((u : YMHilb) n) ((hu 1).1 n) ((hu 2).1 n)
+        memLp_rBound n ((u : YMHilb) n) (hu1 n) ((hu 2).1 n)
       have h1 : (eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
           ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n)).toReal
           ≤ 2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-            + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+            + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal := by
-        have hle := eLpNorm_rBound_le n ((u : YMHilb) n) ((hu 1).1 n) ((hu 2).1 n)
-        refine ENNReal.toReal_le_toReal ?_ ?_
-        · exact ne_top_of_lt (lt_of_le_of_lt hle (ENNReal.add_lt_top
-            (by simpa using lt_top_iff_ne_top.mpr ((hu 2).1 n))
-            (by simpa using lt_top_iff_ne_top.mpr ((hu 1).1 n))))
-        · exact ENNReal.add_ne_top.mpr ⟨by simpa using (hu 2).1 n,
-            by simpa using (hu 1).1 n⟩
-        · simpa using hle
+        have hle := eLpNorm_rBound_le n ((u : YMHilb) n) (hu1 n) ((hu 2).1 n)
+        have h2B : (2 : ℝ≥0∞) * eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) ≠ ⊤ :=
+          ENNReal.mul_ne_top (by norm_num) ((hu 2).1 n)
+        have h3C : (3 : ℝ≥0∞) * eLpNorm (fun p => ((hamWeight n p : ℂ)) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) ≠ ⊤ :=
+          ENNReal.mul_ne_top (by norm_num) (hu1 n)
+        have hne1 : eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
+            ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n) ≠ ⊤ :=
+          ne_top_of_lt (lt_of_le_of_lt hle (ENNReal.add_lt_top.2
+            ⟨ENNReal.mul_lt_top (by norm_num) (lt_top_iff_ne_top.mpr ((hu 2).1 n)),
+              ENNReal.mul_lt_top (by norm_num) (lt_top_iff_ne_top.mpr (hu1 n))⟩))
+        have hstep := (ENNReal.toReal_le_toReal hne1
+          (ENNReal.add_ne_top.mpr ⟨h2B, h3C⟩)).mpr hle
+        refine hstep.trans_eq ?_
+        rw [ENNReal.toReal_add h2B h3C, ENNReal.toReal_mul, ENNReal.toReal_mul]
+        simp
       have h2 : (eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
             ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n)).toReal ^ 2
           = ∫ p, ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
             ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) ^ 2 ∂(sectorMeasure n) := by
-        have hns := norm_sq_sector n (MemLp.toLp (fun p => (2 * hamWeight n p ^ 2 +
-          3 * hamWeight n p) * ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) hrBm)
+        have hscal : Measurable fun p : Fin n → Mom3 =>
+            (2 * hamWeight n p ^ 2 + 3 * hamWeight n p : ℝ) :=
+          (((hamWeight_measurable' n).pow_const 2).const_mul 2).add
+            ((hamWeight_measurable' n).const_mul 3)
+        have hEqC : eLpNorm (fun p => ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p : ℝ) : ℂ) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)
+            = eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
+              ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n) :=
+          eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun p => by
+            rw [norm_mul, norm_ofReal_eq_abs, Real.norm_eq_abs, abs_mul,
+              abs_of_nonneg (norm_nonneg _)])
+        have hCne : eLpNorm (fun p => ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p : ℝ) : ℂ) *
+            (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n) ≠ ⊤ := by
+          rw [hEqC]
+          exact lt_top_iff_ne_top.mp (MemLp.eLpNorm_lt_top hrBm)
+        have hrBC := memLp_genWeight n (fun p => 2 * hamWeight n p ^ 2 + 3 * hamWeight n p)
+          hscal ((u : YMHilb) n) hCne
+        have hns := norm_sq_sector n (MemLp.toLp (fun p => ((2 * hamWeight n p ^ 2 +
+          3 * hamWeight n p : ℝ) : ℂ) * (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) hrBC)
         rw [Lp.norm_toLp] at hns
-        rw [hns]
-        exact MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun p => by
-          rw [Real.norm_eq_abs, abs_of_nonneg (rBound_nonneg n p)])
+        rw [← hEqC]
+        refine hns.trans (MeasureTheory.integral_congr_ae ?_)
+        filter_upwards [MemLp.coeFn_toLp hrBC] with p hmem
+        rw [hmem, norm_mul, norm_ofReal_eq_abs, abs_of_nonneg (rBound_nonneg n p)]
       have h0 : (0 : ℝ) ≤ (eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
           ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) 2 (sectorMeasure n)).toReal :=
-        ENNReal.toReal_nonneg _
+        ENNReal.toReal_nonneg
       calc ∫ p, ((2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
             ‖(((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)‖) ^ 2 ∂(sectorMeasure n)
           = (eLpNorm (fun p => (2 * hamWeight n p ^ 2 + 3 * hamWeight n p) *
@@ -3016,29 +3076,32 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
             h2.symm
         _ ≤ (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-            + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+            + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2 :=
             pow_le_pow_left₀ h0 h1 2
+  have hf818 := Summable.add (hE2sum.const_smul (8 : ℝ))
+    ((Summable.congr ((hu 1).2) fun n =>
+      (congrArg (fun x : ℝ≥0∞ => x.toReal ^ 2)
+        (eLpNorm_hamWeight_one (u : YMHilb) hu n)).symm).const_smul (18 : ℝ))
   have hbsum : Summable (fun n : ℕ => (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
         (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-      + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+      + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
         (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2) := by
-    refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) ?_
+    refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) hf818
     · have hsq2 : (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
             (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-          + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+          + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
             (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2
           ≤ 8 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal ^ 2
-            + 18 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+            + 18 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
               (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal ^ 2 := by
         have hab := sq_nonneg ((2 : ℝ) * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-          - (3 : ℝ) * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+          - (3 : ℝ) * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal)
         nlinarith
       exact hsq2
-    · exact Summable.add (hE2sum.const_smul (8 : ℝ)) (hE1sum.const_smul (18 : ℝ))
   have hsne : ∀ᶠ s : ℝ in 𝓝[≠] (0 : ℝ), s ≠ 0 :=
     eventually_nhdsWithin_iff.mpr (Filter.Eventually.of_forall fun s hs => hs)
   have ht2 : ∀ᶠ s : ℝ in 𝓝[≠] (0 : ℝ), |s| ≤ 2 :=
@@ -3059,7 +3122,7 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
       + (Complex.I : ℂ) • ((ymWeightOp w u : YMHilb) n))‖ ^ 2 ≤
       (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-        + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+        + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2 := by
     refine (hsne.and ht2).mono fun s h n => ?_
     exact hterm n s h.1 h.2
@@ -3069,7 +3132,7 @@ theorem ymStone_norm_tendsto (w : GenWeight) (u : genDomain) (avec : ℝ → Fin
         + (Complex.I : ℂ) • ((ymWeightOp w u : YMHilb) n))‖ ^ 2 : ℝ)‖ ≤
       (2 * (eLpNorm (fun p => ((hamWeight n p ^ 2 : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal
-        + 3 * (eLpNorm (fun p => ((w.weight n p : ℂ)) *
+        + 3 * (eLpNorm (fun p => ((hamWeight n p : ℂ)) *
           (((u : YMHilb) n : (Fin n → Mom3) → ℂ) p)) 2 (sectorMeasure n)).toReal) ^ 2 := by
     filter_upwards [hbound] with s h n
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
@@ -3105,6 +3168,9 @@ theorem ymHamiltonian_hasDerivAt (u : genDomain) :
     by_cases h : i = 0
     · simp [h, timeVec]
     · simp [h, timeVec], Ufock_zero]
+  simp only [ymHamiltonian]
+  have hinv : ((↑t : ℂ)⁻¹) = ((t⁻¹ : ℝ) : ℂ) := (Complex.ofReal_inv t).symm
+  rw [hinv]
   rfl
 
 theorem ymMomentum_hasDerivAt (i : Fin 3) (u : genDomain) :
@@ -3134,6 +3200,9 @@ theorem ymMomentum_hasDerivAt (i : Fin 3) (u : genDomain) :
     by_cases h : j = i.succ
     · simp [h, spatialVec]
     · simp [h, spatialVec], Ufock_zero, hre t]
+  simp only [ymMomentum]
+  have hinv : ((↑t : ℂ)⁻¹) = ((t⁻¹ : ℝ) : ℂ) := (Complex.ofReal_inv t).symm
+  rw [hinv]
   rfl
 
 end GeneratorsOps

@@ -36,8 +36,8 @@ namespace DMYangMills
 `G = SUN N`: carrier `su(N)` (skew-Hermitian traceless matrices), adjoint
 action by conjugation, matrix exponential and its local logarithm. -/
 theorem sun_has_lie_algebra (N : ℕ) (hN : 2 ≤ N) :
-    ∃ (Lie : Type) (_ : LieRing Lie) (_ : LieAlgebra ℝ Lie) (_ : FiniteDimensional ℝ Lie)
-      (_ : NormedAddCommGroup Lie) (_ : NormedSpace ℝ Lie) (_ : ContinuousSMul ℝ Lie)
+    ∃ (Lie : Type) (LR : LieRing Lie) (LA : LieAlgebra ℝ Lie) (_ : FiniteDimensional ℝ Lie)
+      (NAG : NormedAddCommGroup Lie) (_ : NormedSpace ℝ Lie) (_ : ContinuousSMul ℝ Lie)
       (adjoint_action : SUN N → Lie →ₗ[ℝ] Lie)
       (exp : Lie → SUN N) (log : SUN N → Lie),
       1 < Module.finrank ℝ Lie ∧
@@ -48,6 +48,9 @@ theorem sun_has_lie_algebra (N : ℕ) (hN : 2 ≤ N) :
       (∀ (g : SUN N) (X Y : Lie), adjoint_action g ⁅X, Y⁆ = ⁅adjoint_action g X, adjoint_action g Y⁆) ∧
       (∀ (g : SUN N) (X : Lie), exp (adjoint_action g X) = g * exp X * g⁻¹) ∧
       (∀ X Y : Lie, HasDerivAt (fun t : ℝ => adjoint_action (exp (t • X)) Y) ⁅X, Y⁆ 0) ∧
+      (∀ X Y : Lie, LR.toAddCommGroup.add X Y = NAG.toAddCommGroup.add X Y) ∧
+      (∀ (t : ℝ) (X Y : Lie), ⁅X, t • Y⁆ = t • ⁅X, Y⁆) ∧
+      (∀ (t : ℝ) (X Y : Lie), ⁅t • X, Y⁆ = t • ⁅X, Y⁆) ∧
       ∃ (U : Set Lie) (V : Set (SUN N)),
         IsOpen U ∧ (0 : Lie) ∈ U ∧ IsOpen V ∧ (1 : SUN N) ∈ V ∧
         Set.BijOn exp U V ∧ ContinuousOn log V ∧

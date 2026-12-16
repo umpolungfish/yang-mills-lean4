@@ -127,8 +127,18 @@ noncomputable def suNLieBundle (hN : 2 ≤ N) : LieBundle (SU N) where
   props := by
     refine ⟨suN_finrank_pos N hN, expSU_continuous N, expSU_zero N, expSU_smul_add,
       suNconjMap_one_map N, suNconjMap_mul N, suNconjMap_bracket N,
-      expSU_adjoint_conj, hasDerivAt_expSU_conj, ?_⟩
-    exact expSU_local_homeo_data N
+      expSU_adjoint_conj, hasDerivAt_expSU_conj, ?_, ?_, ?_, ?_⟩
+    · intro X Y
+      rfl
+    · intro t X Y
+      refine Subtype.ext ?_
+      simp only [suN_bracket_coe, Submodule.coe_smul]
+      simp [smul_sub, smul_mul_assoc, mul_smul_comm]
+    · intro t X Y
+      refine Subtype.ext ?_
+      simp only [suN_bracket_coe, Submodule.coe_smul]
+      simp [smul_sub, smul_mul_assoc, mul_smul_comm]
+    · exact expSU_local_homeo_data N
 
 /-! ### Concrete non-commuting witnesses and the defining character
 

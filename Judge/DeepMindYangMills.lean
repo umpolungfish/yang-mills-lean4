@@ -137,8 +137,8 @@ class CompactSimpleLieGroup (G : Type*) [TopologicalSpace G] [Group G] : Prop ex
       an exponential map generating 1-parameter subgroups that is a genuine local homeomorphism at the origin with
       continuous local inverse $\log$, and an adjoint representation whose infinitesimal generator recovers the Lie bracket. -/
   has_lie_algebra :
-    ∃ (Lie : Type) (_ : LieRing Lie) (_ : LieAlgebra ℝ Lie) (_ : FiniteDimensional ℝ Lie)
-      (_ : NormedAddCommGroup Lie) (_ : NormedSpace ℝ Lie) (_ : ContinuousSMul ℝ Lie)
+    ∃ (Lie : Type) (LR : LieRing Lie) (LA : LieAlgebra ℝ Lie) (_ : FiniteDimensional ℝ Lie)
+      (NAG : NormedAddCommGroup Lie) (_ : NormedSpace ℝ Lie) (_ : ContinuousSMul ℝ Lie)
       (adjoint_action : G → Lie →ₗ[ℝ] Lie)
       (exp : Lie → G) (log : G → Lie),
       1 < Module.finrank ℝ Lie ∧
@@ -149,6 +149,14 @@ class CompactSimpleLieGroup (G : Type*) [TopologicalSpace G] [Group G] : Prop ex
       (∀ (g : G) (X Y : Lie), adjoint_action g ⁅X, Y⁆ = ⁅adjoint_action g X, adjoint_action g Y⁆) ∧
       (∀ (g : G) (X : Lie), exp (adjoint_action g X) = g * exp X * g⁻¹) ∧
       (∀ X Y : Lie, HasDerivAt (fun t : ℝ => adjoint_action (exp (t • X)) Y) ⁅X, Y⁆ 0) ∧
+      -- Coherence of the bundled Lie ring with the bundled normed group: the parent
+      -- additive structures agree, and the bracket is real-bilinear for the normed
+      -- space's scalar multiplication. Automatic for every actual Lie algebra; without
+      -- it the bracket's bilinearity in the carrier's vector-space structure is not
+      -- derivable from the bundled data.
+      (∀ X Y : Lie, LR.toAddCommGroup.add X Y = NAG.toAddCommGroup.add X Y) ∧
+      (∀ (t : ℝ) (X Y : Lie), ⁅X, t • Y⁆ = t • ⁅X, Y⁆) ∧
+      (∀ (t : ℝ) (X Y : Lie), ⁅t • X, Y⁆ = t • ⁅X, Y⁆) ∧
       ∃ (U : Set Lie) (V : Set G),
         IsOpen U ∧ (0 : Lie) ∈ U ∧ IsOpen V ∧ (1 : G) ∈ V ∧
         Set.BijOn exp U V ∧ ContinuousOn log V ∧

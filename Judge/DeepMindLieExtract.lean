@@ -70,6 +70,9 @@ structure LieBundle (G : Type*) [TopologicalSpace G] [Group G] where
     (∀ (g : G) (X Y : carrier), adj g ⁅X, Y⁆ = ⁅adj g X, adj g Y⁆) ∧
     (∀ (g : G) (X : carrier), exp (adj g X) = g * exp X * g⁻¹) ∧
     (∀ X Y : carrier, HasDerivAt (fun t : ℝ => adj (exp (t • X)) Y) ⁅X, Y⁆ 0) ∧
+    (∀ X Y : carrier, lieRing.toAddCommGroup.add X Y = normed.toAddCommGroup.add X Y) ∧
+    (∀ (t : ℝ) (X Y : carrier), ⁅X, t • Y⁆ = t • ⁅X, Y⁆) ∧
+    (∀ (t : ℝ) (X Y : carrier), ⁅t • X, Y⁆ = t • ⁅X, Y⁆) ∧
     ∃ (U : Set carrier) (V : Set G),
       IsOpen U ∧ (0 : carrier) ∈ U ∧ IsOpen V ∧ (1 : G) ∈ V ∧
       Set.BijOn exp U V ∧ ContinuousOn log V ∧
@@ -193,7 +196,30 @@ theorem expG_local_homeo {G : Type*} [TopologicalSpace G] [Group G]
       (∀ x ∈ U, logG (expG x) = x) ∧ (∀ g ∈ V, expG (logG g) = g) ∧
       ∀ ⦃x⦄, x ∈ U → ∀ ⦃O : Set (LieCarrier G)⦄, IsOpen O → x ∈ O →
         expG '' (U ∩ O) ∈ nhds (expG x) :=
-  (theBundle G).props.2.2.2.2.2.2.2.2.2
+  (theBundle G).props.2.2.2.2.2.2.2.2.2.2.2.2
+
+/-! ### Coherence of the bundled Lie ring with the normed spine -/
+
+/-- The Lie ring's parent additive structure agrees with the normed group's. -/
+theorem carrier_add_agree {G : Type*} [TopologicalSpace G] [Group G]
+    [hG : CompactSimpleLieGroup G] (X Y : LieCarrier G) :
+    (instLieRingCarrier G).toAddCommGroup.add X Y
+      = (instNormedAddCommGroupCarrier G).toAddCommGroup.add X Y :=
+  (theBundle G).props.2.2.2.2.2.2.2.2.2.1 X Y
+
+/-- The bracket is real-linear in its second argument for the normed space's
+scalar multiplication. -/
+theorem carrier_lie_smul_right {G : Type*} [TopologicalSpace G] [Group G]
+    [hG : CompactSimpleLieGroup G] (t : ℝ) (X Y : LieCarrier G) :
+    ⁅X, t • Y⁆ = t • ⁅X, Y⁆ :=
+  (theBundle G).props.2.2.2.2.2.2.2.2.2.2.1 t X Y
+
+/-- The bracket is real-linear in its first argument for the normed space's
+scalar multiplication. -/
+theorem carrier_lie_smul_left {G : Type*} [TopologicalSpace G] [Group G]
+    [hG : CompactSimpleLieGroup G] (t : ℝ) (X Y : LieCarrier G) :
+    ⁅t • X, Y⁆ = t • ⁅X, Y⁆ :=
+  (theBundle G).props.2.2.2.2.2.2.2.2.2.2.2.1 t X Y
 
 /-- The full property conjunction of the extracted bundle. -/
 theorem lieBundleProps {G : Type*} [TopologicalSpace G] [Group G]
@@ -209,6 +235,11 @@ theorem lieBundleProps {G : Type*} [TopologicalSpace G] [Group G]
     (∀ (g : G) (X : LieCarrier G), expG (adjG g X) = g * expG X * g⁻¹) ∧
     (∀ X Y : LieCarrier G,
       HasDerivAt (fun t : ℝ => adjG (expG (t • X)) Y) ⁅X, Y⁆ 0) ∧
+    (∀ X Y : LieCarrier G,
+      (instLieRingCarrier G).toAddCommGroup.add X Y
+        = (instNormedAddCommGroupCarrier G).toAddCommGroup.add X Y) ∧
+    (∀ (t : ℝ) (X Y : LieCarrier G), ⁅X, t • Y⁆ = t • ⁅X, Y⁆) ∧
+    (∀ (t : ℝ) (X Y : LieCarrier G), ⁅t • X, Y⁆ = t • ⁅X, Y⁆) ∧
     ∃ (U : Set (LieCarrier G)) (V : Set G),
       IsOpen U ∧ (0 : LieCarrier G) ∈ U ∧ IsOpen V ∧ (1 : G) ∈ V ∧
       Set.BijOn expG U V ∧ ContinuousOn logG V ∧
@@ -216,7 +247,8 @@ theorem lieBundleProps {G : Type*} [TopologicalSpace G] [Group G]
       ∀ ⦃x⦄, x ∈ U → ∀ ⦃O : Set (LieCarrier G)⦄, IsOpen O → x ∈ O →
         expG '' (U ∩ O) ∈ nhds (expG x) :=
   ⟨finrank_lie_gt_one, expG_continuous, expG_zero, expG_add, adjG_one, adjG_mul,
-    adjG_bracket, expG_adjoint_conj, hasDerivAt_adjG_exp, expG_local_homeo⟩
+    adjG_bracket, expG_adjoint_conj, hasDerivAt_adjG_exp, carrier_add_agree,
+    carrier_lie_smul_right, carrier_lie_smul_left, expG_local_homeo⟩
 
 /-! ### Basic consequences -/
 
