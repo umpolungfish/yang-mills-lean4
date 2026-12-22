@@ -1,3 +1,5 @@
+module
+
 import Imscribing.TrilatticeYM.Trilattice
 import Imscribing.TrilatticeYM.Frobenius
 import Imscribing.TrilatticeYM.Feshbach

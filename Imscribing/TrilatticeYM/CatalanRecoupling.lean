@@ -1,3 +1,5 @@
+module
+
 /-
   CatalanRecoupling.lean
   Target 1 & 2: Exact 6-Channel Catalan Gram Algebra,

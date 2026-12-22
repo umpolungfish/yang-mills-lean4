@@ -1,3 +1,5 @@
+module
+
 /-
 Verbatim port of `FormalConjecturesForMathlib.Geometry.Manifold.LieGroupPresentation`
 from google-deepmind/formal-conjectures, dependency of the 4D Yang-Mills

@@ -1,3 +1,5 @@
+module
+
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian

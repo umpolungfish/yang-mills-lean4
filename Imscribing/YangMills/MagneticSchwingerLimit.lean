@@ -1,3 +1,5 @@
+module
+
 import Mathlib.Data.Nat.Pairing
 import Imscribing.YangMills.CanonicalLatticeBorchers4D
 import Imscribing.YangMills.CenteredLatticeTranslation4D

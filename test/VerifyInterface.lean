@@ -1,3 +1,5 @@
+module
+
 import Imscribing.TrilatticeYM.UnconditionalMassGap
 
 namespace Imscribing.TrilatticeYM

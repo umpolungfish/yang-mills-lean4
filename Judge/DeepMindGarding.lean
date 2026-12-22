@@ -1,3 +1,5 @@
+module
+
 /-
   Judge/DeepMindGarding.lean
   Garding-mollifier smoothing for the Poincare representation `W.U`.

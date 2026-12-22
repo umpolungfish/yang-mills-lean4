@@ -1,3 +1,5 @@
+module
+
 import Judge.DeepMindSUNLie
 
 namespace Judge.DeepMindSUNONB

@@ -1,3 +1,5 @@
+module
+
 import Judge.DeepMindYangMills
 import Judge.DeepMindBridges
 import Judge.DeepMindFields

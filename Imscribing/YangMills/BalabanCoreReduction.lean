@@ -1,3 +1,5 @@
+module
+
 import Imscribing.YangMills.MagneticSchwingerLimit
 import Imscribing.YangMills.SchwartzDenseFamily
 import Imscribing.YangMills.BalabanRGToClayMaster

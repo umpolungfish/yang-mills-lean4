@@ -1,3 +1,5 @@
+module
+
 /-
 MassGapInstances.lean — concrete non-vacuous realizations of the promoted
 mass-gap structure, its checkable consequences, and an explicit open hypothesis.

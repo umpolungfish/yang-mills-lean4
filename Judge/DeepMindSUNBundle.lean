@@ -1,3 +1,5 @@
+module
+
 import Judge.DeepMindSUNLie
 import Judge.DeepMindLieExtract
 

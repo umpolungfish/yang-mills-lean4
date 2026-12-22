@@ -1,3 +1,5 @@
+module
+
 /-
 8n20 mass gap on the Fock model `(YMHilb, vacuumF, genDomain, ymHamiltonian)`:
 the spectral gap clause with `Δ := 1` and the finite-excitation clause with `M := 2`,

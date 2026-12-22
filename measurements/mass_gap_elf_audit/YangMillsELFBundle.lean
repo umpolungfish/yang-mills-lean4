@@ -1,3 +1,5 @@
+module
+
 import Imscribing.YangMills
 import Imscribing.YangMills.Core
 import Imscribing.YangMills.CubicHaar4D

@@ -1,3 +1,5 @@
+module
+
 /-
 Copyright (c) 2026 Yang-Mills Lean 4 Formalization Team. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
