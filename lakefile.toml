@@ -152,12 +152,3 @@ globs = [
   "Imscribing.Millennium.AbsoluteShtukaTower",
 ]
 
-# Comparator judging targets (leanprover/comparator). Not built by default.
-# Put the sorry'd challenge in Judge.Challenge.lean and the claimed proof in
-# Judge.Solution.lean, then run from this directory:
-#   lake env comparator judge.json
-[[lean_lib]]
-name = "Judge"
-globs = ["Judge.Challenge", "Judge.Solution", "Judge.DeepMindYangMills", "Judge.LieGroupPresentation", "Judge.DeepMindBridges", "Judge.DeepMindAssembly",
-  "Judge.DeepMindMomentum", "Judge.DeepMindSpectral", "Judge.DeepMindSemigroup", "Judge.DeepMindPoincare", "Judge.DeepMindJointDomain", "Judge.DeepMindInvariance", "Judge.DeepMindSmoothDomain", "Judge.DeepMindHamiltonian", "Judge.DeepMindFields", "Judge.DeepMindPoincareCov", "Judge.DeepMindLieExtract", "Judge.DeepMindLieConsequences", "Judge.DeepMindLieTopology", "Judge.DeepMindLieAdCont", "Judge.DeepMindLieHaar", "Judge.DeepMindLieBracket", "Judge.DeepMindCurvCoord", "Judge.DeepMindSUNLie", "Judge.DeepMindSUNONB", "Judge.DeepMindSUNBundle", "Judge.DeepMindSUNCompact", "Judge.DeepMindSUNCurv", "Judge.DeepMindSUNTopCurv", "Judge.DeepMindYMFockGap", "Judge.DeepMindOSBridge", "Judge.Hilbert12Bridge", "Judge.Hilbert12Emptiness", "Judge.DeepMindLorentzSpectral", "Judge.DeepMindGarding", "Judge.BSDBridge", "Judge.UnifiedThreefoldBridge",
-  "Judge.DeepMindBilinKernel", "Judge.DeepMindConeKernel", "Judge.DeepMindFockCCR", "Judge.DeepMindFockDelta", "Judge.DeepMindFockFields", "Judge.DeepMindFockOneParticle", "Judge.DeepMindFockStress", "Judge.DeepMindFockVacuum", "Judge.DeepMindGeneralCurv", "Judge.DeepMindGeneralCurvBase", "Judge.DeepMindGeneralCurvOps", "Judge.DeepMindKernelGram", "Judge.DeepMindLieKilling", "Judge.DeepMindLieTriple", "Judge.DeepMindWightDomain", "Judge.DeepMindWightFockRep", "Judge.DeepMindWightmanKernel", "Judge.ShtukaHilbert12Construction"]
