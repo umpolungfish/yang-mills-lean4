@@ -1,0 +1,64 @@
+version: "v0.4"
+
+project:
+  name: "Exact constrained Choi factorization for the eta spectral weld"
+  description: >-
+    Finite-dimensional complex matrix result relating the Choi linear covariance
+    equation of the eta spectral weld to superoperator covariance for a Hermitian
+    transfer operator. The main theorem proves that
+    `(E_etaᵀ ⊗ I) C (E_etaᵀ ⊗ I)ᴴ - (I ⊗ T_W) C (I ⊗ T_W)ᴴ = 0` for the Choi
+    matrix of a linear map Φ holds if and only if
+    `Φ(E_eta X E_etaᴴ) = T_W Φ X T_W` for all X, together with the supporting
+    Kraus, Jordan, Sylvester, and Gram-operator development.
+  authors:
+    - "Landon Mills"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Landon Mills"
+
+classification:
+  arxiv: ["math.FA", "quant-ph"]
+  msc2020: ["15A90", "81P68", "46L05"]
+
+sources:
+  - title: "Exact constrained Choi factorization for the eta spectral weld"
+    type: original-proof
+    relationship: other
+
+status:
+  scope: >-
+    The compared theorem is stated for finite-dimensional complex matrices indexed
+    by Fin types. Supporting developments in the substantive module cover Kraus
+    covariance, unitary and strong Jordan-chain absorption, eigenchannel modulus
+    conditions, Sylvester solutions, Gram-block orthogonality, and the 2x2 Jordan
+    witness. No infinite-dimensional or operator-algebraic extension is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "manual"
+  notes: >-
+    Developed and checked directly against Mathlib v4.28.0.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Module rebuilt from a clean .olean with lake build; #print axioms reports
+    only propext, Classical.choice, and Quot.sound for every theorem.
+
+alignment:
+  namespace: "Palomar.EtaChoi"
+  statements:
+    - source: "choiCovConstraint_eq_zero_iff"
+      lean: "Imscribing.EtaChoiFactorization.choiCovConstraint_eq_zero_iff"
+      module: "Imscribing/TrilatticeYM/EtaChoiFactorization.lean"
+      status: "proved"
+
+acknowledgements: "Mathlib"
