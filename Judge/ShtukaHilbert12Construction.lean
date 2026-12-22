@@ -1,7 +1,6 @@
 
 import Judge.Hilbert12Bridge
 import Imscribing.Millennium.AbsoluteShtukaTower
-import Imscribing.Millennium.StarkGaloisD2048
 import Mathlib.NumberTheory.NumberField.AdeleRing
 import Mathlib.FieldTheory.IntermediateField.Basic
 
@@ -18,7 +17,6 @@ namespace Judge.ShtukaHilbert12Construction
 
 open Judge.Hilbert12Bridge
 open Imscribing.Millennium.AbsoluteShtukaTower
-open Imscribing.Millennium.StarkGaloisD2048
 
 /-- The modulus type for our shtuka: the four distinct odd prime legs at d=2048.
     shtukaOddLegs 2048 = [5, 409, 3, 683] -/
