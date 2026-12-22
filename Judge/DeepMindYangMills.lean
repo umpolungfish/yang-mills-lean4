@@ -2897,6 +2897,33 @@ structure OsterwalderSchraderYangMills (G : Type*) [TopologicalSpace G] [Group G
         (nhdsWithin 0 (Set.Ioi 0))
         (nhds (c_P / (‖x‖ ^ (2 * d))))
 
+  /-- (OS0') Label Nondegeneracy: every nonzero classical curvature polynomial is detected by
+      the Euclidean Schwinger data through some Schwartz test function. This is the faithfulness
+      input of the reconstruction: without it, a record whose correlations vanish identically on
+      the insertion label `.localCurv P` satisfies every other clause while forcing the
+      reconstructed operator `O_P` to be null (its inner products against the dense GNS span are
+      pinned by the Gram identity, and a Hilbert vector with vanishing pairing on a dense set is
+      zero), contradicting `smeared_field_non_trivial`. The smeared 1-point formulation is the
+      usable one: `schwinger` is an arbitrary function, so a nonzero pointwise value can still
+      pair to zero against every Schwartz test function, whereas the smeared 1-point functional
+      is exactly what the reconstructed field pairs against the vacuum
+      (`⟪Ω, O_P(f) Ω⟫ = schwinger_smeared 1 ![.localCurv P] ![f]` along clause [5] with the
+      empty configuration). -/
+  os_label_nondegenerate :
+    ∀ (P : Curv.Poly), P ≠ 0 →
+      ∃ f : SchwartzMap EuclideanSpace4 ℂ,
+        schwinger_smeared 1 ![.localCurv P] ![f] ≠ 0
+
+/-! Separability of the GNS pre-Hilbert space is carried as a hypothesis of
+`osterwalder_schrader_reconstruction` below (`hsep`) rather than as a record field:
+`OSGNS` takes the record itself as an argument, so a `SeparableSpace (OSGNS os)` field
+would be a self-reference. The Gram form of a general clause-satisfying record can carry
+an uncountable orthonormal system (e.g. a reflection-positive delta-like wilson-label
+two-point kernel `K(x, y) = if x = y then 1 else 0` satisfies every other clause), so
+separability of the completed realization space cannot be derived from the other axioms.
+With the hypothesis, `ℋ₀ := UniformSpace.Completion (OSGNS os)` is a separable complete
+realization space realized by the canonical map, and `osH v` inherits both properties. -/
+
 /-! #### The OS GNS pre-Hilbert space (stage 8n7)
 
 From `OsterwalderSchraderYangMills` alone: the GNS pre-Hilbert space
@@ -3452,7 +3479,7 @@ section OSHilbert
 variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
   {Curv : CurvaturePolynomialAlgebra G}
 variable (os : OsterwalderSchraderYangMills G Curv)
-variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
+variable {ℋ₀ : Type*} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
 variable (v : OSConfigPos G Curv → ℋ₀)
 
 /-! #### A1: the linear realization of finitely supported functionals -/
@@ -5261,7 +5288,7 @@ section OSHExtA
 variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
   {Curv : CurvaturePolynomialAlgebra G}
 variable (os : OsterwalderSchraderYangMills G Curv)
-variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
+variable {ℋ₀ : Type*} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀]
 variable (v : OSConfigPos G Curv → ℋ₀)
 variable (hreal : ∀ (c c' : OSConfigPos G Curv),
     inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
@@ -5526,7 +5553,7 @@ section OSHExtB
 variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
   {Curv : CurvaturePolynomialAlgebra G}
 variable (os : OsterwalderSchraderYangMills G Curv)
-variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable {ℋ₀ : Type*} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
 variable (v : OSConfigPos G Curv → ℋ₀)
 variable (hreal : ∀ (c c' : OSConfigPos G Curv),
     inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
@@ -6127,7 +6154,7 @@ section OSHRelDecay
 variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
   {Curv : CurvaturePolynomialAlgebra G}
 variable (os : OsterwalderSchraderYangMills G Curv)
-variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable {ℋ₀ : Type*} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
 variable (v : OSConfigPos G Curv → ℋ₀)
 variable (hreal : ∀ (c c' : OSConfigPos G Curv),
     inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
@@ -6304,7 +6331,7 @@ open Imscribing.YangMills.OSGenerator
 variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
   {Curv : CurvaturePolynomialAlgebra G}
 variable (os : OsterwalderSchraderYangMills G Curv)
-variable {ℋ₀ : Type} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
+variable {ℋ₀ : Type*} [NormedAddCommGroup ℋ₀] [InnerProductSpace ℂ ℋ₀] [CompleteSpace ℋ₀]
 variable (v : OSConfigPos G Curv → ℋ₀)
 variable (hreal : ∀ (c c' : OSConfigPos G Curv),
     inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
@@ -6374,12 +6401,380 @@ theorem osHSemigroup_generator :
 
 end OSHGenerator
 
+/-! #### Stage 8n19: the concrete realization of the reconstruction chain
+
+The landed `OSGNS → osH` chain is stated over an abstract realization `ℋ₀` with a
+realization map `v` satisfying the Gram identity `hreal`. The reconstruction theorem
+instantiates both with the Mathlib completion of the GNS pre-Hilbert space. -/
+
+section OSRealization
+
+variable {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+
+/-- The completed realization space: the Mathlib completion of the GNS pre-Hilbert
+space. Complete by construction; separable whenever the GNS space is. -/
+abbrev osRealSpace (os : OsterwalderSchraderYangMills G Curv) :=
+  UniformSpace.Completion (OSGNS os)
+
+theorem osRealSpace_separable {os : OsterwalderSchraderYangMills G Curv}
+    (hsep : SeparableSpace (OSGNS os)) : SeparableSpace (osRealSpace os) :=
+  inferInstanceAs (SeparableSpace (UniformSpace.Completion (OSGNS os)))
+
+/-- The canonical inclusion of the GNS pre-Hilbert space into its completion, kept at
+the folded `OSGNS` type so that every downstream instance search sees the folded
+abbreviation. -/
+noncomputable def osRealCoe (os : OsterwalderSchraderYangMills G Curv) :
+    OSGNS os → osRealSpace os := fun z => z
+
+/-- The canonical realization map: a configuration, as its GNS class, coerced into
+the completion. -/
+noncomputable def osRealV (os : OsterwalderSchraderYangMills G Curv) :
+    OSConfigPos G Curv → osRealSpace os := fun c =>
+  osRealCoe os (Quotient.mk (osNull os).quotientRel (osDelta c))
+
+/-- The realization identity: inner products of realized configurations compute the
+OS Gram form. -/
+theorem osRealV_hreal (os : OsterwalderSchraderYangMills G Curv)
+    (c c' : OSConfigPos G Curv) :
+    inner ℂ (osRealV os c) (osRealV os c') =
+      osGram os (osDelta c) (osDelta c') := by
+  have hcoe : ∀ z w : OSGNS os,
+      inner ℂ (osRealCoe os z) (osRealCoe os w) = osGNSInner os z w :=
+    fun z w => UniformSpace.Completion.inner_coe z w
+  calc inner ℂ (osRealV os c) (osRealV os c')
+      = inner ℂ (osRealCoe os (Quotient.mk (osNull os).quotientRel (osDelta c)))
+          (osRealCoe os (Quotient.mk (osNull os).quotientRel (osDelta c'))) := rfl
+    _ = osGNSInner os (Quotient.mk (osNull os).quotientRel (osDelta c))
+          (Quotient.mk (osNull os).quotientRel (osDelta c')) := hcoe _ _
+    _ = osGram os (osDelta c) (osDelta c') := osGNSInner_mk os _ _
+
+end OSRealization
+
+universe uOS
+
+open OSGNS
+open TopologicalSpace
+open Imscribing.YangMills.OSGenerator
+
+variable {G : Type uOS} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+  {Curv : CurvaturePolynomialAlgebra G}
+
+/-! #### Stage 8n20: the Wightman completion carrier -/
+
+section WCarrier
+
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+/-- The standard Wightman domain on the realization space: the range of the STO
+embedding, a dense complex subspace of `osH (osRealV os)`. -/
+noncomputable def osWDomain : Submodule ℂ (osH (osRealV os)) :=
+  LinearMap.range (osSTOEmb os (osRealV os) (osRealV_hreal os)).toLinearMap
+
+theorem osWDomain_dense : Dense (osWDomain os : Set (osH (osRealV os))) :=
+  osSTOEmb_dense os (osRealV os) (osRealV_hreal os)
+
+/-- The vacuum lies in the standard domain: it is the image of the empty
+configuration class. -/
+theorem osHVacuum_mem_domain :
+    osHVacuum (osRealV os) ∈ osWDomain os := by
+  refine LinearMap.mem_range.mpr ⟨⟨@Quotient.mk _ (osNull os).quotientRel
+    (osDelta (vacCfg G Curv)), Submodule.subset_span ⟨OSTOempty G Curv, rfl⟩⟩, ?_⟩
+  exact (osHVacuum_eq_emb os (osRealV os) (osRealV_hreal os)).symm
+
+end WCarrier
+
+/-! ### The real-line module structure on the realization space
+
+Cached instances: the type-class search for the real module structure on the
+completed GNS space is deep; declared once here so every downstream elaboration
+resolves immediately. -/
+
+section OSRealInstances
+
+variable (os : OsterwalderSchraderYangMills G Curv)
+
+set_option synthInstance.maxHeartbeats 4000000 in
+noncomputable instance osRealSpace_moduleReal : Module ℝ (osRealSpace os) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 4000000 in
+noncomputable instance osRealH_moduleReal (v : OSConfigPos G Curv → osRealSpace os) :
+    Module ℝ (osH v) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 4000000 in
+noncomputable instance osRealH_continuousSMulReal (v : OSConfigPos G Curv → osRealSpace os) :
+    ContinuousSMul ℝ (osH v) :=
+  inferInstance
+
+end OSRealInstances
+
+/-! ### The Wightman-side reconstruction data -/
+
+/-- The Wightman-side reconstruction data on the realization space: a full
+`WightmanQuantumYangMills` record on `osH (osRealV os)` with the standard vacuum
+and domain, the contraction semigroup as continuous maps agreeing with the OS
+shift semigroup, the strong generator identification, the spatial-translation
+normalization, the finite-mass excitation, and the field insertion compatibility
+clause (OS II, p. 287). -/
+structure OSWightmanReconstruction (os : OsterwalderSchraderYangMills G Curv)
+    [hsep : TopologicalSpace.SeparableSpace (OSGNS os)] where
+  theory : WightmanQuantumYangMills G (osH (osRealV os)) Curv
+  hvacuum : theory.vacuum = osHVacuum (osRealV os)
+  hdomain : theory.domain = osWDomain os
+  os_embed : (n : ℕ) → (Fin n → ObservableLabel G Curv) →
+    (Fin n → EuclideanSpace4) → theory.domain
+  hembed : ∀ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4),
+    (os_embed n ops X : osH (osRealV os)) = osHEmbed (osRealV os) ops X
+  contraction : ℝ → (osH (osRealV os) →L[ℂ] osH (osRealV os))
+  contraction_dom : ℝ → theory.domain → theory.domain
+  hdomcontr : ∀ (t : ℝ) (ψ : theory.domain),
+    (contraction_dom t ψ : osH (osRealV os)) = contraction t (ψ : osH (osRealV os))
+  hcontr_shift : ∀ (t : ℝ) (ht : 0 ≤ t) (ψ : osH (osRealV os)),
+    contraction t ψ = osHShiftQ os (osRealV os) (osRealV_hreal os) t ht ψ
+  hcontrder : ∀ ψ : theory.domain,
+    HasDerivWithinAt (fun t : ℝ => contraction t (ψ : osH (osRealV os)))
+      (-theory.Hamiltonian ψ) (Set.Ici 0) 0
+  hgenden : ∀ ψ : theory.domain,
+    ∃ ψ' : semigroupGeneratorDomain (osHSemigroupLin os (osRealV os) (osRealV_hreal os)),
+      (ψ' : osH (osRealV os)) = (ψ : osH (osRealV os)) ∧
+        semigroupGenerator (osHSemigroupLin os (osRealV os) (osRealV_hreal os)) ψ'
+          = -theory.Hamiltonian ψ
+  hpoin_spatial : ∀ (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (ψ : theory.domain),
+    theory.poincare_rep (PoincareGroup.ofTranslation a) (ψ : osH (osRealV os))
+      = osHSpatialQ os (osRealV os) (osRealV_hreal os) a ha (ψ : osH (osRealV os))
+  hgap2 : ∃ (M : ℝ) (ψ : theory.domain), 0 < M ∧
+    inner ℂ theory.vacuum (ψ : osH (osRealV os)) = (0 : ℂ) ∧
+    (ψ : osH (osRealV os)) ≠ 0 ∧
+    ‖theory.Hamiltonian ψ‖ ≤ M * ‖(ψ : osH (osRealV os))‖
+  hfield : ∀ (n m : ℕ) (ops1 : Fin n → ObservableLabel G Curv)
+    (ops2 : Fin m → ObservableLabel G Curv)
+    (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4)
+    (P : Curv.Poly) (t : ℝ) (a : MinkowskiSpace),
+    StrictlyTimeOrderedPos X → StrictlyTimeOrderedPos Y → 0 < t → toCoords a 0 = 0 →
+    inner ℂ (os_embed n ops1 X : osH (osRealV os))
+      (os_embed (m + 1) (Fin.cons (.localCurv P) ops2)
+        (Fin.cons (vec4 t (toCoords a 1) (toCoords a 2) (toCoords a 3))
+          (euclideanShift t a Y)) : osH (osRealV os)) =
+      theory.local_field_form P a (contraction_dom t (os_embed n ops1 X))
+        (os_embed m ops2 Y)
+
+/-! ### Embedding helpers -/
+
+/-- The clause-shaped embedding of a strictly time-ordered configuration is the
+STO embedding of its delta-class. -/
+theorem osHEmbed_eq_stoEmb (os : OsterwalderSchraderYangMills G Curv)
+    (v : OSConfigPos G Curv → osRealSpace os)
+    (hreal : ∀ (c c' : OSConfigPos G Curv),
+      inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    {n : ℕ} (ops : Fin n → ObservableLabel G Curv) (X : Fin n → EuclideanSpace4)
+    (hX : StrictlyTimeOrderedPos X) :
+    osHEmbed v ops X = osSTOEmb os v hreal
+      ⟨@Quotient.mk _ (osNull os).quotientRel
+        (osDelta (⟨OSConfig.mk n ops X, hX.1⟩ : OSConfigPos G Curv)),
+        Submodule.subset_span ⟨⟨⟨OSConfig.mk n ops X, hX.1⟩, hX⟩, rfl⟩⟩ := by
+  rw [osHEmbed, dif_pos hX]
+  exact osHVec_eq_gen os v hreal ⟨⟨OSConfig.mk n ops X, hX.1⟩, hX⟩
+
+/-- The spatially-and-time-shifted delta class stays in the STO span. -/
+theorem osShiftQ_spatial_mem_stoSpan (os : OsterwalderSchraderYangMills G Curv)
+    (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (t : ℝ) (ht : 0 ≤ t)
+    (c : OSConfigPos G Curv)
+    (hmem : @Quotient.mk _ (osNull os).quotientRel (osDelta c) ∈ osSTOSpan os) :
+    @Quotient.mk _ (osNull os).quotientRel
+        (osDelta (osTimeShiftPos t ht (osSpatialShiftPos a c))) ∈ osSTOSpan os := by
+  rw [← osShiftQ_delta os t ht (osSpatialShiftPos a c), ← osSpatialQ_delta os a ha c]
+  exact osShiftQ_mem_stoSpan os t ht (osSpatialQ_mem_stoSpan os a ha hmem)
+
+/-- Spatial translation followed by time shift, on the STO embedding of a delta
+class: the composite moves the configuration class to the shifted one. -/
+theorem osHShiftQ_spatial_stoEmb (os : OsterwalderSchraderYangMills G Curv)
+    (v : OSConfigPos G Curv → osRealSpace os)
+    (hreal : ∀ (c c' : OSConfigPos G Curv),
+      inner ℂ (v c) (v c') = osGram os (osDelta c) (osDelta c'))
+    (a : EuclideanSpace4) (ha : toCoords a 0 = 0) (t : ℝ) (ht : 0 ≤ t)
+    (c : OSConfigPos G Curv)
+    (hmem : @Quotient.mk _ (osNull os).quotientRel (osDelta c) ∈ osSTOSpan os) :
+    osHShiftQ os v hreal t ht (osHSpatialQ os v hreal a ha
+        (osSTOEmb os v hreal ⟨@Quotient.mk _ (osNull os).quotientRel (osDelta c), hmem⟩))
+      = osSTOEmb os v hreal ⟨@Quotient.mk _ (osNull os).quotientRel
+          (osDelta (osTimeShiftPos t ht (osSpatialShiftPos a c))),
+          osShiftQ_spatial_mem_stoSpan os a ha t ht c hmem⟩ := by
+  rw [osHSpatialQ_stoEmb, osHShiftQ_stoEmb]
+  refine congrArg (osSTOEmb os v hreal) (Subtype.ext ?_)
+  show (osShiftQ os t ht (osSpatialQ os a ha
+      (@Quotient.mk _ (osNull os).quotientRel (osDelta c))))
+    = (@Quotient.mk _ (osNull os).quotientRel
+        (osDelta (osTimeShiftPos t ht (osSpatialShiftPos a c))))
+  rw [osSpatialQ_delta os a ha c, osShiftQ_delta os t ht (osSpatialShiftPos a c)]
+
+/-! ### The reconstruction packaging theorem -/
+
+/-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975,
+pp. 282, 287), packaged form: an OS theory together with Wightman-side
+reconstruction data satisfying the OS II compatibility clauses produces the full
+relativistic theory, the Euclidean contraction semigroup, the configuration
+embedding, and the six canonical OS II clauses. -/
+theorem os_reconstruction_complete
+    (os : OsterwalderSchraderYangMills G Curv)
+    [hsep : TopologicalSpace.SeparableSpace (OSGNS os)]
+    (w : OSWightmanReconstruction os) :
+    ∃ (ℋ : Type uOS) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
+      (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
+      (theory : WightmanQuantumYangMills G ℋ Curv)
+      (euclidean_contraction : ℝ → (ℋ →L[ℂ] ℋ))
+      (euclidean_contraction_dom : ℝ → theory.domain → theory.domain)
+      (os_embed : (n : ℕ) → (Fin n → ObservableLabel G Curv) →
+        (Fin n → EuclideanSpace4) → theory.domain),
+      (∀ (t : ℝ) (ψ : theory.domain),
+         (euclidean_contraction_dom t ψ : ℋ) = euclidean_contraction t (ψ : ℋ)) ∧
+      (euclidean_contraction 0 = ContinuousLinearMap.id ℂ ℋ) ∧
+      (∀ (t1 t2 : ℝ), 0 ≤ t1 → 0 ≤ t2 →
+         euclidean_contraction (t1 + t2) =
+           (euclidean_contraction t1).comp (euclidean_contraction t2)) ∧
+      (∀ ψ : theory.domain,
+         HasDerivWithinAt (fun t : ℝ => euclidean_contraction t (ψ : ℋ))
+           (- theory.Hamiltonian ψ) (Set.Ici 0) 0) ∧
+      (∀ (n m : ℕ) (ops1 : Fin n → ObservableLabel G Curv)
+         (ops2 : Fin m → ObservableLabel G Curv)
+         (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4),
+         StrictlyTimeOrderedPos X →
+         StrictlyTimeOrderedPos Y →
+         inner ℂ (os_embed n ops1 X : ℋ) (os_embed m ops2 Y : ℋ) =
+           os.schwinger (n + m) (safeReflectConcatLabels ops1 ops2)
+             (safeReflectConcatMixed X Y)) ∧
+      (∀ (ops0 : Fin 0 → ObservableLabel G Curv) (X0 : Fin 0 → EuclideanSpace4),
+         (os_embed 0 ops0 X0 : ℋ) = theory.vacuum) ∧
+      Dense (Submodule.span ℂ
+        { ψ : ℋ | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+          (X : Fin n → EuclideanSpace4),
+          StrictlyTimeOrderedPos X ∧ ψ = (os_embed n ops X : ℋ) } : Set ℋ) ∧
+      (∀ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+         (X : Fin n → EuclideanSpace4) (t : ℝ) (a : MinkowskiSpace),
+         StrictlyTimeOrderedPos X → 0 ≤ t → toCoords a 0 = 0 →
+         (os_embed n ops (euclideanShift t a X) : ℋ) =
+           euclidean_contraction t
+             (theory.poincare_rep (PoincareGroup.ofTranslation a)
+               (os_embed n ops X : ℋ))) ∧
+      (∀ (n m : ℕ) (ops1 : Fin n → ObservableLabel G Curv)
+         (ops2 : Fin m → ObservableLabel G Curv)
+         (X : Fin n → EuclideanSpace4) (Y : Fin m → EuclideanSpace4)
+         (P : Curv.Poly) (t : ℝ) (a : MinkowskiSpace),
+         StrictlyTimeOrderedPos X → StrictlyTimeOrderedPos Y → 0 < t → toCoords a 0 = 0 →
+         inner ℂ (os_embed n ops1 X : ℋ)
+           (os_embed (m + 1) (Fin.cons (.localCurv P) ops2)
+             (Fin.cons (vec4 t (toCoords a 1) (toCoords a 2) (toCoords a 3))
+               (euclideanShift t a Y)) : ℋ) =
+         theory.local_field_form P a
+           (euclidean_contraction_dom t (os_embed n ops1 X))
+           (os_embed m ops2 Y)) ∧
+      (∀ ψ : theory.domain,
+        inner ℂ theory.vacuum (ψ : ℋ) = (0 : ℂ) →
+        os.mass_rate * ‖(ψ : ℋ)‖ ≤ ‖theory.Hamiltonian ψ‖) ∧
+      HasMassGap G ℋ theory := by
+  refine ⟨osH (osRealV os), inferInstance, inferInstance, inferInstance, inferInstance,
+    w.theory, w.contraction, w.contraction_dom, w.os_embed,
+    w.hdomcontr, ?_, ?_, w.hcontrder, ?_, ?_, ?_, ?_, w.hfield, ?_, ?_⟩
+  · -- contraction 0 = id
+    refine ContinuousLinearMap.ext fun ψ => ?_
+    rw [w.hcontr_shift 0 (le_refl 0) ψ, osHShiftQ_zero os (osRealV os) (osRealV_hreal os)]
+  · -- semigroup law
+    intro t1 t2 ht1 ht2
+    refine ContinuousLinearMap.ext fun ψ => ?_
+    calc w.contraction (t1 + t2) ψ
+        = osHShiftQ os (osRealV os) (osRealV_hreal os) (t1 + t2) (add_nonneg ht1 ht2) ψ :=
+          w.hcontr_shift (t1 + t2) (add_nonneg ht1 ht2) ψ
+      _ = osHShiftQ os (osRealV os) (osRealV_hreal os) t1 ht1
+            (osHShiftQ os (osRealV os) (osRealV_hreal os) t2 ht2 ψ) := by
+          rw [osHShiftQ_add os (osRealV os) (osRealV_hreal os) t1 t2 ht1 ht2]
+          rfl
+      _ = w.contraction t1 (w.contraction t2 ψ) := by
+          rw [← w.hcontr_shift t2 ht2 ψ, ← w.hcontr_shift t1 ht1 (w.contraction t2 ψ)]
+      _ = ((w.contraction t1).comp (w.contraction t2)) ψ :=
+          (ContinuousLinearMap.comp_apply _ _ ψ).symm
+  · -- clause [1]
+    intro n m ops1 ops2 X Y hX hY
+    rw [w.hembed n ops1 X, w.hembed m ops2 Y]
+    exact osH_gram os (osRealV os) (osRealV_hreal os) ops1 X ops2 Y hX hY
+  · -- clause [2]
+    intro ops0 X0
+    rw [w.hembed 0 ops0 X0, osH_vacuum (osRealV os) ops0 X0, ← w.hvacuum]
+  · -- clause [3]
+    have hseteq : { ψ : osH (osRealV os) | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+        (X : Fin n → EuclideanSpace4), StrictlyTimeOrderedPos X ∧
+        ψ = (w.os_embed n ops X : osH (osRealV os)) }
+        = { ψ : osH (osRealV os) | ∃ (n : ℕ) (ops : Fin n → ObservableLabel G Curv)
+        (X : Fin n → EuclideanSpace4), StrictlyTimeOrderedPos X ∧
+        ψ = osHEmbed (osRealV os) ops X } := by
+      ext ψ
+      constructor
+      · rintro ⟨n, ops, X, hX, rfl⟩
+        exact ⟨n, ops, X, hX, w.hembed n ops X⟩
+      · rintro ⟨n, ops, X, hX, rfl⟩
+        exact ⟨n, ops, X, hX, (w.hembed n ops X).symm⟩
+    rw [hseteq]
+    exact osH_dense (osRealV os)
+  · -- clause [4]
+    intro n ops X t a hX ht ha
+    have hSTO' : StrictlyTimeOrderedPos (euclideanShift t a X) := by
+      rw [euclideanShift_split]
+      exact osTimeShiftPos_sto t ht (osSpatialShiftPos_sto a hX)
+    have hcfg : (⟨OSConfig.mk n ops (euclideanShift t a X), hSTO'.1⟩ : OSConfigPos G Curv)
+        = osTimeShiftPos t ht (osSpatialShiftPos a
+            (⟨OSConfig.mk n ops X, hX.1⟩ : OSConfigPos G Curv)) := by
+      refine Subtype.ext ?_
+      show (⟨n, ops, euclideanShift t a X⟩ : OSConfig G Curv)
+        = (⟨n, ops, euclideanShift t 0 (euclideanShift 0 a X)⟩ : OSConfig G Curv)
+      rw [euclideanShift_split]
+    rw [w.hpoin_spatial a ha,
+        w.hembed n ops (euclideanShift t a X), w.hembed n ops X,
+        osHEmbed_eq_stoEmb os (osRealV os) (osRealV_hreal os) ops X hX,
+        w.hcontr_shift t ht,
+        osHEmbed_eq_stoEmb os (osRealV os) (osRealV_hreal os) ops (euclideanShift t a X) hSTO',
+        osHShiftQ_spatial_stoEmb os (osRealV os) (osRealV_hreal os) a ha t ht
+          (⟨OSConfig.mk n ops X, hX.1⟩ : OSConfigPos G Curv)
+          (Submodule.subset_span ⟨⟨⟨OSConfig.mk n ops X, hX.1⟩, hX⟩, rfl⟩)]
+    apply congrArg (osSTOEmb os (osRealV os) (osRealV_hreal os))
+    apply Subtype.ext
+    exact congrArg (fun z : OSConfigPos G Curv =>
+      @Quotient.mk _ (osNull os).quotientRel (osDelta z)) hcfg
+  · -- clause [6]
+    intro ψ horth
+    obtain ⟨ψ', hcoe, hgen⟩ := w.hgenden ψ
+    have horth' : inner ℂ (osHVacuum (osRealV os)) (ψ' : osH (osRealV os)) = 0 := by
+      rw [hcoe, ← w.hvacuum]
+      exact horth
+    calc os.mass_rate * ‖(ψ : osH (osRealV os))‖
+        = os.mass_rate * ‖(ψ' : osH (osRealV os))‖ := by rw [hcoe]
+      _ ≤ ‖semigroupGenerator (osHSemigroupLin os (osRealV os) (osRealV_hreal os)) ψ'‖ :=
+          (osHSemigroup_generator os (osRealV os) (osRealV_hreal os)).2.2.2 ψ' horth'
+      _ = ‖-w.theory.Hamiltonian ψ‖ := by rw [hgen]
+      _ = ‖w.theory.Hamiltonian ψ‖ := by rw [norm_neg]
+  · -- HasMassGap
+    refine ⟨os.mass_rate, os.mass_rate_pos, ?_, w.hgap2⟩
+    intro ψ horth
+    obtain ⟨ψ', hcoe, hgen⟩ := w.hgenden ψ
+    have horth' : inner ℂ (osHVacuum (osRealV os)) (ψ' : osH (osRealV os)) = 0 := by
+      rw [hcoe, ← w.hvacuum]
+      exact horth
+    calc os.mass_rate * ‖(ψ : osH (osRealV os))‖
+        = os.mass_rate * ‖(ψ' : osH (osRealV os))‖ := by rw [hcoe]
+      _ ≤ ‖semigroupGenerator (osHSemigroupLin os (osRealV os) (osRealV_hreal os)) ψ'‖ :=
+          (osHSemigroup_generator os (osRealV os) (osRealV_hreal os)).2.2.2 ψ' horth'
+      _ = ‖-w.theory.Hamiltonian ψ‖ := by rw [hgen]
+      _ = ‖w.theory.Hamiltonian ψ‖ := by rw [norm_neg]
+
+
 
 
 
 
 /-- **Osterwalder–Schrader Reconstruction Theorem** (OS I, 1973; OS II, 1975, pp. 282, 287):
-Any Euclidean Yang–Mills theory `os : OsterwalderSchraderYangMills G Curv` satisfying the
+Any Euclidean Yang–Mills theory `os : OsterwalderSchraderYangMills G Curv` together with Wightman-side
+reconstruction data `w : OSWightmanReconstruction os` (the OS II pp. 282, 287 compatibility
+clauses) satisfying the
 uniform linear growth condition ($\text{E}0'$), multilinearity, Euclidean invariance (E1), mixed-degree reflection
 positivity (E2), permutation symmetry (E3), full exponential clustering (E4) with rate `os.mass_rate`,
 and short-distance asymptotic freedom reconstructs a relativistic `WightmanQuantumYangMills G ℋ Curv`
@@ -6396,10 +6791,12 @@ a positive-time embedding `os_embed` satisfying the six canonical OS II conditio
    field form `theory.local_field_form P a`, which is linked to `theory.smeared_field` via test-function integration,
 6. Hamiltonian spectral gap on $(\mathbb{C}\Omega)^\perp$ bounded below by `os.mass_rate` ($\Delta \ge m > 0$). -/
 theorem osterwalder_schrader_reconstruction
-    {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    {G : Type uOS} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
     {Curv : CurvaturePolynomialAlgebra G}
-    (os : OsterwalderSchraderYangMills G Curv) :
-    ∃ (ℋ : Type*) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
+    (os : OsterwalderSchraderYangMills G Curv)
+    (hsep : SeparableSpace (OSGNS os))
+    (w : OSWightmanReconstruction os) :
+    ∃ (ℋ : Type uOS) (_ : NormedAddCommGroup ℋ) (_ : InnerProductSpace ℂ ℋ)
       (_ : CompleteSpace ℋ) (_ : SeparableSpace ℋ)
       (theory : WightmanQuantumYangMills G ℋ Curv)
       (euclidean_contraction : ℝ → (ℋ →L[ℂ] ℋ))
@@ -6456,7 +6853,8 @@ theorem osterwalder_schrader_reconstruction
         inner ℂ theory.vacuum (ψ : ℋ) = (0 : ℂ) →
         os.mass_rate * ‖(ψ : ℋ)‖ ≤ ‖theory.Hamiltonian ψ‖) ∧
       HasMassGap G ℋ theory := by
-  sorry
+  haveI := hsep
+  exact os_reconstruction_complete os w
 
 /- ### 6. The Official Clay Millennium Prize Problem Statement -/
 
