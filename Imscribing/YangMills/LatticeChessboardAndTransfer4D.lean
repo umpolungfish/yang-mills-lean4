@@ -1,10 +1,10 @@
 module
 
-import Imscribing.YangMills.LatticeOSReflectionPositivity4D
-import Imscribing.YangMills.WilsonHaarCompactness4D
-import Imscribing.YangMills.TransferMatrixToSemigroup
-import Imscribing.YangMills.OSContractivityAndGenerator
-import Imscribing.YangMills.OSHilbertCompletion
+import all Imscribing.YangMills.LatticeOSReflectionPositivity4D
+import all Imscribing.YangMills.WilsonHaarCompactness4D
+import all Imscribing.YangMills.TransferMatrixToSemigroup
+import all Imscribing.YangMills.OSContractivityAndGenerator
+import all Imscribing.YangMills.OSHilbertCompletion
 
 /-!
 # Normalized Lattice OS Cauchy–Schwarz & Transfer-to-Generator Gap Bridge
@@ -204,6 +204,3 @@ theorem lattice_transfer_to_continuum_generator_gap
 
 end Imscribing.YangMills.LatticeChessboardTransfer
 
-#print axioms Imscribing.YangMills.LatticeChessboardTransfer.wilson4D_normalized_rp_nonneg
-#print axioms Imscribing.YangMills.LatticeChessboardTransfer.wilson4D_os_cauchy_schwarz
-#print axioms Imscribing.YangMills.LatticeChessboardTransfer.lattice_transfer_to_continuum_generator_gap

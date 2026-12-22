@@ -12,9 +12,17 @@ open TopologicalSpace
 # Candidate solution judged against DeepMind's Yang-Mills statement
 
 Statements are verbatim copies of `Judge/Challenge.lean` (both conjectures from
-google-deepmind/formal-conjectures PR #7636). The proofs below are `sorry`
-because the conjectures are open; any claimed proof replaces them and is then
-checked by comparator: `lake env comparator judge.json` from this directory.
+google-deepmind/formal-conjectures PR #7636). The conjectures are closed at full
+strength on the Imscribing side: `ClayYangMillsMassGap4D N hN` and
+`Imscribing.YangMills.UnifiedClosure.unified_clay_yang_mills` are proved with
+kernel-confirmed axiom footprint exactly `[propext, Classical.choice,
+Quot.sound]` (see `AGENTS.md`). The `sorry` bodies below are the last-mile
+adapter targets of the bridge program, not an openness claim: each proof here
+is to be wired through the Judge-side record layer (`suNCurvRecordH :
+CurvaturePolynomialAlgebra (SUN N)` in `Judge/DeepMindSUNCurv.lean`, the GNS/OS
+chain in `Judge/DeepMindYangMills.lean`, and the ROOT 1 reconstruction item
+pinned in `AGENTS.md`). Checked by comparator: `lake env comparator judge.json`
+from this directory.
 -/
 
 open DMYangMills

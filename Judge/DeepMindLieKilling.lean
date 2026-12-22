@@ -41,62 +41,180 @@ set_option maxHeartbeats 2000000
 
 variable {G : Type*} [TopologicalSpace G] [Group G] [hG : CompactSimpleLieGroup G]
 
-/-! ### Definition and bilinearity of the Killing form -/
+/-! ### Additive-structure transport lemmas -/
+
+section Tools
+
+/-- The carrier's LieRing zero agrees with its normed-space zero. -/
+private theorem zero_agree :
+    (instLieRingCarrier G).toAddCommGroup.zero
+      = (instNormedAddCommGroupCarrier G).toAddCommGroup.zero := by
+  have hza : (instLieRingCarrier G).toAddCommGroup.add
+      (instLieRingCarrier G).toAddCommGroup.zero
+      (instNormedAddCommGroupCarrier G).toAddCommGroup.zero
+    = (instNormedAddCommGroupCarrier G).toAddCommGroup.zero :=
+    (instLieRingCarrier G).toAddCommGroup.zero_add _
+  have hz2 : (instNormedAddCommGroupCarrier G).toAddCommGroup.add
+      (instNormedAddCommGroupCarrier G).toAddCommGroup.zero
+      (instNormedAddCommGroupCarrier G).toAddCommGroup.zero
+    = (instNormedAddCommGroupCarrier G).toAddCommGroup.zero :=
+    (instNormedAddCommGroupCarrier G).toAddCommGroup.add_zero _
+  exact add_right_cancel_iff.mp
+    (((carrier_add_agree _ _).symm.trans hza).trans hz2.symm)
+
+theorem add_lie9 (X Y Z : LieCarrier G) : ⁅X + Y, Z⁆ = ⁅X, Z⁆ + ⁅Y, Z⁆ := by
+  have e1 : X + Y = (instLieRingCarrier G).toAddCommGroup.add X Y :=
+    (carrier_add_agree X Y).symm
+  have e2 : (instLieRingCarrier G).toAddCommGroup.add ⁅X, Z⁆ ⁅Y, Z⁆ = ⁅X, Z⁆ + ⁅Y, Z⁆ :=
+    carrier_add_agree ⁅X, Z⁆ ⁅Y, Z⁆
+  rw [e1, ← e2]
+  exact (instLieRingCarrier G).add_lie X Y Z
+
+theorem lie_add9 (X Y Z : LieCarrier G) : ⁅X, Y + Z⁆ = ⁅X, Y⁆ + ⁅X, Z⁆ := by
+  have e1 : Y + Z = (instLieRingCarrier G).toAddCommGroup.add Y Z :=
+    (carrier_add_agree Y Z).symm
+  have e2 : (instLieRingCarrier G).toAddCommGroup.add ⁅X, Y⁆ ⁅X, Z⁆ = ⁅X, Y⁆ + ⁅X, Z⁆ :=
+    carrier_add_agree ⁅X, Y⁆ ⁅X, Z⁆
+  rw [e1, ← e2]
+  exact (instLieRingCarrier G).lie_add X Y Z
+
+theorem lie_zero_carrier (X : LieCarrier G) : ⁅X, (0 : LieCarrier G)⁆ = 0 := by
+  have h1 : (0 : LieCarrier G) = (0 : ℝ) • X := (zero_smul (M₀ := ℝ) (m := X)).symm
+  rw [h1, carrier_lie_smul_right, zero_smul, zero_smul]
+
+theorem zero_lie_carrier (X : LieCarrier G) : ⁅(0 : LieCarrier G), X⁆ = 0 := by
+  have h1 : (0 : LieCarrier G) = (0 : ℝ) • X := (zero_smul (M₀ := ℝ) (m := X)).symm
+  rw [h1, carrier_lie_smul_left, zero_smul, zero_smul]
+
+/-- The carrier's LieRing negation agrees with its normed-space negation. -/
+private theorem carrier_neg_agree (Z : LieCarrier G) :
+    (instLieRingCarrier G).toAddCommGroup.neg Z = -Z := by
+  have hlr : (instLieRingCarrier G).toAddCommGroup.add
+      ((instLieRingCarrier G).toAddCommGroup.neg Z) Z
+    = (instLieRingCarrier G).toAddCommGroup.zero :=
+    (instLieRingCarrier G).toAddCommGroup.neg_add_cancel Z
+  rw [carrier_add_agree, zero_agree] at hlr
+  have h2 : (instNormedAddCommGroupCarrier G).toAddCommGroup.add (-Z) Z
+    = (instNormedAddCommGroupCarrier G).toAddCommGroup.zero :=
+    (instNormedAddCommGroupCarrier G).toAddCommGroup.neg_add_cancel Z
+  rw [← h2] at hlr
+  exact add_right_cancel hlr
+
+/-- Bracket skew-symmetry stated with the ambient normed-group negation. -/
+theorem lie_skew_carrier (X Y : LieCarrier G) : ⁅X, Y⁆ = -⁅Y, X⁆ := by
+  have h := lie_skew (L := LieCarrier G) X Y
+  rw [carrier_neg_agree] at h
+  exact h.symm
+
+/-- `⁅X, X⁆ = 0`: skew-symmetry plus positive definiteness of `avForm`. -/
+theorem carrier_lie_self (X : LieCarrier G) : ⁅X, X⁆ = 0 := by
+  by_contra hne
+  have hskew := lie_skew_carrier X X
+  have hpos : 0 < avForm (G := G) ⁅X, X⁆ ⁅X, X⁆ := avForm_posDef (G := G) hne
+  have hneg : avForm (G := G) ⁅X, X⁆ ⁅X, X⁆ ≤ 0 := by
+    have h1 : avForm (G := G) ⁅X, X⁆ ⁅X, X⁆
+        = avForm (G := G) ⁅X, X⁆ (-(⁅X, X⁆)) := congrArg (avForm (G := G) ⁅X, X⁆) hskew
+    rw [h1, ← neg_one_smul (R := ℝ), avForm_smul_right (G := G) (-1 : ℝ) ⁅X, X⁆ ⁅X, X⁆]
+    linarith
+  linarith
+
+/-- Real-linearity of the bracket in a negated second argument. -/
+theorem carrier_lie_neg_right (X Y : LieCarrier G) : ⁅X, -Y⁆ = -⁅X, Y⁆ := by
+  have h1 : -Y = (-1 : ℝ) • Y := (neg_one_smul (R := ℝ) Y).symm
+  rw [h1, carrier_lie_smul_right (-1 : ℝ) X Y, neg_one_smul]
+
+/-- Real-linearity of the bracket in a negated first argument. -/
+theorem carrier_neg_lie (X Y : LieCarrier G) : ⁅-X, Y⁆ = -⁅X, Y⁆ := by
+  have h1 : -X = (-1 : ℝ) • X := (neg_one_smul (R := ℝ) X).symm
+  rw [h1, carrier_lie_smul_left (-1 : ℝ) X Y, neg_one_smul]
+
+/-- Bracket distributes over subtraction in the first argument. -/
+theorem carrier_sub_lie (X Y Z : LieCarrier G) : ⁅X - Y, Z⁆ = ⁅X, Z⁆ - ⁅Y, Z⁆ := by
+  have h1 : X - Y = X + (-Y) := sub_eq_add_neg X Y
+  rw [h1, add_lie9 X (-Y) Z, carrier_neg_lie Y Z]
+  exact (sub_eq_add_neg ⁅X, Z⁆ ⁅Y, Z⁆).symm
+
+/-- Bracket distributes over subtraction in the second argument. -/
+theorem carrier_lie_sub (X Y Z : LieCarrier G) : ⁅X, Y - Z⁆ = ⁅X, Y⁆ - ⁅X, Z⁆ := by
+  have h1 : Y - Z = Y + (-Z) := sub_eq_add_neg Y Z
+  rw [h1, lie_add9 X Y (-Z), carrier_lie_neg_right X Z]
+  exact (sub_eq_add_neg ⁅X, Y⁆ ⁅X, Z⁆).symm
+
+theorem avForm_sum_smul_left {ι : Type*} (s : Finset ι) (c : ι → ℝ)
+    (f : ι → LieCarrier G) (Z : LieCarrier G) :
+    avForm (G := G) (∑ i ∈ s, c i • f i) Z = ∑ i ∈ s, c i * avForm (G := G) (f i) Z := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa [zero_smul] using avForm_smul_left (G := G) (0 : ℝ) 0 Z
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [avForm_add_left, avForm_smul_left, ih]
+
+theorem avForm_sum_smul_right {ι : Type*} (s : Finset ι) (c : ι → ℝ)
+    (f : ι → LieCarrier G) (Z : LieCarrier G) :
+    avForm (G := G) Z (∑ i ∈ s, c i • f i) = ∑ i ∈ s, c i * avForm (G := G) Z (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa [zero_smul] using avForm_smul_right (G := G) (0 : ℝ) Z 0
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [avForm_add_right, avForm_smul_right, ih]
+
+theorem lie_sum_smul_right (X : LieCarrier G) {ι : Type*} (s : Finset ι) (c : ι → ℝ)
+    (f : ι → LieCarrier G) : ⁅X, ∑ i ∈ s, c i • f i⁆ = ∑ i ∈ s, c i • ⁅X, f i⁆ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [lie_zero_carrier]
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [lie_add9, carrier_lie_smul_right, ih]
+
+/-- Bilinearity collapses a product of two bracket-sums into a double sum. -/
+private theorem avForm_double_bracket_sum (X Y : LieCarrier G) {ι κ : Type*}
+    (s : Finset ι) (c : ι → ℝ) (f : ι → LieCarrier G) (t : Finset κ) (d : κ → ℝ)
+    (h : κ → LieCarrier G) :
+    avForm (G := G) (∑ i ∈ s, c i • ⁅X, f i⁆) (∑ k ∈ t, d k • ⁅Y, h k⁆)
+      = ∑ i ∈ s, ∑ k ∈ t, c i * d k * avForm (G := G) ⁅X, f i⁆ ⁅Y, h k⁆ := by
+  rw [avForm_sum_smul_left]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [avForm_sum_smul_right, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  ring
+
+/-- Orthonormality collapses `∑ k ∑ i, S j k i * A j k` to the diagonal term `A j j`. -/
+private theorem hreindex_core {d : ℕ} (S : Fin d → Fin d → Fin d → ℝ)
+    (A : Fin d → Fin d → ℝ) (j : Fin d)
+    (hkey : ∀ k : Fin d, ∑ i : Fin d, S j k i = if j = k then 1 else 0) :
+    ∑ k : Fin d, ∑ i : Fin d, S j k i * A j k = A j j := by
+  have hpull : ∀ k : Fin d, ∑ i : Fin d, S j k i * A j k
+      = (∑ i : Fin d, S j k i) * A j k := by
+    intro k
+    rw [← Finset.sum_mul]
+  trans ∑ k : Fin d, (∑ i : Fin d, S j k i) * A j k
+  · exact Finset.sum_congr rfl fun k _ => hpull k
+  · refine (Finset.sum_eq_single j ?_ ?_).trans ?_
+    · intro b _ hb
+      rw [hkey b, if_neg (Ne.symm hb), zero_mul]
+    · intro hcon
+      exact absurd (Finset.mem_univ j) hcon
+    · rw [hkey j, if_pos rfl, one_mul]
+
+end Tools
+
+/-! ### Definition of the Killing form -/
 
 section KillingDef
 
+/-- The adjoint endomorphism `Y ↦ ⁅X, Y⁆` as a real-linear map for the ambient
+normed-space structure on `LieCarrier G`. -/
+private noncomputable def adEndoCarrier (X : LieCarrier G) : LieCarrier G →ₗ[ℝ] LieCarrier G where
+  toFun Y := ⁅X, Y⁆
+  map_add' Y Z := lie_add9 X Y Z
+  map_smul' t Y := carrier_lie_smul_right t X Y
+
 /-- The Killing form `κ(X, Y) = Tr(ad X ∘ ad Y)` on the extracted Lie algebra. -/
 noncomputable def killingForm (X Y : LieCarrier G) : ℝ :=
-  LinearMap.trace ℝ (LieCarrier G)
-    ((LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) Y))
-
-theorem killingForm_add_left (X₁ X₂ Y : LieCarrier G) :
-    killingForm (X₁ + X₂) Y = killingForm X₁ Y + killingForm X₂ Y := by
-  unfold killingForm
-  have hcomp :
-      (LieAlgebra.ad ℝ (LieCarrier G) (X₁ + X₂)).comp (LieAlgebra.ad ℝ (LieCarrier G) Y) =
-        (LieAlgebra.ad ℝ (LieCarrier G) X₁).comp (LieAlgebra.ad ℝ (LieCarrier G) Y) +
-        (LieAlgebra.ad ℝ (LieCarrier G) X₂).comp (LieAlgebra.ad ℝ (LieCarrier G) Y) := by
-    refine LinearMap.ext fun Z => ?_
-    simp [LieAlgebra.ad_apply, add_lie]
-  rw [hcomp, map_add]
-
-theorem killingForm_add_right (X Y₁ Y₂ : LieCarrier G) :
-    killingForm X (Y₁ + Y₂) = killingForm X Y₁ + killingForm X Y₂ := by
-  unfold killingForm
-  have hcomp :
-      (LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) (Y₁ + Y₂)) =
-        (LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) Y₁) +
-        (LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) Y₂) := by
-    refine LinearMap.ext fun Z => ?_
-    simp [LieAlgebra.ad_apply, add_lie, lie_add]
-  rw [hcomp, map_add]
-
-theorem killingForm_smul_left (c : ℝ) (X Y : LieCarrier G) :
-    killingForm (c • X) Y = c * killingForm X Y := by
-  unfold killingForm
-  have hcomp :
-      (LieAlgebra.ad ℝ (LieCarrier G) (c • X)).comp (LieAlgebra.ad ℝ (LieCarrier G) Y) =
-        c • ((LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) Y)) := by
-    refine LinearMap.ext fun Z => ?_
-    simp [LieAlgebra.ad_apply]
-  rw [hcomp, map_smul, smul_eq_mul]
-
-theorem killingForm_smul_right (c : ℝ) (X Y : LieCarrier G) :
-    killingForm X (c • Y) = c * killingForm X Y := by
-  unfold killingForm
-  have hcomp :
-      (LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) (c • Y)) =
-        c • ((LieAlgebra.ad ℝ (LieCarrier G) X).comp (LieAlgebra.ad ℝ (LieCarrier G) Y)) := by
-    refine LinearMap.ext fun Z => ?_
-    simp [LieAlgebra.ad_apply]
-  rw [hcomp, map_smul, smul_eq_mul]
-
-theorem killingForm_zero_left (Y : LieCarrier G) : killingForm (0 : LieCarrier G) Y = 0 := by
-  simpa [zero_smul] using killingForm_smul_left (0 : ℝ) (0 : LieCarrier G) Y
-
-theorem killingForm_zero_right (X : LieCarrier G) : killingForm X (0 : LieCarrier G) = 0 := by
-  simpa [zero_smul] using killingForm_smul_right (0 : ℝ) X (0 : LieCarrier G)
+  LinearMap.trace ℝ (LieCarrier G) ((adEndoCarrier X).comp (adEndoCarrier Y))
 
 end KillingDef
 
@@ -196,14 +314,10 @@ theorem avONB_parseval (X Y : LieCarrier G) :
   calc avForm (G := G) X Y
       = avForm (G := G) (∑ i, avForm (G := G) (avONB G i) X • (avONB G i : LieCarrier G)) Y := by
           rw [avONB_expansion]
-    _ = ∑ i, avForm (G := G) (avForm (G := G) (avONB G i) X • (avONB G i : LieCarrier G)) Y := by
-          clear Y
-          induction Finset.univ using Finset.induction_on with
-          | empty => simp [avForm_zero_left]
-          | @insert a s ha ih =>
-              rw [Finset.sum_insert ha, avForm_add_left, Finset.sum_insert ha, ih]
     _ = ∑ i, avForm (G := G) (avONB G i) X * avForm (G := G) (avONB G i) Y :=
-          Finset.sum_congr rfl fun i _ => avForm_smul_left _ _ _
+          avForm_sum_smul_left Finset.univ
+            (fun i => avForm (G := G) (avONB G i) X)
+            (fun i => (avONB G i : LieCarrier G)) Y
 
 theorem avONB_coord_eq (i : Fin (Module.finrank ℝ (LieIP G))) (X : LieCarrier G) :
     (avONB G).toBasis.repr (X : LieIP G) i = avForm (G := G) (avONB G i) X := by
@@ -265,6 +379,54 @@ theorem killingForm_self_eq_neg_sum (X : LieCarrier G) :
           avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅X, (avONB G i : LieCarrier G)⁆ :=
   killingForm_eq_neg_sum X X
 
+theorem killingForm_add_left (X₁ X₂ Y : LieCarrier G) :
+    killingForm (X₁ + X₂) Y = killingForm X₁ Y + killingForm X₂ Y := by
+  rw [killingForm_eq_neg_sum, killingForm_eq_neg_sum, killingForm_eq_neg_sum]
+  have hper : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅X₁ + X₂, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆
+        = avForm (G := G) ⁅X₁, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆
+          + avForm (G := G) ⁅X₂, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆ :=
+    fun i => by rw [add_lie9, avForm_add_left]
+  rw [Finset.sum_congr rfl (fun i _ => hper i), Finset.sum_add_distrib]
+  ring
+
+theorem killingForm_add_right (X Y₁ Y₂ : LieCarrier G) :
+    killingForm X (Y₁ + Y₂) = killingForm X Y₁ + killingForm X Y₂ := by
+  rw [killingForm_eq_neg_sum, killingForm_eq_neg_sum, killingForm_eq_neg_sum]
+  have hper : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y₁ + Y₂, (avONB G i : LieCarrier G)⁆
+        = avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y₁, (avONB G i : LieCarrier G)⁆
+          + avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y₂, (avONB G i : LieCarrier G)⁆ :=
+    fun i => by rw [add_lie9, avForm_add_right]
+  rw [Finset.sum_congr rfl (fun i _ => hper i), Finset.sum_add_distrib]
+  ring
+
+theorem killingForm_smul_left (c : ℝ) (X Y : LieCarrier G) :
+    killingForm (c • X) Y = c * killingForm X Y := by
+  rw [killingForm_eq_neg_sum, killingForm_eq_neg_sum]
+  have hper : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅c • X, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆
+        = c * avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆ :=
+    fun i => by rw [carrier_lie_smul_left, avForm_smul_left]
+  rw [Finset.sum_congr rfl (fun i _ => hper i), mul_neg, Finset.mul_sum]
+
+theorem killingForm_smul_right (c : ℝ) (X Y : LieCarrier G) :
+    killingForm X (c • Y) = c * killingForm X Y := by
+  rw [killingForm_eq_neg_sum, killingForm_eq_neg_sum]
+  have hper : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅c • Y, (avONB G i : LieCarrier G)⁆
+        = c * avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆ :=
+    fun i => by rw [carrier_lie_smul_left, avForm_smul_right]
+  rw [Finset.sum_congr rfl (fun i _ => hper i), mul_neg, Finset.mul_sum]
+
+theorem killingForm_zero_left (Y : LieCarrier G) : killingForm (0 : LieCarrier G) Y = 0 := by
+  have h : (0 : LieCarrier G) = (0 : ℝ) • Y := (zero_smul (M₀ := ℝ) (m := Y)).symm
+  rw [h, killingForm_smul_left, zero_mul]
+
+theorem killingForm_zero_right (X : LieCarrier G) : killingForm X (0 : LieCarrier G) = 0 := by
+  have h : (0 : LieCarrier G) = (0 : ℝ) • X := (zero_smul (M₀ := ℝ) (m := X)).symm
+  rw [h, killingForm_smul_right, zero_mul]
+
 theorem killingForm_nonpos (X : LieCarrier G) : killingForm X X ≤ 0 := by
   rw [killingForm_self_eq_neg_sum]
   have hsum : 0 ≤ ∑ i : Fin (Module.finrank ℝ (LieIP G)),
@@ -275,29 +437,83 @@ theorem killingForm_nonpos (X : LieCarrier G) : killingForm X X ≤ 0 := by
 /-- `Ad(G)`-invariance of the Killing form. -/
 theorem killingForm_adInvariant (g : G) (X Y : LieCarrier G) :
     killingForm (adjG g X) (adjG g Y) = killingForm X Y := by
-  let Ag : LieCarrier G ≃ₗ[ℝ] LieCarrier G :=
-    { toFun := adjG g
-      map_add' := map_add (adjG g)
-      map_smul' := map_smul (adjG g)
-      invFun := adjG g⁻¹
-      left_inv := fun Z => by
-        rw [← adjG_mul, inv_mul_cancel, adjG_one, LinearMap.id_apply]
-      right_inv := fun Z => by
-        rw [← adjG_mul, mul_inv_cancel, adjG_one, LinearMap.id_apply] }
-  have hconj :
-      (LieAlgebra.ad ℝ (LieCarrier G) (adjG g X)).comp
-          (LieAlgebra.ad ℝ (LieCarrier G) (adjG g Y)) =
-        Ag.conj ((LieAlgebra.ad ℝ (LieCarrier G) X).comp
-          (LieAlgebra.ad ℝ (LieCarrier G) Y)) := by
-    refine LinearMap.ext fun Z => ?_
-    simp only [LinearMap.comp_apply, LieAlgebra.ad_apply, LinearEquiv.conj_apply]
-    change ⁅adjG g X, ⁅adjG g Y, Z⁆⁆ = adjG g ⁅X, ⁅Y, adjG g⁻¹ Z⁆⁆
-    rw [adjG_bracket, adjG_bracket]
-    have hinv : adjG g (adjG g⁻¹ Z) = Z := by
-      rw [← adjG_mul, mul_inv_cancel, adjG_one, LinearMap.id_apply]
-    rw [hinv]
-  unfold killingForm
-  rw [hconj, LinearMap.trace_conj']
+  have hGGinv : ∀ Z : LieCarrier G, adjG g (adjG g⁻¹ Z) = Z := by
+    intro Z
+    rw [← adjG_mul, mul_inv_cancel, adjG_one, LinearMap.id_apply]
+  have hGinvG : ∀ Z : LieCarrier G, adjG g⁻¹ (adjG g Z) = Z := by
+    intro Z
+    rw [← adjG_mul, inv_mul_cancel, adjG_one, LinearMap.id_apply]
+  have hbrk : ∀ (Z W : LieCarrier G), ⁅adjG g Z, W⁆ = adjG g ⁅Z, adjG g⁻¹ W⁆ := by
+    intro Z W
+    conv_lhs => rw [← hGGinv W]
+    exact (adjG_bracket g Z (adjG g⁻¹ W)).symm
+  have hboth : ∀ A B : LieCarrier G,
+      avForm (G := G) (adjG g A) (adjG g B) = avForm (G := G) A B :=
+    fun A B => by rw [avForm_adjG_left, hGinvG]
+  have hpair : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅adjG g X, (avONB G i : LieCarrier G)⁆
+          ⁅adjG g Y, (avONB G i : LieCarrier G)⁆
+        = avForm (G := G) ⁅X, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆
+            ⁅Y, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆ := by
+    intro i
+    rw [hbrk X, hbrk Y, hboth]
+  have hflip : ∀ (m i : Fin (Module.finrank ℝ (LieIP G))),
+      avForm (G := G) (avONB G m) (adjG g⁻¹ ((avONB G i : LieCarrier G)))
+        = avForm (G := G) (avONB G i) (adjG g ((avONB G m : LieCarrier G))) := by
+    intro m i
+    rw [← avForm_adjG_left g (avONB G m : LieCarrier G) (avONB G i : LieCarrier G),
+      avForm_symm]
+  have hkey : ∀ j k : Fin (Module.finrank ℝ (LieIP G)),
+      ∑ i : Fin (Module.finrank ℝ (LieIP G)),
+        avForm (G := G) (avONB G j) (adjG g⁻¹ ((avONB G i : LieCarrier G))) *
+          avForm (G := G) (avONB G k) (adjG g⁻¹ ((avONB G i : LieCarrier G)))
+      = (if j = k then (1 : ℝ) else 0) := by
+    intro j k
+    rw [Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) => by rw [hflip j i, hflip k i])]
+    rw [← avONB_parseval (G := G) (adjG g ((avONB G j : LieCarrier G)))
+        (adjG g ((avONB G k : LieCarrier G))), hboth, avONB_delta]
+  have hreindex : ∑ i : Fin (Module.finrank ℝ (LieIP G)),
+      avForm (G := G) ⁅X, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆
+          ⁅Y, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆
+    = ∑ i : Fin (Module.finrank ℝ (LieIP G)),
+        avForm (G := G) ⁅X, (avONB G i : LieCarrier G)⁆ ⁅Y, (avONB G i : LieCarrier G)⁆ := by
+    have hexpand : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
+        avForm (G := G) ⁅X, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆
+            ⁅Y, adjG g⁻¹ ((avONB G i : LieCarrier G))⁆
+          = ∑ j : Fin (Module.finrank ℝ (LieIP G)), ∑ k : Fin (Module.finrank ℝ (LieIP G)),
+              avForm (G := G) (avONB G j) (adjG g⁻¹ ((avONB G i : LieCarrier G))) *
+                avForm (G := G) (avONB G k) (adjG g⁻¹ ((avONB G i : LieCarrier G))) *
+                avForm (G := G) ⁅X, (avONB G j : LieCarrier G)⁆
+                  ⁅Y, (avONB G k : LieCarrier G)⁆ := by
+      intro i
+      have he1 : adjG g⁻¹ ((avONB G i : LieCarrier G))
+          = ∑ j : Fin (Module.finrank ℝ (LieIP G)),
+            avForm (G := G) (avONB G j) (adjG g⁻¹ ((avONB G i : LieCarrier G))) •
+              (avONB G j : LieCarrier G) :=
+        (avONB_expansion (G := G) (adjG g⁻¹ ((avONB G i : LieCarrier G)))).symm
+      conv_lhs =>
+        rw [he1, lie_sum_smul_right, lie_sum_smul_right]
+      exact avForm_double_bracket_sum X Y Finset.univ
+        (fun j => avForm (G := G) (avONB G j) (adjG g⁻¹ ((avONB G i : LieCarrier G))))
+        (fun j => (avONB G j : LieCarrier G)) Finset.univ
+        (fun k => avForm (G := G) (avONB G k) (adjG g⁻¹ ((avONB G i : LieCarrier G))))
+        (fun k => (avONB G k : LieCarrier G))
+    rw [Finset.sum_congr rfl (fun i _ => hexpand i)]
+    rw [Finset.sum_comm (f := fun (i j : Fin (Module.finrank ℝ (LieIP G))) =>
+        ∑ k : Fin (Module.finrank ℝ (LieIP G)),
+          avForm (G := G) (avONB G j) (adjG g⁻¹ ((avONB G i : LieCarrier G))) *
+            avForm (G := G) (avONB G k) (adjG g⁻¹ ((avONB G i : LieCarrier G))) *
+            avForm (G := G) ⁅X, (avONB G j : LieCarrier G)⁆
+              ⁅Y, (avONB G k : LieCarrier G)⁆)]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_comm]
+    exact hreindex_core
+      (fun a b c => avForm (G := G) (avONB G a) (adjG g⁻¹ ((avONB G c : LieCarrier G))) *
+        avForm (G := G) (avONB G b) (adjG g⁻¹ ((avONB G c : LieCarrier G))))
+      (fun a b => avForm (G := G) ⁅X, (avONB G a : LieCarrier G)⁆
+        ⁅Y, (avONB G b : LieCarrier G)⁆) j (hkey j)
+  rw [killingForm_eq_neg_sum, killingForm_eq_neg_sum,
+    Finset.sum_congr rfl (fun i _ => hpair i), hreindex]
 
 section KillingSkewDeriv
 
@@ -305,7 +521,7 @@ private noncomputable def killingFormL (A : LieCarrier G) : LieCarrier G →L[�
   LinearMap.toContinuousLinearMap
     { toFun := killingForm A
       map_add' := killingForm_add_right A
-      map_smul' := killingForm_smul_right A }
+      map_smul' := fun c v => killingForm_smul_right c A v }
 
 private noncomputable def killingFormLClm : LieCarrier G →L[ℝ] (LieCarrier G →L[ℝ] ℝ) :=
   LinearMap.toContinuousLinearMap
@@ -416,18 +632,14 @@ theorem killingForm_neg_def {X : LieCarrier G} (hX : X ≠ 0) : killingForm X X 
     fun i => (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => avForm_nonneg _)).mp hsum i
       (Finset.mem_univ i)
   have hbrk : ∀ i : Fin (Module.finrank ℝ (LieIP G)),
-      ⁅X, (avONB G i : LieCarrier G)⁆ = 0 := by
+      (⁅X, (avONB G i : LieCarrier G)⁆ : LieCarrier G) = 0 := by
     intro i
     by_contra hne
     exact absurd (hzero i) (ne_of_gt (avForm_posDef (G := G) hne))
   have hall : ∀ Y : LieCarrier G, ⁅X, Y⁆ = 0 := by
     intro Y
-    rw [← avONB_expansion (G := G) Y]
-    clear Y
-    induction Finset.univ using Finset.induction_on with
-    | empty => simp
-    | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, lie_add, lie_smul, hbrk a, smul_zero, zero_add, ih]
+    rw [← avONB_expansion (G := G) Y, lie_sum_smul_right]
+    exact Finset.sum_eq_zero fun i _ => by rw [hbrk i, smul_zero]
   exact hX (eq_zero_of_forall_bracket_zero hall)
 
 end KillingProperties
@@ -442,45 +654,50 @@ private noncomputable def coordVec (c : Fin (Module.finrank ℝ (LieIP G)) → �
 
 private theorem avForm_coordVec_left (c : Fin (Module.finrank ℝ (LieIP G)) → ℝ)
     (Y : LieCarrier G) :
-    avForm (G := G) (coordVec c) Y = ∑ i, c i * avForm (G := G) (avONB G i) Y := by
-  unfold coordVec
-  induction Finset.univ using Finset.induction_on with
-  | empty => simp [avForm_zero_left]
-  | @insert a s ha ih =>
-      rw [Finset.sum_insert ha, avForm_add_left, avForm_smul_left, Finset.sum_insert ha, ih]
+    avForm (G := G) (coordVec c) Y = ∑ i, c i * avForm (G := G) (avONB G i) Y :=
+  avForm_sum_smul_left Finset.univ c (fun i => (avONB G i : LieCarrier G)) Y
 
 private theorem avForm_coordVec_self (c : Fin (Module.finrank ℝ (LieIP G)) → ℝ) :
     avForm (G := G) (coordVec c) (coordVec c) = ∑ i, (c i) ^ 2 := by
   rw [avForm_coordVec_left]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [avForm_symm, avForm_coordVec_left]
-  have hdelta : ∀ j, c j * avForm (G := G) (avONB G j) (avONB G i) =
-      if j = i then c i else 0 := by
-    intro j
-    rw [avONB_delta, mul_ite, mul_one, mul_zero]
-    by_cases h : j = i
-    · subst h; simp
-    · simp [h]
-  simp_rw [hdelta, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  rw [avForm_symm, avForm_coordVec_left, Finset.mul_sum]
+  have hsingle :
+      ∑ j : Fin (Module.finrank ℝ (LieIP G)),
+        c i * (c j * avForm (G := G) (avONB G j) (avONB G i))
+        = c i * (c i * avForm (G := G) (avONB G i) (avONB G i)) :=
+    Finset.sum_eq_single
+      (f := fun j => c i * (c j * avForm (G := G) (avONB G j) (avONB G i))) i
+      (fun b _ hb => by
+        show c i * (c b * avForm (G := G) (avONB G b) (avONB G i)) = (0 : ℝ)
+        rw [avONB_delta, if_neg hb, mul_zero, mul_zero])
+      (fun hcon => absurd (Finset.mem_univ i) hcon)
+  rw [hsingle, avONB_delta i i, if_pos rfl]
   ring
+
+private theorem killingForm_sum_smul_left {ι : Type*} (s : Finset ι) (c : ι → ℝ)
+    (f : ι → LieCarrier G) (Y : LieCarrier G) :
+    killingForm (∑ i ∈ s, c i • f i) Y = ∑ i ∈ s, c i * killingForm (G := G) (f i) Y := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [killingForm_zero_left]
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [killingForm_add_left, killingForm_smul_left, ih]
 
 private theorem killingForm_coordVec_self (c : Fin (Module.finrank ℝ (LieIP G)) → ℝ) :
     killingForm (coordVec c) (coordVec c) =
       ∑ i, c i * ∑ j, c j * killingForm (G := G) (avONB G i) (avONB G j) := by
   have hleft : ∀ Y : LieCarrier G,
-      killingForm (coordVec c) Y = ∑ i, c i * killingForm (G := G) (avONB G i) Y := by
-    intro Y
-    unfold coordVec
-    induction Finset.univ using Finset.induction_on with
-    | empty => simp [killingForm_zero_left]
-    | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, killingForm_add_left, killingForm_smul_left,
-          Finset.sum_insert ha, ih]
+      killingForm (coordVec c) Y = ∑ i, c i * killingForm (G := G) (avONB G i) Y :=
+    fun Y => killingForm_sum_smul_left Finset.univ c (fun i => (avONB G i : LieCarrier G)) Y
   rw [hleft]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [killingForm_symm]
   congr 1
-  exact hleft (avONB G i)
+  rw [hleft (avONB G i)]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [killingForm_symm]
 
 private theorem isCompact_coordSphere :
     IsCompact {c : Fin (Module.finrank ℝ (LieIP G)) → ℝ | ∑ i, (c i) ^ 2 = 1} := by
@@ -509,14 +726,16 @@ theorem exists_killing_eigenvector :
   have hd_pos : 0 < d := finrank_lieIP_pos (G := G)
   let i₀ : Fin d := ⟨0, hd_pos⟩
   have hSne : S.Nonempty := by
-    refine ⟨Pi.single i₀ (1 : ℝ), ?_⟩
-    show ∑ i : Fin d, (Pi.single i₀ (1 : ℝ) i) ^ 2 = 1
-    have hsq : ∀ i : Fin d, (Pi.single i₀ (1 : ℝ) i) ^ 2 = if i = i₀ then 1 else 0 := by
-      intro i
-      by_cases h : i = i₀
-      · subst h; simp
+    refine ⟨fun i => if i = i₀ then (1 : ℝ) else 0, ?_⟩
+    show ∑ i : Fin d, (if i = i₀ then (1 : ℝ) else 0) ^ 2 = 1
+    refine (Finset.sum_eq_single i₀ ?_ ?_).trans ?_
+    · intro b _ hb
+      by_cases h : b = i₀
+      · exact absurd h hb
       · simp [h]
-    simp_rw [hsq, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    · intro hcon
+      exact absurd (Finset.mem_univ i₀) hcon
+    · simp
   let Q : (Fin d → ℝ) → ℝ := fun c => killingForm (coordVec c) (coordVec c)
   have hQ_cont : Continuous Q := by
     have heq : Q = fun c : Fin d → ℝ =>
@@ -570,12 +789,8 @@ theorem exists_killing_eigenvector :
       let w : LieCarrier G := r⁻¹ • v
       have hw_unit : avForm (G := G) w w = 1 := by
         dsimp [w]
-        rw [avForm_smul_left, avForm_smul_right, ← mul_assoc, ← inv_mul_eq_div, inv_mul_cancel₀]
-        · have hne : (r ^ 2) ≠ 0 := (pow_pos hr_pos 2).ne'
-          calc r⁻¹ * r⁻¹ * avForm (G := G) v v
-              = (r ^ 2)⁻¹ * r ^ 2 := by rw [hr2]; ring
-            _ = 1 := inv_mul_cancel₀ hne
-        · exact hr_pos.ne'
+        rw [avForm_smul_left, avForm_smul_right, ← mul_assoc, ← hr2]
+        field_simp [hr_pos.ne']
       have hbw := hunit_le w hw_unit
       have hkw : killingForm w w = (r ^ 2)⁻¹ * killingForm v v := by
         dsimp [w]
@@ -609,8 +824,12 @@ theorem exists_killing_eigenvector :
     intro t
     have h := hB_nonneg (u₀ + t • Y)
     rw [hB_add_left, hB_add_right, hB_add_right, hB_u0, hB_smul_right, hB_smul_left,
-      hB_smul_right, hB_symm Y u₀] at h
-    linarith
+      hB_smul_right, hB_smul_left, hB_symm Y u₀] at h
+    have hEq : 2 * t * B u₀ Y + t ^ 2 * B Y Y
+        = 0 + t * B u₀ Y + (t * B u₀ Y + t * (t * B Y Y)) := by
+      ring
+    rw [hEq]
+    exact h
   by_cases hY : B Y Y = 0
   · have hpos1 := hquad 1
     have hneg1 := hquad (-1)
@@ -642,22 +861,16 @@ theorem bracket_mem_of_adjG_invariant (I : Submodule ℝ (LieIP G))
     I.sum_mem fun j _ => I.smul_mem _ (bI j).2
   have h_ortho_basis : ∀ j, avForm (G := G) (bI j : LieIP G) (⁅C, X⁆ - P) = 0 := by
     intro j
-    rw [avForm_add_right _ _ (-P)]
+    rw [sub_eq_add_neg, avForm_add_right]
     have hneg : avForm (G := G) (bI j : LieIP G) (-P) = -avForm (G := G) (bI j : LieIP G) P := by
       simpa [neg_one_smul] using avForm_smul_right (G := G) (-1 : ℝ) (bI j : LieIP G) P
     rw [hneg]
     have hP_eval : avForm (G := G) (bI j : LieIP G) P = avForm (G := G) (bI j : LieIP G) ⁅C, X⁆ := by
       dsimp [P]
-      have hsum_add :
-          avForm (G := G) (bI j : LieIP G)
-              (∑ k, avForm (G := G) (bI k : LieIP G) ⁅C, X⁆ • ((bI k : LieIP G) : LieCarrier G)) =
-            ∑ k, avForm (G := G) (bI k : LieIP G) ⁅C, X⁆ *
-              avForm (G := G) (bI j : LieIP G) (bI k : LieIP G) := by
-        induction Finset.univ using Finset.induction_on with
-        | empty => simp [avForm_zero_right]
-        | @insert a s ha ih =>
-            rw [Finset.sum_insert ha, avForm_add_right, avForm_smul_right,
-              Finset.sum_insert ha, ih]
+      have hsum_add :=
+        avForm_sum_smul_right (G := G) Finset.univ
+          (fun k => avForm (G := G) (bI k : LieIP G) ⁅C, X⁆)
+          (fun k => ((bI k : LieIP G) : LieCarrier G)) (bI j : LieIP G)
       rw [hsum_add]
       have hdelta : ∀ k, avForm (G := G) (bI j : LieIP G) (bI k : LieIP G) =
           if j = k then 1 else 0 := fun k => by
@@ -676,7 +889,7 @@ theorem bracket_mem_of_adjG_invariant (I : Submodule ℝ (LieIP G))
       simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_inner,
         avForm_inner_eq] using hv'
     rw [← hv_eq]
-    induction Finset.univ using Finset.induction_on with
+    induction (Finset.univ : Finset (Fin (Module.finrank ℝ ↥I))) using Finset.induction_on with
     | empty => simp [avForm_zero_left]
     | @insert a s ha ih =>
         rw [Finset.sum_insert ha, avForm_add_left, avForm_smul_left,
@@ -698,11 +911,13 @@ theorem bracket_mem_of_adjG_invariant (I : Submodule ℝ (LieIP G))
     have huniq := h_const_deriv.unique h_chain
     simpa [avFormR_apply] using huniq.symm
   have h_self_zero : avForm (G := G) (⁅C, X⁆ - P) (⁅C, X⁆ - P) = 0 := by
-    rw [sub_eq_add_neg, avForm_add_left, show avForm (G := G) (-P) (⁅C, X⁆ - P) =
-      - avForm (G := G) P (⁅C, X⁆ - P) from by
-        simpa [neg_one_smul] using avForm_smul_left (G := G) (-1 : ℝ) P (⁅C, X⁆ - P)]
-    rw [h_eq_zero, h_ortho_I P hP_mem]
-    ring
+    have hlin : ∀ W₁ W₂ : LieCarrier G,
+        avForm (G := G) (W₁ - P) W₂
+          = avForm (G := G) W₁ W₂ - avForm (G := G) P W₂ := by
+      intro W₁ W₂
+      rw [sub_eq_add_neg, avForm_add_left, ← neg_one_smul ℝ P, avForm_smul_left]
+      ring
+    rw [hlin, h_eq_zero, h_ortho_I P hP_mem, sub_zero]
   have h_sub_zero : ⁅C, X⁆ - P = 0 := by
     by_contra hne
     exact absurd h_self_zero (ne_of_gt (avForm_posDef (G := G) hne))
@@ -726,7 +941,10 @@ theorem exists_killingForm_eq_neg_mul_avForm :
       smul_mem' := fun c x hx Y => by
         rw [killingForm_smul_left, avForm_smul_left]
         have hx' := hx Y
-        nlinarith }
+        have hscal : c * killingForm x Y + μ * (c * avForm (G := G) x Y)
+            = c * (killingForm x Y + μ * avForm (G := G) x Y) := by
+          ring
+        rw [hscal, hx', mul_zero] }
   have hu₀_E : u₀ ∈ E := hu₀_eig
   have hE_adj : ∀ (g : G) (X : LieCarrier G), X ∈ E → adjG g X ∈ E := by
     intro g X hX Y
@@ -744,7 +962,11 @@ theorem exists_killingForm_eq_neg_mul_avForm :
     have hk := killingForm_skew_ad C X Y
     have ha := avForm_bracket_invariance C X Y
     have hx := hX ⁅C, Y⁆
-    linarith
+    have hK : killingForm ⁅C, X⁆ Y = -killingForm X ⁅C, Y⁆ := by linarith
+    have h1 : killingForm X ⁅C, Y⁆ = -μ * avForm (G := G) X ⁅C, Y⁆ := by linarith
+    have h2 : avForm (G := G) X ⁅C, Y⁆ = -avForm (G := G) ⁅C, X⁆ Y := by linarith
+    rw [hK, h1, h2]
+    ring
   let Eperp : Submodule ℝ (LieIP G) :=
     { carrier := {Z : LieCarrier G | ∀ X : LieCarrier G, X ∈ E → avForm (G := G) X Z = 0}
       zero_mem' := fun _ _ => avForm_zero_right _
@@ -760,7 +982,7 @@ theorem exists_killingForm_eq_neg_mul_avForm :
     intro X Z hX hZ
     have h1 : ⁅X, Z⁆ ∈ Eperp := hEperp_ideal X hZ
     have h2 : ⁅X, Z⁆ ∈ E := by
-      have hneg : ⁅X, Z⁆ = -⁅Z, X⁆ := (lie_skew X Z).symm
+      have hneg : ⁅X, Z⁆ = -⁅Z, X⁆ := lie_skew_carrier X Z
       rw [hneg]
       exact E.neg_mem (hE_ideal Z hX)
     have hself : avForm (G := G) ⁅X, Z⁆ ⁅X, Z⁆ = 0 := h1 ⁅X, Z⁆ h2
@@ -836,7 +1058,7 @@ theorem exists_killingForm_eq_neg_mul_avForm :
       have hdC : HasDerivAt (fun t : ℝ => adjG (expG (t • C)) Z) ⁅C, Z⁆ 0 :=
         hasDerivAt_adjG_exp C Z
       have hcz : ⁅C, Z⁆ = 0 := hdC.unique hd0
-      calc ⁅Z, C⁆ = -⁅C, Z⁆ := (lie_skew C Z).symm
+      calc ⁅Z, C⁆ = -⁅C, Z⁆ := lie_skew_carrier Z C
         _ = 0 := by rw [hcz, neg_zero]
     exact eq_zero_of_forall_bracket_zero h_brk_all
   let bE := stdOrthonormalBasis ℝ ↥E
@@ -847,7 +1069,7 @@ theorem exists_killingForm_eq_neg_mul_avForm :
     have hXE_mem : XE ∈ E := E.sum_mem fun j _ => E.smul_mem _ (bE j).2
     have h_ortho_basis : ∀ j, avForm (G := G) (bE j : LieIP G) (X - XE) = 0 := by
       intro j
-      rw [avForm_add_right _ _ (-XE)]
+      rw [sub_eq_add_neg, avForm_add_right]
       have hneg : avForm (G := G) (bE j : LieIP G) (-XE) =
           -avForm (G := G) (bE j : LieIP G) XE := by
         simpa [neg_one_smul] using avForm_smul_right (G := G) (-1 : ℝ) (bE j : LieIP G) XE
@@ -855,16 +1077,10 @@ theorem exists_killingForm_eq_neg_mul_avForm :
       have hXE_eval : avForm (G := G) (bE j : LieIP G) XE =
           avForm (G := G) (bE j : LieIP G) X := by
         dsimp [XE]
-        have hsum_add :
-            avForm (G := G) (bE j : LieIP G)
-                (∑ k, avForm (G := G) (bE k : LieIP G) X • ((bE k : LieIP G) : LieCarrier G)) =
-              ∑ k, avForm (G := G) (bE k : LieIP G) X *
-                avForm (G := G) (bE j : LieIP G) (bE k : LieIP G) := by
-          induction Finset.univ using Finset.induction_on with
-          | empty => simp [avForm_zero_right]
-          | @insert a s ha ih =>
-              rw [Finset.sum_insert ha, avForm_add_right, avForm_smul_right,
-                Finset.sum_insert ha, ih]
+        have hsum_add :=
+          avForm_sum_smul_right (G := G) Finset.univ
+            (fun k => avForm (G := G) (bE k : LieIP G) X)
+            (fun k => ((bE k : LieIP G) : LieCarrier G)) (bE j : LieIP G)
         rw [hsum_add]
         have hdelta : ∀ k, avForm (G := G) (bE j : LieIP G) (bE k : LieIP G) =
             if j = k then 1 else 0 := fun k => by
@@ -884,7 +1100,7 @@ theorem exists_killingForm_eq_neg_mul_avForm :
         simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_inner,
           avForm_inner_eq] using hW'
       rw [← hW_eq]
-      induction Finset.univ using Finset.induction_on with
+      induction (Finset.univ : Finset (Fin (Module.finrank ℝ ↥E))) using Finset.induction_on with
       | empty => simp [avForm_zero_left]
       | @insert a s ha ih =>
           rw [Finset.sum_insert ha, avForm_add_left, avForm_smul_left,

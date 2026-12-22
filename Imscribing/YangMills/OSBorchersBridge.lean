@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.OSHilbertCompletion
+import all Imscribing.YangMills.OSHilbertCompletion
 
 /-!
 # Osterwalder–Schrader Pre-Hilbert Data → Quotient Inner Product Space & Completion Lift
@@ -328,16 +328,3 @@ end QuotientSpace
 
 end Imscribing.YangMills.OSBorchers
 
-#print axioms Imscribing.YangMills.OSBorchers.B_eq_zero_of_left_mem
-#print axioms Imscribing.YangMills.OSBorchers.B_eq_zero_of_right_mem
-#print axioms Imscribing.YangMills.OSBorchers.B_quot_wd
-#print axioms Imscribing.YangMills.OSBorchers.B_null_theta
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_mk
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_vac
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_add
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_symm
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_poly
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_contr
-#print axioms Imscribing.YangMills.OSBorchers.osBorchersPreSemigroup_decay
-#print axioms Imscribing.YangMills.OSBorchers.os_borchers_to_completion
-#print axioms Imscribing.YangMills.OSBorchers.strict_variance_in_completion

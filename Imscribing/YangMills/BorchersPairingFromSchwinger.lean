@@ -1,8 +1,8 @@
 module
 
 
-import Imscribing.YangMills.BorchersContinuumReconstruction
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.BorchersContinuumReconstruction
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # Borchers Sesquilinear Pairing & Time-Shift Algebra from Continuum Schwinger Functionals
@@ -537,19 +537,3 @@ noncomputable def buildBorchersPreData (C : ContinuumSchwingerOS) (R : ReflectTe
 
 end Imscribing.YangMills.BorchersSchwinger
 
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_zero_left
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_add_left
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_smul_left
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_add_right
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_smul_right
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_add_left
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_smul_left
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_zero_left'
-#print axioms Imscribing.YangMills.BorchersSchwinger.termEval_zero_right'
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_mapRange_invariant
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_add_right
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_smul_right
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersForm_vac
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersShift_vac
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchersShift_add
-#print axioms Imscribing.YangMills.BorchersSchwinger.borchers_E0_poly_bound

@@ -1,7 +1,7 @@
 module
 
-import Imscribing.YangMills.LatticeOSReflectionPositivity4D
-import Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
+import all Imscribing.YangMills.LatticeOSReflectionPositivity4D
+import all Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
 
 /-!
 # Reflection Positivity for Smeared Positive-Time 4D SU(N) Magnetic Observables
@@ -208,11 +208,3 @@ theorem smeared_magnetic_wilson_rp_nonneg
 
 end Imscribing.YangMills.LatticeSchwingerRP4D
 
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_gaugeInvariant
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_bounds
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.glueConfig_pos_spatial_eq
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.linkReflect_glueConfig_pos_spatial_eq
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatial_shift_zero_val
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_glue_pos
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.spatialPlaqDensity_reflect_glue_pos
-#print axioms Imscribing.YangMills.LatticeSchwingerRP4D.smeared_magnetic_wilson_rp_nonneg

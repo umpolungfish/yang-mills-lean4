@@ -1,9 +1,9 @@
 module
 
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
-import Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
-import Imscribing.YangMills.ConcreteSchwartzReflectOps
-import Imscribing.YangMills.BorchersPairingFromSchwinger
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
+import all Imscribing.YangMills.ConcreteSchwartzReflectOps
+import all Imscribing.YangMills.BorchersPairingFromSchwinger
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
@@ -418,12 +418,3 @@ theorem concreteReflectTensorData_shiftPos_coe {t : ℝ} (ht : 0 ≤ t) (n : ℕ
 
 end Imscribing.YangMills.ConcreteTensorSchwartz
 
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.projLeft_opNorm_le
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.projRight_opNorm_le
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.norm_le_projLeft_add_projRight
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.iteratedFDeriv_comp_clm'
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShiftVec_add
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShiftVec_norm_le
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.timeShift_mem_pos
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.concreteReflectTensorData_shiftPos_zero
-#print axioms Imscribing.YangMills.ConcreteTensorSchwartz.concreteReflectTensorData_shiftPos_coe

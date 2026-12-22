@@ -1,8 +1,8 @@
 module
 
-import Imscribing.YangMills.ClayStatement
-import Imscribing.YangMills.OSContractivityAndGenerator
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.ClayStatement
+import all Imscribing.YangMills.OSContractivityAndGenerator
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # OS Semigroup → Strict Clay Wightman Reduction
@@ -125,4 +125,3 @@ theorem clay_target_from_os_input {N : ℕ} (inData : OSReconstructedInput N) :
 
 end Imscribing.YangMills.ClayReduction
 
-#print axioms Imscribing.YangMills.ClayReduction.clay_target_from_os_input

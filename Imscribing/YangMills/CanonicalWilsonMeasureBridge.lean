@@ -1,7 +1,7 @@
 module
 
-import Imscribing.YangMills.CanonicalWilsonHaar4D
-import Imscribing.YangMills.CantorBanachAlaogluSchwartz
+import all Imscribing.YangMills.CanonicalWilsonHaar4D
+import all Imscribing.YangMills.CantorBanachAlaogluSchwartz
 
 /-!
 # Canonical 4D SU(N) Haar Expectation, Bounds, Gauge Invariance, & Continuum Subsequence
@@ -280,10 +280,3 @@ theorem canonicalWilsonSchwinger_subsequential_limit
 
 end Imscribing.YangMills.CanonicalWilsonBridge
 
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalGaugeEntryMeasurable
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonActionMeasurable
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalLocalPlaqProdMeasurable
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonPartitionFn_bounds
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonExpectation_loop_gaugeInvariant
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonSchwinger_uniform_schwartz_bound
-#print axioms Imscribing.YangMills.CanonicalWilsonBridge.canonicalWilsonSchwinger_subsequential_limit

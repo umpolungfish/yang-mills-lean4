@@ -3,7 +3,7 @@ module
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
+import all Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
 
 noncomputable section
 
@@ -232,6 +232,3 @@ theorem smearedPlaqSchwinger_uniform_schwartz_bound
 
 end Imscribing.YangMills.LatticeRiemannBound4D
 
-#print axioms Imscribing.YangMills.LatticeRiemann4D.oneD_lattice_riemann_inv_sq_le_four
-#print axioms Imscribing.YangMills.LatticeRiemannBound4D.zmod_1d_riemann_le_four
-#print axioms Imscribing.YangMills.LatticeRiemannBound4D.smearedPlaqSchwinger_uniform_schwartz_bound

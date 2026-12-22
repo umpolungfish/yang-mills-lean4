@@ -1,7 +1,7 @@
 module
 
 
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 
@@ -236,8 +236,3 @@ def reflectConjSchwartz (n : ℕ) (f : EuclideanSchwartz n) : EuclideanSchwartz 
 
 end Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
 
-#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.stdBasis4_apply
-#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.timeReflectCLM_norm_eq
-#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.timeReflectCLM_opNorm_le
-#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.iteratedFDeriv_comp_clm
-#print axioms Imscribing.YangMills.ConcreteSchwartzShiftAndReflect.iteratedFDeriv_conj_left

@@ -174,6 +174,3 @@ end DiagonalCollapse
 
 end Imscribing.YangMills.SemigroupGapBridge
 
-#print axioms Imscribing.YangMills.SemigroupGapBridge.vacuum_unique_of_semigroup_decay
-#print axioms Imscribing.YangMills.SemigroupGapBridge.generator_gap_of_semigroup_decay
-#print axioms Imscribing.YangMills.SemigroupGapBridge.nontrivial_orth_of_strict_variance

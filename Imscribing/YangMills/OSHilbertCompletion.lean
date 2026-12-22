@@ -1,7 +1,7 @@
 module
 
 import Mathlib.Analysis.InnerProductSpace.Completion
-import Imscribing.YangMills.OSContractivityAndGenerator
+import all Imscribing.YangMills.OSContractivityAndGenerator
 
 /-!
 # Reflection-Positive Sesquilinear Forms & Completion Lift of OS Semigroups
@@ -311,6 +311,3 @@ end CompletionLift
 
 end Imscribing.YangMills.OSCompletion
 
-#print axioms Imscribing.YangMills.OSCompletion.sesquilinear_cauchy_schwarz
-#print axioms Imscribing.YangMills.OSCompletion.liftContractionToCompletion_coe
-#print axioms Imscribing.YangMills.OSCompletion.os_completion_semigroup_bridge

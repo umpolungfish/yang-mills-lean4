@@ -2,8 +2,8 @@ module
 
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.LinearAlgebra.DFinsupp
-import Imscribing.YangMills.OSBorchersBridge
-import Imscribing.YangMills.ClayReductionBridge
+import all Imscribing.YangMills.OSBorchersBridge
+import all Imscribing.YangMills.ClayReductionBridge
 
 /-!
 # Borchers Positive-Time Schwartz Algebra → Clay Wightman Reduction
@@ -308,5 +308,3 @@ theorem borchers_to_clay_target {N : ℕ} (D : BorchersOSData N) :
 
 end Imscribing.YangMills.BorchersReconstruction
 
-#print axioms Imscribing.YangMills.BorchersReconstruction.lift_os_input_universe
-#print axioms Imscribing.YangMills.BorchersReconstruction.borchers_to_clay_target

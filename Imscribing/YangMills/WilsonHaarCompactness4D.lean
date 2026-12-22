@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Imscribing.YangMills.WilsonActionBounds4D
+import all Imscribing.YangMills.WilsonActionBounds4D
 
 /-!
 # Compactness of SU(N) & Normalized Finite-Volume Wilson Expectations
@@ -163,8 +163,3 @@ theorem wilsonExpectation_gaugeInvariant
 
 end Imscribing.YangMills.WilsonMeasure4D
 
-#print axioms Imscribing.YangMills.WilsonMeasure4D.isCompact_specialUnitaryGroup
-#print axioms Imscribing.YangMills.WilsonMeasure4D.compactSpace_gaugeGroup
-#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonPartitionFn_bounds
-#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonExpectation_norm_le
-#print axioms Imscribing.YangMills.WilsonMeasure4D.wilsonExpectation_gaugeInvariant

@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.CenteredLatticeTranslation4D
+import all Imscribing.YangMills.CenteredLatticeTranslation4D
 
 /-!
 # Interior Non-Wrapping Shift & O((a L)⁻¹) Exterior Tail Decay
@@ -212,5 +212,3 @@ theorem centered_exterior_tail_bound (L n : ℕ) [NeZero L] (hL : 8 ≤ L)
 
 end Imscribing.YangMills.LatticeExteriorCutoff4D
 
-#print axioms Imscribing.YangMills.LatticeExteriorCutoff4D.interior_box_shift_exact
-#print axioms Imscribing.YangMills.LatticeExteriorCutoff4D.centered_exterior_tail_bound

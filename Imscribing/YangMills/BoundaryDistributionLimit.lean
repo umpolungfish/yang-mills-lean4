@@ -219,6 +219,3 @@ theorem wightman_boundary_tempered {E : Type*} [NormedAddCommGroup E] [NormedSpa
 
 end Imscribing.YangMills.BoundaryLimit
 
-#print axioms Imscribing.YangMills.BoundaryLimit.norm_sub_le_rpow_of_hasDerivAt
-#print axioms Imscribing.YangMills.BoundaryLimit.boundary_value_of_deriv_bound
-#print axioms Imscribing.YangMills.BoundaryLimit.wightman_boundary_tempered

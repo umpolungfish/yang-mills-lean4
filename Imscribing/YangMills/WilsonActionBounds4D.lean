@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.WilsonLattice4D
+import all Imscribing.YangMills.WilsonLattice4D
 
 /-!
 # 4D SU(N) Wilson Action Bounds & Contiguous Path Holonomy (`0 sorry`)
@@ -135,12 +135,3 @@ theorem wilsonLoop_gaugeInvariant {N L k : ℕ} [NeZero N] (hk : 0 < k)
 
 end Imscribing.YangMills.WilsonBounds4D
 
-#print axioms Imscribing.YangMills.WilsonBounds4D.gaugeGroup_row_norm_sq_sum
-#print axioms Imscribing.YangMills.WilsonBounds4D.gaugeGroup_entry_norm_le_one
-#print axioms Imscribing.YangMills.WilsonBounds4D.realTrace_abs_le
-#print axioms Imscribing.YangMills.WilsonBounds4D.plaquette_density_bounds
-#print axioms Imscribing.YangMills.WilsonBounds4D.wilsonAction_nonneg
-#print axioms Imscribing.YangMills.WilsonBounds4D.wilsonAction_le
-#print axioms Imscribing.YangMills.WilsonBounds4D.gibbsWeight_pos_le_one
-#print axioms Imscribing.YangMills.WilsonBounds4D.pathHolonomy_applyGauge
-#print axioms Imscribing.YangMills.WilsonBounds4D.wilsonLoop_gaugeInvariant

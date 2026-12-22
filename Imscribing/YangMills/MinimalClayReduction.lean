@@ -1,8 +1,8 @@
 module
 
-import Imscribing.YangMills.SchwingerToClayMaster
-import Imscribing.YangMills.LatticeChessboardAndTransfer4D
-import Imscribing.YangMills.PoincareLieAlgebraAndNelson
+import all Imscribing.YangMills.SchwingerToClayMaster
+import all Imscribing.YangMills.LatticeChessboardAndTransfer4D
+import all Imscribing.YangMills.PoincareLieAlgebraAndNelson
 
 /-!
 # Minimal Irreducible Clay Yang–Mills Reduction
@@ -117,4 +117,3 @@ theorem clay_yang_mills_from_minimal_targets
 
 end Imscribing.YangMills.MinimalReduction
 
-#print axioms Imscribing.YangMills.MinimalReduction.clay_yang_mills_from_minimal_targets

@@ -12,7 +12,13 @@ set_option maxHeartbeats 1000000
 
 namespace Judge.YMFockGap
 
-open MeasureTheory YM
+open scoped Real ENNReal InnerProductSpace ComplexConjugate Classical
+open MeasureTheory Set Filter Topology
+open YM
+
+/-- The sector-0 configuration space is a single point. -/
+instance : Subsingleton (Fin 0 → Mom3) :=
+  ⟨fun a b => funext fun i => i.elim0⟩
 
 /-! ### Sector 0: orthogonality to the vacuum forces the zero component -/
 
@@ -30,7 +36,7 @@ private theorem inner_vacuumSector_eq (g : SectorL2 0) :
       inner ℂ (((YM.vacuumSector : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p)
         (((g : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p) ∂(sectorMeasure 0)
       = ∫ _p : Fin 0 → Mom3, ((g : SectorL2 0) : (Fin 0 → Mom3) → ℂ) 0 ∂(sectorMeasure 0) := by
-    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    refine MeasureTheory.integral_congr_ae ?_
     filter_upwards [coeFn_vacuumSector] with p hp
     rw [hp, Subsingleton.elim p 0]
     simp [RCLike.inner_apply, map_one]
@@ -46,9 +52,13 @@ private theorem norm_sector0_eq_zero {u : YMHilb} (hvac : inner ℂ YM.vacuumF u
   have hns := YM.norm_sq_sector 0 (u 0)
   have hint : ∫ p : Fin 0 → Mom3, ‖((u 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p‖ ^ 2
       ∂(sectorMeasure 0) = 0 := by
-    refine Eq.trans (MeasureTheory.integral_congr_ae
-      (Filter.Eventually.of_forall fun p => ?_)) MeasureTheory.integral_zero
-    rw [Subsingleton.elim p 0, hval]
+    have hae : (fun p : Fin 0 → Mom3 => ‖((u 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p‖ ^ 2)
+        =ᵐ[sectorMeasure 0] fun _ => (0 : ℝ) := by
+      refine Filter.Eventually.of_forall fun p => ?_
+      show ‖((u 0 : SectorL2 0) : (Fin 0 → Mom3) → ℂ) p‖ ^ 2 = (0 : ℝ)
+      rw [Subsingleton.elim p 0, hval]
+      simp
+    rw [MeasureTheory.integral_congr_ae hae]
     simp
   exact sq_eq_zero_iff.mp (hns.trans hint)
 
@@ -92,7 +102,8 @@ private theorem norm_term_le {u : YMHilb} (hu : YM.genDomProp u)
     have hnetop : eLpNorm ((u n : SectorL2 n) : (Fin n → Mom3) → ℂ) 2 (sectorMeasure n) ≠ ⊤ :=
       (MeasureTheory.Lp.memLp (u n)).2.ne
     rw [Lp.norm_def (u n), norm_weightedSector_eq]
-    exact (ENNReal.toReal_le_toReal hnetop (YM.genDom_one_nontop u hu n)).mpr hmono
+    exact pow_le_pow_left₀ ENNReal.toReal_nonneg
+      ((ENNReal.toReal_le_toReal hnetop (YM.genDom_one_nontop u hu n)).mpr hmono) 2
 
 /-- Sector-0 vanishing under orthogonality gives the `Δ := 1` spectral gap
     `1 * ‖ψ‖ ≤ ‖ymHamiltonian ψ‖` on `genDomain`. -/
@@ -169,12 +180,18 @@ private theorem shellMeasure_excBall_pos :
     have how : YM.omega1 p ≤ Real.sqrt 2 := by
       show Real.sqrt (‖p‖ ^ 2 + 1) ≤ Real.sqrt 2
       refine Real.sqrt_le_sqrt ?_
-      nlinarith [hnorm, sq_nonneg ‖p‖]
+      have hpow : ‖p‖ ^ 2 ≤ (1 : ℝ) := by
+        have h := pow_le_pow_left₀ (norm_nonneg p) hnorm 2
+        simpa using h
+      linarith
     simp only [YM.shellDensity, inv_eq_one_div]
     refine ENNReal.ofReal_le_ofReal ?_
     exact one_div_le_one_div_of_le
       (mul_pos two_pos (lt_of_lt_of_le zero_lt_one (YM.one_le_omega1 p))) (by linarith)
-  have hle := setLIntegral_mono YM.measurable_shellDensity hw
+  have hle : ∫⁻ p in Metric.closedBall (0 : Mom3) 1,
+      ENNReal.ofReal ((2 * Real.sqrt 2)⁻¹) ∂volume
+      ≤ ∫⁻ p in Metric.closedBall (0 : Mom3) 1, YM.shellDensity p ∂volume :=
+    setLIntegral_mono YM.measurable_shellDensity hw
   have hconst : ∫⁻ p in Metric.closedBall (0 : Mom3) 1,
       ENNReal.ofReal ((2 * Real.sqrt 2)⁻¹) ∂volume
       = ENNReal.ofReal ((2 * Real.sqrt 2)⁻¹) * volume (Metric.closedBall (0 : Mom3) 1) :=
@@ -183,9 +200,10 @@ private theorem shellMeasure_excBall_pos :
   have hvpos : 0 < volume (Metric.closedBall (0 : Mom3) 1) :=
     lt_of_lt_of_le (Metric.measure_ball_pos volume (0 : Mom3) (by norm_num))
       (measure_mono Metric.ball_subset_closedBall)
-  refine lt_of_le_of_lt hle ?_
-  exact ENNReal.mul_pos (ENNReal.ofReal_pos.mpr
-    (by positivity)) hvpos
+  exact lt_of_lt_of_le (ENNReal.mul_pos
+    (ENNReal.ofReal_ne_zero_iff.mpr
+      (inv_pos.mpr (mul_pos two_pos (Real.sqrt_pos.mpr two_pos))))
+    hvpos.ne') hle
 
 private theorem shellMeasure_excBall_lt_top :
     YM.shellMeasure (Metric.closedBall (0 : Mom3) 1) < ∞ := by
@@ -228,7 +246,11 @@ private theorem excHamWeight_le_sqrt_two {p : Fin 1 → Mom3} (hp : p ∈ excSet
     rw [Fin.sum_univ_one]
   rw [hsum]
   show Real.sqrt (‖p 0‖ ^ 2 + 1) ≤ Real.sqrt 2
-  exact Real.sqrt_le_sqrt (by nlinarith [hnorm0, sq_nonneg ‖p 0‖])
+  exact Real.sqrt_le_sqrt (by
+    have hpow : ‖p 0‖ ^ 2 ≤ (1 : ℝ) := by
+      have h := pow_le_pow_left₀ (norm_nonneg (p 0)) hnorm0 2
+      simpa using h
+    linarith)
 
 private theorem excHamWeight_le_two {p : Fin 1 → Mom3} (hp : p ∈ excSet) :
     YM.hamWeight 1 p ≤ (2 : ℝ) :=
@@ -246,7 +268,7 @@ private theorem excVec_genDomProp : YM.genDomProp excVec := by
       simp [excVec, YM.sectorVec, hn]
     filter_upwards [Filter.Eventually.of_forall fun p => congrFun hfun p,
       Lp.coeFn_zero ℂ 2 (sectorMeasure n)] with p h1 h2
-    rw [h1, h2]
+    rw [h1, h2, Pi.zero_apply, mul_zero]
   refine ⟨fun n => ?_, ?_⟩
   · by_cases hn : n = 1
     · subst hn
@@ -260,7 +282,7 @@ private theorem excVec_genDomProp : YM.genDomProp excVec := by
       have hdom : eLpNorm (fun p => ((YM.hamWeight 1 p ^ k : ℂ)) * excFun p) 2 (sectorMeasure 1)
           ≤ eLpNorm (fun p => (((2 : ℝ) ^ k : ℝ) : ℂ) * excFun p) 2 (sectorMeasure 1) := by
         refine eLpNorm_mono_ae (Filter.Eventually.of_forall fun p => ?_)
-        rw [norm_mul, norm_mul, norm_ofReal_eq_abs, norm_ofReal_eq_abs]
+        rw [norm_mul, norm_mul, norm_pow, norm_ofReal_eq_abs, norm_ofReal_eq_abs, ← abs_pow]
         by_cases hp : p ∈ excSet
         · rw [abs_of_nonneg (pow_nonneg (YM.hamWeight_nonneg 1 p) k),
             abs_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k)]
@@ -275,8 +297,9 @@ private theorem excVec_genDomProp : YM.genDomProp excVec := by
             = (((2 : ℝ) ^ k : ℝ) : ℂ) • excFun := by
           funext p; simp
         rw [hpi, eLpNorm_const_smul]
-      rw [hscal]
-      exact lt_top_iff_ne_top.mp (ENNReal.mul_lt_top enorm_lt_top eLpNorm_excFun_lt_top.ne)
+      exact ne_top_of_lt (lt_of_le_of_lt hdom (by
+        rw [hscal]
+        exact ENNReal.mul_lt_top enorm_lt_top eLpNorm_excFun_lt_top))
     · rw [hzero n hn]
       exact ENNReal.zero_ne_top
   · refine Summable.congr (⟨_, hasSum_ite_eq (1 : ℕ)
@@ -298,7 +321,7 @@ private theorem excVec_norm_sq :
       ‖((MemLp.toLp excFun excFun_memLp : SectorL2 1) : (Fin 1 → Mom3) → ℂ) p‖ ^ 2
       ∂(sectorMeasure 1)
       = ∫ p : Fin 1 → Mom3, (excSet.indicator (fun _ => (1 : ℝ))) p ∂(sectorMeasure 1) := by
-    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    refine MeasureTheory.integral_congr_ae ?_
     filter_upwards [hco] with p hp
     rw [hp, excFun_apply]
     by_cases hp2 : p ∈ excSet <;> simp [hp2]
@@ -309,11 +332,13 @@ private theorem excVec_norm_sq :
 private theorem excVec_norm_pos : 0 < ‖excVec‖ := by
   have hsq : (0 : ℝ) < ‖excVec‖ ^ 2 := by
     rw [excVec_norm_sq]
-    exact ENNReal.toReal_pos shellMeasure_excBall_pos.ne (ne_of_lt shellMeasure_excBall_lt_top)
-  refine lt_of_le_of_ne (norm_nonneg _) ?_
-  intro h
-  rw [h, zero_pow two_ne_zero] at hsq
-  simp at hsq
+    exact ENNReal.toReal_pos (ne_of_gt shellMeasure_excBall_pos)
+      (ne_of_lt shellMeasure_excBall_lt_top)
+  have hne : ‖excVec‖ ≠ 0 := by
+    intro h
+    rw [h, zero_pow two_ne_zero] at hsq
+    simp at hsq
+  exact lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
 
 private theorem excVec_ortho : inner ℂ YM.vacuumF excVec = 0 := by
   rw [YM.inner_vacuumF_left]
@@ -330,9 +355,8 @@ private theorem excVec_H_bound :
   have hzero : ∀ n : ℕ, n ≠ 1 →
       ‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp n‖ = 0 := by
     intro n hn
-    refine norm_eq_zero.mp ?_
-    exact YM.weightedSector_eq_zero_of_vec YM.hamGenWeight excVec excVec_genDomProp n
-      (coeFn_excVec_ne n hn)
+    exact norm_eq_zero.mpr (YM.weightedSector_eq_zero_of_vec YM.hamGenWeight excVec
+      excVec_genDomProp n (coeFn_excVec_ne n hn))
   have hsingle : ∑' n : ℕ, ‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp n‖ ^ 2
       = ‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp 1‖ ^ 2 := by
     rw [tsum_eq_single 1 (fun b hb => by rw [hzero b hb, zero_pow two_ne_zero])]
@@ -367,24 +391,24 @@ private theorem excVec_H_bound :
     have hRHS : eLpNorm (fun p => (((Real.sqrt 2 : ℝ) : ℂ)) * excFun p) 2 (sectorMeasure 1)
         < ⊤ := by
       rw [hscal]
-      exact ENNReal.mul_lt_top enorm_lt_top eLpNorm_excFun_lt_top.ne
+      exact ENNReal.mul_lt_top enorm_lt_top eLpNorm_excFun_lt_top
     refine le_trans (ENNReal.toReal_le_toReal
       (ne_top_of_lt (lt_of_le_of_lt hdom hRHS)) (ne_top_of_lt hRHS) |>.mpr hdom) ?_
     rw [hscal, ENNReal.toReal_mul]
     rw [show ‖((Real.sqrt 2 : ℝ) : ℂ)‖ₑ.toReal = Real.sqrt 2 from by
-      simp [norm_ofReal_eq_abs, abs_of_nonneg (Real.sqrt_nonneg 2)]]
-    rw [Lp.norm_toLp (f := excFun) (p := (2 : ℝ≥0∞)) (μ := sectorMeasure 1) (hf := excFun_memLp)]
+      simp [abs_of_nonneg (Real.sqrt_nonneg 2)]]
+    rw [← Lp.norm_toLp (f := excFun) (p := (2 : ℝ≥0∞)) (μ := sectorMeasure 1)
+      (hf := excFun_memLp)]
     rw [show ‖MemLp.toLp excFun excFun_memLp‖ = ‖excVec‖ from
       (YM.sectorVec_norm 1 (MemLp.toLp excFun excFun_memLp)).symm]
   rw [hnorm, hsingle]
-  refine le_trans (Real.sqrt_le_sqrt ?_) ?_
-  · calc ‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp 1‖ ^ 2
-        ≤ (Real.sqrt 2 * ‖excVec‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hone 2
-      _ = (2 : ℝ) * ‖excVec‖ ^ 2 := by
-          rw [mul_pow, Real.sq_sqrt (le_of_lt (Real.sqrt_pos.mpr (by norm_num)))]
-  · rw [Real.sqrt_mul (by norm_num) (‖excVec‖ ^ 2), Real.sqrt_sq (norm_nonneg _)]
-    exact mul_le_mul_of_nonneg_right (Real.sqrt_two_lt_three_halves.trans (by norm_num)).le
-      (norm_nonneg _)
+  calc Real.sqrt (‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp 1‖ ^ 2)
+      = ‖YM.weightedSector YM.hamGenWeight excVec excVec_genDomProp 1‖ :=
+        Real.sqrt_sq (norm_nonneg _)
+    _ ≤ Real.sqrt 2 * ‖excVec‖ := hone
+    _ ≤ (2 : ℝ) * ‖excVec‖ :=
+        mul_le_mul_of_nonneg_right (Real.sqrt_two_lt_three_halves.trans (by norm_num)).le
+          (norm_nonneg _)
 
 /-! ### The mass gap clauses -/
 

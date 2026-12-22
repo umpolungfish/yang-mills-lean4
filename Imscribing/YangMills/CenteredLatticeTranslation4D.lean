@@ -3,10 +3,10 @@ module
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Int.Order.Basic
 import Mathlib.Analysis.Normed.Group.Basic
-import Imscribing.YangMills.ClayStatement
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
-import Imscribing.YangMills.WilsonLattice4D
-import Imscribing.YangMills.LatticeRiemannSchwartzBound4D
+import all Imscribing.YangMills.ClayStatement
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.WilsonLattice4D
+import all Imscribing.YangMills.LatticeRiemannSchwartzBound4D
 
 noncomputable section
 
@@ -221,10 +221,3 @@ theorem centered_1d_riemann_le_eight (L : ℕ) [NeZero L] {a : ℝ} (ha0 : 0 < a
 
 end Imscribing.YangMills.CenteredTranslation4D
 
-#print axioms Imscribing.YangMills.CenteredLattice4D.centeredCoord_abs_le
-#print axioms Imscribing.YangMills.CenteredLattice4D.centeredCoord_sub_exact
-#print axioms Imscribing.YangMills.CenteredLattice4D.centeredLatSite_sub_exact
-#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredLatSite_sub_exact
-#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredCoord_coe
-#print axioms Imscribing.YangMills.CenteredTranslation4D.centeredCoord_eq_zero_iff
-#print axioms Imscribing.YangMills.CenteredTranslation4D.centered_1d_riemann_le_eight

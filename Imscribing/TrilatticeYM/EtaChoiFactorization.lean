@@ -408,8 +408,10 @@ theorem normal_ker_sq_eq_ker {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix
     calc star (M *ᵥ x) ⬝ᵥ (M *ᵥ x)
         = (star x ᵥ* Mᴴ) ⬝ᵥ (M *ᵥ x) := by rw [Matrix.star_mulVec]
       _ = star x ⬝ᵥ (Mᴴ *ᵥ (M *ᵥ x)) := (Matrix.dotProduct_mulVec _ _ _).symm
-      _ = 0 := by rw [hMh_zero, dotProduct_zero]
-  exact star_dot_self_eq_zero hMx2
+      _ = 0 := by
+        rw [hMh_zero]
+        simp [dotProduct_zero]
+  exact @star_dot_self_eq_zero n (M *ᵥ x) hMx2
 
 private lemma stinespring_intertwine_mat
     (TW : Matrix (Fin h) (Fin h) ℂ) (Eη : Matrix (Fin d) (Fin d) ℂ)
@@ -431,28 +433,21 @@ private lemma stinespring_intertwine_mat
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun b _ => by ring
     · intro β _ hβ; simp [Ne.symm hβ]
-    · intro hα; exact absurd (Finset.mem_univ α) hα
   have hR :
-      ((∑ β : Fin m, U α β • (K β * Eη)) *ᵥ v) a =
-        (Matrix.kroneckerMap (· * ·) U (1 : Matrix (Fin h) (Fin h) ℂ) *ᵥ
-          stinespringCol K (Eη *ᵥ v)) (α, a) := by
-    trans ∑ β : Fin m, U α β * (K β *ᵥ (Eη *ᵥ v)) a
-    · simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-        Matrix.mul_apply, Finset.sum_mul]
+      (Matrix.kroneckerMap (· * ·) U (1 : Matrix (Fin h) (Fin h) ℂ) *ᵥ
+          stinespringCol K (Eη *ᵥ v)) (α, a) =
+        ((∑ β : Fin m, U α β • (K β * Eη)) *ᵥ v) a := by
+    simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Matrix.one_apply,
+      Fintype.sum_prod_type, stinespringCol, Matrix.sum_apply, Matrix.smul_apply,
+      smul_eq_mul, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β _ => ?_
+    rw [Finset.sum_eq_single a]
+    · simp only [if_true, mul_one, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun β _ => ?_
-      simp only [Finset.mul_sum, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
-    · simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Matrix.one_apply,
-        Fintype.sum_prod_type, stinespringCol]
-      rw [eq_comm]
-      refine Finset.sum_congr rfl fun γ _ => ?_
-      rw [Finset.sum_eq_single a]
-      · simp only [if_true, one_mul, mul_one]
-      · intro c _ hc; simp [Ne.symm hc]
-      · intro h; exact absurd (Finset.mem_univ a) h
-  rw [hL, hInt α, hR]
+      refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    · intro b _ hb; simp [Ne.symm hb]
+  rw [hL, hR, hInt α]
 
 /-- Unitary Jordan absorption: under `T_W K_α = ∑_β U_{αβ} K_β E_η` with
     Hermitian `T_W` and unitary `U`, every non-terminal vector of any Jordan

@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.WilsonActionBounds4D
+import all Imscribing.YangMills.WilsonActionBounds4D
 
 /-!
 # Osterwalder–Seiler Time-Reflection Symmetry on 4D SU(N) Lattice Gauge Theory
@@ -198,16 +198,3 @@ theorem wilsonAction_linkReflect (N L : ℕ) [NeZero N] [NeZero L] (β : ℝ) (U
 
 end Imscribing.YangMills.LatticeRP4D
 
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_involutive
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_bijective
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_ne_self
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_add_stepDir_zero
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_sub_stepDir_zero
-#print axioms Imscribing.YangMills.LatticeRP4D.reflectSite_add_stepDir_spatial
-#print axioms Imscribing.YangMills.LatticeRP4D.linkReflect_involutive
-#print axioms Imscribing.YangMills.LatticeRP4D.realTrace_inv
-#print axioms Imscribing.YangMills.LatticeRP4D.plaquetteHolonomy_diag
-#print axioms Imscribing.YangMills.LatticeRP4D.plaquetteHolonomy_swap
-#print axioms Imscribing.YangMills.LatticeRP4D.realTrace_plaquette_linkReflect_spatial
-#print axioms Imscribing.YangMills.LatticeRP4D.realTrace_plaquette_linkReflect_time_first
-#print axioms Imscribing.YangMills.LatticeRP4D.wilsonAction_linkReflect

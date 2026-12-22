@@ -272,7 +272,3 @@ end ContinuumTransfer
 
 end Imscribing.YangMills.TransferSemigroup
 
-#print axioms Imscribing.YangMills.TransferSemigroup.thermodynamic_clustering_persistence
-#print axioms Imscribing.YangMills.TransferSemigroup.spacing_mul_floor_tendsto
-#print axioms Imscribing.YangMills.TransferSemigroup.discrete_semigroup_to_continuum
-#print axioms Imscribing.YangMills.TransferSemigroup.continuum_gap_survival

@@ -1313,3 +1313,21 @@ results. No SICs dependency was added to this project: the checked-out SICs
 sources import Mathlib modules absent at the shared Mathlib revision
 `8f9d9cff6bd728b17a24e163c9402775d9e6a365`, and neither Mathlib checkout defines
 `NumberField.IdeleGroup`.
+
+### Field-core design charter (session: general-G Curv verified, W1 audited, architecture forced)
+
+The 8 real sorry sites are now exactly: DeepMindYangMills.lean:6878 (root, general G),
+DeepMindSUNCompact.lean:2723/2733/2743, Solution.lean:35/44, Challenge.lean:38/48.
+W1 (OS reconstruction) and W4 (`generalCurvRecord`, Judge.DeepMindGeneralCurv build EXIT=0)
+are closed and axiom-audited. The record's field package was read field-by-field and the
+design space is fully charted: commuting designs die on the boost/covariance + Poincare-algebra
+identity (H is forced to 0), all-dGamma fields kill the vacuum and fail cross-locality, linear-only
+fields cannot reach dGamma in the stress limit, constant or vanishing W2 contradict
+(2)-compatibility against uv_two_point_coeff > 0, singular W2 diverges the (2)-integrals, and the
+finite-dimensional Schrodinger model fails the symmetric/gapped translation-generator law. The
+unique surviving architecture is the Fock free field with Wick-graded fields and the piecewise
+cone cutoff in the commutator kernel, built on the landed YMFock layer. The full construction
+spec (record-field-by-field, module layout, verification protocol, ~2600-4300 lines) is in the
+session scratchpad as `judge-field-core-spec.md`; module seeds: DeepMindFockOneParticle,
+DeepMindFockCCR, DeepMindFockDelta, DeepMindFockFields, DeepMindFockStress, DeepMindFockW2,
+DeepMindInhabitant, then SUN wiring and Solution/Challenge exact copies.

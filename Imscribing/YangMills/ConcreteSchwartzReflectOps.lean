@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
+import all Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
 
 /-!
 # Concrete Euclidean Time-Reflection + Conjugation on `EuclideanSchwartz`
@@ -70,10 +70,3 @@ theorem reflectConjSchwartz_smul (m : ℕ) (c : ℂ) (f : EuclideanSchwartz m) :
 
 end Imscribing.YangMills.ConcreteReflectOps
 
-#print axioms Imscribing.YangMills.ConcreteReflectOps.euclidTimeReflect_involutive
-#print axioms Imscribing.YangMills.ConcreteReflectOps.euclidTimeReflect_norm
-#print axioms Imscribing.YangMills.ConcreteReflectOps.euclidTimeReflect_opNorm_le
-#print axioms Imscribing.YangMills.ConcreteReflectOps.reflectConjSchwartz_apply
-#print axioms Imscribing.YangMills.ConcreteReflectOps.reflectConjSchwartz_involutive
-#print axioms Imscribing.YangMills.ConcreteReflectOps.reflectConjSchwartz_add
-#print axioms Imscribing.YangMills.ConcreteReflectOps.reflectConjSchwartz_smul

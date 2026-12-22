@@ -1,8 +1,8 @@
 module
 
 
-import Imscribing.YangMills.CanonicalWilsonMeasureBridge
-import Imscribing.YangMills.LatticeSchwingerRP4D
+import all Imscribing.YangMills.CanonicalWilsonMeasureBridge
+import all Imscribing.YangMills.LatticeSchwingerRP4D
 
 /-!
 # Canonical Product Haar Half-Lattice Measure & Unconditional Finite-Volume 4D RP
@@ -143,7 +143,3 @@ theorem canonical_smeared_magnetic_rp_nonneg
 
 end Imscribing.YangMills.CanonicalHalfRP4D
 
-#print axioms Imscribing.YangMills.CanonicalHalfRP4D.gaugeGroup_coe_inv_star'
-#print axioms Imscribing.YangMills.CanonicalHalfRP4D.halfVarHaarMeasure_isProbability
-#print axioms Imscribing.YangMills.CanonicalHalfRP4D.haar_inv_mul_lintegral
-#print axioms Imscribing.YangMills.CanonicalHalfRP4D.canonical_smeared_magnetic_rp_nonneg

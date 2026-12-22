@@ -1,6 +1,6 @@
 module
 
-import Imscribing.YangMills.LatticeRiemannSchwartzBound4D
+import all Imscribing.YangMills.LatticeRiemannSchwartzBound4D
 
 /-!
 # Cantor Diagonal Extraction, Schwartz Equicontinuous Limit, & Permutation Symmetry
@@ -276,9 +276,3 @@ theorem continuum_schwinger_perm_symm
 
 end Imscribing.YangMills.SchwingerSymmetry
 
-#print axioms Imscribing.YangMills.CantorSchwartzLimit.extract_subseq_at
-#print axioms Imscribing.YangMills.CantorSchwartzLimit.cantor_diagonal_subseq
-#print axioms Imscribing.YangMills.CantorSchwartzLimit.equicontinuous_dense_limit
-#print axioms Imscribing.YangMills.CantorSchwartzLimit.wilson_lattice_subsequential_schwinger_limit
-#print axioms Imscribing.YangMills.SchwingerSymmetry.smearedPlaqSchwinger_perm_symm
-#print axioms Imscribing.YangMills.SchwingerSymmetry.continuum_schwinger_perm_symm

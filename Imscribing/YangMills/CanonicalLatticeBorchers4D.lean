@@ -1,8 +1,8 @@
 module
 
-import Imscribing.YangMills.CanonicalWilsonHalfMeasureRP4D
-import Imscribing.YangMills.LatticeExteriorCutoff4D
-import Imscribing.YangMills.ConcreteMinimalClayReduction
+import all Imscribing.YangMills.CanonicalWilsonHalfMeasureRP4D
+import all Imscribing.YangMills.LatticeExteriorCutoff4D
+import all Imscribing.YangMills.ConcreteMinimalClayReduction
 
 /-!
 # Canonical Lattice Magnetic Schwinger Functional & Unconditional Finite-Volume RP
@@ -325,12 +325,3 @@ theorem canonical_magnetic_half_torus_rp
 
 end Imscribing.YangMills.CanonicalLatticeBorchers
 
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.clb_gaugeGroup_coe_inv_star
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalPlaqHolonomyMeasurable
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalSpatialPlaqMeasurable
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalWilsonActionMeasurable
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalSpatialPlaqProdMeasurable
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_zero
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_uniform_schwartz_bound
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonicalMagneticSchwinger_perm_symm
-#print axioms Imscribing.YangMills.CanonicalLatticeBorchers.canonical_magnetic_half_torus_rp

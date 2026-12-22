@@ -1,7 +1,7 @@
 module
 
-import Imscribing.YangMills.ClayStatement
-import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import all Imscribing.YangMills.ClayStatement
+import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # Dimensional Transmutation, iε Forward-Tube Boundary, & Microcausality Descent
@@ -158,8 +158,3 @@ theorem microcausality_from_weak_expectation
 
 end Imscribing.YangMills.DimTransAndBoundary
 
-#print axioms Imscribing.YangMills.DimTransAndBoundary.ymDimensionalTransmutation_const
-#print axioms Imscribing.YangMills.DimTransAndBoundary.linearBeta_collapses_to_zero
-#print axioms Imscribing.YangMills.DimTransAndBoundary.boundary_tube_limit
-#print axioms Imscribing.YangMills.DimTransAndBoundary.spacelikeDisjoint_implies_disjoint_supports
-#print axioms Imscribing.YangMills.DimTransAndBoundary.microcausality_from_weak_expectation

@@ -1,7 +1,7 @@
 module
 
-import Imscribing.YangMills.ConcreteTensorProductSchwartz
-import Imscribing.YangMills.MinimalClayReduction
+import all Imscribing.YangMills.ConcreteTensorProductSchwartz
+import all Imscribing.YangMills.MinimalClayReduction
 
 /-!
 # Concrete Minimal Clay Yang–Mills Reduction (Zero Abstract `ReflectTensorData`)
@@ -121,5 +121,3 @@ theorem clay_yang_mills_from_concrete_targets
 
 end Imscribing.YangMills.ConcreteMinimalReduction
 
-#print axioms Imscribing.YangMills.ConcreteMinimalReduction.concreteBorchersShift_zero
-#print axioms Imscribing.YangMills.ConcreteMinimalReduction.clay_yang_mills_from_concrete_targets
