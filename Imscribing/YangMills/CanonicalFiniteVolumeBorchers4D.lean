@@ -1,8 +1,7 @@
-module
 
 
-import all Imscribing.YangMills.CanonicalLatticeBorchers4D
-import all Imscribing.YangMills.LatticeChessboardAndTransfer4D
+import Imscribing.YangMills.CanonicalLatticeBorchers4D
+import Imscribing.YangMills.LatticeChessboardAndTransfer4D
 
 /-!
 # Canonical Finite-Volume 4D SU(N) Borchers Sesquilinear Form

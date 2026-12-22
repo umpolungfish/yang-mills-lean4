@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.WilsonLattice4D
+import Imscribing.YangMills.WilsonLattice4D
 
 /-!
 # 4D SU(N) Wilson Action Bounds & Contiguous Path Holonomy (`0 sorry`)

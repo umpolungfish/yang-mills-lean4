@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.OSCompletion
 import Imscribing.YangMills.IIDOS

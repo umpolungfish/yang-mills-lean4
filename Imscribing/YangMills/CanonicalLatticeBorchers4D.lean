@@ -1,8 +1,7 @@
-module
 
-import all Imscribing.YangMills.CanonicalWilsonHalfMeasureRP4D
-import all Imscribing.YangMills.LatticeExteriorCutoff4D
-import all Imscribing.YangMills.ConcreteMinimalClayReduction
+import Imscribing.YangMills.CanonicalWilsonHalfMeasureRP4D
+import Imscribing.YangMills.LatticeExteriorCutoff4D
+import Imscribing.YangMills.ConcreteMinimalClayReduction
 
 /-!
 # Canonical Lattice Magnetic Schwinger Functional & Unconditional Finite-Volume RP

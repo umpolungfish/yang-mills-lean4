@@ -1,8 +1,7 @@
-module
 
-import all Imscribing.YangMills.SchwingerToClayMaster
-import all Imscribing.YangMills.LatticeChessboardAndTransfer4D
-import all Imscribing.YangMills.PoincareLieAlgebraAndNelson
+import Imscribing.YangMills.SchwingerToClayMaster
+import Imscribing.YangMills.LatticeChessboardAndTransfer4D
+import Imscribing.YangMills.PoincareLieAlgebraAndNelson
 
 /-!
 # Minimal Irreducible Clay Yang–Mills Reduction

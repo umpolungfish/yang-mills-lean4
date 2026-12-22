@@ -1,4 +1,3 @@
-module
 
 /-
   GNS_Reconstruction.lean

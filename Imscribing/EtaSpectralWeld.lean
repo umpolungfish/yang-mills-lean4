@@ -1,4 +1,3 @@
-module
 
 /-!
 η Spectral Weld Superoperator — constructive `Sixteen3` trilattice realization.

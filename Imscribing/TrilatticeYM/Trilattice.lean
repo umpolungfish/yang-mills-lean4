@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Matrix.Basic

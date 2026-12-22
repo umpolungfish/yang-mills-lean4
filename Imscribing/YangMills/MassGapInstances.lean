@@ -1,4 +1,3 @@
-module
 
 /-
 MassGapInstances.lean — concrete non-vacuous realizations of the promoted

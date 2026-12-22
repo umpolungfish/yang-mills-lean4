@@ -1,4 +1,3 @@
-module
 
 /-
 Copyright 2026 The Formal Conjectures Authors.

@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.CubicHaar4D
 import Imscribing.YangMills.WeldPhysicalYMSystem

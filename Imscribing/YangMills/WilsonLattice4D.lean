@@ -1,8 +1,7 @@
-module
 
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import all Imscribing.YangMills.ClayReductionBridge
+import Imscribing.YangMills.ClayReductionBridge
 
 /-!
 # Concrete 4D SU(N) Lattice Gauge Theory & Weak-Coupling Scaling Target

@@ -1,9 +1,8 @@
-module
 
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import all Imscribing.YangMills.SemigroupGapBridge
+import Imscribing.YangMills.SemigroupGapBridge
 
 /-!
 # OS Repeated-Squaring Contraction & Explicit Semigroup Generator

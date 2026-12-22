@@ -1,11 +1,10 @@
-module
 
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import all Imscribing.YangMills.WilsonHaarCompactness4D
-import all Imscribing.YangMills.LatticeReflectionPositivity4D
+import Imscribing.YangMills.WilsonHaarCompactness4D
+import Imscribing.YangMills.LatticeReflectionPositivity4D
 
 /-!
 # 4D SU(N) Wilson Lattice Cut-Splitting & Osterwalder–Seiler Reflection Positivity

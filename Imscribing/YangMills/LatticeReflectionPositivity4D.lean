@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.WilsonActionBounds4D
+import Imscribing.YangMills.WilsonActionBounds4D
 
 /-!
 # Osterwalder–Seiler Time-Reflection Symmetry on 4D SU(N) Lattice Gauge Theory

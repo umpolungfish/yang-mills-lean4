@@ -1,9 +1,8 @@
-module
 
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import all Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
+import Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
 
 noncomputable section
 

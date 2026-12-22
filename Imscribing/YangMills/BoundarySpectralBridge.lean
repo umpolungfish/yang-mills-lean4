@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Imscribing.YangMills.ClayStatement

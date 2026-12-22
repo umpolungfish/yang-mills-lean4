@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.CenteredLatticeTranslation4D
+import Imscribing.YangMills.CenteredLatticeTranslation4D
 
 /-!
 # Interior Non-Wrapping Shift & O((a L)⁻¹) Exterior Tail Decay

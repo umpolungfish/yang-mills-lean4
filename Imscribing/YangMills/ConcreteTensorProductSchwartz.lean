@@ -1,9 +1,8 @@
-module
 
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
-import all Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
-import all Imscribing.YangMills.ConcreteSchwartzReflectOps
-import all Imscribing.YangMills.BorchersPairingFromSchwinger
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
+import Imscribing.YangMills.ConcreteSchwartzReflectOps
+import Imscribing.YangMills.BorchersPairingFromSchwinger
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 

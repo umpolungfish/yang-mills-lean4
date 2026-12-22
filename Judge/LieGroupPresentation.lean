@@ -1,4 +1,3 @@
-module
 
 /-
 Verbatim port of `FormalConjecturesForMathlib.Geometry.Manifold.LieGroupPresentation`

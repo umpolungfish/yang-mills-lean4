@@ -1,7 +1,6 @@
-module
 
 import Mathlib
-import all Imscribing.TrilatticeYM.UnconditionalMassGap
+import Imscribing.TrilatticeYM.UnconditionalMassGap
 
 /-!
 # WeldedCellSeparator: the positive comparison kernel and the FP/EP separator
@@ -670,5 +669,76 @@ theorem mass_gap_weld_relation : kappa = 3 * weldGap := by
   ring
 
 end
+
+#print axioms partSum_eq
+#print axioms partSum_add
+#print axioms totalSum_add
+#print axioms partSum_smul
+#print axioms totalSum_smul
+#print axioms partSum_ones
+#print axioms totalSum_ones
+#print axioms partSum_const
+#print axioms partSum_aOne
+#print axioms partSum_aTwo
+#print axioms totalSum_aTwo
+#print axioms aOne_sq
+#print axioms aOne_aTwo
+#print axioms aTwo_sq
+#print axioms tkN_eq
+#print axioms tker_add
+#print axioms tker_smul
+#print axioms tker_one
+#print axioms tker_within
+#print axioms tker_partconst
+#print axioms cOf_add_wOf
+#print axioms partSum_cOf
+#print axioms partSum_wOf
+#print axioms totalSum_cOf
+#print axioms iprod_partSum
+#print axioms sumPartSum_sq
+#print axioms nrm2_cOf_sq
+#print axioms iprod_add_left
+#print axioms iprod_add_right
+#print axioms iprod_sub_right
+#print axioms iprod_smul_left
+#print axioms iprod_smul_right
+#print axioms iprod_comm
+#print axioms nrm2_nonneg
+#print axioms nrm2_add
+#print axioms nrm2_smul
+#print axioms iprod_ones
+#print axioms iprod_cOf_wOf
+#print axioms nrm2_split
+#print axioms tker_cOf
+#print axioms tker_wOf
+#print axioms tker_decomp
+#print axioms iprod_x_tker
+#print axioms tker_separator_coercive
+#print axioms dOp_separator_coercive
+#print axioms tker_separator_contract
+#print axioms deltaStar_eq
+#print axioms lap_one
+#print axioms lap_partconst
+#print axioms lap_within
+#print axioms exp_one_gt_65_24
+#print axioms exp1_lt_cell_cube
+#print axioms cell_cube_lt_exp2
+#print axioms sq_le_sq_cell
+#print axioms one_sub_sq_pos_cell
+#print axioms cont_cell
+#print axioms log_cell_eq_integral
+#print axioms integral_sq_cell
+#print axioms log_cell_ge_50_79
+#print axioms log_cell_le_two_thirds
+#print axioms three_log_cell_le_two
+#print axioms one_lt_three_log_cell
+#print axioms kappa_gt_two_thirds
+#print axioms kappa_lt_two
+#print axioms kappa_le_four_thirds
+#print axioms ceil_three_log_eq_two
+#print axioms n0_separator
+#print axioms weldGap_eq
+#print axioms weld_gap_sandwich
+#print axioms mass_gap_weld_relation
 
 end Imscribing.TrilatticeYM.WeldedCell

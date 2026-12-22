@@ -1,4 +1,3 @@
-module
 
 /-
   CatalanRecoupling.lean

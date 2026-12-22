@@ -1,8 +1,7 @@
-module
 
 
-import all Imscribing.YangMills.WilsonHaarCompactness4D
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.WilsonHaarCompactness4D
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # Frobenius-Norm Wilson Action Identity, Large-Field Suppression, & Smeared Schwinger

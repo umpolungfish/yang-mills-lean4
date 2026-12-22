@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.Core
 import Imscribing.YangMills.YMFock

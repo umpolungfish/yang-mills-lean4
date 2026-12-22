@@ -1,4 +1,3 @@
-module
 
 /-
   Step 3 of the unconditional-closure blueprint: joint density of plaquette

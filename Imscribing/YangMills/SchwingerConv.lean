@@ -1,4 +1,3 @@
-module
 
 /-
   Wilson measure and plaquette-CDF observable definitions for the proposed

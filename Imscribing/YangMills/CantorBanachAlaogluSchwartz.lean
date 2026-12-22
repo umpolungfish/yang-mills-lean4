@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.LatticeRiemannSchwartzBound4D
+import Imscribing.YangMills.LatticeRiemannSchwartzBound4D
 
 /-!
 # Cantor Diagonal Extraction, Schwartz Equicontinuous Limit, & Permutation Symmetry

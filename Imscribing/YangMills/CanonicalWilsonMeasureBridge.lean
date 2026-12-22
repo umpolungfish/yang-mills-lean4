@@ -1,7 +1,6 @@
-module
 
-import all Imscribing.YangMills.CanonicalWilsonHaar4D
-import all Imscribing.YangMills.CantorBanachAlaogluSchwartz
+import Imscribing.YangMills.CanonicalWilsonHaar4D
+import Imscribing.YangMills.CantorBanachAlaogluSchwartz
 
 /-!
 # Canonical 4D SU(N) Haar Expectation, Bounds, Gauge Invariance, & Continuum Subsequence

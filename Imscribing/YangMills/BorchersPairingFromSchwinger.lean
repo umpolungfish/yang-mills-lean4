@@ -1,8 +1,7 @@
-module
 
 
-import all Imscribing.YangMills.BorchersContinuumReconstruction
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.BorchersContinuumReconstruction
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # Borchers Sesquilinear Pairing & Time-Shift Algebra from Continuum Schwinger Functionals

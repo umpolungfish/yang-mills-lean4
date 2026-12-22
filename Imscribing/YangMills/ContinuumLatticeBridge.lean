@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Topology.MetricSpace.Basic
 import Mathlib.Analysis.SpecificLimits.Basic

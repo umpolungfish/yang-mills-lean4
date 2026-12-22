@@ -1,4 +1,3 @@
-module
 
 /-
   Judge/DeepMindGarding.lean

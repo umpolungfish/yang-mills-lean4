@@ -1,4 +1,3 @@
-module
 
 /-
   Imscribing/YangMills/RademacherMulti.lean

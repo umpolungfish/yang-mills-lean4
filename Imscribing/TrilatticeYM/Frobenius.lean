@@ -1,4 +1,3 @@
-module
 
 import Mathlib.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Associator

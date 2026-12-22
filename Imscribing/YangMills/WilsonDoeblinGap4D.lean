@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.DoeblinTransferGap4D
 import Imscribing.YangMills.LatticeTransferOperator4D

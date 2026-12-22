@@ -1,4 +1,3 @@
-module
 
 /-
 GlobalAxioms.lean — headline mass-gap theorems and unconditional discharge of

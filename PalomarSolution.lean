@@ -1,9 +1,8 @@
-module
 /-
 Palomar Solution: the Challenge statement is proved from the substantive
 formalization in Imscribing.TrilatticeYM.EtaChoiFactorization.
 -/
-public import Mathlib
+import Mathlib
 import Imscribing.TrilatticeYM.EtaChoiFactorization
 
 @[expose] public section

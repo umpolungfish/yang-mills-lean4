@@ -1,8 +1,7 @@
-module
 
-import all Imscribing.YangMills.ClayStatement
-import all Imscribing.YangMills.OSContractivityAndGenerator
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.ClayStatement
+import Imscribing.YangMills.OSContractivityAndGenerator
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # OS Semigroup → Strict Clay Wightman Reduction

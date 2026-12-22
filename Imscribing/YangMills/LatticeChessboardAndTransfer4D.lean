@@ -1,10 +1,9 @@
-module
 
-import all Imscribing.YangMills.LatticeOSReflectionPositivity4D
-import all Imscribing.YangMills.WilsonHaarCompactness4D
-import all Imscribing.YangMills.TransferMatrixToSemigroup
-import all Imscribing.YangMills.OSContractivityAndGenerator
-import all Imscribing.YangMills.OSHilbertCompletion
+import Imscribing.YangMills.LatticeOSReflectionPositivity4D
+import Imscribing.YangMills.WilsonHaarCompactness4D
+import Imscribing.YangMills.TransferMatrixToSemigroup
+import Imscribing.YangMills.OSContractivityAndGenerator
+import Imscribing.YangMills.OSHilbertCompletion
 
 /-!
 # Normalized Lattice OS Cauchy–Schwarz & Transfer-to-Generator Gap Bridge

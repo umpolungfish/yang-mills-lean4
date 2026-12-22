@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace

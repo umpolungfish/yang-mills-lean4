@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.MagneticSchwingerLimit
 import Imscribing.YangMills.SchwartzDenseFamily

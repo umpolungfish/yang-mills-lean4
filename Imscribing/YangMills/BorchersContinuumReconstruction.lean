@@ -1,9 +1,8 @@
-module
 
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.LinearAlgebra.DFinsupp
-import all Imscribing.YangMills.OSBorchersBridge
-import all Imscribing.YangMills.ClayReductionBridge
+import Imscribing.YangMills.OSBorchersBridge
+import Imscribing.YangMills.ClayReductionBridge
 
 /-!
 # Borchers Positive-Time Schwartz Algebra → Clay Wightman Reduction

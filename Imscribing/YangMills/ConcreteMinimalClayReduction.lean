@@ -1,7 +1,6 @@
-module
 
-import all Imscribing.YangMills.ConcreteTensorProductSchwartz
-import all Imscribing.YangMills.MinimalClayReduction
+import Imscribing.YangMills.ConcreteTensorProductSchwartz
+import Imscribing.YangMills.MinimalClayReduction
 
 /-!
 # Concrete Minimal Clay Yang–Mills Reduction (Zero Abstract `ReflectTensorData`)

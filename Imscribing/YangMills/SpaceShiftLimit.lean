@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.LatticeShiftInvariance4D
 import Imscribing.YangMills.LatticeExteriorCutoff4D

@@ -1,4 +1,3 @@
-module
 
 /-
 Copyright (c) 2026 Yang-Mills Lean 4 Formalization Team. All rights reserved.

@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
+import Imscribing.YangMills.ConcreteSchwartzShiftAndReflect
 
 /-!
 # Concrete Euclidean Time-Reflection + Conjugation on `EuclideanSchwartz`

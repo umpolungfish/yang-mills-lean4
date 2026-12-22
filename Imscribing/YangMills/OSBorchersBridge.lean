@@ -1,6 +1,5 @@
-module
 
-import all Imscribing.YangMills.OSHilbertCompletion
+import Imscribing.YangMills.OSHilbertCompletion
 
 /-!
 # Osterwalder–Schrader Pre-Hilbert Data → Quotient Inner Product Space & Completion Lift

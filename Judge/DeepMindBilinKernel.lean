@@ -1,4 +1,3 @@
-module
 
 /-
 Bilinear two-point kernel with the cone singularity.

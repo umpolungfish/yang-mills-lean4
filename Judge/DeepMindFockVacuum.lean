@@ -1,4 +1,3 @@
-module
 
 import Judge.DeepMindYMFockGap
 import Judge.DeepMindSpectral

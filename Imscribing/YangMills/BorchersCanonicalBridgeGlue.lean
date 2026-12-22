@@ -1,8 +1,7 @@
-module
 
-import all Imscribing.YangMills.CanonicalFiniteVolumeBorchers4D
-import all Imscribing.YangMills.CanonicalWilsonHaar4D
-import all Imscribing.YangMills.BorchersCanonicalBridgePrep
+import Imscribing.YangMills.CanonicalFiniteVolumeBorchers4D
+import Imscribing.YangMills.CanonicalWilsonHaar4D
+import Imscribing.YangMills.BorchersCanonicalBridgePrep
 import Mathlib.Topology.Metrizable.Basic
 
 /-!

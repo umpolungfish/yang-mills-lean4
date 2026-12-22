@@ -1,7 +1,6 @@
-module
 
-import all Imscribing.YangMills.LatticeOSReflectionPositivity4D
-import all Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
+import Imscribing.YangMills.LatticeOSReflectionPositivity4D
+import Imscribing.YangMills.WilsonFrobeniusAndSmeared4D
 
 /-!
 # Reflection Positivity for Smeared Positive-Time 4D SU(N) Magnetic Observables

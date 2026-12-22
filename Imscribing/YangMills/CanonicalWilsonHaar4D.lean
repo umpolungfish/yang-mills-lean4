@@ -1,9 +1,8 @@
-module
 
 
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Constructions.Pi
-import all Imscribing.YangMills.WilsonHaarCompactness4D
+import Imscribing.YangMills.WilsonHaarCompactness4D
 
 /-!
 # Canonical Product Haar Probability Measure on 4D SU(N) Link Configurations

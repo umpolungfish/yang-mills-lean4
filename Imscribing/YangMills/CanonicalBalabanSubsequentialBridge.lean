@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Imscribing.YangMills.AllDegreesSchwingerLimit

@@ -1,4 +1,3 @@
-module
 
 import Judge.DeepMindFockCCR
 import Judge.DeepMindWightmanKernel

@@ -1,4 +1,3 @@
-module
 
 /-
 8n20 mass gap on the Fock model `(YMHilb, vacuumF, genDomain, ymHamiltonian)`:

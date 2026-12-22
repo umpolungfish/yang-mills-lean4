@@ -1,11 +1,10 @@
-module
 
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import all Imscribing.YangMills.WilsonActionBounds4D
+import Imscribing.YangMills.WilsonActionBounds4D
 
 /-!
 # Compactness of SU(N) & Normalized Finite-Volume Wilson Expectations

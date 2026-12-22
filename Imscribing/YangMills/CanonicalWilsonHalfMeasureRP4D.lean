@@ -1,8 +1,7 @@
-module
 
 
-import all Imscribing.YangMills.CanonicalWilsonMeasureBridge
-import all Imscribing.YangMills.LatticeSchwingerRP4D
+import Imscribing.YangMills.CanonicalWilsonMeasureBridge
+import Imscribing.YangMills.LatticeSchwingerRP4D
 
 /-!
 # Canonical Product Haar Half-Lattice Measure & Unconditional Finite-Volume 4D RP

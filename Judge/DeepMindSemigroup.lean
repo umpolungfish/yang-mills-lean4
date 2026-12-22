@@ -1,4 +1,3 @@
-module
 
 import Mathlib
 import Judge.DeepMindBridges

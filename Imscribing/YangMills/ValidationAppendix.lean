@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.GappedGaugeSystem
 import Imscribing.YangMills.MassGapInstances

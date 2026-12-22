@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.ConcreteTensorProductSchwartz
 import Imscribing.YangMills.OSBorchersBridge

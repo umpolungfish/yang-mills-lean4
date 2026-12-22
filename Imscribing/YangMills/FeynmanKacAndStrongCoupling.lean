@@ -1,4 +1,3 @@
-module
 
 import Imscribing.YangMills.Wilson4DOp
 import Imscribing.YangMills.FeynmanKac

@@ -1,12 +1,11 @@
-module
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Int.Order.Basic
 import Mathlib.Analysis.Normed.Group.Basic
-import all Imscribing.YangMills.ClayStatement
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
-import all Imscribing.YangMills.WilsonLattice4D
-import all Imscribing.YangMills.LatticeRiemannSchwartzBound4D
+import Imscribing.YangMills.ClayStatement
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.WilsonLattice4D
+import Imscribing.YangMills.LatticeRiemannSchwartzBound4D
 
 noncomputable section
 

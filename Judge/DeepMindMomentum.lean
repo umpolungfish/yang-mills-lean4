@@ -1,4 +1,3 @@
-module
 
 import Mathlib
 import Imscribing.YangMills.NelsonStoneGeneratorDerivative

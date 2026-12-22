@@ -1,8 +1,7 @@
-module
 
-import all Imscribing.YangMills.BorchersPairingFromSchwinger
-import all Imscribing.YangMills.BoundaryDistributionLimit
-import all Imscribing.YangMills.DimensionalTransmutationAndBoundary
+import Imscribing.YangMills.BorchersPairingFromSchwinger
+import Imscribing.YangMills.BoundaryDistributionLimit
+import Imscribing.YangMills.DimensionalTransmutationAndBoundary
 
 /-!
 # Master Schwinger → Wightman → Clay Yang–Mills Closure Theorem

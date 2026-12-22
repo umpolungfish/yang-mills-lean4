@@ -1,4 +1,3 @@
-module
 
 /-
   Haar nullity on SU(N): V_00 = 0 and V_00 + conj V_11 = 0 are Haar-null.

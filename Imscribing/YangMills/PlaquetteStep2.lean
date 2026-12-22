@@ -1,4 +1,3 @@
-module
 
 /-
   Step 2 of the unconditional-closure blueprint: pushforward of Haar under the

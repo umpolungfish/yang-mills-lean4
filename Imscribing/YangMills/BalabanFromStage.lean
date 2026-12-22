@@ -1,4 +1,3 @@
-module
 
 /-
 BalabanFromStage.lean

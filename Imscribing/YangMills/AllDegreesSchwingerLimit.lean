@@ -1,4 +1,3 @@
-module
 
 import Mathlib.Data.Nat.Pairing
 import Imscribing.YangMills.CanonicalWilsonMeasureBridge

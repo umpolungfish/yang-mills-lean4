@@ -1,7 +1,6 @@
-module
 
-import all Imscribing.YangMills.ClayStatement
-import all Imscribing.YangMills.AsymptoticFreedomAndOSClosure
+import Imscribing.YangMills.ClayStatement
+import Imscribing.YangMills.AsymptoticFreedomAndOSClosure
 
 /-!
 # Dimensional Transmutation, iε Forward-Tube Boundary, & Microcausality Descent

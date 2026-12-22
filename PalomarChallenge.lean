@@ -1,4 +1,3 @@
-module
 /-
 Palomar Challenge: exact constrained Choi factorization for the η spectral weld.
 
@@ -8,7 +7,7 @@ is equivalent to superoperator covariance Φ(E_η X E_ηᴴ) = T_W Φ(X) T_W
 for Hermitian T_W. This module states the equivalence against Mathlib alone;
 the proof is supplied by PalomarSolution.
 -/
-public import Mathlib
+import Mathlib
 
 @[expose] public section
 
