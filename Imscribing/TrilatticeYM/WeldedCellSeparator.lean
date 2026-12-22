@@ -458,8 +458,8 @@ theorem sq_le_sq_cell : ∀ s ∈ Set.Icc (0:ℝ) (25 / 79 : ℝ), s ^ 2 ≤ (25
     rw [pow_two]
     exact mul_le_mul_of_nonneg_left hsu hs0
   have k2 : s * (25 / 79 : ℝ) ≤ (25 / 79 : ℝ) * (25 / 79 : ℝ) :=
-    mul_le_mul_of_nonneg_left hsu (by norm_num)
-  have k3 : (25 / 79) ^ 2 = (25 / 79 : ℝ) * (25 / 79 : ℝ) := (pow_two _).symm
+    mul_le_mul_of_nonneg_right hsu (by norm_num : (0:ℝ) ≤ (25 / 79 : ℝ))
+  have k3 : (25 / 79) ^ 2 = (25 / 79 : ℝ) * (25 / 79 : ℝ) := pow_two _
   linarith
 
 /-- The artanh denominator stays positive on the substitution interval. -/
@@ -471,9 +471,9 @@ theorem one_sub_sq_pos_cell :
 
 /-- The artanh integrand is continuous on `[0, 25/79]`. -/
 theorem cont_cell :
-    ContinuousOn (fun s : ℝ => (2:ℝ) / (1 - s ^ 2)) (Icc (0:ℝ) (25 / 79 : ℝ)) := by
-  refine ContinuousOn.div continuous_const
-    (Continuous.sub continuous_const (continuous_id.pow 2)) ?_
+    ContinuousOn (fun s : ℝ => (2:ℝ) / (1 - s ^ 2)) (Set.Icc (0:ℝ) (25 / 79 : ℝ)) := by
+  refine ContinuousOn.div continuous_const.continuousOn
+    (Continuous.sub continuous_const (continuous_id.pow 2)).continuousOn ?_
   intro s hs
   exact ne_of_gt (one_sub_sq_pos_cell s hs)
 
@@ -493,15 +493,28 @@ theorem log_cell_eq_integral :
       (HasDerivAt.const_add (1:ℝ) (hasDerivAt_id s)).log (ne_of_gt hpos1)
     have h2 : HasDerivAt (fun t => Real.log (1 - t)) ((-(1:ℝ)) / (1 - s)) s :=
       (HasDerivAt.const_add (1:ℝ) ((hasDerivAt_id s).neg)).log (ne_of_gt hpos2)
-    rw [show ((2:ℝ) / (1 - s ^ 2))
-        = ((1:ℝ) / (1 + s) - (-(1:ℝ)) / (1 - s)) from by field_simp; ring]
+    have hd0 : (0:ℝ) < 1 - s ^ 2 := one_sub_sq_pos_cell s ⟨by linarith, le_of_lt hsu⟩
+    have heq : ((2:ℝ) / (1 - s ^ 2))
+        = ((1:ℝ) / (1 + s) - (-(1:ℝ)) / (1 - s)) := by
+      field_simp [hd0]
+      all_goals ring
+    rw [heq]
     exact h1.sub h2
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hu0 hcont hd hint
-  have hF0 : (fun t => Real.log (1 + t) - Real.log (1 - t)) (0:ℝ) = 0 := by simp
-  have hFu : (fun t => Real.log (1 + t) - Real.log (1 - t)) (25 / 79 : ℝ)
+  have hcontF : ContinuousOn (fun t : ℝ => Real.log (1 + t) - Real.log (1 - t))
+      (Set.Icc (0:ℝ) (25 / 79 : ℝ)) := by
+    refine ContinuousOn.sub ?_ ?_
+    · exact ContinuousOn.log (ContinuousOn.add continuousOn_const continuousOn_id)
+        (fun x hx => by have := hx.1; linarith)
+    · exact ContinuousOn.log (ContinuousOn.sub continuousOn_const continuousOn_id)
+        (fun x hx => by
+          have h79 : (25:ℝ) / 79 < 1 := by norm_num
+          have := hx.2
+          linarith)
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hu0 hcontF hd hint
+  have hF0 : Real.log ((1:ℝ) + 0) - Real.log ((1:ℝ) - 0) = 0 := by simp
+  have hFu : Real.log ((1:ℝ) + 25 / 79) - Real.log ((1:ℝ) - 25 / 79)
       = Real.log (52 / 27 : ℝ) := by
-    show Real.log ((1:ℝ) + 25 / 79) - Real.log ((1:ℝ) - 25 / 79) = _
-    rw [Real.log_div (by norm_num : ((1:ℝ) + 25 / 79) ≠ 0)
+    rw [← Real.log_div (by norm_num : ((1:ℝ) + 25 / 79) ≠ 0)
       (by norm_num : ((1:ℝ) - 25 / 79) ≠ 0)]
     norm_num
   calc Real.log (52 / 27 : ℝ)
@@ -515,10 +528,11 @@ theorem integral_sq_cell : ∫ s in (0:ℝ)..(25 / 79 : ℝ), s ^ 2 = (25 / 79) 
     (continuous_id.pow 2).intervalIntegrable (0:ℝ) (25 / 79 : ℝ)
   have hd2 : ∀ s ∈ Set.Ioo (0:ℝ) (25 / 79 : ℝ), HasDerivAt (fun t : ℝ => t ^ 3 / 3) (s ^ 2) s := by
     rintro s ⟨hs0, hsu⟩
-    rw [show (s ^ 2 : ℝ) = 3 * s ^ (3 - 1) / 3 from by field_simp; ring]
+    rw [show (s ^ 2 : ℝ) = 3 * s ^ (3 - 1) / 3 from by field_simp]
     exact (hasDerivAt_pow 3 s).div_const 3
-  have hcont2 : ContinuousOn (fun t : ℝ => t ^ 3 / 3) (Icc (0:ℝ) (25 / 79 : ℝ)) :=
-    Continuous.div (continuous_id.pow 3) continuous_const (fun x => by norm_num)
+  have hcont2 : ContinuousOn (fun t : ℝ => t ^ 3 / 3) (Set.Icc (0:ℝ) (25 / 79 : ℝ)) :=
+    (Continuous.div (continuous_id.pow 3) continuous_const
+      (fun _ => (by norm_num : (3:ℝ) ≠ 0))).continuousOn
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hu0 hcont2 hd2 hint2
   simpa using hFTC
 
@@ -549,9 +563,8 @@ theorem log_cell_ge_50_79 : (50 / 79 : ℝ) ≤ Real.log (52 / 27 : ℝ) := by
 theorem log_cell_le_two_thirds : Real.log (52 / 27 : ℝ) ≤ 2 / 3 := by
   rw [log_cell_eq_integral]
   have hu0 : (0:ℝ) ≤ 25 / 79 := by norm_num
-  have hu2 : (0:ℝ) < 1 - (25 / 79) ^ 2 := by norm_num
   have hpt : ∀ s ∈ Set.Icc (0:ℝ) (25 / 79 : ℝ),
-      (2:ℝ) / (1 - s ^ 2) ≤ (2:ℝ) + 2 * s ^ 2 / (1 - (25 / 79) ^ 2) := by
+      (2:ℝ) / (1 - s ^ 2) ≤ (2:ℝ) + (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2 := by
     intro s hs
     have hpos := one_sub_sq_pos_cell s hs
     have hsq := sq_le_sq_cell s hs
@@ -560,21 +573,30 @@ theorem log_cell_le_two_thirds : Real.log (52 / 27 : ℝ) ≤ 2 / 3 := by
   have hintA : IntervalIntegrable (fun s : ℝ => (2:ℝ) / (1 - s ^ 2)) MeasureTheory.volume (0:ℝ) (25 / 79 : ℝ) :=
     cont_cell.intervalIntegrable_of_Icc hu0
   have hintC : IntervalIntegrable
-      (fun s : ℝ => (2:ℝ) + 2 * s ^ 2 / (1 - (25 / 79) ^ 2)) MeasureTheory.volume (0:ℝ) (25 / 79 : ℝ) := by
+      (fun s : ℝ => (2:ℝ) + (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2)
+      MeasureTheory.volume (0:ℝ) (25 / 79 : ℝ) := by
     apply ContinuousOn.intervalIntegrable_of_Icc hu0
     refine ContinuousOn.add (continuous_const.continuousOn) ?_
-    exact ContinuousOn.div
-      (Continuous.continuousOn (continuous_const.mul (continuous_id.pow 2)))
-      (continuous_const.continuousOn) (fun s _ => ne_of_gt hu2)
-  have hsplit : ∫ s in (0:ℝ)..(25 / 79 : ℝ), (2:ℝ) + 2 * s ^ 2 / (1 - (25 / 79) ^ 2)
+    exact ContinuousOn.mul
+      (Continuous.continuousOn continuous_const)
+      (Continuous.continuousOn (continuous_id.pow 2))
+  have hintC2 : IntervalIntegrable
+      (fun s : ℝ => (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2)
+      MeasureTheory.volume (0:ℝ) (25 / 79 : ℝ) :=
+    (Continuous.mul continuous_const (continuous_id.pow 2)).intervalIntegrable (0:ℝ) (25 / 79 : ℝ)
+  have hsplit : ∫ s in (0:ℝ)..(25 / 79 : ℝ),
+      (2:ℝ) + (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2
       = (2:ℝ) * (25 / 79) + (2:ℝ) / (1 - (25 / 79) ^ 2) * ((25 / 79) ^ 3 / 3) := by
-    rw [intervalIntegral.integral_add
-      (continuous_const.intervalIntegrable (0:ℝ) (25 / 79 : ℝ)) hintC,
-      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_sq_cell]
+    have hadd := intervalIntegral.integral_add
+      (f := fun _ : ℝ => (2:ℝ))
+      (g := fun s : ℝ => (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2)
+      (continuous_const.intervalIntegrable (0:ℝ) (25 / 79 : ℝ)) hintC2
+    rw [hadd, intervalIntegral.integral_const, intervalIntegral.integral_const_mul,
+      integral_sq_cell]
     simp only [smul_eq_mul]
     norm_num
   calc ∫ s in (0:ℝ)..(25 / 79 : ℝ), (2:ℝ) / (1 - s ^ 2)
-      ≤ ∫ s in (0:ℝ)..(25 / 79 : ℝ), (2:ℝ) + 2 * s ^ 2 / (1 - (25 / 79) ^ 2) :=
+      ≤ ∫ s in (0:ℝ)..(25 / 79 : ℝ), (2:ℝ) + (2:ℝ) / (1 - (25 / 79) ^ 2) * s ^ 2 :=
         intervalIntegral.integral_mono_on hu0 hintA hintC hpt
     _ = (2:ℝ) * (25 / 79) + (2:ℝ) / (1 - (25 / 79) ^ 2) * ((25 / 79) ^ 3 / 3) := hsplit
     _ ≤ 2 / 3 := by norm_num
