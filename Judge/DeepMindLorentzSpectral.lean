@@ -63,7 +63,7 @@ theorem exists_negative_boost (p0 r : ℝ) (hp0 : 0 ≤ p0) (hr : 0 ≤ r) (hdif
       = -(r - p0) / (2 * E) := by
     have h1 : ((E ^ 2 + 1) / (2 * E)) * p0 + ((E ^ 2 - 1) / (2 * E)) * (-r)
         = ((E ^ 2 + 1) * p0 + (E ^ 2 - 1) * (-r)) / (2 * E) := by
-      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add_div_same]
+      rw [div_mul_eq_mul_div, div_mul_eq_mul_div, add_div]
     have h2 : (E ^ 2 + 1) * p0 + (E ^ 2 - 1) * (-r) = -(r - p0) := by
       have h3 : (E ^ 2 + 1) * p0 + (E ^ 2 - 1) * (-r) = E ^ 2 * (p0 - r) + (p0 + r) := by ring
       rw [h3, hnum]

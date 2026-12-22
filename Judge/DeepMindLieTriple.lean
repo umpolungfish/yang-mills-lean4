@@ -2608,8 +2608,8 @@ theorem neg_killingForm_triple_eq_nat {X Y Z : LieCarrier G} (hX : X ≠ 0)
       rw [pow_two, hz, ← Complex.ofReal_mul, Complex.ofReal_re]
       obtain ⟨n, hn⟩ := Int.eq_nat_or_neg (intEv k)
       rcases hn with hn | hn
-      · rw [hn]; push_cast [Int.natAbs_cast]; ring
-      · rw [hn]; simp only [Int.natAbs_neg, Int.natAbs_cast]; push_cast; ring
+      · rw [hn]; push_cast [Int.natAbs_natCast]; ring
+      · rw [hn]; simp only [Int.natAbs_neg, Int.natAbs_natCast]; push_cast; ring
     rw [hsum_cast, hK] at h2re
     push_cast at h2re
     linarith

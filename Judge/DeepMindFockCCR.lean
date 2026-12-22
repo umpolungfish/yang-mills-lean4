@@ -521,7 +521,7 @@ theorem eLpNorm_annCoe_sq_le (n : ℕ) (m : Mom3 → ℂ) (hm : Measurable m)
     intro p
     simp only [annCoe]
     rw [enorm_mul, mul_pow, hkeyE]
-    refine le_trans (mul_le_mul_left' (hcsE p) (((n : ℕ) + 1 : ℕ) : ℝ≥0∞)) ?_
+    refine le_trans (mul_le_mul_right (hcsE p) (((n : ℕ) + 1 : ℕ) : ℝ≥0∞)) ?_
     rw [mul_assoc]
   refine le_trans (lintegral_mono fun p => hpw p) ?_
   rw [lintegral_const_mul'' _ hBmeas, lintegral_slice_ann n

@@ -63,7 +63,7 @@ theorem unified_mathlib_threefold_closure
             (σ ⟨h12C.Phi m γ, by
               rw [h12C.rayField_eq_adjoin m]
               exact IntermediateField.subset_adjoin K _ ⟨γ, rfl⟩⟩ : AlgebraicClosure K) =
-            h12C.Phi (h12C.frobShift a ⟨m, γ⟩).1 (h12C.frobShift a ⟨m, γ⟩).2) ∧
+            h12C.Phi m (h12C.frobShift m a γ)) ∧
     -- (2) Yang–Mills: positive mass gap + full non-vacuum forward light-cone spectral condition
     (0 < T.ymMassGap ∧ T.ymPsi0 ≠ T.ymVacuum ∧
      ∀ ψ, T.ymDomain ψ →
