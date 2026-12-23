@@ -124,6 +124,7 @@ globs = [
   "Imscribing.YangMills.UnifiedLattice",
   "Imscribing.YangMills.UnitaryGroupExtension",
   "Imscribing.YangMills.ValidationAppendix",
+  "Imscribing.YangMills.WightmanSmearingBridge",
   "Imscribing.YangMills.WeldPhysicalYMSystem",
   "Imscribing.YangMills.WeldSpectralBlock",
   "Imscribing.YangMills.Wilson4DOp",

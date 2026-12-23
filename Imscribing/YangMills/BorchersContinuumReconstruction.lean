@@ -156,7 +156,7 @@ noncomputable def toEuclideanPreData {N : ℕ} (D : BorchersOSData N) :
 /-- **Unconditional Borchers-to-Clay Reduction:**
     Every `BorchersOSData N` produces a strict Clay 4D `WightmanQFT4D` satisfying
     `HasYangMillsUVScaling N Q` and `HasStrictMassGap Q D.Δ`. -/
-private theorem lift_os_input_universe {N : ℕ}
+theorem lift_os_input_universe {N : ℕ}
     (inData0 : ClayReduction.OSReconstructedInput.{0} N) :
     ∃ Q, ClaySpec.HasYangMillsUVScaling N Q ∧ ClaySpec.HasStrictMassGap Q inData0.Δ := by
   letI := inData0.instNormedAddCommGroup
